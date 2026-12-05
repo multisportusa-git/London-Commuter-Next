@@ -16,7 +16,7 @@ final class LayerRulesTests: XCTestCase {
         case "Device": return ["Foundation", "Domain", "Application", "CoreLocation", "MapKit", "WeatherKit", "Network", "os"]
         case "Presentation": return ["SwiftUI", "Foundation", "Observation", "Domain", "Application"]
         case _ where layer.hasPrefix("Theme"): return ["SwiftUI", "Presentation"]
-        case "App": return ["SwiftUI", "Foundation", "Domain", "Application", "Device", "Presentation"]
+        case "App": return Set(["SwiftUI", "Foundation", "Domain", "Application", "Device", "Presentation"])
                     .union(themeTargets())
         default: return nil
         }

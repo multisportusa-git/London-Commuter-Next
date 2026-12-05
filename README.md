@@ -11,6 +11,8 @@ Packages/LCApple              Device, Presentation,      Apple frameworks; the m
 
 What holds the layers (no custom tooling):
 1. The compiler: a target can import only what its `Package.swift` declares. Presentation cannot see Device.
+   Shown 5 Dec on a clean build ("unable to resolve module dependency: 'Device'"). A stale local build folder let the
+   same breach compile once, so the gate always builds clean, and rule 3 catches it either way.
 2. Linux: LCCore builds on Linux in CI, so no Apple UI or device framework can enter Domain or Application.
 3. `LayerRulesTests` (seconds): the allowed imports per layer, Apple frameworks included; a new target without a rule
    fails; planted breaches prove the test reads what it should.
