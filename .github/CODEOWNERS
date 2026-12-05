@@ -1,0 +1,8 @@
+# JB approves any change to the rules, the structure and the checks.
+/CLAUDE.md                              @OWNER
+/project.yml                            @OWNER
+/Packages/LCCore/Package.swift          @OWNER
+/Packages/LCApple/Package.swift         @OWNER
+/Packages/LCApple/Tests/LayerRulesTests/ @OWNER
+/.github/                               @OWNER
+/App/                                   @OWNER

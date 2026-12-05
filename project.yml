@@ -1,0 +1,55 @@
+# Xcode project, generated: `xcodegen generate` makes LondonCommuter.xcodeproj (not checked in).
+name: LondonCommuter
+options:
+  bundleIdPrefix: com.coresf
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  LCCore:
+    path: Packages/LCCore
+  LCApple:
+    path: Packages/LCApple
+targets:
+  LondonCommuter:
+    type: application
+    platform: iOS
+    sources: [App]
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next   # a new app beside today's
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "LC Next"
+    info:
+      path: App/Info.plist
+      properties:
+        BrokerBaseURL: $(BROKER_BASE_URL)
+        BrokerAPIKey: $(BROKER_API_KEY)
+        UILaunchScreen: {}
+    dependencies:
+      - package: LCCore
+        product: Domain
+      - package: LCCore
+        product: Application
+      - package: LCApple
+        product: Device
+      - package: LCApple
+        product: Presentation
+      - package: LCApple
+        product: ThemeClassic
+      - package: LCApple
+        product: ThemeNight
+schemes:
+  LondonCommuter:
+    build:
+      targets:
+        LondonCommuter: all
+    test:
+      targets:
+        - package: LCCore/DomainTests
+        - package: LCCore/ApplicationTests
+        - package: LCApple/LayerRulesTests

@@ -1,0 +1,13 @@
+# Free Linux check: the inner layers must build and pass on Linux (no Apple frameworks can hide in them).
+name: core-linux
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Packages/LCCore
