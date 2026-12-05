@@ -58,3 +58,6 @@ public struct DepartureBoard: Equatable, Sendable {
                         .prefix(limit))
     }
 }
+
+import CoreLocation
+public extension Departure { var planted: CLLocationDegrees { 0 } }
