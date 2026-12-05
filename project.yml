@@ -21,6 +21,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next   # a new app beside today's
         SWIFT_VERSION: "6.0"
+        DEVELOPMENT_TEAM: HXPCQ5MYQ7          # same team as today's app
+        CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: "LC Next"
