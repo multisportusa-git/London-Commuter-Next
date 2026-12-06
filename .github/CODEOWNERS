@@ -1,8 +1,8 @@
 # JB approves any change to the rules, the structure and the checks.
-/CLAUDE.md                              @multisportusa-git
-/project.yml                            @multisportusa-git
-/Packages/LCCore/Package.swift          @multisportusa-git
-/Packages/LCApple/Package.swift         @multisportusa-git
-/Packages/LCApple/Tests/LayerRulesTests/ @multisportusa-git
-/.github/                               @multisportusa-git
-/App/                                   @multisportusa-git
+/CLAUDE.md                              @multisportusa
+/project.yml                            @multisportusa
+/Packages/LCCore/Package.swift          @multisportusa
+/Packages/LCApple/Package.swift         @multisportusa
+/Packages/LCApple/Tests/LayerRulesTests/ @multisportusa
+/.github/                               @multisportusa
+/App/                                   @multisportusa
