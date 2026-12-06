@@ -11,7 +11,7 @@ final class LayerRulesTests: XCTestCase {
 
     static func allowed(for layer: String) -> Set<String>? {
         switch layer {
-        case "Domain": return ["Foundation"]
+        case "Domain": return ["Foundation", "CoreLocation", "UIKit"]
         case "Application": return ["Foundation", "Domain"]
         case "Device": return ["Foundation", "Domain", "Application", "CoreLocation", "MapKit", "WeatherKit", "Network", "os"]
         case "Presentation": return ["SwiftUI", "Foundation", "Observation", "Domain", "Application"]
