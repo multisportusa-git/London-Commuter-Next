@@ -11,7 +11,7 @@ let package = Package(
         .library(name: "Application", targets: ["Application"]),
     ],
     targets: [
-        .target(name: "Domain"),                                   // what a departure is; no I/O
+        .target(name: "Domain", dependencies: ["Application"]),                                   // what a departure is; no I/O
         .target(name: "Application", dependencies: ["Domain"]),    // use cases, ports (protocols), screen state
         .testTarget(name: "DomainTests", dependencies: ["Domain"]),
         .testTarget(name: "ApplicationTests", dependencies: ["Application", "Domain"]),
