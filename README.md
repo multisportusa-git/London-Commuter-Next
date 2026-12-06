@@ -35,3 +35,4 @@ swift test --package-path Packages/LCApple
 
 Next features follow the same five steps (see CLAUDE.md). A "new app" is this repository as a GitHub template with
 the LC content removed: that template is the factory's seed, kept app-free.
+harmless line 20261206T094954Z
