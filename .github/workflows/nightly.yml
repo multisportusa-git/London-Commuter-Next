@@ -1,0 +1,19 @@
+# Nightly: the snapshot suite on main. Not a PR check.
+# The work is Tools/ci.sh snapshot; the same command runs on this Mac. Code-owned (.github/).
+name: nightly
+on:
+  schedule: [{ cron: "0 2 * * *" }]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "snapshot-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  snapshot:
+    runs-on: xcode-27      # GitHub's Xcode 27 image; ci.sh refuses any Xcode but 27.2
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+        with: { persist-credentials: false }
+      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - run: bash Tools/ci.sh snapshot "$RUNNER_TEMP/out"
+      - if: failure()
+        run: tail -n 60 "$RUNNER_TEMP"/out/*.log "$RUNNER_TEMP"/out/summary.txt 2>/dev/null || true

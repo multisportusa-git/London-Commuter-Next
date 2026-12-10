@@ -1,10 +1,13 @@
 #!/bin/bash
-# suites.sh <out dir> [core|apple|snapshot|all]: v4's suites on LC Next (macOS), the one runner for this Mac and CI.
+# suites.sh <out dir> [core] [apple] [snapshot] (or all, the default): v4's suites on LC Next (macOS), the one runner for
+# this Mac and CI. Per PR: `core apple`. `snapshot` (about 27 min on this Mac) is its own mode: nightly, or when views change.
 # 10 Dec, root cause of a false "652/652": a failed test build was logged as exit 0 ($? read after $(date) in the same
 # line) and `swift test --skip-build` then ran the previous tree's binary. So here: a failed build stops the run (exit 1,
 # no test runs, so --skip-build can only run what this build produced), and exit codes are captured on their own line.
 set -u
-here=$(cd "$(dirname "$0")/.." && pwd); O=$1; what=${2:-all}; mkdir -p "$O"; S="$O/summary.txt"; : > "$S"; fail=0
+here=$(cd "$(dirname "$0")/.." && pwd); O=$1; shift; what=" ${*:-all} "; mkdir -p "$O"; S="$O/summary.txt"; : > "$S"; fail=0
+for w in $what; do case $w in core|apple|snapshot|all) ;; *) echo "suites.sh: unknown suite $w"; exit 2;; esac; done
+wants() { case "$what" in *" $1 "*|*" all "*) return 0;; *) return 1;; esac; }
 say() { echo "$*" | tee -a "$S"; }
 build() {  # <package> <label>: build tests; a failure stops the run
   local t0 rc; t0=$(date +%s)
@@ -18,18 +21,16 @@ run() {  # <package> <label> <zone> <filter> [skip]
   [ $rc -eq 0 ] || fail=1
   grep -qE 'Test run with [1-9]' "$O/$2.log" || { say "$2 RAN NO TEST: a filter that matches nothing is a failure"; fail=1; }
 }
-if [ "$what" = all ] || [ "$what" = core ]; then
+if wants core; then
   build Packages/LCCore core
   for z in Europe/London Asia/Tokyo America/Los_Angeles; do run Packages/LCCore "Domain_${z##*/}" "$z" '^DomainTests\.'; done
 fi
-if [ "$what" = all ] || [ "$what" = apple ] || [ "$what" = snapshot ]; then
-  build Packages/LCApple apple
-  if [ "$what" != snapshot ]; then
-    run Packages/LCApple DataTests Europe/London '^DataTests\.'
-    run Packages/LCApple DeviceTests Europe/London '^DeviceTests\.'
-    run Packages/LCApple AppLayerTests Europe/London '^AppLayerTests\.'
-    run Packages/LCApple ReplayTests Europe/London '^ReplayTests\.' fullCorpusReport
-  fi
-  run Packages/LCApple SnapshotTests Europe/London '^SnapshotTests\.'
+if wants apple || wants snapshot; then build Packages/LCApple apple; fi
+if wants apple; then
+  run Packages/LCApple DataTests Europe/London '^DataTests\.'
+  run Packages/LCApple DeviceTests Europe/London '^DeviceTests\.'
+  run Packages/LCApple AppLayerTests Europe/London '^AppLayerTests\.'
+  run Packages/LCApple ReplayTests Europe/London '^ReplayTests\.' fullCorpusReport
 fi
+if wants snapshot; then run Packages/LCApple SnapshotTests Europe/London '^SnapshotTests\.'; fi
 [ $fail -eq 0 ] && say "SUITES PASS" || say "SUITES FAIL"; exit $fail

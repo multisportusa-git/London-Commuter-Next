@@ -1,0 +1,15 @@
+# JB approves every change to the rules, the structure and the checks (P2 S5). Last match wins: keep one owner.
+/CLAUDE.md                                @multisportusa-git
+/.github/                                 @multisportusa-git
+/Tools/                                   @multisportusa-git
+/project.yml                              @multisportusa-git
+/LCNext.xcodeproj/                        @multisportusa-git
+/Config/                                  @multisportusa-git
+/Packages/*/Package.swift                 @multisportusa-git
+# The shells (entry point, Info.plist, entitlements, privacy manifest) and the composition root
+/App/                                     @multisportusa-git
+/Watch/                                   @multisportusa-git
+/WatchResources/*.entitlements            @multisportusa-git
+/Complications/                           @multisportusa-git
+/Packages/LCApple/Sources/Composition/    @multisportusa-git
+/Packages/LCApp/Sources/AppScene/         @multisportusa-git
