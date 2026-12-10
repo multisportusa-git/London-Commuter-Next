@@ -1,0 +1,87 @@
+{
+  "board": "arrivals",
+  "generatedAt": "2026-10-12T08:00:02+01:00",
+  "rows": [
+    {
+      "line": "Southeastern",
+      "mode": "national-rail",
+      "platform": "2",
+      "destination": "Dartford",
+      "expectedAt": "2026-10-12T08:09:00+01:00",
+      "scheduledAt": "2026-10-12T08:07:00+01:00",
+      "secondsToArrive": 540,
+      "operator": "Southeastern",
+      "status": "Delayed",
+      "serviceId": "202610127100006",
+      "directionEstimate": "Eastbound",
+      "destinations": [
+        {
+          "name": "Dartford",
+          "crs": "DFD"
+        }
+      ],
+      "origins": [
+        {
+          "name": "London Cannon Street",
+          "crs": "CST"
+        }
+      ],
+      "coaches": 10,
+      "operatorCode": "SE",
+      "callingPoints": [
+        {
+          "name": "London Bridge",
+          "crs": "LBG",
+          "scheduledAt": "2026-10-12T07:58:00+01:00",
+          "expectedAt": "2026-10-12T07:59:30+01:00"
+        },
+        {
+          "name": "Deptford",
+          "crs": "DEP",
+          "scheduledAt": "2026-10-12T08:02:00+01:00",
+          "expectedAt": "2026-10-12T08:04:00+01:00"
+        }
+      ],
+      "directionLabel": {
+        "sign": null,
+        "heading": "E",
+        "headingBasis": "destination",
+        "bearingDeg": 108
+      }
+    },
+    {
+      "line": "Southeastern",
+      "mode": "national-rail",
+      "platform": "1",
+      "destination": "Charlton",
+      "expectedAt": "2026-10-12T08:16:00+01:00",
+      "scheduledAt": "2026-10-12T08:16:00+01:00",
+      "secondsToArrive": 960,
+      "operator": "Southeastern",
+      "status": "On time",
+      "serviceId": "202610127100007",
+      "directionEstimate": "Westbound",
+      "destinations": [
+        {
+          "name": "Charlton",
+          "crs": "CTN"
+        }
+      ],
+      "origins": [
+        {
+          "name": "Gravesend",
+          "crs": "GRV"
+        }
+      ],
+      "operatorCode": "SE",
+      "terminatesHere": true,
+      "directionLabel": {
+        "sign": null,
+        "heading": "W",
+        "headingBasis": "destination",
+        "bearingDeg": 282
+      }
+    }
+  ],
+  "messages": []
+}

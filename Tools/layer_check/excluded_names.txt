@@ -1,0 +1,34 @@
+# Names that are device work: wall clock, current zone/locale/calendar, files, defaults, network, bundle, process,
+# Dispatch, persistent SwiftUI storage. (v2.6 E45 "excluded names refused in any allowlist", carried to the member-level
+# checker; v3.1 review m1.) One Python regex per line, matched against a closed-world name. A line starting "core: " applies
+# to CORE only (P2: UI waits use Task.sleep / ContinuousClock, and UI may write diagnostics (print, os_log: write-only,
+# no device state read: decision D4, J28); Domain and Application never read a clock or write a log; Domain never
+# waits, and Application only paces (six named stores, scoped), deadlines go through DeadlineScheduler).
+#  - a line of core_members_reviewed.txt or ui_members_reviewed.txt that matches is an error (a device name can never be
+#    allowed for a whole class);
+#  - a CORE or UI object may use a matching name only through scoped_exceptions.txt (that object, that name, a reason).
+# Structure file: code-owner review (P2 S5).
+^Foundation\.Date\.init\(\)$
+^Foundation\.Date\.init\(timeIntervalSinceNow
+^(static )?Foundation\.Date\.now\b
+^static Foundation\.Date\.timeIntervalSinceReferenceDate\b
+^Foundation\.Date\.timeIntervalSinceNow\b
+^C\._objc_msgSend\$date$
+^(static )?Foundation\.(TimeZone|Locale|Calendar)\.(current|autoupdatingCurrent)\b
+^(static )?Foundation\.Locale\.preferredLanguages\b
+^Foundation\.Date\.formatted\b|Date\.FormatStyle
+^C\._objc_msgSend\$(systemTimeZone|localTimeZone|defaultTimeZone|currentLocale|currentCalendar|autoupdatingCurrentLocale)$
+FileManager|NSFileHandle|^C\._objc_msgSend\$(defaultManager|fileExistsAtPath:)
+UserDefaults|^C\._objc_msgSend\$standardUserDefaults$
+URLSession|^C\._objc_msgSend\$sharedSession$
+Bundle\.main\b|^C\._objc_msgSend\$(mainBundle|bundleForClass:|bundleURL|resourceURL|URLForResource:.*|pathForResource:.*)$
+ProcessInfo|^C\._objc_msgSend\$(processInfo|environment|arguments)$
+\(extension in Dispatch\)|OS_dispatch|^Dispatch\.
+init\(contentsOf|contentsOfFile|write\(to:|write\(toFile:|writeToURL|writeToFile|InputStream|OutputStream|resourceValues\(forKeys
+^SwiftUI\.(AppStorage|SceneStorage)\b
+^C\._(time|gettimeofday|mach_absolute_time|clock_gettime|clock_gettime_nsec_np|fopen|open|read|write|getenv|CFAbsoluteTimeGetCurrent)$
+NSTimer|NSRunLoop|NotificationCenter|^C\._objc_msgSend\$(mainRunLoop|currentRunLoop|defaultCenter)$
+^Swift\.(readLine|CommandLine)$
+core: ^Swift\.print$|^os\.(os_log|Logger|OSLog|OSSignpost|getNullTerminatedUTF8PointerImpl)|os_log_type_t|^C\.__?os_log|^C\._os_signpost
+^SwiftUI\.TimelineView$
+core: ^Swift\.(ContinuousClock|SuspendingClock)\.now$|^_Concurrency\.Task\.sleep$

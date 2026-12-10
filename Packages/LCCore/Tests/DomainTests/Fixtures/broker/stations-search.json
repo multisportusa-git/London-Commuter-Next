@@ -1,0 +1,21 @@
+[
+  {
+    "id": "HUBLBG",
+    "name": "London Bridge",
+    "modes": [
+      "tube",
+      "bus"
+    ],
+    "lat": 51.5052,
+    "lon": -0.0864
+  },
+  {
+    "id": "LBG",
+    "name": "London Bridge",
+    "modes": [
+      "national-rail"
+    ],
+    "lat": 51.50502,
+    "lon": -0.08609
+  }
+]

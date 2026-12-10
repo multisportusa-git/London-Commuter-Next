@@ -1,0 +1,112 @@
+[
+  {
+    "id": "CTN",
+    "name": "Charlton",
+    "modes": [
+      "national-rail"
+    ],
+    "lat": 51.48681,
+    "lon": 0.03126,
+    "distanceM": 2,
+    "kind": "station"
+  },
+  {
+    "id": "490001058F",
+    "name": "Charlton Station / Woolwich Road",
+    "modes": [
+      "bus"
+    ],
+    "lat": 51.4869,
+    "lon": 0.0318,
+    "distanceM": 36,
+    "kind": "bus-stop"
+  },
+  {
+    "id": "WCB",
+    "name": "Westcombe Park",
+    "modes": [
+      "national-rail"
+    ],
+    "lat": 51.4842,
+    "lon": 0.01839,
+    "distanceM": 939,
+    "kind": "station"
+  },
+  {
+    "id": "WWD",
+    "name": "Woolwich Dockyard",
+    "modes": [
+      "national-rail"
+    ],
+    "lat": 51.49113,
+    "lon": 0.05464,
+    "distanceM": 1686,
+    "kind": "station"
+  },
+  {
+    "id": "MZH",
+    "name": "Maze Hill",
+    "modes": [
+      "national-rail"
+    ],
+    "lat": 51.48262,
+    "lon": 0.00291,
+    "distanceM": 2020,
+    "kind": "station"
+  },
+  {
+    "id": "WWA",
+    "name": "Woolwich Arsenal",
+    "modes": [
+      "national-rail"
+    ],
+    "lat": 51.48991,
+    "lon": 0.06919,
+    "distanceM": 2646,
+    "kind": "station"
+  },
+  {
+    "id": "940GZZDLWLA",
+    "name": "Woolwich Arsenal",
+    "modes": [
+      "dlr"
+    ],
+    "lat": 51.4904,
+    "lon": 0.0692,
+    "distanceM": 2654,
+    "kind": "station"
+  },
+  {
+    "id": "930GWAS",
+    "name": "Woolwich Arsenal Pier",
+    "modes": [
+      "river-bus"
+    ],
+    "lat": 51.4936,
+    "lon": 0.0695,
+    "distanceM": 2750,
+    "kind": "pier"
+  },
+  {
+    "id": "KDB",
+    "name": "Kidbrooke",
+    "modes": [
+      "national-rail"
+    ],
+    "lat": 51.46212,
+    "lon": 0.0275,
+    "distanceM": 2756,
+    "kind": "station"
+  },
+  {
+    "id": "BKH",
+    "name": "Blackheath",
+    "modes": [
+      "national-rail"
+    ],
+    "lat": 51.4658,
+    "lon": 0.00887,
+    "distanceM": 2804,
+    "kind": "station"
+  }
+]

@@ -1,0 +1,129 @@
+# R-INT (10 Dec): the integrated build of record. T6W watch rehearsal: project_t6.yml (with rb's LCApp package) + v4's Watch app and complication on the layered packages.
+# Each program has a one-file shell: App/ (iPhone), Watch/ (Watch app), Complications/ (WidgetKit extension).
+# Embedding as v4: the iPhone app embeds the Watch app in $(CONTENTS_FOLDER_PATH)/Watch; the Watch app embeds the
+# complication as a Foundation extension. (destination productsDirectory + $(CONTENTS_FOLDER_PATH)/Watch = v4 dstSubfolderSpec 16;
+# "wrapper" nested the app inside itself, found by inspecting the first build product.) Bundle ids follow v4's pattern under the T6 prefix.
+name: LondonCommuterT6W
+options:
+  bundleIdPrefix: com.coresf
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+packages:
+  LCCore:
+    path: Packages/LCCore
+  LCApple:
+    path: Packages/LCApple
+  LCApp:
+    path: Packages/LCApp
+targets:
+  LondonCommuterT6:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: ["Info.plist", "PrivacyInfo.xcprivacy", "*.entitlements"]
+      - path: App/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: AppResources
+        buildPhase: resources
+    # rk (10 Dec): the broker key reaches Info.plist ($(BROKER_API_KEY)) only through the xcconfig, as project.yml wires it.
+    # Config/App.xcconfig is in the tree (no secret); it includes the optional, git-ignored Config/Secrets.xcconfig.
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    settings:
+      base:
+        # rk (10 Dec): v4's WeatherKit entitlement file, as v4's app target has it. Signing stays off for local builds;
+        # the capability on the LC Next id is JB's (J23).
+        CODE_SIGN_ENTITLEMENTS: App/LondonCommuter.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.t6
+        PRODUCT_NAME: LondonCommuterT6
+        SWIFT_VERSION: "6.0"
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.1"
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
+        CODE_SIGNING_ALLOWED: NO
+    dependencies:
+      - package: LCApple
+        product: LCApple
+      - package: LCApp
+        product: LCApp
+      - target: LondonCommuterT6Watch
+        embed: true
+        copy:
+          destination: productsDirectory
+          subpath: $(CONTENTS_FOLDER_PATH)/Watch
+
+  LondonCommuterT6Watch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Watch
+        excludes: ["Info.plist", "PrivacyInfo.xcprivacy"]
+      - path: Watch/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: WatchResources
+        excludes: ["*.entitlements"]
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.t6.watchkitapp
+        PRODUCT_NAME: LondonCommuterT6Watch
+        SWIFT_VERSION: "6.0"
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.1"
+        # Own Info.plist, not GENERATE_INFOPLIST_FILE: Xcode 27.2's generated watchOS plist adds MinimumOSVersion~ipad (rg A/B test).
+        INFOPLIST_FILE: Watch/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
+        CODE_SIGN_ENTITLEMENTS: WatchResources/LondonCommuterWatch.entitlements
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: YES
+        CODE_SIGNING_ALLOWED: NO
+    dependencies:
+      - package: LCApple
+        product: LCWatch
+      - package: LCCore
+        product: Application
+      - package: LCCore
+        product: Domain
+      - target: LondonCommuterT6Complications
+        embed: true
+
+  LondonCommuterT6Complications:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: Complications
+        excludes: ["Info.plist", "*.entitlements", "PrivacyInfo.xcprivacy"]
+      - path: Complications/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.t6.watchkitapp.complications
+        PRODUCT_NAME: LondonCommuterT6Complications
+        SWIFT_VERSION: "6.0"
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.1"
+        INFOPLIST_FILE: Complications/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Complications/LondonCommuterComplications.entitlements
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: YES
+        CODE_SIGNING_ALLOWED: NO
+    dependencies:
+      - package: LCApple
+        product: LCWatch
+# rk (10 Dec): shared scheme for the iPhone app (rg showed xcodegen output stays deterministic with it; needed by Xcode Cloud).
+schemes:
+  LondonCommuterT6:
+    build:
+      targets:
+        LondonCommuterT6: all
+    archive:
+      config: Release

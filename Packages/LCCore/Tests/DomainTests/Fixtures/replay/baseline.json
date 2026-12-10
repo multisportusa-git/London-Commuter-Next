@@ -1,0 +1,46 @@
+{
+ "P1-mac__dlr.json": {
+  "arrived-late": {
+   "count": 1,
+   "row": "R133"
+  }
+ },
+ "g006__metropolitan.json": {
+  "arrived-early": {
+   "count": 1,
+   "row": "R129"
+  },
+  "arrived-with-lost-track": {
+   "count": 1,
+   "row": "R155"
+  },
+  "ended-before-arrival": {
+   "count": 1,
+   "row": "R129"
+  }
+ },
+ "g043__hammersmith-city.json": {
+  "arrived-without-recorded-arrival": {
+   "count": 1,
+   "row": "R117"
+  }
+ },
+ "g060__metropolitan.json": {
+  "arrived-without-recorded-arrival": {
+   "count": 1,
+   "row": "R129"
+  }
+ },
+ "morning__met27__metropolitan.json": {
+  "arrived-without-recorded-arrival": {
+   "count": 1,
+   "row": "R117"
+  }
+ },
+ "morning__og05__mildmay.json": {
+  "arrived-without-recorded-arrival": {
+   "count": 1,
+   "row": "R117"
+  }
+ }
+}

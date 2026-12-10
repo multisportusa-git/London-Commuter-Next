@@ -1,0 +1,38 @@
+# Every target of LC Next and its layer class: the ONE table both checkers read (closed_world.py on built objects,
+# LayerRules on source folders). A target not listed here fails both. Structure file: code-owner review (P2 S5).
+# Format: <target> <class> [<group>]
+#   core    Domain, Application: member-level closed world (core_members_reviewed.txt)
+#   ui      views and view state: SwiftUI/SwiftUICore/CoreGraphics type level, everything else member level (ui_members_reviewed.txt)
+#   device  adapters: may reach the device, never UI (device_ui_names_reviewed.txt)
+#   root    the composition root: builds the graph once and sets AppAmbient. It names Device and UI by design, so its
+#           objects are not name-checked; LayerRules limits its imports and is the only place AppAmbient is assigned;
+#           "no logic" is held by review (S5)
+#   shell   a program's @main: exactly one source object, imports per LayerRules
+#   test    test-only support: must never be in an app build
+Domain core
+Application core
+Device device
+AppDevice device
+WatchDevice device
+Presentation ui Presentation
+AppFeature ui AppFeature
+LookFeature ui Look
+CommuterThemes ui Look
+TemplateCommuter ui Look
+TemplateLine ui Look
+TemplateTraveler ui Look
+ThemeWireframe ui Look
+ThemeWayfinder ui Look
+ThemeConvoy ui Look
+ThemeGrid ui Look
+ThemeObsidian ui Look
+ThemeHallows ui Look
+BrandMark ui Watch
+WatchPresentation ui Watch
+Composition root
+AppScene root
+LondonCommuterT6 shell
+LondonCommuterT6Watch shell
+LondonCommuterT6Complications shell
+TestSupport test
+SourceTreeSupport test

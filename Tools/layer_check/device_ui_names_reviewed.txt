@@ -1,0 +1,31 @@
+# DEVICE targets: names from a UI module (SwiftUI, SwiftUICore, UIKit, WidgetKit) or a UI* ObjC class that a device
+# adapter may use, member level. Reviewed 10 Dec (R-INT). Decisions for review (flagged in the R-INT report):
+# W1 WatchDevice/ComplicationProvider: WidgetKit's timeline DATA API (the system asks the extension for dated entries
+#    and when to ask again) and WidgetCenter reload. No view, widget or configuration name: the complication's view
+#    is WatchPresentation's, its Widget/StaticConfiguration the Complications shell's.
+# W2 Device/SystemTripAlerts: UINotificationFeedbackGenerator, the haptic actuator (a device output, draws nothing).
+(extension in WidgetKit):WidgetKit.TimelineEntry.relevance
+(extension in WidgetKit):WidgetKit.TimelineProvider.relevance()
+WidgetKit.Timeline
+WidgetKit.Timeline.init(entries: [A], policy: WidgetKit.TimelineReloadPolicy)
+WidgetKit.Timeline<A.Entry>
+WidgetKit.Timeline<A>
+WidgetKit.TimelineEntry
+WidgetKit.TimelineEntry.date
+WidgetKit.TimelineEntry.relevance
+WidgetKit.TimelineEntryRelevance
+WidgetKit.TimelineProvider
+WidgetKit.TimelineProvider.Entry
+WidgetKit.TimelineProvider.WidgetKit.TimelineProvider.Entry
+WidgetKit.TimelineProvider.getSnapshot(in: WidgetKit.TimelineProviderContext, completion: (A.Entry) -> ())
+WidgetKit.TimelineProvider.getTimeline(in: WidgetKit.TimelineProviderContext, completion: (WidgetKit.Timeline<A.Entry>) -> ())
+WidgetKit.TimelineProvider.placeholder(in: WidgetKit.TimelineProviderContext)
+WidgetKit.TimelineProvider.relevance()
+WidgetKit.TimelineProviderContext
+WidgetKit.TimelineReloadPolicy
+WidgetKit.TimelineReloadPolicy.after(Foundation.Date)
+WidgetKit.WidgetCenter
+WidgetKit.WidgetCenter.reloadAllTimelines()
+WidgetKit.WidgetCenter.shared
+WidgetKit.WidgetRelevance<()>
+objc.UINotificationFeedbackGenerator

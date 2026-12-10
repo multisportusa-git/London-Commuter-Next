@@ -1,0 +1,188 @@
+{
+  "board": "departures",
+  "generatedAt": "2026-10-12T08:00:02+01:00",
+  "rows": [
+    {
+      "line": "Southeastern",
+      "mode": "national-rail",
+      "platform": "1",
+      "destination": "London Cannon Street",
+      "expectedAt": "2026-10-12T08:04:00+01:00",
+      "scheduledAt": "2026-10-12T08:04:00+01:00",
+      "secondsToArrive": 240,
+      "operator": "Southeastern",
+      "status": "On time",
+      "serviceId": "202610127100001",
+      "directionEstimate": "Westbound",
+      "destinations": [
+        {
+          "name": "London Cannon Street",
+          "crs": "CST"
+        }
+      ],
+      "origins": [
+        {
+          "name": "Dartford",
+          "crs": "DFD"
+        }
+      ],
+      "coaches": 12,
+      "operatorCode": "SE",
+      "callingPoints": [
+        {
+          "name": "Westcombe Park",
+          "crs": "WCB",
+          "scheduledAt": "2026-10-12T08:06:00+01:00",
+          "expectedAt": "2026-10-12T08:06:00+01:00"
+        },
+        {
+          "name": "London Bridge",
+          "crs": "LBG",
+          "scheduledAt": "2026-10-12T08:15:00+01:00",
+          "expectedAt": "2026-10-12T08:15:00+01:00"
+        },
+        {
+          "name": "London Cannon Street",
+          "crs": "CST",
+          "scheduledAt": "2026-10-12T08:19:00+01:00"
+        }
+      ],
+      "directionLabel": {
+        "sign": null,
+        "heading": "W",
+        "headingBasis": "destination",
+        "bearingDeg": 288
+      }
+    },
+    {
+      "line": "Southeastern",
+      "mode": "national-rail",
+      "platform": "",
+      "destination": "Gillingham (Kent)",
+      "expectedAt": "",
+      "scheduledAt": "2026-10-12T08:12:00+01:00",
+      "secondsToArrive": 720,
+      "operator": "Southeastern",
+      "status": "Delayed",
+      "serviceId": "202610127100004",
+      "directionEstimate": "Eastbound",
+      "destinations": [
+        {
+          "name": "Gillingham (Kent)",
+          "crs": "GLM"
+        }
+      ],
+      "operatorCode": "SE",
+      "directionLabel": {
+        "sign": null,
+        "heading": "E",
+        "headingBasis": "destination",
+        "bearingDeg": 107
+      }
+    },
+    {
+      "line": "Thameslink",
+      "mode": "national-rail",
+      "platform": "2",
+      "destination": "Luton",
+      "expectedAt": "2026-10-12T08:14:00+01:00",
+      "scheduledAt": "2026-10-12T08:09:00+01:00",
+      "secondsToArrive": 840,
+      "operator": "Thameslink",
+      "status": "Delayed",
+      "serviceId": "202610127100002",
+      "directionEstimate": "Northbound",
+      "destinations": [
+        {
+          "name": "Luton",
+          "crs": "LUT"
+        },
+        {
+          "name": "Rainham (Kent)",
+          "crs": "RAI",
+          "via": "via Gravesend"
+        }
+      ],
+      "origins": [
+        {
+          "name": "Rainham (Kent)",
+          "crs": "RAI"
+        }
+      ],
+      "coaches": 8,
+      "delayReason": "This train has been delayed by a fault with the signalling system near Lewisham",
+      "uncertainty": "Delay",
+      "operatorCode": "TL",
+      "directionLabel": {
+        "sign": null,
+        "heading": "NW",
+        "headingBasis": "destination",
+        "bearingDeg": 325
+      }
+    },
+    {
+      "line": "Southeastern",
+      "mode": "national-rail",
+      "platform": "1",
+      "destination": "London Cannon Street",
+      "expectedAt": "",
+      "scheduledAt": "2026-10-12T08:19:00+01:00",
+      "secondsToArrive": 1140,
+      "operator": "Southeastern",
+      "status": "Cancelled",
+      "serviceId": "202610127100003",
+      "directionEstimate": "Westbound",
+      "destinations": [
+        {
+          "name": "London Cannon Street",
+          "crs": "CST"
+        }
+      ],
+      "cancelReason": "This train has been cancelled because of a shortage of train crew",
+      "operatorCode": "SE",
+      "directionLabel": {
+        "sign": null,
+        "heading": "W",
+        "headingBasis": "destination",
+        "bearingDeg": 288
+      }
+    },
+    {
+      "line": "Southeastern",
+      "mode": "replacement-bus",
+      "platform": "",
+      "destination": "Dartford",
+      "expectedAt": "2026-10-12T08:25:00+01:00",
+      "scheduledAt": "2026-10-12T08:25:00+01:00",
+      "secondsToArrive": 1500,
+      "operator": "Southeastern",
+      "status": "On time",
+      "serviceId": "202610127100005",
+      "directionEstimate": "Eastbound",
+      "destinations": [
+        {
+          "name": "Dartford",
+          "crs": "DFD"
+        }
+      ],
+      "operatorCode": "SE",
+      "startsHere": true,
+      "directionLabel": {
+        "sign": null,
+        "heading": "E",
+        "headingBasis": "destination",
+        "bearingDeg": 109
+      }
+    }
+  ],
+  "messages": [
+    {
+      "category": "station",
+      "text": "Disruption between Charlton and Dartford. More details can be found in Latest Travel News."
+    },
+    {
+      "category": "train",
+      "text": "Trains between Charlton and Dartford may be cancelled."
+    }
+  ]
+}

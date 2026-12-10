@@ -1,0 +1,819 @@
+{
+  "board": "departures",
+  "generatedAt": "2026-10-14T07:10:14Z",
+  "rows": [
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "5",
+      "direction": "Westbound",
+      "destination": "Stanmore Underground Station",
+      "expectedAt": "2026-10-14T07:10:43Z",
+      "scheduledAt": "2026-10-14T07:10:43Z",
+      "secondsToArrive": 29,
+      "currentLocation": "Between Stratford and West Ham",
+      "vehicleId": "326",
+      "directionLabel": {
+        "sign": "Westbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTM",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Dagenham East Underground Station",
+      "expectedAt": "2026-10-14T07:11:13Z",
+      "scheduledAt": "2026-10-14T07:11:13Z",
+      "secondsToArrive": 59,
+      "currentLocation": "At Bromley-by-Bow Platform 2",
+      "vehicleId": "017",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationId": "940GZZLUDGE",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:11:43Z",
+      "scheduledAt": "2026-10-14T07:11:43Z",
+      "secondsToArrive": 89,
+      "currentLocation": "Between Canning Town and West Ham",
+      "vehicleId": "333",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "DLR",
+      "mode": "dlr",
+      "platform": "4",
+      "destination": "Stratford International DLR Station",
+      "expectedAt": "2026-10-14T07:13:09Z",
+      "scheduledAt": "2026-10-14T07:13:09Z",
+      "secondsToArrive": 175,
+      "directionEstimate": "Northbound",
+      "directionLabel": {
+        "sign": null,
+        "heading": "NW",
+        "headingBasis": "destination",
+        "bearingDeg": 333
+      },
+      "stopId": "940GZZDLWHM",
+      "lineId": "dlr",
+      "destinationId": "940GZZDLSIT",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:13:12Z",
+      "scheduledAt": "2026-10-14T07:13:12Z",
+      "secondsToArrive": 178,
+      "currentLocation": "Approaching Canning Town",
+      "vehicleId": "313",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Hammersmith \u0026 City",
+      "mode": "tube",
+      "platform": "1",
+      "direction": "Westbound",
+      "destination": "Hammersmith (H\u0026C Line) Underground Station",
+      "expectedAt": "2026-10-14T07:13:13Z",
+      "scheduledAt": "2026-10-14T07:13:13Z",
+      "secondsToArrive": 179,
+      "currentLocation": "At Upton Park Platform 1",
+      "vehicleId": "276",
+      "directionLabel": {
+        "sign": "Westbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "hammersmith-city",
+      "destinationId": "940GZZLUHSC",
+      "timeBasis": "live"
+    },
+    {
+      "line": "DLR",
+      "mode": "dlr",
+      "platform": "3",
+      "destination": "Woolwich Arsenal DLR Station",
+      "expectedAt": "2026-10-14T07:14:09Z",
+      "scheduledAt": "2026-10-14T07:14:09Z",
+      "secondsToArrive": 235,
+      "directionEstimate": "Eastbound",
+      "directionLabel": {
+        "sign": null,
+        "heading": "SE",
+        "headingBasis": "destination",
+        "bearingDeg": 133
+      },
+      "stopId": "940GZZDLWHM",
+      "lineId": "dlr",
+      "destinationId": "940GZZDLWLA",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:14:12Z",
+      "scheduledAt": "2026-10-14T07:14:12Z",
+      "secondsToArrive": 238,
+      "currentLocation": "Left North Greenwich",
+      "vehicleId": "312",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "1",
+      "direction": "Westbound",
+      "destination": "Richmond Underground Station",
+      "expectedAt": "2026-10-14T07:14:13Z",
+      "scheduledAt": "2026-10-14T07:14:13Z",
+      "secondsToArrive": 239,
+      "currentLocation": "At East Ham Platform 1",
+      "vehicleId": "037",
+      "directionLabel": {
+        "sign": "Westbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationId": "940GZZLURMD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Upminster Underground Station",
+      "expectedAt": "2026-10-14T07:17:12Z",
+      "scheduledAt": "2026-10-14T07:17:12Z",
+      "secondsToArrive": 418,
+      "currentLocation": "At Stepney Green Platform 2",
+      "vehicleId": "021",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationId": "940GZZLUUPM",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:17:12Z",
+      "scheduledAt": "2026-10-14T07:17:12Z",
+      "secondsToArrive": 418,
+      "currentLocation": "Left Canary Wharf",
+      "vehicleId": "325",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Upminster Underground Station",
+      "expectedAt": "2026-10-14T07:18:12Z",
+      "scheduledAt": "2026-10-14T07:18:12Z",
+      "secondsToArrive": 478,
+      "currentLocation": "At Whitechapel Platform 1",
+      "vehicleId": "057",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationId": "940GZZLUUPM",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:19:12Z",
+      "scheduledAt": "2026-10-14T07:19:12Z",
+      "secondsToArrive": 538,
+      "currentLocation": "Between Canada Water and Canary Wharf",
+      "vehicleId": "134",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Hammersmith \u0026 City",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Barking Underground Station",
+      "expectedAt": "2026-10-14T07:19:13Z",
+      "scheduledAt": "2026-10-14T07:19:13Z",
+      "secondsToArrive": 539,
+      "currentLocation": "Between Aldgate East and Whitechapel",
+      "vehicleId": "171",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "hammersmith-city",
+      "destinationId": "940GZZLUBKG",
+      "timeBasis": "live"
+    },
+    {
+      "line": "c2c",
+      "mode": "national-rail",
+      "platform": "1",
+      "destination": "Shoeburyness",
+      "expectedAt": "2026-10-14T08:20:00+01:00",
+      "scheduledAt": "2026-10-14T08:20:00+01:00",
+      "secondsToArrive": 600,
+      "operator": "c2c",
+      "status": "On time",
+      "serviceId": "202610148100001",
+      "directionEstimate": "Eastbound",
+      "destinations": [
+        {
+          "name": "Shoeburyness",
+          "crs": "SRY"
+        }
+      ],
+      "coaches": 12,
+      "operatorCode": "CC",
+      "startsHere": true,
+      "directionLabel": {
+        "sign": null,
+        "heading": "E",
+        "headingBasis": "destination",
+        "bearingDeg": 89
+      },
+      "timeBasis": "live"
+    },
+    {
+      "line": "DLR",
+      "mode": "dlr",
+      "platform": "4",
+      "destination": "Stratford International DLR Station",
+      "expectedAt": "2026-10-14T07:22:09Z",
+      "scheduledAt": "2026-10-14T07:22:09Z",
+      "secondsToArrive": 715,
+      "directionEstimate": "Northbound",
+      "directionLabel": {
+        "sign": null,
+        "heading": "NW",
+        "headingBasis": "destination",
+        "bearingDeg": 333
+      },
+      "stopId": "940GZZDLWHM",
+      "lineId": "dlr",
+      "destinationId": "940GZZDLSIT",
+      "timeBasis": "live"
+    },
+    {
+      "line": "DLR",
+      "mode": "dlr",
+      "platform": "3",
+      "destination": "Woolwich Arsenal DLR Station",
+      "expectedAt": "2026-10-14T07:23:09Z",
+      "scheduledAt": "2026-10-14T07:23:09Z",
+      "secondsToArrive": 775,
+      "directionEstimate": "Eastbound",
+      "directionLabel": {
+        "sign": null,
+        "heading": "SE",
+        "headingBasis": "destination",
+        "bearingDeg": 133
+      },
+      "stopId": "940GZZDLWHM",
+      "lineId": "dlr",
+      "destinationId": "940GZZDLWLA",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "1",
+      "direction": "Westbound",
+      "destination": "Richmond Underground Station",
+      "expectedAt": "2026-10-14T07:24:13Z",
+      "scheduledAt": "2026-10-14T07:24:13Z",
+      "secondsToArrive": 839,
+      "currentLocation": "At Becontree Platform 1",
+      "vehicleId": "062",
+      "directionLabel": {
+        "sign": "Westbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationId": "940GZZLURMD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:25:12Z",
+      "scheduledAt": "2026-10-14T07:25:12Z",
+      "secondsToArrive": 898,
+      "currentLocation": "At London Bridge Platform 4",
+      "vehicleId": "357",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Barking Underground Station",
+      "expectedAt": "2026-10-14T07:26:12Z",
+      "scheduledAt": "2026-10-14T07:26:12Z",
+      "secondsToArrive": 958,
+      "currentLocation": "At Mansion House Platform 3",
+      "vehicleId": "063",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationId": "940GZZLUBKG",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:26:12Z",
+      "scheduledAt": "2026-10-14T07:26:12Z",
+      "secondsToArrive": 958,
+      "currentLocation": "Approaching London Bridge",
+      "vehicleId": "310",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Hammersmith \u0026 City",
+      "mode": "tube",
+      "platform": "1",
+      "direction": "Westbound",
+      "destination": "Hammersmith (H\u0026C Line) Underground Station",
+      "expectedAt": "2026-10-14T07:27:12Z",
+      "scheduledAt": "2026-10-14T07:27:12Z",
+      "secondsToArrive": 1018,
+      "currentLocation": "Barking Sidings",
+      "vehicleId": "263",
+      "directionLabel": {
+        "sign": "Westbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "hammersmith-city",
+      "destinationId": "940GZZLUHSC",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Upminster Underground Station",
+      "expectedAt": "2026-10-14T07:28:12Z",
+      "scheduledAt": "2026-10-14T07:28:12Z",
+      "secondsToArrive": 1078,
+      "currentLocation": "At Blackfriars Platform 2",
+      "vehicleId": "046",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationId": "940GZZLUUPM",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Upminster Underground Station",
+      "expectedAt": "2026-10-14T07:29:12Z",
+      "scheduledAt": "2026-10-14T07:29:12Z",
+      "secondsToArrive": 1138,
+      "currentLocation": "Left Temple",
+      "vehicleId": "022",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationId": "940GZZLUUPM",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:29:12Z",
+      "scheduledAt": "2026-10-14T07:29:12Z",
+      "secondsToArrive": 1138,
+      "currentLocation": "At Waterloo Platform 6",
+      "vehicleId": "317",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Hammersmith \u0026 City",
+      "mode": "tube",
+      "platform": "1",
+      "direction": "Westbound",
+      "destination": "Hammersmith (H\u0026C Line) Underground Station",
+      "expectedAt": "2026-10-14T07:29:13Z",
+      "scheduledAt": "2026-10-14T07:29:13Z",
+      "secondsToArrive": 1139,
+      "currentLocation": "Barking Sidings",
+      "vehicleId": "261",
+      "directionLabel": {
+        "sign": "Westbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "hammersmith-city",
+      "destinationId": "940GZZLUHSC",
+      "timeBasis": "live"
+    },
+    {
+      "line": "DLR",
+      "mode": "dlr",
+      "platform": "4",
+      "destination": "Stratford International DLR Station",
+      "expectedAt": "2026-10-14T07:31:09Z",
+      "scheduledAt": "2026-10-14T07:31:09Z",
+      "secondsToArrive": 1255,
+      "directionEstimate": "Northbound",
+      "directionLabel": {
+        "sign": null,
+        "heading": "NW",
+        "headingBasis": "destination",
+        "bearingDeg": 333
+      },
+      "stopId": "940GZZDLWHM",
+      "lineId": "dlr",
+      "destinationId": "940GZZDLSIT",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Dagenham East Underground Station",
+      "expectedAt": "2026-10-14T07:31:12Z",
+      "scheduledAt": "2026-10-14T07:31:12Z",
+      "secondsToArrive": 1258,
+      "currentLocation": "Between Embankment and Temple",
+      "vehicleId": "045",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationId": "940GZZLUDGE",
+      "timeBasis": "live"
+    },
+    {
+      "line": "DLR",
+      "mode": "dlr",
+      "platform": "3",
+      "destination": "Woolwich Arsenal DLR Station",
+      "expectedAt": "2026-10-14T07:32:09Z",
+      "scheduledAt": "2026-10-14T07:32:09Z",
+      "secondsToArrive": 1315,
+      "directionEstimate": "Eastbound",
+      "directionLabel": {
+        "sign": null,
+        "heading": "SE",
+        "headingBasis": "destination",
+        "bearingDeg": 133
+      },
+      "stopId": "940GZZDLWHM",
+      "lineId": "dlr",
+      "destinationId": "940GZZDLWLA",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Hammersmith \u0026 City",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Barking Underground Station",
+      "expectedAt": "2026-10-14T07:32:12Z",
+      "scheduledAt": "2026-10-14T07:32:12Z",
+      "secondsToArrive": 1318,
+      "currentLocation": "Left Farringdon",
+      "vehicleId": "265",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "hammersmith-city",
+      "destinationId": "940GZZLUBKG",
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:33:12Z",
+      "scheduledAt": "2026-10-14T07:33:12Z",
+      "secondsToArrive": 1378,
+      "currentLocation": "Between Bond Street and Green Park",
+      "vehicleId": "135",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Upminster Underground Station",
+      "expectedAt": "2026-10-14T07:34:12Z",
+      "scheduledAt": "2026-10-14T07:34:12Z",
+      "secondsToArrive": 1438,
+      "currentLocation": "Between Westminster and Embankment",
+      "vehicleId": "047",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationId": "940GZZLUUPM",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "1",
+      "direction": "Westbound",
+      "destination": "Check Front of Train",
+      "expectedAt": "2026-10-14T07:35:13Z",
+      "scheduledAt": "2026-10-14T07:35:13Z",
+      "secondsToArrive": 1499,
+      "currentLocation": "At Plaistow Platform 2",
+      "vehicleId": "041",
+      "directionLabel": {
+        "sign": "Westbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationIsPlaceholder": true,
+      "alsoLines": [
+        "Hammersmith \u0026 City"
+      ],
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:37:12Z",
+      "scheduledAt": "2026-10-14T07:37:12Z",
+      "secondsToArrive": 1618,
+      "currentLocation": "Between Baker Street and Bond Street",
+      "vehicleId": "354",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    },
+    {
+      "line": "District",
+      "mode": "tube",
+      "platform": "1",
+      "direction": "Westbound",
+      "destination": "Check Front of Train",
+      "expectedAt": "2026-10-14T07:38:13Z",
+      "scheduledAt": "2026-10-14T07:38:13Z",
+      "secondsToArrive": 1679,
+      "currentLocation": "Barking Sidings",
+      "vehicleId": "262",
+      "directionLabel": {
+        "sign": "Westbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "district",
+      "destinationIsPlaceholder": true,
+      "alsoLines": [
+        "Hammersmith \u0026 City"
+      ],
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "6",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-14T07:39:12Z",
+      "scheduledAt": "2026-10-14T07:39:12Z",
+      "secondsToArrive": 1738,
+      "currentLocation": "Between St. John Wood and Baker Street",
+      "vehicleId": "336",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "stopId": "940GZZLUWHM",
+      "lineId": "jubilee",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    }
+  ],
+  "messages": [],
+  "stopStatus": "live",
+  "lines": [
+    {
+      "id": "district",
+      "name": "District"
+    },
+    {
+      "id": "dlr",
+      "name": "DLR"
+    },
+    {
+      "id": "hammersmith-city",
+      "name": "Hammersmith \u0026 City"
+    },
+    {
+      "id": "jubilee",
+      "name": "Jubilee"
+    }
+  ]
+}

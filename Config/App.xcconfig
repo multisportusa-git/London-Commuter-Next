@@ -1,0 +1,5 @@
+// Not secret: where the broker is.
+BROKER_BASE_URL = https:/$()/london-commuter-broker-886436032817.europe-west2.run.app
+// Secret: put BROKER_API_KEY = ... in Config/Secrets.xcconfig (git-ignored). Without it the app shows the recorded board.
+BROKER_API_KEY =
+#include? "Secrets.xcconfig"

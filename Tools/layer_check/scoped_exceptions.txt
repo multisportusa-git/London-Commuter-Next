@@ -1,0 +1,91 @@
+# Scoped exceptions: an excluded name (excluded_names.txt) allowed in ONE object, with its reason. Union of the three
+# checked builds (iOS sim Debug, iOS device Release, watchOS sim Debug). Structure file: code-owner review (P2 S5).
+# Format: <Target>/<object> <name> # reason      
+AppFeature/CommuteView Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/ContentView Foundation.Date.timeIntervalSinceNow # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/ContentView static Foundation.Locale.autoupdatingCurrent # D3 (J28): rider's locale/calendar for display formatting, as v4
+AppFeature/CountdownView SwiftUI.TimelineView # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/CountdownView static Foundation.Date.now # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/JourneyView Foundation.Date.timeIntervalSinceNow # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/JourneyView SwiftUI.TimelineView # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/LeaveByBoardView SwiftUI.TimelineView # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/LeaveByBoardView static Foundation.Date.now # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/LineTimelineView Foundation.Date.timeIntervalSinceNow # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/LineTimelineView SwiftUI.TimelineView # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/RouteSetupView static Foundation.Calendar.current # D3 (J28): rider's locale/calendar for display formatting, as v4
+AppFeature/RouteTrackerMap C._NSRunLoopCommonModes # map display link scheduled on the main run loop (UI drawing), as v4
+AppFeature/RouteTrackerMap C._objc_msgSend$mainRunLoop # map display link scheduled on the main run loop (UI drawing), as v4
+AppFeature/RouteTrackerMap Foundation.Date.timeIntervalSinceNow # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/RouteTrackerMap objc.NSRunLoop # map display link scheduled on the main run loop (UI drawing), as v4
+AppFeature/SplashScreenView SwiftUI.TimelineView # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/WeatherView static Foundation.Locale.autoupdatingCurrent # D3 (J28): rider's locale/calendar for display formatting, as v4
+LookFeature/AppLook Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+LookFeature/AppearanceLookPreview Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+LookFeature/LookSettingsPage Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/BoardChassisView Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/ChassisClock Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/ChassisClock SwiftUI.TimelineView # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/ChassisClock static Foundation.Date.now # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/ChassisMapHost C._NSRunLoopCommonModes # map display link scheduled on the main run loop (UI drawing), as v4
+Presentation/ChassisMapHost C._objc_msgSend$mainRunLoop # map display link scheduled on the main run loop (UI drawing), as v4
+Presentation/ChassisMapHost Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/ChassisMapHost objc.NSRunLoop # map display link scheduled on the main run loop (UI drawing), as v4
+Presentation/DiagnosticsView Foundation.Date.FormatStyle.DateStyle # D3 (J28): rider's locale/calendar for display formatting, as v4
+Presentation/DiagnosticsView Foundation.Date.FormatStyle.TimeStyle # D3 (J28): rider's locale/calendar for display formatting, as v4
+Presentation/DiagnosticsView Foundation.Date.formatted(date: Foundation.Date.FormatStyle.DateStyle, time: Foundation.Date.FormatStyle.TimeStyle) # D3 (J28): rider's locale/calendar for display formatting, as v4
+Presentation/DiagnosticsView static Foundation.Date.FormatStyle.DateStyle.omitted # D3 (J28): rider's locale/calendar for display formatting, as v4
+Presentation/DiagnosticsView static Foundation.Date.FormatStyle.TimeStyle.standard # D3 (J28): rider's locale/calendar for display formatting, as v4
+Presentation/FontRegistry C._objc_msgSend$URLForResource:withExtension:subdirectory: # fonts of the UI's own bundles (rehearsal J): registration checks the face file is in the bundle
+Presentation/FontRegistry C._objc_msgSend$defaultManager # fonts of the UI's own bundles (rehearsal J): registration checks the face file is in the bundle
+Presentation/FontRegistry C._objc_msgSend$fileExistsAtPath: # fonts of the UI's own bundles (rehearsal J): registration checks the face file is in the bundle
+Presentation/FontRegistry objc.NSFileManager # fonts of the UI's own bundles (rehearsal J): registration checks the face file is in the bundle
+Presentation/NearMeSheet SwiftUI.TimelineView # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/NearMeSheet static Foundation.Date.now # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/OverlayWindow C._objc_msgSend$defaultCenter # UIKit window/keyboard notifications of the overlay window (UI), as v4
+Presentation/OverlayWindow objc.NSNotificationCenter # UIKit window/keyboard notifications of the overlay window (UI), as v4
+Presentation/ScreenHosts Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/StationMapHost Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/StopExpansionHost Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/TripChassisView Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Presentation/TripPreviewScreen Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+TemplateCommuter/CommuterBoardSkins Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+TemplateCommuter/CommuterTripSkins Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+TemplateLine/LineBoardScreen Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+TemplateLine/LinePlatformAndFind Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+TemplateLine/LineTripScreen Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+ThemeConvoy/resource_bundle_accessor C._objc_msgSend$bundleForClass: # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeConvoy/resource_bundle_accessor C._objc_msgSend$bundleURL # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeConvoy/resource_bundle_accessor C._objc_msgSend$environment # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeConvoy/resource_bundle_accessor C._objc_msgSend$mainBundle # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeConvoy/resource_bundle_accessor C._objc_msgSend$processInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeConvoy/resource_bundle_accessor C._objc_msgSend$resourceURL # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeConvoy/resource_bundle_accessor objc.NSProcessInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeGrid/resource_bundle_accessor C._objc_msgSend$bundleForClass: # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeGrid/resource_bundle_accessor C._objc_msgSend$bundleURL # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeGrid/resource_bundle_accessor C._objc_msgSend$environment # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeGrid/resource_bundle_accessor C._objc_msgSend$mainBundle # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeGrid/resource_bundle_accessor C._objc_msgSend$processInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeGrid/resource_bundle_accessor C._objc_msgSend$resourceURL # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeGrid/resource_bundle_accessor objc.NSProcessInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeHallows/resource_bundle_accessor C._objc_msgSend$bundleForClass: # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeHallows/resource_bundle_accessor C._objc_msgSend$bundleURL # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeHallows/resource_bundle_accessor C._objc_msgSend$environment # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeHallows/resource_bundle_accessor C._objc_msgSend$mainBundle # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeHallows/resource_bundle_accessor C._objc_msgSend$processInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeHallows/resource_bundle_accessor C._objc_msgSend$resourceURL # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeHallows/resource_bundle_accessor objc.NSProcessInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeObsidian/resource_bundle_accessor C._objc_msgSend$bundleForClass: # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeObsidian/resource_bundle_accessor C._objc_msgSend$bundleURL # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeObsidian/resource_bundle_accessor C._objc_msgSend$environment # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeObsidian/resource_bundle_accessor C._objc_msgSend$mainBundle # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeObsidian/resource_bundle_accessor C._objc_msgSend$processInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeObsidian/resource_bundle_accessor C._objc_msgSend$resourceURL # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeObsidian/resource_bundle_accessor objc.NSProcessInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
+ThemeWireframe/ThemeWireframe Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+ThemeWireframe/WireframeTrip Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+Application/BoardFeed _Concurrency.Task.sleep # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2)
+Application/BoardStore _Concurrency.Task.sleep # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2)
+Application/CommuteTabStore _Concurrency.Task.sleep # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2)
+Application/FindBoardStore _Concurrency.Task.sleep # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2)
+Application/NearMeStore _Concurrency.Task.sleep # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2)
+Application/TripSession _Concurrency.Task.sleep # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2)

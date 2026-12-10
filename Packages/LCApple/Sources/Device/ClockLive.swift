@@ -1,0 +1,14 @@
+import Application
+import Domain
+import Foundation
+/// Device: the real clock, or the DEBUG launch-argument overrides (`-now`, `-qaHour`).
+extension Clock {
+    public static var live: Clock {
+        #if DEBUG
+        if let fixed = DebugLaunch.processNow { return Clock(fixed: fixed, hourOverride: DebugLaunch.int(.qaHour)) }
+        return Clock(hourOverride: DebugLaunch.int(.qaHour), source: { Date() })
+        #else
+        return Clock(source: { Date() })
+        #endif
+    }
+}
