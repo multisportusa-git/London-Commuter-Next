@@ -442,7 +442,7 @@ struct ContentView: View {
     private func makeFindStore() {
         guard findStore == nil else { return }
         let store = FindBoardStore(provider: AppAmbient.provider, favourites: settings.savedStations, search: AppAmbient.search, recents: AppAmbient.recents,
-                                       now: { AppAmbient.wallClock.now() })
+                                       now: { AppAmbient.now() })
         store.modesParam = settings.enabledModesQueryParam
         store.onOpen = { station in
             selectedStation = station
@@ -480,7 +480,7 @@ struct ContentView: View {
             hub: AppAmbient.hub, provider: AppAmbient.provider,
             stationID: id, stationName: name,
             modes: settings.enabledModesQueryParam, gazetteer: AppAmbient.gazetteer, milestones: AppAmbient.boardMilestones,
-            now: { AppAmbient.wallClock.now() })
+            now: { AppAmbient.now() })
         store.stationModes = selectedStation.modes
         store.routeScope = boardRouteScope
         store.onSearch = { showStationSearch = true }
@@ -734,11 +734,11 @@ struct ContentView: View {
     private func refreshNearMe() {
         if nearMeStore == nil {
             let find = FindBoardStore(provider: AppAmbient.provider, favourites: settings.savedStations, search: AppAmbient.search, recents: AppAmbient.recents,
-                                       now: { AppAmbient.wallClock.now() })
+                                       now: { AppAmbient.now() })
             find.modesParam = settings.enabledModesQueryParam
             let store = NearMeStore(provider: AppAmbient.provider, find: find, cache: AppAmbient.nearbyCache,
                                     settings: nearMeSettings(), boardModes: { [settings] in settings.boardModesQueryParam(for: $0) },
-                                    now: { AppAmbient.wallClock.now() })
+                                    now: { AppAmbient.now() })
             store.modesParam = settings.nearMeModesQueryParam
             let open: (Station) -> Void = { station in
                 selectedStation = station

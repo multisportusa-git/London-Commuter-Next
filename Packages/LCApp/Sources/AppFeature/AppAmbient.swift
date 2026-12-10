@@ -10,9 +10,11 @@ import Foundation
 public enum AppAmbient {
     /// Set once by the composition root before the first scene; read-only after that.
     nonisolated(unsafe) public static var launch = DebugLaunch(arguments: [])
+    /// The app clock (v4 `Clock.live`): follows `-now` / `-qaHour` in a QA run. Only the commute's direction and the Commute
+    /// tab's store read it, as in v4.
     nonisolated(unsafe) public static var clock = Clock(fixed: Date(timeIntervalSinceReferenceDate: 0))
-    /// The plain wall clock (no `-now`, no `-qaHour`): what the board, Near Me and station-search stores read in v4 (their
-    /// old `Date()` defaults), kept so a QA run's pinned clock does not change them.
+    /// The wall clock (v4 `Date()`), read through `now()`: ages of GPS fixes, waits, caches and motion are real time even in
+    /// a QA run. Never pinned: a fix's own timestamp is real time, so an age against a pinned clock is meaningless.
     nonisolated(unsafe) public static var wallClock = Clock(fixed: Date(timeIntervalSinceReferenceDate: 0))
     /// The standard store (v4: `AppAmbient.standard`) and the app's store (v4: `AppAmbient.appStore`, a scratch copy in
     /// a QA run), both chosen by Device.
@@ -82,5 +84,6 @@ public enum AppAmbient {
     nonisolated(unsafe) public static var commutePlanMemory: CommutePlanMemory?
     /// Apple Maps walking time and path (v4: MKDirections in the screens).
     nonisolated(unsafe) public static var walkRouting: any WalkRouting = NoWalkRouting()
-    public static func now() -> Date { clock.now() }
+    /// The wall clock, now (v4 `Date()`).
+    public static func now() -> Date { wallClock.now() }
 }

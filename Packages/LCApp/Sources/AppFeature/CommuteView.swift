@@ -851,7 +851,7 @@ struct NewCommuteTab: View {
             includeWalk: { WalkTimeSetting.read(AppAmbient.standard) })
         // D8: the last good plan and board are kept across a launch (a QA run keeps its own file, as the trip does: R282).
         let made = CommuteTabStore(provider: AppAmbient.provider, inputs: inputs, bridge: { root?.bridge },
-                                   now: { AppAmbient.now() }, deadlines: AppAmbient.deadlines, planMemory: AppAmbient.commutePlanMemory)
+                                   now: { AppAmbient.clock.now() }, deadlines: AppAmbient.deadlines, planMemory: AppAmbient.commutePlanMemory)
         made.onFlip = { commute.flip(location: location.directionFix(now: AppAmbient.now())) }
         made.onEndTrip = { action in
             switch action {
