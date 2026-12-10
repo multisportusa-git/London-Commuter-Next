@@ -3,11 +3,11 @@ import Foundation
 import WidgetKit
 
 // LC Next (PREP watch rehearsal, 10 Dec): the storage half of v4 SharedDepartureStore.swift and the cache in
-// WatchConnectivityClient.swift, as a Device adapter. Keys, suite and JSON are v4's, so an upgraded Watch keeps its cache
-// and its complication data.
+// WatchConnectivityClient.swift, as a Device adapter. Keys and JSON are v4's. The group is LC Next's own:
+// both apps can be on one Watch, and in v4's group each would overwrite the other's complication.
 public enum AppGroupStore {
     /// Must match `com.apple.security.application-groups` in both the Watch app's and the complication's entitlements.
-    public static let appGroupID = "group.com.coresf.londoncommuter"
+    public static let appGroupID = "group.com.coresf.londoncommuter.next"
     static let complicationKey = "widget.nextDeparture"
     static let cacheKey = "watch.snapshot.v1"
 

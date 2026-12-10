@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "B22EF3D7622A6B550B81BF99"
-               BuildableName = "LondonCommuterT6.app"
-               BlueprintName = "LondonCommuterT6"
-               ReferencedContainer = "container:LondonCommuterT6W.xcodeproj">
+               BlueprintIdentifier = "8EE6C84548A2D02760F0F931"
+               BuildableName = "LCNext.app"
+               BlueprintName = "LCNext"
+               ReferencedContainer = "container:LCNext.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -32,10 +32,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "B22EF3D7622A6B550B81BF99"
-            BuildableName = "LondonCommuterT6.app"
-            BlueprintName = "LondonCommuterT6"
-            ReferencedContainer = "container:LondonCommuterT6W.xcodeproj">
+            BlueprintIdentifier = "8EE6C84548A2D02760F0F931"
+            BuildableName = "LCNext.app"
+            BlueprintName = "LCNext"
+            ReferencedContainer = "container:LCNext.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -55,10 +55,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "B22EF3D7622A6B550B81BF99"
-            BuildableName = "LondonCommuterT6.app"
-            BlueprintName = "LondonCommuterT6"
-            ReferencedContainer = "container:LondonCommuterT6W.xcodeproj">
+            BlueprintIdentifier = "8EE6C84548A2D02760F0F931"
+            BuildableName = "LCNext.app"
+            BlueprintName = "LCNext"
+            ReferencedContainer = "container:LCNext.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,10 +72,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "B22EF3D7622A6B550B81BF99"
-            BuildableName = "LondonCommuterT6.app"
-            BlueprintName = "LondonCommuterT6"
-            ReferencedContainer = "container:LondonCommuterT6W.xcodeproj">
+            BlueprintIdentifier = "8EE6C84548A2D02760F0F931"
+            BuildableName = "LCNext.app"
+            BlueprintName = "LCNext"
+            ReferencedContainer = "container:LCNext.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

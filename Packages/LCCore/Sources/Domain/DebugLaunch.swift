@@ -7,7 +7,7 @@ import Foundation
 /// UserDefaults, so nothing here can be written to JB's prefs. Callers
 /// keep their `#if DEBUG` guards; this type only parses.
 ///
-///     xcrun devicectl device process launch ... com.coresf.londoncommuter -- -qaTab nearby -qaBoardId HUBLBG
+///     xcrun devicectl device process launch ... com.coresf.londoncommuter.next -- -qaTab nearby -qaBoardId HUBLBG
 ///
 /// Screen x state (Change 170, gate B->C item 5): `-qaScreen <board|platform|find|trip> -qaState <loading|empty|stale|
 /// offline|refused|locked>` opens Theme Lab on that screen in that state (any theme and template, the Lab's pickers

@@ -281,7 +281,7 @@ struct WeatherView: View {
             refused = WeatherRefresh.isRefusal("\(error)")
             if weather == nil {
                 errorMessage = refused
-                    ? "Apple hasn't authorised WeatherKit for this app yet. In the Apple Developer portal open Identifiers, com.coresf.londoncommuter, App Services, tick WeatherKit and save. It can take up to 30 minutes to start working."
+                    ? "Apple hasn't authorised WeatherKit for this app yet. In the Apple Developer portal open Identifiers, com.coresf.londoncommuter.next, App Services, tick WeatherKit and save. It can take up to 30 minutes to start working."
                     : "Apple Weather didn't respond. Trying again by itself; pull down to try now."
             }
             #if DEBUG

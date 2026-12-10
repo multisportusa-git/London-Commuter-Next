@@ -1,114 +1,131 @@
-# Xcode project, generated: `xcodegen generate` makes LondonCommuter.xcodeproj (not checked in).
-name: LondonCommuter
+# LC Next's one project spec. `Tools/ci.sh project` generates LCNext.xcodeproj from it; the generated project is committed
+# and CI refuses a difference, so change this file, never the project.
+# Each program has a one-file shell: App/ (iPhone), Watch/ (Watch app), Complications/ (WidgetKit extension).
+# Embedding as v4: the iPhone app embeds the Watch app in $(CONTENTS_FOLDER_PATH)/Watch; the Watch app embeds the
+# complication as a Foundation extension. (destination productsDirectory + $(CONTENTS_FOLDER_PATH)/Watch = v4 dstSubfolderSpec 16;
+# "wrapper" nested the app inside itself, found by inspecting the first build product.)
+# Bundle ids: Apple requires each embedded program's id to start with its container's id. App record: 6845380757 (J5).
+name: LCNext
 options:
   bundleIdPrefix: com.coresf
   deploymentTarget:
     iOS: "17.0"
+    watchOS: "10.0"
 packages:
   LCCore:
     path: Packages/LCCore
   LCApple:
     path: Packages/LCApple
+  LCApp:
+    path: Packages/LCApp
+# Every target: version 1.0 build 1, v4's team. Layer builds pass CODE_SIGNING_ALLOWED=NO (Tools/ci.sh); a signed build needs JB's account.
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: HXPCQ5MYQ7
+    CODE_SIGN_STYLE: Automatic
 targets:
-  LondonCommuter:
+  LCNext:
     type: application
     platform: iOS
     sources:
       - path: App
-        excludes: ["*.storekit"]
-      - path: Resources
-        buildPhase: resources        # strings and images: the app bundle, not code-owned (review m1)
-      - path: App/LCNext.storekit
-        buildPhase: resources        # Apple: SKTestSession loads the configuration file "you include in your application's bundle"
+        excludes: ["Info.plist", "PrivacyInfo.xcprivacy", "*.entitlements"]
+      - path: App/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: AppResources
+        buildPhase: resources
+    # The broker key reaches Info.plist ($(BROKER_API_KEY)) only through the xcconfig.
+    # Config/App.xcconfig is in the tree (no secret); it includes the optional, git-ignored Config/Secrets.xcconfig.
     configFiles:
       Debug: Config/App.xcconfig
       Release: Config/App.xcconfig
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next   # a new app beside today's
-        SWIFT_VERSION: "6.0"
-        CURRENT_PROJECT_VERSION: "1"
-        MARKETING_VERSION: "0.1"
-        DEVELOPMENT_TEAM: HXPCQ5MYQ7          # same team as today's app
-        CODE_SIGN_STYLE: Automatic
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "LC Next"
-        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        # v4's WeatherKit entitlement, as v4's app target has it; the capability on the LC Next id is JB's (J23).
+        CODE_SIGN_ENTITLEMENTS: App/LondonCommuter.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next
+        PRODUCT_NAME: LCNext
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO   # no generated Swift in the shell (v2.5 review m2); images by name
-      configs:
-        Release:
-          EXCLUDED_SOURCE_FILE_NAMES: "*.storekit"   # the StoreKit test configuration never ships (v2.4 review m6)
-    preBuildScripts:
-      - name: Release needs the broker key (review m14)
-        basedOnDependencyAnalysis: false
-        script: |
-          if [ "$CONFIGURATION" = "Release" ] && [ -z "$BROKER_API_KEY" ]; then echo "error: Release build without BROKER_API_KEY: the app would silently show the recorded board"; exit 1; fi
-    info:
-      path: App/Info.plist
-      properties:
-        BrokerBaseURL: $(BROKER_BASE_URL)
-        BrokerAPIKey: $(BROKER_API_KEY)
-        UILaunchScreen: {}
+        ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
     dependencies:
-      - package: LCCore
-        product: Domain
-      - package: LCCore
-        product: Application
       - package: LCApple
-        product: Device
-      - package: LCApple
-        product: Presentation
-      - package: LCApple
-        product: ThemeClassic
-      - package: LCApple
-        product: ThemeNight
-      - target: LCWidgets
-  LCWidgets:
-    type: app-extension
-    platform: iOS
-    sources: [Widgets]
+        product: LCApple
+      - package: LCApp
+        product: LCApp
+      - target: LCNextWatch
+        embed: true
+        copy:
+          destination: productsDirectory
+          subpath: $(CONTENTS_FOLDER_PATH)/Watch
+
+  LCNextWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Watch
+        excludes: ["Info.plist", "PrivacyInfo.xcprivacy"]
+      - path: Watch/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: WatchResources
+        excludes: ["*.entitlements"]
+        buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next.widgets
-        SWIFT_VERSION: "6.0"
-        CURRENT_PROJECT_VERSION: "1"
-        MARKETING_VERSION: "0.1"
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "LC Next Widgets"
-        INFOPLIST_KEY_NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
-    info:
-      path: Widgets/Info.plist
-      properties:
-        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next.watchkitapp
+        PRODUCT_NAME: LCNextWatch
+        # Own Info.plist, not GENERATE_INFOPLIST_FILE: Xcode 27.2's generated watchOS plist adds MinimumOSVersion~ipad (rg A/B test).
+        INFOPLIST_FILE: Watch/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
+        CODE_SIGN_ENTITLEMENTS: WatchResources/LondonCommuterWatch.entitlements
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: YES
     dependencies:
       - package: LCApple
-        product: LiveActivityUI
-      - sdk: WidgetKit.framework
-      - sdk: SwiftUI.framework
-  StoreTests:
-    type: bundle.unit-test
-    platform: iOS
-    sources: [StoreTests]
-    settings: { base: { SWIFT_VERSION: "6.0", GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next.storetests, TEST_HOST: "$(BUILT_PRODUCTS_DIR)/LondonCommuter.app/LondonCommuter", BUNDLE_LOADER: "$(TEST_HOST)" } }
-    dependencies:
-      - target: LondonCommuter
-      - package: LCApple
-        product: Device
+        product: LCWatch
       - package: LCCore
         product: Application
-      - sdk: StoreKitTest.framework
+      - package: LCCore
+        product: Domain
+      - target: LCNextComplications
+        embed: true
+
+  LCNextComplications:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: Complications
+        excludes: ["Info.plist", "*.entitlements", "PrivacyInfo.xcprivacy"]
+      - path: Complications/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next.watchkitapp.complications
+        PRODUCT_NAME: LCNextComplications
+        INFOPLIST_FILE: Complications/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Complications/LondonCommuterComplications.entitlements
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: YES
+    dependencies:
+      - package: LCApple
+        product: LCWatch
+# Shared schemes: a fresh clone (CI, Xcode Cloud) has only these. LCNext embeds the Watch app and the complication;
+# LCNextWatch is the watchOS build of record for the layer checks.
 schemes:
-  LondonCommuter:
+  LCNextWatch:
     build:
       targets:
-        LondonCommuter: all
-    run:
-      storeKitConfiguration: App/LCNext.storekit
-    test:
+        LCNextWatch: all
+  LCNext:
+    build:
       targets:
-        - StoreTests
-        - package: LCCore/DomainTests
-        - package: LCCore/ApplicationTests
-        - package: LCApple/DeviceTests
+        LCNext: all
+    archive:
+      config: Release

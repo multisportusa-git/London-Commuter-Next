@@ -4,7 +4,7 @@ import SwiftUI
 import WatchDevice
 import WatchPresentation
 
-// LC Next Watch shell (PREP rehearsal, 10 Dec): the Watch app's one composition root. It builds the Device adapters
+// LC Next Watch shell: the Watch app's one composition root. It builds the Device adapters
 // (WCSession, App Group store, wall clock), injects them into the Application model, and hands the model to the view.
 @main
 struct LondonCommuterWatchApp: App {

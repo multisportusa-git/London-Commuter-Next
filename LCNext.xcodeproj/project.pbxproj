@@ -1,0 +1,800 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0C40BF97E247F96FB1882069 /* LICENSE-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 29315DDBAAAC97A417B6A3CD /* LICENSE-OFL.txt */; };
+		13B9AB5315CC761033166FA3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FC767153FA46375A2E65CE9D /* PrivacyInfo.xcprivacy */; };
+		13BCF846C77B0734B4851842 /* SpaceMono-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 50087208D79A949CCCB29767 /* SpaceMono-Bold.ttf */; };
+		24229EA246F56512C7D15DD1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C9C2A329025B3E03DC31100E /* Assets.xcassets */; };
+		24DC63D805B811B918BC4C6D /* SourceSerif4-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C6A6104F03BCA81AD38130B6 /* SourceSerif4-SemiBold.ttf */; };
+		282DB5CD05B0AFE4F5918ADB /* LondonCommuterWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D7EBA14CD8D2B272EF9BF7C /* LondonCommuterWatchApp.swift */; };
+		31D80BA0735F8A84D53EE334 /* Roboto-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 900C339CB590DF16191589CC /* Roboto-SemiBold.ttf */; };
+		322FFFF0C1FBE2F074AC3EF2 /* Application in Frameworks */ = {isa = PBXBuildFile; productRef = D7DF8985BC601C4ADD0124E0 /* Application */; };
+		380A6B63BF794FBAB274DB1A /* LCApp in Frameworks */ = {isa = PBXBuildFile; productRef = 04662641715A3C22BB66FD88 /* LCApp */; };
+		3ACB61A953EC3DD9B962A574 /* AtkinsonHyperlegible-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1D568EAAB28DAC8406C21B83 /* AtkinsonHyperlegible-Regular.ttf */; };
+		40AB7489ED611285C6DA15D2 /* Domain in Frameworks */ = {isa = PBXBuildFile; productRef = 01B5C9912A37387499E5DAD1 /* Domain */; };
+		5880B30CB287088D945F8C03 /* AtkinsonHyperlegible-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C516B61D362BDBB78F42359B /* AtkinsonHyperlegible-Bold.ttf */; };
+		588DCC2FFDCC924ED39B92E1 /* LCApple in Frameworks */ = {isa = PBXBuildFile; productRef = 4E9A85A317FAE0D99CC0105F /* LCApple */; };
+		5B99FC5E0D2B23D69EA7E318 /* LCNextComplications.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8465B34846ECF3981856CD57 /* LCNextComplications.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		68D22C3EE6F36B3B6E57D542 /* Roboto-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A483EA0CF94F0CF55A467D7C /* Roboto-Regular.ttf */; };
+		6E52932985643B0424461A0E /* Nunito-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 123844B1049888858FBE2B7F /* Nunito-SemiBold.ttf */; };
+		757EA7F33C5780CEAC5BF924 /* EBGaramond-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0657BECE0DA0DCD4E1601C03 /* EBGaramond-SemiBold.ttf */; };
+		79E978526343DB247B6EB928 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4745524244C57083675B7C32 /* PrivacyInfo.xcprivacy */; };
+		91D28378AB3F733329063BBA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 14E8403D1A932DB2742CD0F6 /* Assets.xcassets */; };
+		967AA524878DD8F0A3CD7BDA /* LondonCommuterComplications.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB28B71F92AFDB6FA8675748 /* LondonCommuterComplications.swift */; };
+		97497764E54EF6F0E974D06C /* Nunito-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D2C9CB2511A5870FBB101487 /* Nunito-Regular.ttf */; };
+		A4BFCBDB084DE366EAE5CE6A /* Lexend-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FC40E838E0D9C90EA6D4C5F9 /* Lexend-Regular.ttf */; };
+		AAA80E974624A50FAA259272 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F2325063D758FACF39516439 /* PrivacyInfo.xcprivacy */; };
+		ACE7C5FD52AD3D1D084B1ACD /* SpaceMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DEAC1732CB1A3A074902E01A /* SpaceMono-Regular.ttf */; };
+		B4B2D4439CBA8B690C93C82E /* SpaceGrotesk-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E2A434F099D860FE8F5313D1 /* SpaceGrotesk-SemiBold.ttf */; };
+		BDA21CB0D3D2DC365FB044FF /* LondonCommuterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0F940820752F90750FDBFE /* LondonCommuterApp.swift */; };
+		C48F3F218DADACE38C8BE0EA /* SourceSerif4-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C8C33C7245FD83AE39271C8C /* SourceSerif4-Regular.ttf */; };
+		C7CD01C46380DE18D455879E /* Lexend-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C5C7E9F32F2A25C89FAECDA3 /* Lexend-SemiBold.ttf */; };
+		CCB7060D06B42E6873907AAF /* SpaceGrotesk-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5D9F8EAD9AE55D2D10506EF5 /* SpaceGrotesk-Regular.ttf */; };
+		CDA865A393F1641DFA756813 /* LCNextWatch.app in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = ACF07CC6C282871ECFFB03E1 /* LCNextWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DB2A340911802DD82BBE65BA /* Montserrat-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 55BBDB849B9FA010747D686E /* Montserrat-Regular.ttf */; };
+		E57B2F898D5E7B1AAF265B0D /* LCWatch in Frameworks */ = {isa = PBXBuildFile; productRef = EF5D8C5705597E67E916D654 /* LCWatch */; };
+		E95612739B65EEBBBBB81B7A /* Montserrat-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BBCB302AC7EA42D062593ADC /* Montserrat-SemiBold.ttf */; };
+		EBF2384F3EE69BB9FF877EBB /* LCWatch in Frameworks */ = {isa = PBXBuildFile; productRef = 79C8AF9A892354BF53AC8ECD /* LCWatch */; };
+		F4150464883697CF4C25D8BB /* EBGaramond-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E6DEB56F3EF286FCA783A5F7 /* EBGaramond-Regular.ttf */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C0401DAA11ACB1FA863141B7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 335789F31AF4AC7AD4B817C2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1E0C19692F6E9773010ECB43;
+			remoteInfo = LCNextWatch;
+		};
+		FB8B3BE36A9858A71C7A099C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 335789F31AF4AC7AD4B817C2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 78E8ECB6650D10B9005D5118;
+			remoteInfo = LCNextComplications;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		900416DE5E4341510343E099 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5B99FC5E0D2B23D69EA7E318 /* LCNextComplications.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C945900658F8546C108328BF /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				CDA865A393F1641DFA756813 /* LCNextWatch.app in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0657BECE0DA0DCD4E1601C03 /* EBGaramond-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "EBGaramond-SemiBold.ttf"; sourceTree = "<group>"; };
+		123844B1049888858FBE2B7F /* Nunito-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Nunito-SemiBold.ttf"; sourceTree = "<group>"; };
+		14E8403D1A932DB2742CD0F6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1B5398F2B652A9662BABD0B2 /* LCApple */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LCApple; path = Packages/LCApple; sourceTree = SOURCE_ROOT; };
+		1D568EAAB28DAC8406C21B83 /* AtkinsonHyperlegible-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegible-Regular.ttf"; sourceTree = "<group>"; };
+		1D7EBA14CD8D2B272EF9BF7C /* LondonCommuterWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LondonCommuterWatchApp.swift; sourceTree = "<group>"; };
+		29315DDBAAAC97A417B6A3CD /* LICENSE-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-OFL.txt"; sourceTree = "<group>"; };
+		2A38AF5B9C1223DB402502B0 /* LCCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LCCore; path = Packages/LCCore; sourceTree = SOURCE_ROOT; };
+		321899B66C9FFA45E7CE2D55 /* LCNext.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LCNext.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4745524244C57083675B7C32 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		50087208D79A949CCCB29767 /* SpaceMono-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SpaceMono-Bold.ttf"; sourceTree = "<group>"; };
+		55BBDB849B9FA010747D686E /* Montserrat-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Montserrat-Regular.ttf"; sourceTree = "<group>"; };
+		5D9F8EAD9AE55D2D10506EF5 /* SpaceGrotesk-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SpaceGrotesk-Regular.ttf"; sourceTree = "<group>"; };
+		6C0F940820752F90750FDBFE /* LondonCommuterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LondonCommuterApp.swift; sourceTree = "<group>"; };
+		6E04F0AA0D28BB6EDF7C0974 /* LCApp */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LCApp; path = Packages/LCApp; sourceTree = SOURCE_ROOT; };
+		8465B34846ECF3981856CD57 /* LCNextComplications.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LCNextComplications.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		900C339CB590DF16191589CC /* Roboto-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Roboto-SemiBold.ttf"; sourceTree = "<group>"; };
+		9E9BA923AF86C34AC0FC736B /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		A483EA0CF94F0CF55A467D7C /* Roboto-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Roboto-Regular.ttf"; sourceTree = "<group>"; };
+		ACF07CC6C282871ECFFB03E1 /* LCNextWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LCNextWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BBCB302AC7EA42D062593ADC /* Montserrat-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Montserrat-SemiBold.ttf"; sourceTree = "<group>"; };
+		C516B61D362BDBB78F42359B /* AtkinsonHyperlegible-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegible-Bold.ttf"; sourceTree = "<group>"; };
+		C5C7E9F32F2A25C89FAECDA3 /* Lexend-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Lexend-SemiBold.ttf"; sourceTree = "<group>"; };
+		C6A6104F03BCA81AD38130B6 /* SourceSerif4-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SourceSerif4-SemiBold.ttf"; sourceTree = "<group>"; };
+		C8C33C7245FD83AE39271C8C /* SourceSerif4-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SourceSerif4-Regular.ttf"; sourceTree = "<group>"; };
+		C9C2A329025B3E03DC31100E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D2C9CB2511A5870FBB101487 /* Nunito-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Nunito-Regular.ttf"; sourceTree = "<group>"; };
+		DEAC1732CB1A3A074902E01A /* SpaceMono-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SpaceMono-Regular.ttf"; sourceTree = "<group>"; };
+		E2A434F099D860FE8F5313D1 /* SpaceGrotesk-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SpaceGrotesk-SemiBold.ttf"; sourceTree = "<group>"; };
+		E6DEB56F3EF286FCA783A5F7 /* EBGaramond-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "EBGaramond-Regular.ttf"; sourceTree = "<group>"; };
+		F2325063D758FACF39516439 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		FB28B71F92AFDB6FA8675748 /* LondonCommuterComplications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LondonCommuterComplications.swift; sourceTree = "<group>"; };
+		FC40E838E0D9C90EA6D4C5F9 /* Lexend-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Lexend-Regular.ttf"; sourceTree = "<group>"; };
+		FC767153FA46375A2E65CE9D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5D3001CB45825E47C03EAA0B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E57B2F898D5E7B1AAF265B0D /* LCWatch in Frameworks */,
+				322FFFF0C1FBE2F074AC3EF2 /* Application in Frameworks */,
+				40AB7489ED611285C6DA15D2 /* Domain in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		78E7FA21039D48D0908CD5B7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EBF2384F3EE69BB9FF877EBB /* LCWatch in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C5399EE5988CA96A6C6576F7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				588DCC2FFDCC924ED39B92E1 /* LCApple in Frameworks */,
+				380A6B63BF794FBAB274DB1A /* LCApp in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		32B26D6A642EBE9FFFF76F98 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				1D7EBA14CD8D2B272EF9BF7C /* LondonCommuterWatchApp.swift */,
+				4745524244C57083675B7C32 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Watch;
+			sourceTree = "<group>";
+		};
+		3472666D1F8630322E5A09FE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				321899B66C9FFA45E7CE2D55 /* LCNext.app */,
+				8465B34846ECF3981856CD57 /* LCNextComplications.appex */,
+				ACF07CC6C282871ECFFB03E1 /* LCNextWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		361BAFB61B1FF7293E785CD8 = {
+			isa = PBXGroup;
+			children = (
+				604D80D7340A06A8033E442C /* App */,
+				B58698683BF778ABC863EF56 /* AppResources */,
+				A0B0186B53AA7436C6C1280B /* Complications */,
+				9711211A13B815D4A9D756E9 /* Config */,
+				7E72593E2C6101554A98450A /* Packages */,
+				32B26D6A642EBE9FFFF76F98 /* Watch */,
+				7E09E91898BA061AE3284152 /* WatchResources */,
+				3472666D1F8630322E5A09FE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3A68DB3C06B59859D517B878 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				C516B61D362BDBB78F42359B /* AtkinsonHyperlegible-Bold.ttf */,
+				1D568EAAB28DAC8406C21B83 /* AtkinsonHyperlegible-Regular.ttf */,
+				E6DEB56F3EF286FCA783A5F7 /* EBGaramond-Regular.ttf */,
+				0657BECE0DA0DCD4E1601C03 /* EBGaramond-SemiBold.ttf */,
+				FC40E838E0D9C90EA6D4C5F9 /* Lexend-Regular.ttf */,
+				C5C7E9F32F2A25C89FAECDA3 /* Lexend-SemiBold.ttf */,
+				29315DDBAAAC97A417B6A3CD /* LICENSE-OFL.txt */,
+				55BBDB849B9FA010747D686E /* Montserrat-Regular.ttf */,
+				BBCB302AC7EA42D062593ADC /* Montserrat-SemiBold.ttf */,
+				D2C9CB2511A5870FBB101487 /* Nunito-Regular.ttf */,
+				123844B1049888858FBE2B7F /* Nunito-SemiBold.ttf */,
+				A483EA0CF94F0CF55A467D7C /* Roboto-Regular.ttf */,
+				900C339CB590DF16191589CC /* Roboto-SemiBold.ttf */,
+				C8C33C7245FD83AE39271C8C /* SourceSerif4-Regular.ttf */,
+				C6A6104F03BCA81AD38130B6 /* SourceSerif4-SemiBold.ttf */,
+				5D9F8EAD9AE55D2D10506EF5 /* SpaceGrotesk-Regular.ttf */,
+				E2A434F099D860FE8F5313D1 /* SpaceGrotesk-SemiBold.ttf */,
+				50087208D79A949CCCB29767 /* SpaceMono-Bold.ttf */,
+				DEAC1732CB1A3A074902E01A /* SpaceMono-Regular.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		604D80D7340A06A8033E442C /* App */ = {
+			isa = PBXGroup;
+			children = (
+				6C0F940820752F90750FDBFE /* LondonCommuterApp.swift */,
+				FC767153FA46375A2E65CE9D /* PrivacyInfo.xcprivacy */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		7E09E91898BA061AE3284152 /* WatchResources */ = {
+			isa = PBXGroup;
+			children = (
+				14E8403D1A932DB2742CD0F6 /* Assets.xcassets */,
+			);
+			path = WatchResources;
+			sourceTree = "<group>";
+		};
+		7E72593E2C6101554A98450A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				6E04F0AA0D28BB6EDF7C0974 /* LCApp */,
+				1B5398F2B652A9662BABD0B2 /* LCApple */,
+				2A38AF5B9C1223DB402502B0 /* LCCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		9711211A13B815D4A9D756E9 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				9E9BA923AF86C34AC0FC736B /* App.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		A0B0186B53AA7436C6C1280B /* Complications */ = {
+			isa = PBXGroup;
+			children = (
+				FB28B71F92AFDB6FA8675748 /* LondonCommuterComplications.swift */,
+				F2325063D758FACF39516439 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Complications;
+			sourceTree = "<group>";
+		};
+		B58698683BF778ABC863EF56 /* AppResources */ = {
+			isa = PBXGroup;
+			children = (
+				C9C2A329025B3E03DC31100E /* Assets.xcassets */,
+				3A68DB3C06B59859D517B878 /* Fonts */,
+			);
+			path = AppResources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1E0C19692F6E9773010ECB43 /* LCNextWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 53E3C12224B874746D6D8B6E /* Build configuration list for PBXNativeTarget "LCNextWatch" */;
+			buildPhases = (
+				D54DB6A63A23A2F5919473A9 /* Sources */,
+				D7F3249DE9CDA46AAD8572BF /* Resources */,
+				5D3001CB45825E47C03EAA0B /* Frameworks */,
+				900416DE5E4341510343E099 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EE8839658FC45ED5D295EBEA /* PBXTargetDependency */,
+			);
+			name = LCNextWatch;
+			packageProductDependencies = (
+				EF5D8C5705597E67E916D654 /* LCWatch */,
+				D7DF8985BC601C4ADD0124E0 /* Application */,
+				01B5C9912A37387499E5DAD1 /* Domain */,
+			);
+			productName = LCNextWatch;
+			productReference = ACF07CC6C282871ECFFB03E1 /* LCNextWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		78E8ECB6650D10B9005D5118 /* LCNextComplications */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E5CC303017E95179A3342006 /* Build configuration list for PBXNativeTarget "LCNextComplications" */;
+			buildPhases = (
+				8B80D0C23758D0E0833FD4EF /* Sources */,
+				8623267F9C43A4FFDAB2D4A9 /* Resources */,
+				78E7FA21039D48D0908CD5B7 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LCNextComplications;
+			packageProductDependencies = (
+				79C8AF9A892354BF53AC8ECD /* LCWatch */,
+			);
+			productName = LCNextComplications;
+			productReference = 8465B34846ECF3981856CD57 /* LCNextComplications.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		8EE6C84548A2D02760F0F931 /* LCNext */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8B28DE54A95679D4F2DC8E36 /* Build configuration list for PBXNativeTarget "LCNext" */;
+			buildPhases = (
+				5F8CDA04B74696AC1FCFA153 /* Sources */,
+				B5D76C4E4B301FB58185E55C /* Resources */,
+				C5399EE5988CA96A6C6576F7 /* Frameworks */,
+				C945900658F8546C108328BF /* Embed Dependencies */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2BC33971D8449A93A7E3B4E4 /* PBXTargetDependency */,
+			);
+			name = LCNext;
+			packageProductDependencies = (
+				4E9A85A317FAE0D99CC0105F /* LCApple */,
+				04662641715A3C22BB66FD88 /* LCApp */,
+			);
+			productName = LCNext;
+			productReference = 321899B66C9FFA45E7CE2D55 /* LCNext.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		335789F31AF4AC7AD4B817C2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					1E0C19692F6E9773010ECB43 = {
+						DevelopmentTeam = HXPCQ5MYQ7;
+						ProvisioningStyle = Automatic;
+					};
+					78E8ECB6650D10B9005D5118 = {
+						DevelopmentTeam = HXPCQ5MYQ7;
+						ProvisioningStyle = Automatic;
+					};
+					8EE6C84548A2D02760F0F931 = {
+						DevelopmentTeam = HXPCQ5MYQ7;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 2ACF0C35084FBFD457E06CE8 /* Build configuration list for PBXProject "LCNext" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 361BAFB61B1FF7293E785CD8;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7FF87E989F392A79708F3040 /* XCLocalSwiftPackageReference "Packages/LCApp" */,
+				2BA442D908D043A0F8705D64 /* XCLocalSwiftPackageReference "Packages/LCApple" */,
+				D2ABB534292452871253DB39 /* XCLocalSwiftPackageReference "Packages/LCCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3472666D1F8630322E5A09FE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8EE6C84548A2D02760F0F931 /* LCNext */,
+				78E8ECB6650D10B9005D5118 /* LCNextComplications */,
+				1E0C19692F6E9773010ECB43 /* LCNextWatch */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8623267F9C43A4FFDAB2D4A9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AAA80E974624A50FAA259272 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B5D76C4E4B301FB58185E55C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				24229EA246F56512C7D15DD1 /* Assets.xcassets in Resources */,
+				5880B30CB287088D945F8C03 /* AtkinsonHyperlegible-Bold.ttf in Resources */,
+				3ACB61A953EC3DD9B962A574 /* AtkinsonHyperlegible-Regular.ttf in Resources */,
+				F4150464883697CF4C25D8BB /* EBGaramond-Regular.ttf in Resources */,
+				757EA7F33C5780CEAC5BF924 /* EBGaramond-SemiBold.ttf in Resources */,
+				0C40BF97E247F96FB1882069 /* LICENSE-OFL.txt in Resources */,
+				A4BFCBDB084DE366EAE5CE6A /* Lexend-Regular.ttf in Resources */,
+				C7CD01C46380DE18D455879E /* Lexend-SemiBold.ttf in Resources */,
+				DB2A340911802DD82BBE65BA /* Montserrat-Regular.ttf in Resources */,
+				E95612739B65EEBBBBB81B7A /* Montserrat-SemiBold.ttf in Resources */,
+				97497764E54EF6F0E974D06C /* Nunito-Regular.ttf in Resources */,
+				6E52932985643B0424461A0E /* Nunito-SemiBold.ttf in Resources */,
+				13B9AB5315CC761033166FA3 /* PrivacyInfo.xcprivacy in Resources */,
+				68D22C3EE6F36B3B6E57D542 /* Roboto-Regular.ttf in Resources */,
+				31D80BA0735F8A84D53EE334 /* Roboto-SemiBold.ttf in Resources */,
+				C48F3F218DADACE38C8BE0EA /* SourceSerif4-Regular.ttf in Resources */,
+				24DC63D805B811B918BC4C6D /* SourceSerif4-SemiBold.ttf in Resources */,
+				CCB7060D06B42E6873907AAF /* SpaceGrotesk-Regular.ttf in Resources */,
+				B4B2D4439CBA8B690C93C82E /* SpaceGrotesk-SemiBold.ttf in Resources */,
+				13BCF846C77B0734B4851842 /* SpaceMono-Bold.ttf in Resources */,
+				ACE7C5FD52AD3D1D084B1ACD /* SpaceMono-Regular.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7F3249DE9CDA46AAD8572BF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				91D28378AB3F733329063BBA /* Assets.xcassets in Resources */,
+				79E978526343DB247B6EB928 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5F8CDA04B74696AC1FCFA153 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BDA21CB0D3D2DC365FB044FF /* LondonCommuterApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8B80D0C23758D0E0833FD4EF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				967AA524878DD8F0A3CD7BDA /* LondonCommuterComplications.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D54DB6A63A23A2F5919473A9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				282DB5CD05B0AFE4F5918ADB /* LondonCommuterWatchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2BC33971D8449A93A7E3B4E4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1E0C19692F6E9773010ECB43 /* LCNextWatch */;
+			targetProxy = C0401DAA11ACB1FA863141B7 /* PBXContainerItemProxy */;
+		};
+		EE8839658FC45ED5D295EBEA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 78E8ECB6650D10B9005D5118 /* LCNextComplications */;
+			targetProxy = FB8B3BE36A9858A71C7A099C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		10D6EE54BDCC746CC7857A75 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Complications/LondonCommuterComplications.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Complications/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.coresf.londoncommuter.next.watchkitapp.complications;
+				PRODUCT_NAME = LCNextComplications;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		69687AAB736C61CA3B8F33A1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CODE_SIGN_ENTITLEMENTS = WatchResources/LondonCommuterWatch.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Watch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coresf.londoncommuter.next.watchkitapp;
+				PRODUCT_NAME = LCNextWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		7648AC15BB15C3375089D36A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = HXPCQ5MYQ7;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		7C1645CE3F2CC4B67B46B7DF /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9E9BA923AF86C34AC0FC736B /* App.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CODE_SIGN_ENTITLEMENTS = App/LondonCommuter.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.coresf.londoncommuter.next;
+				PRODUCT_NAME = LCNext;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AD56288A649F7A9B5D41A80C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = HXPCQ5MYQ7;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		C43619BB6C467A86E85BC1E4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9E9BA923AF86C34AC0FC736B /* App.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CODE_SIGN_ENTITLEMENTS = App/LondonCommuter.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.coresf.londoncommuter.next;
+				PRODUCT_NAME = LCNext;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C9CE5F944273DF959CC2CBE3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Complications/LondonCommuterComplications.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Complications/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.coresf.londoncommuter.next.watchkitapp.complications;
+				PRODUCT_NAME = LCNextComplications;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		E0201FA1A79FE7FCB45EFF32 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CODE_SIGN_ENTITLEMENTS = WatchResources/LondonCommuterWatch.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Watch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coresf.londoncommuter.next.watchkitapp;
+				PRODUCT_NAME = LCNextWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2ACF0C35084FBFD457E06CE8 /* Build configuration list for PBXProject "LCNext" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD56288A649F7A9B5D41A80C /* Debug */,
+				7648AC15BB15C3375089D36A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		53E3C12224B874746D6D8B6E /* Build configuration list for PBXNativeTarget "LCNextWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				69687AAB736C61CA3B8F33A1 /* Debug */,
+				E0201FA1A79FE7FCB45EFF32 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8B28DE54A95679D4F2DC8E36 /* Build configuration list for PBXNativeTarget "LCNext" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C43619BB6C467A86E85BC1E4 /* Debug */,
+				7C1645CE3F2CC4B67B46B7DF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E5CC303017E95179A3342006 /* Build configuration list for PBXNativeTarget "LCNextComplications" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C9CE5F944273DF959CC2CBE3 /* Debug */,
+				10D6EE54BDCC746CC7857A75 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		2BA442D908D043A0F8705D64 /* XCLocalSwiftPackageReference "Packages/LCApple" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LCApple;
+		};
+		7FF87E989F392A79708F3040 /* XCLocalSwiftPackageReference "Packages/LCApp" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LCApp;
+		};
+		D2ABB534292452871253DB39 /* XCLocalSwiftPackageReference "Packages/LCCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LCCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		01B5C9912A37387499E5DAD1 /* Domain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Domain;
+		};
+		04662641715A3C22BB66FD88 /* LCApp */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LCApp;
+		};
+		4E9A85A317FAE0D99CC0105F /* LCApple */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LCApple;
+		};
+		79C8AF9A892354BF53AC8ECD /* LCWatch */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LCWatch;
+		};
+		D7DF8985BC601C4ADD0124E0 /* Application */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Application;
+		};
+		EF5D8C5705597E67E916D654 /* LCWatch */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LCWatch;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 335789F31AF4AC7AD4B817C2 /* Project object */;
+}
