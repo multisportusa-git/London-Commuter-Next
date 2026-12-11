@@ -2,7 +2,8 @@
 # ci.sh <project|layers|suites|snapshot|probes> [out dir]: the one script behind each workflow in .github/workflows; the
 # same command runs on this Mac. The workflows only check out and call it.
 #   project   generate LCNext.xcodeproj from project.yml; red if the committed project was not equal (then commit the new one)
-#   layers    project, the two builds of record from clean (each holds the Watch app and its complication), the words table, LayerRules, CORE / UI / DEVICE (checks.sh)
+#   layers    project, the two builds of record from clean (each holds the Watch app and its
+#             complication), the words table, LayerRules, CORE / UI / DEVICE (checks.sh)
 #   suites    the per-PR suites (core in three zones, apple); no snapshot
 #   snapshot  the snapshot suite (nightly)
 #   probes    the checker's probes. With CI_BASE set (a PR), only when the PR touches what they judge: the job itself always
