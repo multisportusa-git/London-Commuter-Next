@@ -38,8 +38,10 @@ public struct NextDepartureEntryView: View {
     private var timeText: String { entry.timeText }
     private var subtitle: String { entry.subtitle }
 
+    // Not private: macOS has no accessory families, so a test there draws each by name (ComplicationViewTests).
+
     // MARK: Circular — big clock time, nothing else fits legibly.
-    private var circular: some View {
+    var circular: some View {
         VStack(spacing: 0) {
             if entry.snapshot != nil {
                 Text(timeText)
@@ -57,7 +59,7 @@ public struct NextDepartureEntryView: View {
 
     // MARK: Rectangular — route + destination + time, closest to the
     // mockup's layout minus the delay chip.
-    private var rectangular: some View {
+    var rectangular: some View {
         HStack(spacing: 8) {
             CommuterMark(
                 topFill: Color(brandHex: "#FF6A00"),
@@ -94,7 +96,7 @@ public struct NextDepartureEntryView: View {
     }
 
     // MARK: Inline — one line, under the digital time.
-    private var inline: some View {
+    var inline: some View {
         Group {
             if entry.snapshot != nil {
                 Label("\(timeText) · \(subtitle)", systemImage: "tram.fill")

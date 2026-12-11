@@ -40,7 +40,7 @@ let package = Package(
         .testTarget(name: "DataTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"]),
         .testTarget(name: "AppLayerTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"]),
         // R-INT (10 Dec): v4 CommuterCoreTests' device-side tests, on the Device layer (were parked in LCCore/Device_moved).
-        .testTarget(name: "DeviceTests", dependencies: ["Device", .product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore"), "TestSupport"]),
+        .testTarget(name: "DeviceTests", dependencies: ["Device", "WatchDevice", "WatchPresentation", .product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore"), "TestSupport"]),
         // R-INT: v4's snapshot suite (rehearsal E)
         .testTarget(name: "SnapshotTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"],
                     resources: [.copy("Goldens")]),
