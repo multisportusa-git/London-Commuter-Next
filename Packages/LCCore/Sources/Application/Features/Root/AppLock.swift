@@ -4,8 +4,8 @@ import Observation
 
 // Cycle 1, PR-C: the app-wide lock (CLAUDE.md "Lock"). R136 (Change 165, JB 15 Oct): while locked there are only
 // two actions: scroll a page up or down (not the map, not sideways) and unlock (press-and-hold the badge for a second,
-// or its VoiceOver action). Tapping a lock button only locks. One lock for EVERY rider, whatever Labs `newTrip` says:
-// the legacy lock buttons drive this one (TripRoot.legacyLockChanged / lockButtonTapped). Not persisted: a launch
+// or its VoiceOver action). Tapping a lock button only locks. One lock for EVERY rider:
+// the settings lock drives this one (TripRoot.legacyLockChanged / lockButtonTapped). Not persisted: a launch
 // always starts unlocked.
 
 /// The press-and-hold rule. The system's long-press recogniser (`AppLockState.holdToUnlock`, one second) guarantees

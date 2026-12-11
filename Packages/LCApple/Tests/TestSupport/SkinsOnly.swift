@@ -19,7 +19,7 @@ extension TemplateRegistry {
 
 extension Look {
     /// `theme`'s skins in the Chassis's column (a test about the theme or the host, not about a template).
-    public init(theme: Theme) { self.init(theme: theme, template: .skinsOnly) }
+    public init(theme: Theme, glyphColours: GlyphColourMode = .standard) { self.init(theme: theme, template: .skinsOnly, glyphColours: glyphColours) }
 }
 
 extension TripRoot {

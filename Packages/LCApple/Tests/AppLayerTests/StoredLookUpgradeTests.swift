@@ -1,6 +1,7 @@
 @testable import Application
 @testable import CommuterThemes
 @testable import Composition
+@testable import Device
 @testable import Domain
 @testable import LookFeature
 @testable import Presentation

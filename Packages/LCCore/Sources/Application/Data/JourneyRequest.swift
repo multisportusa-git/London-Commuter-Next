@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 
-// Change 237: the planner (`/v1/journey`) in the new data layer, for the new Commute tab (Labs `newCommute`). The
+// Change 237: the planner (`/v1/journey`) in the new data layer, for the Commute tab. The
 // legacy `BrokerClient.fetchJourneyRoutes` stays for the legacy screens; this is the contract-2 call (422 `no_journey`,
 // UTC times), read route by route so one bad route never loses the others and a bad fare never loses the route.
 

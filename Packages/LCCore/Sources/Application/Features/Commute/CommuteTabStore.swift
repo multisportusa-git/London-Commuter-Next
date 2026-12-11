@@ -2,7 +2,7 @@ import Domain
 import Foundation
 import Observation
 
-// Change 237: the Commute tab on the new layers (Labs `newCommute`). The application's rules are CommuterCore's
+// Change 237: the Commute tab on the new layers. The application's rules are CommuterCore's
 // `CommuteModel` (Change 169: which way and why, which route, the Leave-by rows and hero, how fresh); this store only
 // feeds it. Each cycle it reads what the app has saved (read only: Home, Work and the routes are never written here),
 // the direction fix and the clock, evaluates the model, fetches what `needs` asks for (the plan once per trip and route,

@@ -219,7 +219,7 @@ public final class TripRoot {
 
     // MARK: Launch and the flag (the hook calls these)
 
-    /// At launch (the hook's `.task`, only while `newTrip` is on): resume the trip from its snapshot, once per session.
+    /// At launch (the hook's `.task`): resume the trip from its snapshot, once per session.
     public func resumeOnce() async {
         guard !resumed, let session else { return }
         resumed = true

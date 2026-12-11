@@ -67,7 +67,7 @@ struct TravelerRegistryTests {
         let catalogue = LookCatalogue()
         #expect(catalogue.templates.map(\.id).contains(.traveler))
         #expect(catalogue.isBuilt(.wayfinder, for: .traveler))
-        #expect(catalogue.firstTheme(for: .traveler).id == .wayfinder)
+        #expect(catalogue.themes(for: .traveler).first?.id == .wayfinder)
         let picked = catalogue.resolve(template: "traveler", theme: "wayfinder")
         #expect(picked.template.id == .traveler && picked.theme.id == .wayfinder && picked.fallback == nil)
     }

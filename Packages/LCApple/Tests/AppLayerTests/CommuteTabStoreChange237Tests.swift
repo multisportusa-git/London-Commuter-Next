@@ -604,7 +604,7 @@ struct CommutePlannerChange237Tests {
 struct CommuteInEveryTemplateChange237Tests {
     @Test func everyRegisteredTemplateDrawsTheCommuteInTheChassisArrangement() {
         for template in TemplateRegistry.all {
-            #expect(template.commute.isDefault, "\(template.id): a template renderer would need its own tests")
+            #expect(template.commute.screen == nil && template.commute.ground == nil, "\(template.id): a template renderer would need its own tests")
         }
     }
 }

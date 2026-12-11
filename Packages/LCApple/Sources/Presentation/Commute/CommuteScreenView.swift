@@ -2,7 +2,7 @@ import Application
 import Domain
 import SwiftUI
 
-// Change 237: the Commute tab in the active template and theme (Labs `newCommute`). The Chassis builds each part from
+// Change 237: the Commute tab in the active template and theme. The Chassis builds each part from
 // the screen model in the theme's tokens (colours, type roles, shapes) and arranges them in order, or hands them to the
 // template's commute renderer (`Template.commute`), which arranges them. No theme draws its own Commute skins yet, so
 // every built template x theme draws this screen with no per-theme code (ADR-023, ADR-032). Like every host: the accessible

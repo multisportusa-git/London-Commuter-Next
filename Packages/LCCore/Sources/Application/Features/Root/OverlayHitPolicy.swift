@@ -11,7 +11,7 @@ import Foundation
 // every tap, long press, swipe action, context menu, the back swipe, a chip row's or carousel's sideways pan and every
 // map gesture dies. The overlay window therefore passes every touch through except the lock badge (and, when the
 // overlay itself shows the trip screen or the "End this trip?" card, the whole screen, with the same shield on the
-// overlay window so that screen scrolls but nothing else responds). This holds whatever Labs `newTrip` says.
+// overlay window so that screen scrolls but nothing else responds).
 
 public enum OverlayHit: Sendable, Equatable {
     /// The overlay's own SwiftUI content takes it.

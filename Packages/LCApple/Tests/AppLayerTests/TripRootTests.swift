@@ -122,8 +122,8 @@ struct AppLockTests {
         #expect(!root.replan(with: route) && session.replans.isEmpty, "locked: nothing is delivered")
         root.lock.unlock()
         #expect(root.replan(with: route) && session.replans.count == 1, "unlocked: delivered")
-        let off = makeRoot(session, on: false)
-        #expect(!off.replan(with: route) && session.replans.count == 1, "newTrip off: never")
+        let none = TripRoot(session: { nil }, lock: AppLock(locked: false), now: { Date() })
+        #expect(!none.replan(with: route) && session.replans.count == 1, "no session wired: never")
     }
 
     @Test func lockSurvivesTripChangesAndIsNotPersisted() {

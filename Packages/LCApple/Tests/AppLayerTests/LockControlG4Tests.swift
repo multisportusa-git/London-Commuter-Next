@@ -100,9 +100,9 @@ struct LockControlG4Tests {
         #expect(none.intents.isEmpty, "no root: the lock intent goes nowhere")
     }
 
-    /// The trip screen's control sends through the root's router like Back's screen (newTrip on: the trip screen is up).
+    /// The trip screen's control sends through the root's router like Back's screen.
     @Test func theTripScreensControlLocksTheApp() {
-        let r = root(newTrip: true)
+        let r = root()
         ChassisLockControl.tap(lock: r.environmentLock) { WiredTripScreen.deliver($0, to: { _ = r.send($0) }) }
         #expect(r.lock.state.isLocked)
     }

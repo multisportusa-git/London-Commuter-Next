@@ -5,8 +5,7 @@ import Foundation
 // while "I'm on this" then handed over to the new themed trip screen — two unrelated screens for one boarding. The
 // preview is now the new themed pre-board screen in the chosen Look (`TripPreviewScreen`), built from this target.
 // It never starts the trip (T1 / #536: previewing a departure row must never start the session); only "I'm on this"
-// does, through the bridge, exactly as before. The legacy tracker stays only on the `newTrip`-off path
-// (`CommuteTabStore.onTrackUnavailable`).
+// does, through the bridge, exactly as before.
 
 /// What the themed pre-board preview needs: the tapped row's boarding stop and departure, its line id, where the
 /// rider gets off when the app knows it (Change 163), the planner route the row belongs to (Change 168: the whole

@@ -528,9 +528,8 @@ struct OverlayWindowInstaller: UIViewRepresentable {
 // MARK: The hook ContentView carries
 
 /// The only thing the legacy view tree holds for the trip root. R136: present for EVERY rider (the ContentView
-/// `.overlay`), it installs the overlay window (the lock cover, badge and shields for everyone; the pill and trip screen
-/// only with Labs `newTrip` on) and keeps the legacy lock and the root lock as one. With `newTrip` on it resumes the
-/// trip once at launch; when the flag goes off it ends the trip that was built (the lock stays: only the hold unlocks).
+/// `.overlay`), it installs the overlay window (the lock cover, badge and shields, the pill and the trip screen)
+/// and keeps the settings lock and the root lock as one. It resumes the trip once at launch.
 public struct TripRootHook: View {
     let root: TripRoot
     @Binding var legacyLocked: Bool
