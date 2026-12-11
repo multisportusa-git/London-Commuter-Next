@@ -266,7 +266,8 @@ struct SkinTripNow: View {
                     if let empty = SkinTripParts.phrase(m.now.emptyState) {
                         Text(empty).role(c.tokens.type.title).foregroundStyle(c.tokens.colors.textPrimary).wraps()
                     } else {
-                        sentence(c.tokens.type.title) { TripSentence(m.now.instruction, textStyle: $0, weight: $1) }.foregroundStyle(c.tokens.colors.textPrimary)
+                        TripSentence(m.now.instruction, textStyle: c.tokens.type.title.style, weight: c.tokens.type.title.weight)
+                            .role(c.tokens.type.title, reporting: .instruction).wraps().foregroundStyle(c.tokens.colors.textPrimary)
                         if let then = m.now.then { sentence(c.tokens.type.body) { TripSentence(then, textStyle: $0, weight: $1) }.foregroundStyle(c.tokens.colors.textSecondary) }
                         if let proposal = m.now.proposal {
                             sentence(c.tokens.type.body) { TripSentence(proposal, textStyle: $0, weight: $1) }.fontWeight(.semibold).foregroundStyle(c.tokens.colors.textPrimary)

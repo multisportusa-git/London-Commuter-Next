@@ -20,9 +20,9 @@ import Testing
 @Suite("Change 266: the stop letter is as prominent as the destination, in every template and theme")
 @MainActor
 struct TripStopLetterProminenceTests {
-    static func roles(_ m: TripScreenModel, theme: Theme, template: Template) -> (roles: [SlotField: TypeRole], slots: Set<SlotID>) {
+    static func roles(_ m: TripScreenModel, theme: Theme, template: Template, appearance: AppearanceChoice = .system) -> (roles: [SlotField: TypeRole], slots: Set<SlotID>) {
         let roles = FieldRoleRecorder(), slots = SlotPresenceRecorder()
-        let view = TripScreen(model: m, send: { _ in }).look(Look(theme: theme, template: template))
+        let view = TripScreen(model: m, send: { _ in }).look(Look(theme: theme, template: template), appearance: appearance)
             .recordingFieldRoles(into: roles).recordingSlotPresence(into: slots)
         _ = GoldenRender.png(view)
         return (roles.roles, slots.slots)
@@ -49,6 +49,27 @@ struct TripStopLetterProminenceTests {
             }
         }
         #expect(checked >= 7, "\(f.rawValue): the boarding card is checked in every built template x theme (\(checked))")
+    }
+
+    /// The rider's font (N45) reaches the headline, the destination and the stop letter as they are drawn, not only the theme's tokens:
+    /// a theme that draws a slot in a role of its own hands that role over with the font applied (11 Dec: Grid's trip sentences kept
+    /// Titillium Web under a chosen Serif, seen in the picture walk).
+    @Test func theRidersFontIsDrawnOnTheWholeTripCard() throws {
+        let m = TripScreenModel.make(TripFixtures.make(.atStop, now: GoldenRender.now))
+        let font = AppearanceFont(regular: "Georgia", emphasized: "Georgia-Bold", fallback: .serif)
+        var checked = 0
+        for entry in TestThemes.entries {
+            for id in entry.builtFor where !Self.isFieldPrinter(entry, id) {
+                let template = try #require(TemplateRegistry.all.first { $0.id == id })
+                let drawn = Self.roles(m, theme: entry.theme, template: template, appearance: AppearanceChoice(font: font))
+                for field in [SlotField.instruction, .frontDisplay, .place] {
+                    guard let role = drawn.roles[field] else { continue }
+                    checked += 1
+                    #expect(role.family == font.family(weight: role.weight), "\(id.rawValue) x \(entry.theme.id.rawValue) \(field.rawValue): \(role.family)")
+                }
+            }
+        }
+        #expect(checked >= 14, "the card's words say their role in every built template x theme (\(checked))")
     }
 
     /// The headline ("486 in 4 min · Stop M") keeps the stop letter in the sentence's own style: never a quieter run.

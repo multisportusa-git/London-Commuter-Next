@@ -44,17 +44,14 @@ public enum ThemeGrid {
 /// The one thing Grid's tokens cannot say in the shared skins (group-a/commuter-grid.md 2, items 3 and 13): Michroma
 /// is for short, known lines (the screen's name, a time, the next stop's name), and the trip's instructions and the
 /// destination the vehicle shows are sentences or names that change with the data, so those two slots are drawn with the
-/// `title` role in Titillium Web Bold at the same size (a per-slot override that wraps the shared skin, as the template
+/// `sentence` role of Grid's tokens, Titillium Web Bold at the same size (a per-slot override that wraps the shared skin, as the template
 /// documents; no view of its own).
 enum GridSkins {
-    /// A sentence: Titillium Web bold at Michroma `title`'s own size (subheadline).
-    static let sentence = TypeRole(.custom(GridTokens.titilliumBold, fallback: .default), .bold, .subheadline)
-
-    /// `skin` with its `title` role replaced by the sentence role.
+    /// `skin` with its `title` role replaced by the tokens' sentence role (as the host drew them: the rider's font applied).
     static func sentences(_ skin: @escaping TripSkins.Skin<TripScreenModel>) -> TripSkins.Skin<TripScreenModel> {
         { m, c in
             var tokens = c.tokens
-            tokens.type.title = sentence
+            tokens.type.title = tokens.type.sentence ?? tokens.type.title
             return skin(m, SlotContext(tokens: tokens, send: c.send))
         }
     }

@@ -264,14 +264,19 @@ public struct TypeRole: Sendable, Equatable {
 
 public struct ThemeTypography: Sendable, Equatable {
     public var display, title, body, caption, numerals, board: TypeRole
+    /// The title of a slot whose words are a sentence, for a theme whose `title` face is only for short lines (Grid). A role like the
+    /// others, so the rider's font reaches it. nil: such a slot is drawn in `title`.
+    public var sentence: TypeRole?
 
-    public init(display: TypeRole, title: TypeRole, body: TypeRole, caption: TypeRole, numerals: TypeRole, board: TypeRole) {
+    public init(display: TypeRole, title: TypeRole, body: TypeRole, caption: TypeRole, numerals: TypeRole, board: TypeRole,
+                sentence: TypeRole? = nil) {
         self.display = display; self.title = title; self.body = body; self.caption = caption
-        self.numerals = numerals; self.board = board
+        self.numerals = numerals; self.board = board; self.sentence = sentence
     }
 
     func mapRoles(_ f: (TypeRole) -> TypeRole) -> ThemeTypography {
-        ThemeTypography(display: f(display), title: f(title), body: f(body), caption: f(caption), numerals: f(numerals), board: f(board))
+        ThemeTypography(display: f(display), title: f(title), body: f(body), caption: f(caption), numerals: f(numerals), board: f(board),
+                        sentence: sentence.map(f))
     }
 }
 

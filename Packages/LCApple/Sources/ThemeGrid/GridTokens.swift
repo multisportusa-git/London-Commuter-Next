@@ -110,7 +110,9 @@ enum GridTokens {
             caption: TypeRole(.custom(titilliumSemiBold, fallback: .default), .semibold, .caption, uppercase: true),
             numerals: TypeRole(.custom(michroma, fallback: .default), .regular, .footnote, effect: neon(glow: 2), minimumScale: 0.7,
                                largeTextFamily: narrow),
-            board: TypeRole(.custom(titilliumSemiBold, fallback: .default), .semibold, .footnote, uppercase: true, boldFamily: .custom(titilliumBold, fallback: .default))),
+            board: TypeRole(.custom(titilliumSemiBold, fallback: .default), .semibold, .footnote, uppercase: true, boldFamily: .custom(titilliumBold, fallback: .default)),
+            // Titillium Web bold at `title`'s own size: the trip's instructions and the vehicle's destination (ThemeGrid, GridSkins).
+            sentence: TypeRole(.custom(titilliumBold, fallback: .default), .bold, .subheadline)),
         // The 1 pt seam round every panel (the shared skins draw it from the shape tokens; Line draws its own seams).
         shape: ThemeShape(radiusS: 8, radiusM: 14, radiusL: 20, stroke: 1, outline: ShapeOutline(width: 1, color: seam)),
         material: .slab,
