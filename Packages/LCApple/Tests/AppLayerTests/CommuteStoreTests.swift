@@ -19,10 +19,15 @@ struct CommuteStoreTests {
     static let homeJSON = #"{"id":"CTN","lat":51.4866,"lon":0.0314,"name":"Charlton"}"#
     static let workJSON = #"{"id":"940GZZLUCYF","lat":51.5035,"lon":-0.0187,"name":"Canary Wharf"}"#
 
-    func store(_ defaults: any KeyValueStore, _ arguments: [String] = [], direction: Clock? = nil) -> CommuteStore {
+    /// The rider's location the store reads (allowed, precise; no fix until a test gives one).
+    func rider(at fix: LocationFix? = nil) -> RiderLocation {
+        RiderLocation(status: .authorizedWhenInUse, isPrecise: true, location: fix, request: {})
+    }
+    func store(_ defaults: any KeyValueStore, _ arguments: [String] = [], direction: Clock? = nil, location: RiderLocation? = nil) -> CommuteStore {
         let time = time
         let wall = Clock(source: { time.now })
-        return CommuteStore(defaults: defaults, launch: DebugLaunch(arguments: arguments), gazetteer: .bundled, clock: direction ?? wall, wallClock: wall)
+        return CommuteStore(defaults: defaults, launch: DebugLaunch(arguments: arguments), gazetteer: .bundled, location: location ?? rider(),
+                            clock: direction ?? wall, wallClock: wall)
     }
     func route(_ from: Station, _ to: Station, line: String = "") -> CommuteRoute {
         CommuteRoute(legs: [CommuteLeg(from: from, to: to, mode: "tube", line: line)])
@@ -99,7 +104,7 @@ struct CommuteStoreTests {
         #expect(s.saveMorning(route, eveningReverses: true) == nil)
         #expect(sortedJSON(defaults.string(forKey: "commute.morningRoute")) == sortedJSON(routeJSON))
         #expect(defaults.object(forKey: "commute.eveningReverses") as? Bool == true)
-        let trip = try #require(s.trip(location: nil))
+        let trip = try #require(s.trip())
         s.pin(route, for: trip, startAt: Self.morning)
         let seconds = Int(Self.morning.timeIntervalSinceReferenceDate)
         #expect(sortedJSON(defaults.string(forKey: "commute.pinned"))
@@ -111,49 +116,49 @@ struct CommuteStoreTests {
     @Test func aFlipIsSavedWithItsTimeAndForgottenWhenItIsWhatTheAppWouldChoose() {
         let defaults = saved()
         let s = store(defaults)
-        #expect(s.trip(location: nil)?.direction == .toWork)
-        s.flip(location: nil)
+        #expect(s.trip()?.direction == .toWork)
+        s.flip()
         #expect(defaults.string(forKey: "commute.manualDirection") == CommuteDirection.toHome.rawValue)
         #expect(defaults.object(forKey: "commute.manualSetAt") as? Date == Self.morning)
-        #expect(s.trip(location: nil)?.reason == "Your pick")
-        #expect(store(defaults).trip(location: nil)?.direction == .toHome, "and survives a relaunch")
-        s.flip(location: nil)
+        #expect(s.trip()?.reason == "Your pick")
+        #expect(store(defaults).trip()?.direction == .toHome, "and survives a relaunch")
+        s.flip()
         #expect(defaults.object(forKey: "commute.manualDirection") == nil && defaults.object(forKey: "commute.manualSetAt") == nil)
-        #expect(s.trip(location: nil)?.reason == "Morning")
+        #expect(s.trip()?.reason == "Morning")
     }
 
     // MARK: Which trip
 
     @Test func aFlipHoldsFourHoursAndADetourEight() {
         let s = store(saved())
-        s.flip(location: nil)
+        s.flip()
         time.advance(4 * 3600 - 1)
-        #expect(s.trip(location: nil)?.reason == "Your pick")
+        #expect(s.trip()?.reason == "Your pick")
         time.advance(1)
-        #expect(s.trip(location: nil)?.reason != "Your pick")
+        #expect(s.trip()?.reason != "Your pick")
         s.setDetour(origin: home, destination: pub)
         time.advance(8 * 3600 - 1)
-        #expect(s.hasDetour && s.trip(location: nil)?.destination == pub)
+        #expect(s.hasDetour && s.trip()?.destination == pub)
         time.advance(1)
-        #expect(!s.hasDetour && s.trip(location: nil)?.destination != pub)
+        #expect(!s.hasDetour && s.trip()?.destination != pub)
     }
 
     /// `-qaHour` moves the direction only: how long ago something was set is real time.
     @Test func theAppClockSetsTheDirectionAndTheWallClockTheAges() {
         let s = store(saved(), direction: Clock(fixed: Self.morning, hourOverride: 18))
-        #expect(s.trip(location: nil)?.direction == .toHome)
-        s.flip(location: nil)
+        #expect(s.trip()?.direction == .toHome)
+        s.flip()
         time.advance(4 * 3600)
-        #expect(s.trip(location: nil)?.reason == "Evening")
+        #expect(s.trip()?.reason == "Evening")
     }
 
     @Test func theEveningFollowsItsOwnRouteElseTheMorningReversed() throws {
         let s = store(saved(), direction: Clock(fixed: Self.morning, hourOverride: 18))
         #expect(s.saveMorning(route(home, work, line: "Jubilee"), eveningReverses: true) == nil)
-        var trip = try #require(s.trip(location: nil))
+        var trip = try #require(s.trip())
         #expect(s.commuteRoute(for: trip)?.origin == work && s.commuteRoute(for: trip)?.destination == home)
         #expect(s.saveEvening(route(work, home, line: "DLR")) == nil)
-        trip = try #require(s.trip(location: nil))
+        trip = try #require(s.trip())
         #expect(s.commuteRoute(for: trip)?.legs.first?.line == "DLR")
         #expect(!s.eveningReversesMorning)
     }
@@ -167,34 +172,34 @@ struct CommuteStoreTests {
 
     @Test func aJourneyPickedForTheTripIsFollowedAndAOneOffNamesItsOwnPlaces() throws {
         let s = store(saved())
-        let trip = try #require(s.trip(location: nil))
+        let trip = try #require(s.trip())
         s.pin(route(home, work, line: "Elizabeth line"), for: trip)
-        #expect(s.commuteRoute(for: try #require(s.trip(location: nil)))?.legs.first?.line == "Elizabeth line")
+        #expect(s.commuteRoute(for: try #require(s.trip()))?.legs.first?.line == "Elizabeth line")
         s.pin(route(pub, work), for: trip, oneOff: true)
-        let oneOff = try #require(s.trip(location: nil))
+        let oneOff = try #require(s.trip())
         #expect(oneOff.origin == pub && oneOff.isThisTripOnly && oneOff.isDetour)
         s.clearPinned()
-        #expect(s.trip(location: nil)?.origin == home)
+        #expect(s.trip()?.origin == home)
         s.pin(route(home, work, line: "Elizabeth line"), for: trip)
         time.advance(4 * 3600)
-        #expect(s.commuteRoute(for: try #require(s.trip(location: nil))) == nil, "held four hours")
+        #expect(s.commuteRoute(for: try #require(s.trip())) == nil, "held four hours")
     }
 
     @Test func theBoardingStopIsOnlyForTheTripItWasSetFor() throws {
         let s = store(saved())
-        let trip = try #require(s.trip(location: nil))
+        let trip = try #require(s.trip())
         s.setBoardingStop(pub, for: trip)
         #expect(s.boardingStop(for: trip) == pub && s.boardingStopID == pub.id)
-        s.flip(location: nil)
-        #expect(s.boardingStop(for: try #require(s.trip(location: nil))) == nil)
+        s.flip()
+        #expect(s.boardingStop(for: try #require(s.trip())) == nil)
     }
 
     @Test func toWorkAndToHomeEndADetourAndSetTheDirection() {
         let s = store(saved())
         s.setDetour(origin: home, destination: pub)
-        s.choose(.toHome, location: nil)
-        #expect(!s.hasDetour && s.trip(location: nil)?.direction == .toHome && s.selectedTab == .toHome)
-        s.openCustomLegs(location: nil)
+        s.choose(.toHome)
+        #expect(!s.hasDetour && s.trip()?.direction == .toHome && s.selectedTab == .toHome)
+        s.openCustomLegs()
         #expect(s.selectedTab == .toHome && s.wantsCustomLegs)
     }
 
@@ -202,30 +207,32 @@ struct CommuteStoreTests {
 
     @Test func aOneOffStartsAtTheStationTheRiderIsAtElseAtTheCommutesOrigin() async {
         let aldgate = Station(id: "940GZZLUALD", name: "Aldgate", lat: 51.5143, lon: -0.0755)
-        let fix = LocationFix(latitude: 51.5140, longitude: -0.0750)
+        let fix = LocationFix(coordinate: Coordinate(latitude: 51.5140, longitude: -0.0750), altitude: 0, horizontalAccuracy: 20, verticalAccuracy: -1, timestamp: Self.morning)
+        let location = rider(at: fix)
         let near = ScriptedBroker(nearby: { _ in [Station(id: "490000001A", name: "Aldgate Station", lat: 51.5141, lon: -0.0751), aldgate] })
-        let s = store(saved())
-        await s.startDetour(to: pub, at: fix, nearest: NearestStation(broker: near))
-        #expect(s.trip(location: nil)?.origin == aldgate && s.trip(location: nil)?.destination == pub)
+        let s = store(saved(), location: location)
+        await s.startDetour(to: pub, nearest: NearestStation(broker: near))
+        #expect(s.trip()?.origin == aldgate && s.trip()?.destination == pub)
         #expect(near.asks == ["nearby 51.514,-0.075 800 -"])
         s.clearDetour()
-        await s.startDetour(to: pub, at: fix, nearest: NearestStation(broker: ScriptedBroker()))
-        #expect(s.trip(location: nil)?.origin == work, "the lookup failed: the commute's own origin, and at this fix the rider is nearer Work (v4 CommuteView.swift:879)")
+        await s.startDetour(to: pub, nearest: NearestStation(broker: ScriptedBroker()))
+        #expect(s.trip()?.origin == work, "the lookup failed: the commute's own origin, and at this fix the rider is nearer Work (v4 CommuteView.swift:879)")
         s.clearDetour()
         let unasked = ScriptedBroker()
-        await s.startDetour(to: pub, at: nil, nearest: NearestStation(broker: unasked))
-        #expect(s.trip(location: nil)?.origin == home && unasked.asks.isEmpty, "no fix, no question")
+        location.update(location: nil)
+        await s.startDetour(to: pub, nearest: NearestStation(broker: unasked))
+        #expect(s.trip()?.origin == home && unasked.asks.isEmpty, "no fix, no question")
     }
 
     @Test func aNearMeCardOffersTheCommutesEndThatIsNotTheStationItself() {
         let s = store(saved())
-        #expect(s.detours(from: pub, location: nil) == [.work])
-        #expect(s.detours(from: work, location: nil) == [.home])
-        s.flip(location: nil)
-        #expect(s.detours(from: pub, location: nil) == [.home])
+        #expect(s.detours(from: pub) == [.work])
+        #expect(s.detours(from: work) == [.home])
+        s.flip()
+        #expect(s.detours(from: pub) == [.home])
         s.setDetour(.home, from: pub)
-        #expect(s.trip(location: nil)?.origin == pub && s.trip(location: nil)?.destination == home && s.selectedTab == .commute)
-        #expect(store(RecordingKeyValueStore()).detours(from: pub, location: nil).isEmpty, "no Home or Work, no offer")
+        #expect(s.trip()?.origin == pub && s.trip()?.destination == home && s.selectedTab == .commute)
+        #expect(store(RecordingKeyValueStore()).detours(from: pub).isEmpty, "no Home or Work, no offer")
     }
 
     // MARK: A place saved without a position (11 Dec 2026)
@@ -238,10 +245,10 @@ struct CommuteStoreTests {
 
     @Test(arguments: [nil, 0.0]) func aPlacePickedWithoutAPositionTakesTheListsOwn(_ degrees: Double?) throws {
         let defaults = RecordingKeyValueStore(["commute.build10Migrated": true])
-        let s = store(defaults)
+        let s = store(defaults, location: rider(at: atWork))
         s.home = Station(id: "CTN", name: "Charlton", lat: degrees, lon: degrees)
         s.work = Station(id: "940GZZLUCYF", name: "Canary Wharf", lat: degrees, lon: degrees)
-        #expect(s.trip(location: atWork)?.direction == .toHome && s.trip(location: atWork)?.reason == "You're near work")
+        #expect(s.trip()?.direction == .toHome && s.trip()?.reason == "You're near work")
         let kept = try JSONDecoder().decode(Station.self, from: Data(#require(defaults.string(forKey: "commute.work")).utf8))
         #expect(kept.coordinate?.isUsablePlace == true, "and it is saved with it")
     }
@@ -249,8 +256,8 @@ struct CommuteStoreTests {
     @Test(arguments: [#"{"id":"940GZZLUCYF","name":"Canary Wharf"}"#, #"{"id":"940GZZLUCYF","lat":0,"lon":0,"name":"Canary Wharf"}"#])
     func aPlaceAlreadySavedWithoutAPositionIsPlacedWhenLoaded(_ json: String) {
         let defaults = saved(["commute.work": json])
-        let s = store(defaults)
-        #expect(s.trip(location: atWork)?.direction == .toHome)
+        let s = store(defaults, location: rider(at: atWork))
+        #expect(s.trip()?.direction == .toHome)
         #expect(s.commuteSaved.work?.coordinate?.isUsablePlace == true, "the Commute tab reads the same place")
         #expect(defaults.writes.isEmpty)
     }
@@ -263,9 +270,9 @@ struct CommuteStoreTests {
 
     /// Not in the list: the clock answers and says so; 0/0 is not kept as if it were a place.
     @Test func aPlaceTheListDoesNotKnowLeavesTheDirectionToTheClock() {
-        let s = store(saved())
+        let s = store(saved(), location: rider(at: atWork))
         s.work = Station(id: "490000000ZZ", name: "Some Stop", lat: 0, lon: 0)
-        #expect(s.trip(location: atWork)?.direction == .toWork && s.trip(location: atWork)?.reason == "Morning")
+        #expect(s.trip()?.direction == .toWork && s.trip()?.reason == "Morning")
         #expect(s.work?.coordinate == nil && s.work?.name == "Some Stop")
     }
 }

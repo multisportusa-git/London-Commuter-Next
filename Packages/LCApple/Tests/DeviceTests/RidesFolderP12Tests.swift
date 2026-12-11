@@ -145,8 +145,10 @@ struct RidesFolderP12Tests {
     // R-INT (10 Dec): v4's RideRecorder split (T6): the recorder's rules are Application's `RideRecorder`, the file work is
     // AppDevice's `RidesFolderSink` (the prune queue), and the launch prune is the app root's. Same intent, found by name.
     @Test func theAppPrunesAtLaunchAndWhenARideIsClosedOnOneSerialQueueWithTheLiveFileCapturedOnTheCaller() throws {
-        let root = try SourceTree.read("AppRootView.swift")
-        #expect(root.contains("ambient.recorder.prune()"), "launch prunes Documents/Rides")
+        // 11 Dec 2026 (views that decide, job A): the launch prune is the composition root's launch work, not a view's.
+        let root = try SourceTree.read("LondonCommuterScene.swift")
+        #expect(root.contains("graph.values.recorder.prune()"), "launch prunes Documents/Rides")
+        #expect(!(try SourceTree.read("AppRootView.swift")).contains("recorder.prune()"), "the root view prunes nothing")
         let recorder = try SourceTree.read("RideRecording.swift")
         let sink = try SourceTree.read("AppDevice/RideRecorder.swift")
         #expect(sink.contains("private static let pruneQueue = DispatchQueue("), "one private serial queue, so two prunes never overlap")

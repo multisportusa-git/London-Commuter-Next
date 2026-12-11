@@ -285,7 +285,7 @@ private struct Refusal: Error, CustomStringConvertible { let description = "Stat
 struct ForecastStoreTests {
     let time = C237Clock(now)
     let place = ForecastStore.place(location: nil, home: C237.home)
-    private func store(_ source: FakeWeather, qaFailures: Int = 0) -> ForecastStore { ForecastStore(source: source, qaFailures: qaFailures, now: { [time] in time.now }) }
+    private func store(_ source: FakeWeather, qaFailures: Int = 0) -> ForecastStore { ForecastStore(source: source, deadlines: HeldDeadlines(), qaFailures: qaFailures, now: { [time] in time.now }) }
 
     @Test func theForecastIsForTheRiderElseHomeElseLondon() {
         #expect(ForecastStore.place(location: LocationFix(latitude: 51, longitude: 0), home: C237.home).name == "Where you are")
