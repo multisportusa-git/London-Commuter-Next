@@ -424,32 +424,13 @@ struct JourneyMapLeg {
     let vehicleNoun: String
 }
 
-/// The smooth motion between SwiftUI's once-a-second evidence and the map's
-/// frames, for a journey. A plain reference, so per-frame steps don't
-/// redraw SwiftUI.
-@MainActor
-final class JourneyMotion: ObservableObject {
-    var driver = MotionDriver(maxSpeed: TrainProgress.maxSpeed)
-    /// The latest progress the screen was drawn from.
-    var progress: TrainProgress?
-    /// The leg the train was on at the last tick.
-    var activeLeg: Int?
-    /// Each transit leg's line, by leg index (for the frame loop).
-    var paths: [Int: RoutePath] = [:]
-    /// Lines already built, by leg index, with the input they came from.
-    var geometries: [Int: (signature: Int, geometry: RouteGeometry)] = [:]
-    var lastTouch = Date.distantPast
-    var clockOffset: TimeInterval = 0
-    /// When the ride recorder last got an estimate (Change 100, F5).
-    var lastEstimateLog = Date.distantPast
-}
-
 /// A walk, drawn dashed.
 final class JourneyWalkOverlay: MKPolyline {}
 
 struct JourneyTrackerMap: UIViewRepresentable {
     let legs: [JourneyMapLeg]
-    let motion: JourneyMotion
+    /// The journey's tracker: its progress, its legs' lines, and the motion stepped every frame.
+    let tracking: JourneyTrackingStore
     let stops: [TrackerStopMark]
     let passedColor: UIColor
     let casingColor: UIColor
@@ -509,6 +490,8 @@ struct JourneyTrackerMap: UIViewRepresentable {
         private var lastFollowCheck = Date.distantPast
         private var styleKey = ""
         private var lastDrawn: (leg: Int, s: Double)?
+        /// When the rider last moved the map: the camera leaves the train alone for 20 s.
+        private var lastTouch = Date.distantPast
 
         init(_ parent: JourneyTrackerMap) { self.parent = parent }
 
@@ -534,7 +517,7 @@ struct JourneyTrackerMap: UIViewRepresentable {
         nonisolated func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
         @objc private func touched(_ recognizer: UIGestureRecognizer) {
-            if recognizer.state == .began || recognizer.state == .changed { parent.motion.lastTouch = ambient.now() }
+            if recognizer.state == .began || recognizer.state == .changed { lastTouch = ambient.now() }
         }
 
         // MARK: Updates (about once a second, from SwiftUI)
@@ -617,7 +600,7 @@ struct JourneyTrackerMap: UIViewRepresentable {
 
         /// Legs the train isn't on: all grey once done, none before.
         private func applyStaticProgress() {
-            let active = parent.motion.progress?.position?.legIndex
+            let active = parent.tracking.progress?.position?.legIndex
             for leg in parent.legs where !leg.walking && leg.index != active {
                 let s = leg.done ? leg.end : leg.start
                 guard staticProgress[leg.index] != s, let renderer = renderers[leg.index] else { continue }
@@ -660,15 +643,15 @@ struct JourneyTrackerMap: UIViewRepresentable {
 
         func frame() {
             guard let map, map.window != nil else { return }
-            let motion = parent.motion
-            guard let progress = motion.progress, let position = progress.position,
-                  let leg = parent.legs.first(where: { $0.index == position.legIndex }), let path = motion.paths[leg.index] else {
+            let tracking = parent.tracking
+            guard let progress = tracking.progress, let position = progress.position,
+                  let leg = parent.legs.first(where: { $0.index == position.legIndex }), let path = tracking.paths[leg.index] else {
                 if vehicleAdded { map.removeAnnotation(vehicle); vehicleAdded = false; vehicleState = nil; lastDrawn = nil }
                 if !chevrons.isEmpty { map.removeAnnotations(chevrons); chevrons = []; chevronLeg = nil }
                 return
             }
-            let now = ambient.now().addingTimeInterval(motion.clockOffset)
-            guard let s = motion.driver.frame(at: now), let point = path.point(at: s) else { return }
+            let now = tracking.trackingNow
+            guard let s = tracking.frame(), let point = path.point(at: s) else { return }
             let cameraHeading = map.camera.heading
 
             if !vehicleAdded {
@@ -732,7 +715,7 @@ struct JourneyTrackerMap: UIViewRepresentable {
         }
 
         private func follow(_ vehicle: CLLocationCoordinate2D, phase: VehiclePhase, map: MKMapView) {
-            guard ambient.now().timeIntervalSince(parent.motion.lastTouch) > 20 else { return }
+            guard ambient.now().timeIntervalSince(lastTouch) > 20 else { return }
             if phase == .finalApproach, !zoomedForFinal, let end = parent.stops.first(where: \.lastStop)?.coordinate {
                 zoomedForFinal = true
                 frame([vehicle, end], in: map, minSpan: 0.006, animated: true)
@@ -761,7 +744,7 @@ struct JourneyTrackerMap: UIViewRepresentable {
             renderer.style(line: leg.color, passed: parent.passedColor, casing: parent.casingColor,
                            finalLine: leg.isFinal ? parent.finalColor : nil)
             renderers[index] = renderer
-            if parent.motion.progress?.position?.legIndex == index, let s = parent.motion.driver.chainage {
+            if parent.tracking.progress?.position?.legIndex == index, let s = parent.tracking.chainage {
                 renderer.setProgress(s, metresPerPoint: metresPerPoint(mapView), force: true)
             } else {
                 let s = leg.done ? leg.end : leg.start
@@ -777,8 +760,8 @@ struct JourneyTrackerMap: UIViewRepresentable {
             switch a.kind {
             case .vehicle:
                 view.zPriority = .max
-                if let position = parent.motion.progress?.position, let leg = parent.legs.first(where: { $0.index == position.legIndex }) {
-                    view.host(vehicleView(leg, phase: parent.motion.progress?.phase ?? .moving, heading: nil, nose: nil))
+                if let position = parent.tracking.progress?.position, let leg = parent.legs.first(where: { $0.index == position.legIndex }) {
+                    view.host(vehicleView(leg, phase: parent.tracking.progress?.phase ?? .moving, heading: nil, nose: nil))
                 }
                 vehicleState = nil
             case .stop(let id):

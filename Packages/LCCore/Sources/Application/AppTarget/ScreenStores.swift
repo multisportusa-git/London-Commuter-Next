@@ -25,8 +25,10 @@ public final class ScreenStores {
     private let now: @Sendable () -> Date
     /// The station the rider is standing at.
     public let nearestStation: NearestStation
-    /// The track a planned ride is drawn on.
-    public let tracks: JourneyTracks
+    /// The track a planned ride is drawn on (the journey tracker's).
+    private let tracks: JourneyTracks
+    /// The app's ride recorder, built by the root before the stores.
+    private let recorder: RideRecorder
     /// The planner's answers for a leg (the Route legs editor).
     public let legs: CommuteRouteResolver
 
@@ -34,11 +36,11 @@ public final class ScreenStores {
     public init(launch: DebugLaunch, standard: any KeyValueStore, broker: any BrokerAPI, provider: any TransitProvider, hub: BoardFeedHub,
                 weather: any WeatherSource, deadlines: any DeadlineScheduler, boardMilestones: any BoardMilestones,
                 search: StationSearch?, gazetteer: StationGazetteer?, network: RailNetwork?, recents: RecentStations,
-                nearbyCache: NearbyCacheStore, planMemory: CommutePlanMemory?, clock: Clock, wallClock: Clock) {
+                nearbyCache: NearbyCacheStore, planMemory: CommutePlanMemory?, recorder: RideRecorder, clock: Clock, wallClock: Clock) {
         self.launch = launch; self.standard = standard; self.broker = broker; self.provider = provider; self.hub = hub
         self.weather = weather; self.deadlines = deadlines; self.boardMilestones = boardMilestones
         self.search = search; self.gazetteer = gazetteer; self.recents = recents
-        self.nearbyCache = nearbyCache; self.planMemory = planMemory
+        self.nearbyCache = nearbyCache; self.planMemory = planMemory; self.recorder = recorder
         self.clock = clock
         now = { wallClock.now() }
         nearestStation = NearestStation(broker: broker)
@@ -74,6 +76,19 @@ public final class ScreenStores {
         inputs.includeWalk = { WalkTimeSetting.read(standard) }
         return CommuteTabStore(provider: provider, inputs: inputs, bridge: bridge, now: { clock.now() }, deadlines: deadlines,
                                planMemory: planMemory)
+    }
+
+    /// The planned journey's tracker, recording to the app's ride recorder; `verify`: where DEBUG `[LC-VERIFY]` lines go.
+    public func journeyTracking(_ route: JourneyRoute, verify: @escaping (String) -> Void) -> JourneyTrackingStore {
+        #if DEBUG
+        // `-qaTrainOffset 600` views the journey as if it were 600 s later, so in-transit tracking can be verified
+        // without waiting.
+        let offset = launch.double(.qaTrainOffset) ?? 0
+        #else
+        let offset: TimeInterval = 0
+        #endif
+        let now = now, recorder = recorder
+        return JourneyTrackingStore(route: route, tracks: tracks, recorder: recorder, offset: offset, verify: verify, now: { now() })
     }
 
     public func journeyChooser() -> JourneyChooserStore { JourneyChooserStore(broker: broker, defaults: standard, now: now) }

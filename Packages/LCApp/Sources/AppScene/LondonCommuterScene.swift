@@ -40,12 +40,12 @@ struct LiveAmbient: @preconcurrency AppAmbient {
         self.wallClock = wallClock
         let search = StationSearch.bundled
         let recents = RecentStations.session(qaSession: launch.isQASession)
+        recorder = RideRecorder(sink: RidesFolderSink(), store: standard, now: { wallClock.now() })
         stores = ScreenStores(launch: launch, standard: standard, broker: broker, provider: AppServices.app.provider, hub: AppServices.app.hub,
                               weather: WeatherKitSource(), deadlines: GCDDeadlineScheduler(), boardMilestones: SignpostBoardMilestones(),
                               search: search, gazetteer: StationGazetteer.bundled, network: RailNetwork.shared, recents: recents,
                               nearbyCache: NearbyCacheStore.standard, planMemory: CommutePlanMemory.standard(qa: launch.isQASession),
-                              clock: clock, wallClock: wallClock)
-        recorder = RideRecorder(sink: RidesFolderSink(), store: standard, now: { wallClock.now() })
+                              recorder: recorder, clock: clock, wallClock: wallClock)
         tripRecording = TripRideRecording(recorder: recorder)
     }
 }
