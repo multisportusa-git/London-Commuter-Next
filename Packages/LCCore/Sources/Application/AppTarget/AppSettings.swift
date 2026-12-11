@@ -15,7 +15,9 @@ public enum AppFont: String, CaseIterable, Identifiable, Sendable {
     // montserrat, roboto to the previously-shipped seven, taking the
     // picker to the 12 names JB approved. No removals, no re-ordering
     // of the existing seven's raw values (persisted in `font.choice`).
-    case system, rounded, serif, atkinson, mono, lexend, arialNarrow
+    // 11 Dec (owner): the seventh row is Avenir Next Condensed, a font of iOS. It replaces Arial Narrow, which iOS never had (the
+    // row drew the system face). The stored value stays `arialNarrow`: a rider who chose the narrow row keeps it, and now gets one.
+    case system, rounded, serif, atkinson, mono, lexend, avenirNextCondensed = "arialNarrow"
     case arial, courierNew, ebGaramond, montserrat, roboto
 
     public var id: String { rawValue }
