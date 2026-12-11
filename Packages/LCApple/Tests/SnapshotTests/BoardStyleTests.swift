@@ -94,7 +94,7 @@ struct BoardStyleRowTests {
     }
 
     /// The shell sends through the context (dropped while locked) and Show all is a plain Button (the host's gate disables it), so the
-    /// lock holds a style as it holds the theme's board (`LockReviewTests`); tapped by hand on a simulator, 11 Dec.
+    /// lock holds a style as it holds the theme's board (`LockReviewTests`).
     @Test("S3, S6: rows are drawn in one shell: no style has a label, a tap, a gesture or a Stops control of its own")
     func oneShell() throws {
         let s = try SourceTree.read("BoardStyles.swift")
@@ -102,6 +102,9 @@ struct BoardStyleRowTests {
         #expect(s.components(separatedBy: "SkinRowShell(r: r, m: m, c: c)").count - 1 == 2 && s.components(separatedBy: "Button {").count - 1 == 1, "Minimal's row, the Widget's card; its Show all")
         let board = try SourceTree.read("SkinBoard.swift")
         #expect(board.components(separatedBy: "r.spokenLabel(now: clock.now(), source: m.sourceLine").count - 1 == 1, "one spoken label, the shell's")
+        // The shell's one tap: the button and the VoiceOver action both send the row's own intent (a button that sent nothing drew the same).
+        #expect(board.contains("Button { c.send(r.tapIntent) } label: { content.contentShape(Rectangle()) }") && board.contains(".accessibilityAction { c.send(r.tapIntent) }"),
+                "a row's tap sends its intent")
     }
 
     @Test("S9: a marked row is drawn differently, in both templates and every style", arguments: BoardStyle.allCases)
