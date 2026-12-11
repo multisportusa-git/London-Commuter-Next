@@ -768,3 +768,21 @@ public func zzText(_ d: Date) -> String { d.description(with: Locale(identifier:
 ==== promised-file | * | RED | Foundation.URL.promisedItemResourceValues(forKeys:)
 import Foundation
 public func zzSize(_ u: URL) -> Int? { try? u.promisedItemResourceValues(forKeys: [.fileSizeKey]).fileSize }
+# --- v3.3 C: core gives the same answer on every run (FC3); views do not wait (FU3) ---
+==== FC3-hasher | * | RED | uses Hasher
+// the reviewer's FC3: a key from the per-process hash seed, a different answer on every run
+public enum ZZFC3 {
+    public static func key(_ ids: [String]) -> Int { var h = Hasher(); for id in ids { h.combine(id) }; return h.finalize() }
+}
+==== FC3-hash-value | * | RED | uses hashValue
+// a core type's own hashValue: a call inside the core, which no built-object name shows
+public struct ZZFC3Stop: Hashable { public let id: String }
+public func zzBucket(_ s: ZZFC3Stop) -> Int { s.hashValue % 8 }
+==== FC3-pop-first | * | RED | uses popFirst
+// whichever element the seed put first; a Release build inlines it to no name
+public func zzNext(_ ids: inout Set<String>) -> String? { ids.popFirst() }
+==== FC3-sorted | * | GREEN | 
+// ordinary order-free use: a set sorted, a type hashed by its own hash(into:)
+public struct ZZFC3Line: Hashable { public let id: String; public func hash(into hasher: inout Hasher) { hasher.combine(id) } }
+public func zzFirstLine(_ ids: Set<String>) -> String? { ids.sorted().first }
+public func zzSeen(_ lines: Set<ZZFC3Line>, _ l: ZZFC3Line) -> Bool { lines.contains(l) }

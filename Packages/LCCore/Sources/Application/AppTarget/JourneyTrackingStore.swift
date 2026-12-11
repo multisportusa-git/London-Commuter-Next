@@ -27,7 +27,9 @@ public final class JourneyTrackingStore {
     @ObservationIgnored public private(set) var paths: [Int: RoutePath] = [:]
     @ObservationIgnored private var driver = MotionDriver(maxSpeed: TrainProgress.maxSpeed)
     /// Lines already built, by leg index, with the input they came from.
-    @ObservationIgnored private var geometries: [Int: (signature: Int, geometry: RouteGeometry)] = [:]
+    @ObservationIgnored private var geometries: [Int: (signature: GeometrySignature, geometry: RouteGeometry)] = [:]
+    /// What a leg's line was built from: the values compared whole, not a `Hasher` of them (seeded per run; v3.3 FC3).
+    private struct GeometrySignature: Equatable { let count: Int, stops: Int, trackShape: Bool, samples: [Double] }
     /// When the ride recorder last got an estimate (wall clock).
     @ObservationIgnored private var lastEstimateLog = Date.distantPast
     @ObservationIgnored private let tracks: JourneyTracks
@@ -180,14 +182,9 @@ public final class JourneyTrackingStore {
         let detailed = network != nil || !RailTrack.isChords(leg.coordinates, stops: points.count)
         let track = network ?? (detailed ? nil : fetchedTracks[index])
         let line = track ?? leg.coordinates
-        var h = Hasher()
-        h.combine(line.count)
-        for c in [line.first, line.last, line.count > 2 ? line[line.count / 2] : nil].compactMap({ $0 }) {
-            h.combine(c.latitude); h.combine(c.longitude)
-        }
-        h.combine(track != nil || detailed)
-        h.combine(points.count)
-        let signature = h.finalize()
+        let signature = GeometrySignature(
+            count: line.count, stops: points.count, trackShape: track != nil || detailed,
+            samples: [line.first, line.last, line.count > 2 ? line[line.count / 2] : nil].compactMap({ $0 }).flatMap { [$0.latitude, $0.longitude] })
         if let cached = geometries[index], cached.signature == signature { return cached.geometry }
         let built = RouteGeometry.build(line: line, stops: points, trackShape: track != nil || detailed)
         geometries[index] = (signature, built)
