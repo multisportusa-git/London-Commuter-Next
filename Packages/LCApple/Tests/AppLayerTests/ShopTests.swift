@@ -1,0 +1,157 @@
+import Foundation
+import Testing
+@testable import Application
+@testable import LookFeature
+import CommuterThemes
+import Composition
+import Device
+import Domain
+import Presentation
+import TestSupport
+
+/// An App Store that answers what the test says.
+private final class FakeStore: Purchases, @unchecked Sendable {
+    var ownedNow: Set<String> = []
+    var outcome = PurchaseOutcome.bought
+    var reachable = true
+    private let pair = AsyncStream<Void>.makeStream()
+    func prices(of products: [String]) async -> [String: String] { reachable ? Dictionary(uniqueKeysWithValues: products.map { ($0, "£2.99") }) : [:] }
+    func buy(_ product: String) async -> PurchaseOutcome { if outcome == .bought { ownedNow.insert(product) }; return outcome }
+    func owned() async -> Set<String> { ownedNow }
+    func restore() async -> Bool { reachable }
+    func changes() -> AsyncStream<Void> { pair.stream }
+    func changed(to owned: Set<String>) { ownedNow = owned; pair.continuation.yield() }
+    func end() { pair.continuation.finish() }
+}
+
+private let plus = LookAccess.lcNext.plusProduct
+private func prefs(_ look: [String: String]?) throws -> UserDefaults {
+    let name = "shop.\(UUID().uuidString)"
+    let d = try #require(UserDefaults(suiteName: name)); d.removePersistentDomain(forName: name)
+    if let look { d.set(look, forKey: LabsLook.key) }
+    return d
+}
+
+@Suite("Goal 3: which look opens with which product")
+struct LookAccessTests {
+    private let sample = LookAccess(free: ["theme.a"], plusProduct: "p", plus: ["theme.b"], aLaCarte: ["c": "theme.c"])
+
+    @Test func nothingOwnedOpensTheFreeLooks() {
+        #expect(sample.opens("theme.a", owned: []) && !sample.opens("theme.b", owned: []) && !sample.opens("theme.c", owned: []))
+        #expect(!sample.opens("theme.b", owned: ["unknown"]))
+    }
+    @Test func plusOpensItsSetAndAnALaCarteProductOnlyItsOwnLook() {
+        #expect(sample.opens("theme.b", owned: ["p"]) && !sample.opens("theme.c", owned: ["p"]))
+        #expect(sample.opens("theme.c", owned: ["c"]) && !sample.opens("theme.b", owned: ["c"]))
+    }
+    @Test func everyLockedLookNamesItsProduct() {
+        #expect(sample.product(for: "theme.a") == nil && sample.product(for: "theme.b") == "p" && sample.product(for: "theme.c") == "c")
+        #expect(sample.products == ["p", "c"])
+    }
+    /// A look that joins the registry without a line in the table fails here, so none ships unsellable or forgotten.
+    @MainActor @Test func everyRegisteredLookIsInTheTableAndTheDefaultIsFree() {
+        let table = LookAccess.lcNext
+        let known = table.free.union(table.plus).union(table.aLaCarte.values)
+        let registered = Set(TemplateRegistry.all.map { LookID.template($0.id) } + ThemeRegistry.entries.map { LookID.theme($0.theme.id) })
+        #expect(known == registered)
+        #expect(table.free.contains(LookID.template(TemplateRegistry.defaultTemplate.id)))
+        #expect(table.free.contains(LookID.theme(ThemeRegistry.defaultTheme.id)))
+    }
+}
+
+@Suite("Goal 3: the shop, the picker and the live look")
+@MainActor
+struct ShopStoreTests {
+    private let store = FakeStore()
+    private func shop() -> ShopStore { ShopStore(access: .lcNext, purchases: store) }
+    private func look(_ d: UserDefaults, _ shop: ShopStore) -> LiveLook {
+        let live = LiveLook(args: DebugLaunch(arguments: ["app"]), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: shop)
+        shop.ownedChanged = { live.reload() }
+        return live
+    }
+    private func picker(_ d: UserDefaults, _ shop: ShopStore, _ live: LiveLook? = nil) -> LookPickerModel {
+        LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: shop, args: DebugLaunch(arguments: ["app"]), live: live)
+    }
+    private let paid = ["template": "traveler", "theme": "grid"]
+
+    @Test func aSavedPaidLookDrawsUntilTheStoreSaysItIsNotOwned() async throws {
+        let d = try prefs(paid), shop = shop(), live = look(d, shop)
+        #expect(live.look.template.id.rawValue == "traveler" && live.look.theme.id.rawValue == "grid", "no flash to the free look at launch")
+        await shop.refresh()
+        #expect(live.look.template.id.rawValue == "line" && live.look.theme.id.rawValue == "convoy")
+        #expect(LabsLook(defaults: d).read().choice == .init(template: "traveler", theme: "grid"), "the choice is kept")
+    }
+
+    @Test func aRefundTakesTheLookAwayAndABuyBringsItBack() async throws {
+        store.ownedNow = [plus]
+        let d = try prefs(paid), shop = shop(), live = look(d, shop)
+        let running = Task { await shop.run() }
+        while shop.owned == nil { await Task.yield() }
+        #expect(live.look.theme.id.rawValue == "grid")
+        store.changed(to: [])
+        while shop.owned != [] { await Task.yield() }
+        #expect(live.look.theme.id.rawValue == "convoy")
+        #expect(await shop.buy(plus))
+        #expect(live.look.theme.id.rawValue == "grid")
+        store.end(); await running.value
+    }
+
+    @Test func aLockedOptionSaysSoAndIsNotPicked() async throws {
+        let d = try prefs(nil), shop = shop(); await shop.refresh()
+        let m = picker(d, shop)
+        let traveler = try #require(m.templateOptions.first { $0.id.rawValue == "traveler" })
+        #expect(traveler.locked == plus && traveler.spoken.contains("locked"))
+        #expect(m.templateOptions.first { $0.id.rawValue == "line" }?.locked == nil)
+        m.choose(template: traveler.id)
+        m.choose(theme: ThemeID("grid"))
+        #expect(m.template.id.rawValue == "line" && m.theme.id.rawValue == "convoy")
+        #expect(LabsLook(defaults: d).read() == .absent, "nothing is saved")
+    }
+
+    @Test func buyingFromALockedOptionPicksIt() async throws {
+        let d = try prefs(nil), shop = shop(), live = look(d, shop); await shop.refresh()
+        let m = picker(d, shop, live)
+        await m.buy(plus, then: { $0.choose(template: TemplateID("traveler")) }, locked: false)
+        #expect(m.template.id.rawValue == "traveler" && live.look.template.id.rawValue == "traveler")
+        #expect(m.themeOptions.allSatisfy { $0.locked == nil })
+    }
+
+    @Test func theAppLockStopsABuy() async throws {
+        let shop = shop(); await shop.refresh()
+        await picker(try prefs(nil), shop).buy(plus, locked: true)
+        #expect(shop.owned == [])
+    }
+
+    @Test(arguments: [(PurchaseOutcome.waiting, ShopStore.Notice?.some(.waiting)), (.failed, .some(.failed)), (.cancelled, nil)])
+    func aBuyThatDoesNotEndInOwningSaysWhy(outcome: PurchaseOutcome, notice: ShopStore.Notice?) async throws {
+        store.outcome = outcome
+        let d = try prefs(nil), shop = shop(); await shop.refresh()
+        let m = picker(d, shop)
+        await m.buy(plus, then: { $0.choose(template: TemplateID("traveler")) }, locked: false)
+        #expect(shop.notice == notice && m.template.id.rawValue == "line" && !shop.isBusy)
+        #expect((m.shopNotice != nil) == (notice != nil))
+    }
+
+    @Test func restoreSaysWhenThereIsNothingAndWhenTheStoreIsAway() async {
+        let shop = shop()
+        await shop.restore(); #expect(shop.notice == .nothingToRestore)
+        store.reachable = false
+        await shop.restore(); #expect(shop.notice == .failed)
+        store.reachable = true; store.ownedNow = [plus]
+        await shop.restore(); #expect(shop.notice == nil && shop.owned == [plus])
+    }
+
+    @Test func thePriceIsTheStoresOwnOrNotShown() async throws {
+        let shop = shop(), m = picker(try prefs(nil), shop)
+        #expect(m.plusButton == CopyKey.shopBuyNoPrice.text())
+        await shop.loadPrices()
+        #expect(m.plusButton.contains("£2.99"))
+        #expect(m.plusLine == "Opens Traveler, Wayfinder, Grid. One payment, yours to keep.")
+    }
+
+    @Test func aQARunCanSayWhatIsOwned() async {
+        let qa = ShopStore(access: .lcNext, purchases: ShopStore.purchases(DebugLaunch(arguments: ["app", "-qaOwns", plus])))
+        await qa.refresh(); #expect(qa.isOpen("theme.grid"))
+        #expect(ShopStore.purchases(DebugLaunch(arguments: ["app"])) is StoreKitPurchases)
+    }
+}

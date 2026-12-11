@@ -136,5 +136,21 @@ public final class AppServices {
 /// The app's one live look, built from the real stores and this launch (Composition: it sees Device and LookFeature).
 extension LiveLook {
     @MainActor public static let shared = LiveLook(args: .current, store: LabsLook(defaults: AppDefaults.current),
-                                                   glyphStore: GlyphColourStore(defaults: AppDefaults.current))
+                                                   glyphStore: GlyphColourStore(defaults: AppDefaults.current), shop: .shared)
+}
+
+/// The app's one shop (goal 3): the App Store, or what `-qaOwns` says. A change of what is owned redraws the live look.
+extension ShopStore {
+    @MainActor public static let shared: ShopStore = {
+        let shop = ShopStore(access: .lcNext, purchases: purchases(.current))
+        shop.ownedChanged = { LiveLook.shared.reload() }
+        return shop
+    }()
+
+    nonisolated public static func purchases(_ launch: DebugLaunch) -> any Purchases {
+        #if DEBUG
+        if let owns = launch.string(.qaOwns) { return QAPurchases(owns) }
+        #endif
+        return StoreKitPurchases()
+    }
 }

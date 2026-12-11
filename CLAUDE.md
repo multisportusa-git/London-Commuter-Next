@@ -18,6 +18,7 @@ Adding a feature: Domain type, Application store and port, Device adapter, Prese
   `cd Packages/LCApple && swift test --no-parallel --filter '^AppLayerTests\.'` (`--no-parallel`: see `Tools/suites.sh`).
 - Once, on the finished change: `Tools/ci.sh layers <out>` and `Tools/ci.sh suites <out>`.
 - Views changed: also `Tools/ci.sh snapshot <out>` (about 27 min; CI runs it nightly).
+- Purchases changed: also `Tools/ci.sh store <out>` (needs a simulator; the table of products is `LookAccess.lcNext`).
 - Checker, `project.yml` or a `Package.swift` changed: also `Tools/ci.sh probes <out>`.
 - Words: edit `Packages/LCCore/Copy/Localizable.xcstrings`, then `python3 Tools/gen_copy_table.py`. Never the generated file.
 - Project: edit `project.yml`, then `Tools/ci.sh project`, and commit `LCNext.xcodeproj` with it. Never the project itself.

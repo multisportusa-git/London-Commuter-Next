@@ -276,10 +276,10 @@ struct LineCopyAndRegistryTests {
         #expect(store.template == nil)
         store.write(.init(template: "line"))
         #expect(store.template == "line")
-        let look = AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults))
+        let look = AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults), shop: nil)
         #expect(look.template.id == .line)
         store.write(.init(template: "traveler"))
-        #expect(AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults)).template.id == .traveler)
+        #expect(AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults), shop: nil).template.id == .traveler)
     }
 }
 

@@ -25,9 +25,9 @@ public final class LiveLook {
     @ObservationIgnored private let make: @MainActor () -> Look
 
     /// The look for these launch arguments and these stores, as `AppLook.make` works it out (tests pass their own).
-    public convenience init(args: DebugLaunch, store: LabsLook, glyphStore: GlyphColourStore,
+    public convenience init(args: DebugLaunch, store: LabsLook, glyphStore: GlyphColourStore, shop: ShopStore?,
                             templates: [Template] = TemplateRegistry.all, entries: [ThemeEntry] = ThemeRegistry.entries) {
-        self.init { AppLook.make(args: args, store: store, glyphStore: glyphStore, templates: templates, entries: entries) }
+        self.init { AppLook.make(args: args, store: store, glyphStore: glyphStore, shop: shop, templates: templates, entries: entries) }
     }
 
     public init(make: @escaping @MainActor () -> Look) {

@@ -84,6 +84,8 @@ public enum A11yID {
     public static func lookTemplate(_ name: String) -> String { "look.template." + name }
     public static func lookTheme(_ name: String) -> String { "look.theme." + name }
 
+    public static let shopBuy = "shop.buy"
+    public static let shopRestore = "shop.restore"
     public static func lookGlyphs(_ name: String) -> String { "look.glyphs." + name }
 
     // Trip (TP01-TP11)

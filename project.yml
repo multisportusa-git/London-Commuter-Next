@@ -124,11 +124,32 @@ targets:
     dependencies:
       - package: LCApple
         product: LCWatch
+
+  # Goal 3 on Apple's StoreKit (Tools/ci.sh store): runs inside the app on a simulator. Nothing of it is in the app.
+  StoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [StoreTests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.coresf.londoncommuter.next.storetests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/LCNext.app/LCNext
+        BUNDLE_LOADER: $(TEST_HOST)
+    dependencies:
+      - target: LCNext
+      - package: LCApple
+        product: LCApple
+      - package: LCCore
+        product: Application
+      - sdk: StoreKitTest.framework
 # Shared scheme: a fresh clone (CI, Xcode Cloud) has only this one. It builds the Watch app and the complication too (embedded).
 schemes:
   LCNext:
     build:
       targets:
         LCNext: all
+    test:
+      targets: [StoreTests]
     archive:
       config: Release

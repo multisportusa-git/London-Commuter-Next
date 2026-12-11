@@ -7135,7 +7135,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On board \u00b7 {line} to {stop} \u00b7 {direction}"
+            "value": "On board · {line} to {stop} · {direction}"
           }
         }
       }
@@ -7146,7 +7146,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{line} \u00b7 {stop} \u00b7 {direction}"
+            "value": "{line} · {stop} · {direction}"
           }
         }
       }
@@ -7168,7 +7168,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On board \u00b7 {line} towards {towards} \u00b7 {direction}"
+            "value": "On board · {line} towards {towards} · {direction}"
           }
         }
       }
@@ -7179,7 +7179,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{line} \u00b7 {towards} \u00b7 {direction}"
+            "value": "{line} · {towards} · {direction}"
           }
         }
       }
@@ -14880,6 +14880,402 @@
           "stringUnit": {
             "state": "translated",
             "value": "That departure has changed"
+          }
+        }
+      }
+    },
+    "shop.plus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LC Next Plus"
+          }
+        }
+      }
+    },
+    "shop.plus.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LC Next Plus"
+          }
+        }
+      }
+    },
+    "shop.plus.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L C Next Plus"
+          }
+        }
+      }
+    },
+    "shop.plus.opens": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens {looks}. One payment, yours to keep."
+          }
+        }
+      }
+    },
+    "shop.plus.opens.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens {looks}"
+          }
+        }
+      }
+    },
+    "shop.plus.opens.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens {looks}. One payment, yours to keep."
+          }
+        }
+      }
+    },
+    "shop.buy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy for {price}"
+          }
+        }
+      }
+    },
+    "shop.buy.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{price}"
+          }
+        }
+      }
+    },
+    "shop.buy.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy for {price}"
+          }
+        }
+      }
+    },
+    "shop.buy.noPrice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy LC Next Plus"
+          }
+        }
+      }
+    },
+    "shop.buy.noPrice.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy"
+          }
+        }
+      }
+    },
+    "shop.buy.noPrice.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy L C Next Plus"
+          }
+        }
+      }
+    },
+    "shop.owned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have LC Next Plus."
+          }
+        }
+      }
+    },
+    "shop.owned.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owned"
+          }
+        }
+      }
+    },
+    "shop.owned.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have L C Next Plus."
+          }
+        }
+      }
+    },
+    "shop.restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchases"
+          }
+        }
+      }
+    },
+    "shop.restore.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        }
+      }
+    },
+    "shop.restore.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchases"
+          }
+        }
+      }
+    },
+    "shop.locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to buy"
+          }
+        }
+      }
+    },
+    "shop.locked.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        }
+      }
+    },
+    "shop.locked.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked, double tap to buy"
+          }
+        }
+      }
+    },
+    "shop.voice.locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name}, locked, double tap to buy"
+          }
+        }
+      }
+    },
+    "shop.voice.locked.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name}, locked"
+          }
+        }
+      }
+    },
+    "shop.voice.locked.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name}, locked, double tap to buy"
+          }
+        }
+      }
+    },
+    "shop.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for approval. It opens as soon as the purchase is approved."
+          }
+        }
+      }
+    },
+    "shop.waiting.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for approval"
+          }
+        }
+      }
+    },
+    "shop.waiting.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for approval. It opens as soon as the purchase is approved."
+          }
+        }
+      }
+    },
+    "shop.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store couldn't do that. Please try again later."
+          }
+        }
+      }
+    },
+    "shop.failed.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store not available"
+          }
+        }
+      }
+    },
+    "shop.failed.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store couldn't do that. Please try again later."
+          }
+        }
+      }
+    },
+    "shop.nothingToRestore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no purchases to restore on this Apple account."
+          }
+        }
+      }
+    },
+    "shop.nothingToRestore.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to restore"
+          }
+        }
+      }
+    },
+    "shop.nothingToRestore.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no purchases to restore on this Apple account."
+          }
+        }
+      }
+    },
+    "shop.fallback": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{look} needs a purchase, so {shown} is shown."
+          }
+        }
+      }
+    },
+    "shop.fallback.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{look} needs a purchase"
+          }
+        }
+      }
+    },
+    "shop.fallback.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{look} needs a purchase, so {shown} is shown."
           }
         }
       }

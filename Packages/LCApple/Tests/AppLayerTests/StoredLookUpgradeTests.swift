@@ -27,11 +27,11 @@ private func args(_ a: String...) -> DebugLaunch { DebugLaunch(arguments: ["app"
 @MainActor
 struct StoredLookUpgradeTests {
     private func launch(_ d: UserDefaults) -> Look {
-        AppLook.make(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d))
+        AppLook.make(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil)
     }
 
     private func model(_ d: UserDefaults) -> LookPickerModel {
-        LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), args: args())
+        LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, args: args())
     }
 
     @Test func aFreshInstallDrawsTheDefaultLookAndWritesNothing() throws {

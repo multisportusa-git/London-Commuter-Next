@@ -460,7 +460,7 @@ struct DebugLaunchTests {
         #expect(d.storeOverride("commute.home") == Data(#"{"id":"CTN"}"#.utf8))
         #expect(d.now == ISO8601DateFormatter().date(from: "2026-10-25T01:30:00Z"))
         #expect(!DebugLaunch(arguments: ["-qaLanding", "NO"]).bool(.qaLanding))
-        #expect(DebugLaunch.Name.allCases.count == 33, "17 from spec 10.4 (24 less -labs and the original screens' -qaStage, -qaTrackLine, -qaJourney, -qaChooser, -qaPlanned, -qaBoardMode, dropped 10 Dec), -qa.crashTest (S2.2 brief), -qaWeatherFail (F6), -qaFault (PR-A3), -template (P0, ADR-032), -qaScreen and -qaState (Change 170), -qaPlanFail (Change 187), -qaResume (Change 212), -qaTripPhase (Change 264), -qaUnavailable (V-D2), -qaRider and -qaOffline (KG), -qaLocation (P1-C-11), -qaColorScheme (KS), -qaLanding (K81 audit U-6), -qaTripMap (sprint harness a74f9d19)")
+        #expect(DebugLaunch.Name.allCases.count == 34, "goal 3's -qaOwns and 17 from spec 10.4 (24 less -labs and the original screens' -qaStage, -qaTrackLine, -qaJourney, -qaChooser, -qaPlanned, -qaBoardMode, dropped 10 Dec), -qa.crashTest (S2.2 brief), -qaWeatherFail (F6), -qaFault (PR-A3), -template (P0, ADR-032), -qaScreen and -qaState (Change 170), -qaPlanFail (Change 187), -qaResume (Change 212), -qaTripPhase (Change 264), -qaUnavailable (V-D2), -qaRider and -qaOffline (KG), -qaLocation (P1-C-11), -qaColorScheme (KS), -qaLanding (K81 audit U-6), -qaTripMap (sprint harness a74f9d19)")
         #expect(DebugLaunch(arguments: ["/app", "-template", "line"]).string(.template) == "line")
     }
 }

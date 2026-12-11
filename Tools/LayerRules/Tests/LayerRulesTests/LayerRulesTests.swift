@@ -107,7 +107,7 @@ final class LayerRulesTests: XCTestCase {
         case "Domain": return core
         case "Application": return core.union(["Domain"])
         // Device class: adapters, never SwiftUI (UIKit: see deviceUIKitFiles)
-        case "Device": return core.union(["Domain", "Application", "Dispatch", "os", "CoreLocation", "MetricKit", "UserNotifications"])
+        case "Device": return core.union(["Domain", "Application", "Dispatch", "os", "CoreLocation", "MetricKit", "StoreKit", "UserNotifications"])
         case "WatchDevice": return core.union(["Domain", "Application", "WatchConnectivity", "WidgetKit"])   // W1: timeline API
         case "AppDevice": return core.union(["Domain", "Application", "Device", "CoreLocation", "MapKit", "WatchConnectivity", "WeatherKit"])
         // UI class: views and view state, never a Device-layer target
@@ -194,7 +194,7 @@ final class LayerRulesTests: XCTestCase {
     /// Every Swift file sits in a folder that has a rule (v2.6 M1b): a new source folder fails until it is given one.
     func testEverySwiftFileHasALayer() throws {
         let known = ["Packages/LCCore/Sources/", "Packages/LCApple/Sources/", "Packages/LCApp/Sources/", "Packages/LCTestSupport/Sources/",
-                     "Packages/LCCore/Tests/", "Packages/LCApple/Tests/", "App/", "Watch/", "Complications/", "Tools/LayerRules/"]
+                     "Packages/LCCore/Tests/", "Packages/LCApple/Tests/", "App/", "Watch/", "Complications/", "Tools/LayerRules/", "StoreTests/"]
         let stray = Self.swiftFiles(under: Self.root).map { String($0.path.dropFirst(Self.root.path.count + 1)) }
             .filter { rel in !known.contains { rel.hasPrefix($0) } && !(rel.hasPrefix("Packages/") && rel.hasSuffix("/Package.swift")) }
         XCTAssertEqual(stray, [], "Swift files outside every layer folder")

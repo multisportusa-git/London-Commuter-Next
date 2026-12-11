@@ -40,13 +40,13 @@ struct LookPickerChange217Tests {
                                         ThemeEntry(ThemeGrid.theme, builtFor: [.line])]
     private var pinned: LookCatalogue { LookCatalogue(entries: Self.pinnedEntries) }
     private func launch(_ d: UserDefaults, _ a: DebugLaunch = args()) -> Look {
-        AppLook.make(args: a, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), entries: Self.pinnedEntries)
+        AppLook.make(args: a, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, entries: Self.pinnedEntries)
     }
 
     private func model(_ stored: Any?, catalogue: LookCatalogue? = nil, launch: DebugLaunch = args()) throws -> (LookPickerModel, UserDefaults) {
         let d = try fresh()
         if let stored { d.set(stored, forKey: LabsLook.key) }
-        return (LookPickerModel(catalogue: catalogue ?? pinned, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), args: launch), d)
+        return (LookPickerModel(catalogue: catalogue ?? pinned, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, args: launch), d)
     }
 
     // MARK: R330 — a registered template or theme is always in the pickers (registry entry only, no picker change)
@@ -141,7 +141,7 @@ struct LookPickerChange217Tests {
         let (m, d) = try model(["template": "line", "theme": "grid"], catalogue: withoutGrid)
         #expect(m.theme.id == .convoy && m.fallback == .savedUnavailable)
         #expect(!m.themeOptions.contains { $0.id == .grid })
-        let look = AppLook.make(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), entries: withoutGrid.entries)
+        let look = AppLook.make(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, entries: withoutGrid.entries)
         #expect(look.theme.id == .convoy)
     }
 
@@ -200,7 +200,7 @@ struct LookPickerChange217Tests {
         #expect(m.theme.id == .wayfinder && m.fallback == nil)
         m.choose(theme: .convoy)
         #expect(m.theme.id == .convoy && m.fallback == nil && m.summary == "Line · Convoy")
-        #expect(LookPickerModel.savedSummary(catalogue: pinned, store: LabsLook(defaults: d)) == "Line · Convoy")
+        #expect(LookPickerModel.savedSummary(catalogue: pinned, store: LabsLook(defaults: d), shop: nil) == "Line · Convoy")
         #expect(m.spokenSummary == "Line, Convoy")
         let relaunch = launch(d)
         #expect(relaunch.template.id == .line && relaunch.theme.id == .convoy, "applies at the next launch")

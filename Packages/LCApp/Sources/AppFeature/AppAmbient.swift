@@ -37,6 +37,8 @@ public protocol AppAmbient {
     var labsLook: LabsLook { get }
     var glyphStore: GlyphColourStore { get }
     var liveLook: LiveLook { get }
+    /// What the rider owns and can buy (goal 3).
+    var shop: ShopStore { get }
     /// The build's labels (v4: `BuildInfo.main`, read from the bundle by Device).
     var buildLabel: String { get }
     var buildLongLabel: String { get }

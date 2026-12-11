@@ -58,6 +58,8 @@ public struct DebugLaunch: Sendable {
         case qaColorScheme
         // M0 audit U-6: `-qaLanding` opens the landing page in a QA launch (every other QA launch goes straight to the tabs).
         case qaLanding
+        // Goal 3: `-qaOwns <product,product>` (bare: none) says what the rider owns, without the App Store (DEBUG).
+        case qaOwns
         // Release safety (S2.2): DEBUG-only, traps two seconds after launch.
         case crashTest = "qa.crashTest"
     }

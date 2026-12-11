@@ -54,11 +54,11 @@ struct LookLiveChange295Tests {
     private let wayfinder = ThemeWayfinder.theme.id
 
     private func live(_ d: UserDefaults, _ a: DebugLaunch = args()) -> LiveLook {
-        LiveLook(args: a, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), entries: Self.entries)
+        LiveLook(args: a, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, entries: Self.entries)
     }
 
     private func model(_ d: UserDefaults, _ live: LiveLook?, _ a: DebugLaunch = args()) -> LookPickerModel {
-        LookPickerModel(catalogue: catalogue, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), args: a, live: live)
+        LookPickerModel(catalogue: catalogue, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, args: a, live: live)
     }
 
     private func pair(_ l: LiveLook) -> String { "\(l.look.template.id.rawValue) × \(l.look.theme.id.rawValue)" }
@@ -136,7 +136,7 @@ struct LookLiveChange295Tests {
         m.choose(template: .line)
         m.choose(theme: grid)
         #expect(l.look.template.id == .line && l.look.theme.id == grid, "\(pair(l))")
-        let saved = AppLook.make(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), entries: Self.entries)
+        let saved = AppLook.make(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, entries: Self.entries)
         #expect(saved.template.id == l.look.template.id && saved.theme.id == l.look.theme.id, "the next launch draws what is on screen now")
         // A second picker (Settings opened again) reads and drives the same live look.
         model(d, l).choose(theme: convoy)

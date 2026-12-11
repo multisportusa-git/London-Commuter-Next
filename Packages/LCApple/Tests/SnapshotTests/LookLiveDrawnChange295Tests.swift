@@ -34,8 +34,8 @@ struct LookLiveDrawnChange295Tests {
 
     @Test func boardAndCommuteHostsRedrawInThePickedPair() throws {
         let d = try fresh()
-        let live = LiveLook(args: DebugLaunch(arguments: ["app"]), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d))
-        let model = LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), args: DebugLaunch(arguments: ["app"]), live: live)
+        let live = LiveLook(args: DebugLaunch(arguments: ["app"]), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil)
+        let model = LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, args: DebugLaunch(arguments: ["app"]), live: live)
         let commute = C237.liveScreen(now: now)
         let screens: [(String, AnyView)] = [("board", LineProbe.boardScreen(LabData.model(.f05, now: now))),
                                             ("commute", AnyView(CommuteScreenView(model: CommuteScreenModel.make(commute, fare: commute.route?.fare, now: now),
@@ -54,11 +54,11 @@ struct LookLiveDrawnChange295Tests {
 
     @Test func theTripScreenFactoryDrawsTheLiveLook() throws {
         let d = try fresh()
-        let live = LiveLook(args: DebugLaunch(arguments: ["app"]), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d))
+        let live = LiveLook(args: DebugLaunch(arguments: ["app"]), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil)
         let factory = TripRoot.tripScreenFactory(look: { live.look })
         let trip = TripFixtures.make(.onBoard, now: now)
         let before = try png(factory(trip, { _ in }, {}))
-        LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), args: DebugLaunch(arguments: ["app"]), live: live)
+        LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, args: DebugLaunch(arguments: ["app"]), live: live)
             .choose(template: .line)
         let after = try png(factory(trip, { _ in }, {}))
         let direct = try png(TripRoot.tripScreenFactory(look: Look(theme: ThemeWayfinder.theme, template: TemplateLine.template))(trip, { _ in }, {}))
@@ -70,7 +70,7 @@ struct LookLiveDrawnChange295Tests {
     @Test func theWiredRootsTripScreenRedrawsInThePickedPair() throws {
         let d = try fresh()
         let args = DebugLaunch(arguments: ["app"])
-        let live = LiveLook(args: args, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d))
+        let live = LiveLook(args: args, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil)
         let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
         let services = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
             TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))  // R-INT: ra's required scheduler, as AppLayer's LookLiveChange295Tests
@@ -79,7 +79,7 @@ struct LookLiveDrawnChange295Tests {
         let factory = try #require(wiring.screen)
         let trip = TripFixtures.make(.onBoard, now: now)
         let before = try png(factory(trip, { _ in }, {}))
-        LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), args: args, live: live).choose(template: .line)
+        LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, args: args, live: live).choose(template: .line)
         let after = try png(factory(trip, { _ in }, {}))
         let direct = try png(TripRoot.tripScreenFactory(look: Look(theme: ThemeWayfinder.theme, template: TemplateLine.template))(trip, { _ in }, {}))
         #expect(after == direct, "the wired root's trip screen redraws in Line x Wayfinder, not the look it was built in")

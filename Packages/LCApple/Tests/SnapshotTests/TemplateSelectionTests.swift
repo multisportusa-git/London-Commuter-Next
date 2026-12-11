@@ -97,7 +97,7 @@ struct TemplateSelectionTests {
             d.set(value, forKey: LabsLook.key)
             #expect(store.read() == .unreadable, "\(value)")
             #expect(store.template == nil)
-            #expect(AppLook.make(args: args(), store: store, glyphStore: GlyphColourStore(defaults: d), templates: available).template.id == .line, "corrupt → the default: \(value)")
+            #expect(AppLook.make(args: args(), store: store, glyphStore: GlyphColourStore(defaults: d), shop: nil, templates: available).template.id == .line, "corrupt → the default: \(value)")
             #expect(d.object(forKey: LabsLook.key) != nil, "reading never removes or rewrites what is stored")
         }
     }
@@ -106,14 +106,14 @@ struct TemplateSelectionTests {
         let d = try fresh()
         LabsLook(defaults: d).write(.init(template: "traveler"))
         // Two launches over the same stored value (the app was killed in between).
-        let first = AppLook.make(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), templates: available)
-        let second = AppLook.make(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), templates: available)
+        let first = AppLook.make(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, templates: available)
+        let second = AppLook.make(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, templates: available)
         #expect(first.template.id == .traveler && second.template.id == .traveler)
         // No stored value: the default, launch after launch.
         let empty = try fresh()
-        #expect(AppLook.make(args: args(), store: LabsLook(defaults: empty), glyphStore: GlyphColourStore(defaults: empty), templates: available).template.id == .line)
+        #expect(AppLook.make(args: args(), store: LabsLook(defaults: empty), glyphStore: GlyphColourStore(defaults: empty), shop: nil, templates: available).template.id == .line)
         // A live look over the same stored value starts where `make` does (Change 295: LiveLook replaced AppLook.launch).
-        let live = LiveLook(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), templates: available)
+        let live = LiveLook(args: args(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, templates: available)
         #expect(live.look.template.id == first.template.id && live.look.theme.id == first.theme.id)
     }
 

@@ -41,8 +41,8 @@ public struct LookSettingsPage: View {
 
             Section {
                 ForEach(model.templateOptions) { option in
-                    Button { model.choose(template: option.id, locked: isLocked) } label: {
-                        LookOptionRow(name: Text(option.name), detail: nil, isSelected: option.isSelected, swatch: nil)
+                    Button { pick(option.locked) { $0.choose(template: option.id) } } label: {
+                        LookOptionRow(name: Text(option.name), detail: nil, isSelected: option.isSelected, swatch: nil, isLocked: option.locked != nil)
                     }
                     .accessibilityLabel(option.spoken)
                     .accessibilityAddTraits(option.isSelected ? [.isButton, .isSelected] : .isButton)
@@ -55,9 +55,9 @@ public struct LookSettingsPage: View {
 
             Section {
                 ForEach(model.themeOptions) { option in
-                    Button { model.choose(theme: option.id, locked: isLocked) } label: {
+                    Button { pick(option.locked) { $0.choose(theme: option.id) } } label: {
                         LookOptionRow(name: Text(option.name).font(option.theme.tokens.type.title.font),
-                                      detail: option.appearance, isSelected: option.isSelected, swatch: option.theme.tokens)
+                                      detail: option.appearance, isSelected: option.isSelected, swatch: option.theme.tokens, isLocked: option.locked != nil)
                     }
                     .accessibilityLabel(option.spoken)
                     .accessibilityAddTraits(option.isSelected ? [.isButton, .isSelected] : .isButton)
@@ -70,11 +70,13 @@ public struct LookSettingsPage: View {
                 if let line = model.fallbackLine { Text(line) }
             }
 
+            if let shop = model.shop { plusSection(shop) }
+
             // Change 262 (K15): Standard (the default; red bus, et al) or Theme.
             Section {
                 ForEach(model.glyphOptions) { option in
                     Button { model.choose(glyphColours: option.id, locked: isLocked) } label: {
-                        LookOptionRow(name: Text(option.name), detail: option.detail, isSelected: option.isSelected, swatch: nil)
+                        LookOptionRow(name: Text(option.name), detail: option.detail, isSelected: option.isSelected, swatch: nil, isLocked: false)
                     }
                     .accessibilityLabel(option.spoken)
                     .accessibilityAddTraits(option.isSelected ? [.isButton, .isSelected] : .isButton)
@@ -97,6 +99,36 @@ public struct LookSettingsPage: View {
             }
         }
         .navigationTitle(CopyKey.lookTitle.text())
+        .task { await model.shop?.loadPrices() }
+        .onChange(of: model.shop?.owned) { model.reload() }
+    }
+
+    /// An open option is picked; a locked one is bought first, then picked.
+    private func pick(_ product: String?, _ choose: @escaping @MainActor (LookPickerModel) -> Void) {
+        guard !isLocked else { return }
+        guard let product else { return choose(model) }
+        Task { await model.buy(product, then: choose, locked: isLocked) }
+    }
+
+    /// LC Next Plus: what it opens, the price, and Restore (App Review 3.1.1 asks for it).
+    private func plusSection(_ shop: ShopStore) -> some View {
+        Section {
+            if shop.owned?.contains(shop.access.plusProduct) == true {
+                Text(CopyKey.shopOwned.text())
+            } else {
+                Button(model.plusButton) { pick(shop.access.plusProduct) { _ in } }.a11yID(A11yID.shopBuy)
+            }
+            Button(CopyKey.shopRestore.text()) { Task { await shop.restore() } }.a11yID(A11yID.shopRestore)
+        } header: {
+            Text(CopyKey.shopPlus.text())
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                if let line = model.plusLine { Text(line) }
+                if let notice = model.shopNotice { Text(notice) }
+            }
+        }
+        .disabled(shop.isBusy)
+        .lookInert(isLocked)
     }
 }
 
@@ -115,6 +147,7 @@ private struct LookOptionRow: View {
     let detail: String?
     let isSelected: Bool
     let swatch: ThemeTokens?
+    let isLocked: Bool
 
     var body: some View {
         HStack(spacing: 12) {
@@ -122,8 +155,10 @@ private struct LookOptionRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 name.foregroundStyle(.primary)
                 if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
+                if isLocked { Text(CopyKey.shopLocked.text()).font(.footnote).foregroundStyle(.secondary) }
             }
             Spacer(minLength: 8)
+            if isLocked { Image(systemName: "lock.fill").foregroundStyle(.secondary).accessibilityHidden(true) }
             if isSelected { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
         }
         .contentShape(Rectangle())

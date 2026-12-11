@@ -21,6 +21,8 @@ public enum LookFallback: Equatable, Sendable {
     case savedUnavailable
     /// `theme` isn't built for `template` yet, so `chosen` (the default theme) draws instead (R327, R329).
     case notBuilt(theme: ThemeID, template: TemplateID, chosen: ThemeID)
+    /// The saved look has a half the rider does not own (a refunded purchase), so the free one draws instead.
+    case locked(template: TemplateID, theme: ThemeID)
 }
 
 /// A template and theme to draw, and why they differ from what was asked for (nil: they don't).

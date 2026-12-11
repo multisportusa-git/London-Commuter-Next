@@ -1,5 +1,5 @@
 #!/bin/bash
-# ci.sh <xcodegen|project|layers|suites|snapshot|probes> [out dir]: the one script behind each workflow in .github/workflows; the
+# ci.sh <xcodegen|project|layers|suites|snapshot|store|probes> [out dir]: the one script behind each workflow in .github/workflows; the
 # same command runs on this Mac. The workflows only check out and call it.
 #   xcodegen  fetch the pinned XcodeGen into <out dir> unless it is already the one on PATH (checked by sha256)
 #   project   generate LCNext.xcodeproj from project.yml; red if the committed project was not equal (then commit the new one)
@@ -7,6 +7,7 @@
 #             complication), the words table, LayerRules, CORE / UI / DEVICE (checks.sh)
 #   suites    the per-PR suites (core in three zones, apple); no snapshot
 #   snapshot  the snapshot suite (nightly)
+#   store     the purchase tests on Apple's StoreKit, inside the app on a simulator made for the run and deleted after it
 #   probes    the checker's probes. With CI_BASE set (a PR), only when the PR touches what they judge: the job itself always
 #             runs, because a required check whose workflow is skipped by a path filter stays pending and blocks the PR
 set -u -o pipefail
@@ -54,6 +55,18 @@ case $what in
     bash Tools/checks.sh "$O/ios_debug" "$O/ios_release" || die "a layer check is red" ;;
   suites) bash Tools/suites.sh "$O" core apple || die "a suite is red" ;;
   snapshot) bash Tools/suites.sh "$O" snapshot || die "the snapshot suite is red" ;;
+  store)
+    project
+    sim=$(xcrun simctl create "LCNext store $$" "iPhone 16 Pro") || die "no simulator made"
+    trap 'xcrun simctl shutdown "$sim" 2>/dev/null; xcrun simctl delete "$sim"' EXIT
+    xcrun simctl boot "$sim" && xcrun simctl bootstatus "$sim" >/dev/null || die "the simulator did not boot"
+    # The app asks for the location at its first launch; answered here, so no system alert stands over the tests.
+    xcrun simctl privacy "$sim" grant location com.coresf.londoncommuter.next || die "the location question was not answered"
+    xcodebuild test -project LCNext.xcodeproj -scheme LCNext -destination "id=$sim" -derivedDataPath "$O/store" ARCHS=arm64 \
+      -test-timeouts-enabled YES -maximum-test-execution-time-allowance 60 > "$O/store.log" 2>&1 \
+      || { grep -E "error:|Test Case .* failed" "$O/store.log" | sort -u | head -20; die "a purchase test is red, see $O/store.log"; }
+    n=$(grep -cE "Test Case .* passed" "$O/store.log"); [ "$n" -gt 0 ] || die "no purchase test ran"
+    echo "STORE OK ($n tests)" ;;
   probes)
     if [ -n "${CI_BASE:-}" ]; then
       judged=$(git diff --name-only "$CI_BASE...HEAD" -- Tools project.yml LCNext.xcodeproj 'Packages/*/Package.swift' Config .github) \
@@ -61,6 +74,6 @@ case $what in
       [ -n "$judged" ] || { echo "PROBES NOT NEEDED: nothing they judge changed since $CI_BASE"; exit 0; }
     fi
     python3 -I Tools/layer_check/probes.py "$O" || die "a probe is red" ;;
-  *) echo "usage: ci.sh xcodegen|project|layers|suites|snapshot|probes [out dir]"; exit 2 ;;
+  *) echo "usage: ci.sh xcodegen|project|layers|suites|snapshot|store|probes [out dir]"; exit 2 ;;
 esac
 echo "CI $what GREEN $(( $(date +%s)-t0 ))s, logs in $O"

@@ -630,6 +630,30 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case lookFallbackSaved = "look.fallback.saved"
     /// {theme} isn't ready for {template} yet, so {chosen} is chosen.  ·  used by the Look page, a pair not built (R327, R329) (Change 217)
     case lookFallbackNotBuilt = "look.fallback.notBuilt"
+    /// LC Next Plus  ·  used by the Look page, the paid tier's header (goal 3)
+    case shopPlus = "shop.plus"
+    /// Opens {looks}. One payment, yours to keep.  ·  used by the Look page, what Plus opens (goal 3)
+    case shopPlusOpens = "shop.plus.opens"
+    /// Buy for {price}  ·  used by the Look page, the buy button (goal 3)
+    case shopBuy = "shop.buy"
+    /// Buy LC Next Plus  ·  used by the Look page, the buy button before the App Store gave a price (goal 3)
+    case shopBuyNoPrice = "shop.buy.noPrice"
+    /// You have LC Next Plus.  ·  used by the Look page, once Plus is owned (goal 3)
+    case shopOwned = "shop.owned"
+    /// Restore purchases  ·  used by the Look page, the restore button (goal 3)
+    case shopRestore = "shop.restore"
+    /// Tap to buy  ·  used by the Look page, under a look the rider does not own (goal 3)
+    case shopLocked = "shop.locked"
+    /// {name}, locked, double tap to buy  ·  used by VoiceOver label of a look the rider does not own (goal 3)
+    case shopSpokenLocked = "shop.voice.locked"
+    /// Waiting for approval. It opens as soon as the purchase is approved.  ·  used by the Look page, Ask to Buy (goal 3)
+    case shopWaiting = "shop.waiting"
+    /// The App Store couldn't do that. Please try again later.  ·  used by the Look page, a purchase or restore that failed (goal 3)
+    case shopFailed = "shop.failed"
+    /// There are no purchases to restore on this Apple account.  ·  used by the Look page, after Restore (goal 3)
+    case shopNothingToRestore = "shop.nothingToRestore"
+    /// {look} needs a purchase, so {shown} is shown.  ·  used by the Look page, a saved look no longer owned (goal 3)
+    case shopFallback = "shop.fallback"
     /// TO WORK  ·  used by the Commute header chip, going to work (Change 166)
     case journeyChipToWork = "journey.chip.toWork"
     /// HOME  ·  used by the Commute header chip, going home (Change 166)

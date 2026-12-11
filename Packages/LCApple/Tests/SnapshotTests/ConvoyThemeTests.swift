@@ -177,7 +177,7 @@ struct ConvoyRegistryTests {
                                                      (["template": "traveler", "theme": "convoy"], "wayfinder")]
         for (stored, expected) in cases {
             if let stored { defaults.set(stored, forKey: LabsLook.key) } else { defaults.removeObject(forKey: LabsLook.key) }
-            let look = AppLook.make(args: DebugLaunch(arguments: ["app"]), store: LabsLook(defaults: defaults), glyphStore: GlyphColourStore(defaults: defaults), entries: entries)
+            let look = AppLook.make(args: DebugLaunch(arguments: ["app"]), store: LabsLook(defaults: defaults), glyphStore: GlyphColourStore(defaults: defaults), shop: nil, entries: entries)
             #expect(look.theme.id.rawValue == expected, "\(stored ?? [:])")
         }
     }

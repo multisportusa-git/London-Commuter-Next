@@ -31,6 +31,7 @@ struct LiveAmbient: @preconcurrency AppAmbient {
     let labsLook = LabsLook(defaults: AppDefaults.current)
     let glyphStore = GlyphColourStore(defaults: AppDefaults.current)
     let liveLook = LiveLook.shared
+    let shop = ShopStore.shared
     let buildLabel = BuildInfo.main.label
     let buildLongLabel = BuildInfo.main.longLabel
     let settingsURLString = UIApplication.openSettingsURLString
@@ -115,6 +116,8 @@ public struct LondonCommuterScene: Scene {
                 }
                 // Start listening for the Watch app's WatchConnectivity requests (Phase 5).
                 graph.watch.activate()
+                // Goal 3: what is owned, from now on (a purchase approved later arrives here).
+                Task { await ShopStore.shared.run() }
             }
         }
     }
