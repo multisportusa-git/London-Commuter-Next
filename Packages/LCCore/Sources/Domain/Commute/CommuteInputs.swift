@@ -55,7 +55,7 @@ public struct CommuteSavedRoute: Sendable, Hashable {
 }
 
 /// What the app has saved, read once per evaluation. Restored as-is after the app is killed.
-public struct CommuteSaved: Sendable {
+public struct CommuteSaved: Sendable, Equatable {
     /// A direction the rider picked with the flip button, and when.
     public struct Manual: Sendable, Equatable {
         public var direction: CommuteDirection
