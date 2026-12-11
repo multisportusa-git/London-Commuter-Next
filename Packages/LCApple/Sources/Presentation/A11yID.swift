@@ -56,6 +56,8 @@ public enum A11yID {
     public static func boardRow(_ rowID: String) -> String { "board.row." + rowID }
     public static func boardStops(_ rowID: String) -> String { "board.stops." + rowID }
     public static func boardPlatform(_ platform: String) -> String { "board.platform." + platform }
+    /// The Widget board style's "All 14 departures" / "Show fewer".
+    public static let boardShowAll = "board.show-all"
     public static let boardRefresh = "board.refresh"
     public static let boardRetry = "board.retry"
     public static let boardPlatformBack = "board.platform-back"

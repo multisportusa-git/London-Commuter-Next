@@ -38,7 +38,7 @@ public enum ThemeGrid {
     @MainActor public static let theme = Theme(
         id: .grid, light: GridTokens.day, dark: GridTokens.tokens, skins: TokenSkins.board(variants: variants),
         maxDynamicType: .xxxLarge, trip: GridSkins.trip, fonts: fonts,
-        maxDynamicTypeInTemplates: GridTokens.maxDynamicTypeInTemplates, primary: .dark, keepsOwnColours: true)
+        maxDynamicTypeInTemplates: GridTokens.maxDynamicTypeInTemplates, primary: .dark)
 }
 
 /// The one thing Grid's tokens cannot say in the shared skins (group-a/commuter-grid.md 2, items 3 and 13): Michroma

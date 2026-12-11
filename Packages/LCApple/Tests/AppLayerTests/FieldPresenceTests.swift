@@ -30,6 +30,7 @@ struct FieldPresenceTests {
 
     /// Properties that are not a row field of their own, and why.
     static let notARowField: [String: String] = [
+        "routeMark": "how the row is drawn (bold or grey), not words of its own",
         "id": "identity", "serviceId": "identity", "vehicleId": "identity",
         "mode": "the mode glyph (ADR-027)", "pointKind": "drawn through platform (\"Stop M\" / \"Platform 3\")", "isCancelled": "drawn through status", "isDelayed": "drawn through status",
         "callingPoints": "its own slot, callingPoints",

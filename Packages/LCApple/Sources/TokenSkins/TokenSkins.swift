@@ -1,4 +1,5 @@
 import Application
+import Domain
 import Presentation
 import SwiftUI
 
@@ -87,6 +88,10 @@ public struct SkinVariants: Sendable, Equatable {
     public var cancelledDetailInAlert = false
     /// The rider's stop row on the trip: its time in the plate's words colour, not the plate accent.
     public var focusTimePlain = false
+    /// The Split-flap board style: a double rule under the headings and a rule between rows (`ruled`), the times and platform
+    /// numbers on flaps (`flaps`).
+    var ruled = false
+    var flaps = false
     public init() {}
 }
 
@@ -115,6 +120,19 @@ extension SlotContext {
     /// The quieter words on the board panel: the theme's `boardSecondary`, else the board's text dimmed by `dim`.
     public func boardSecondary(dim: Double) -> Color {
         declared(.boardSecondary) ?? tokens.colors.boardText.opacity(tokens.dim(dim))
+    }
+    /// The hairline between a board's rows: the theme's, else the board's text faintly.
+    var boardRule: Color { declared(.boardRule) ?? tokens.colors.boardText.opacity(tokens.dim(0.25)) }
+    /// `marked(_:)`, on the board's own roles too: a grey row takes the board's quieter words, at the strength that still reads
+    /// with the row's second line; a delay keeps its colour.
+    func boardMarked(_ mark: RouteMark?) -> SlotContext {
+        guard mark == .gray, !isSolid else { return marked(mark) }
+        let quiet = boardSecondary(dim: 0.65), status = boardStatus
+        var t = marked(mark).tokens
+        t.colors.boardText = quiet
+        t.colors.extra[.boardSecondary] = ExtraColor(quiet, solidRole: .ink)
+        t.colors.extra[.boardStatus] = ExtraColor(status, solidRole: .ink)
+        return SlotContext(tokens: t, send: send)
     }
     /// The edge of a small control (a chip, a button): the theme's sticker outline when it declares one (colour and
     /// width, solid under High Contrast), else `fallback`.

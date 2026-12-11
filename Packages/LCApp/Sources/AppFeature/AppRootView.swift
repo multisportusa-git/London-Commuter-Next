@@ -97,15 +97,12 @@ public struct AppRootView: View {
             ambient.tripRecording.tripChanged(id: id, autoStart: ambient.recorder.autoStart,
                                                  meta: TripRideRecordingPolicy.meta(for: tripRoot.root.session?.current))
         }
-        .onChange(of: settings.theme) { _, _ in syncAppearance() }
+        .onChange(of: settings.appearanceChoice) { _, _ in syncAppearance() }
         .onChange(of: commute.reopenLanding) { _, ask in
             guard ask else { return }
             commute.reopenLanding = false
             withAnimation(.easeInOut(duration: 0.3)) { showLanding = true }
         }
-        .onChange(of: settings.textScale) { _, _ in syncAppearance() }
-        .onChange(of: settings.palette) { _, _ in syncAppearance() }
-        .onChange(of: settings.font) { _, _ in syncAppearance() }
         // M0-P1-landing-1: the window takes the look's colour scheme, so the landing page's sheets (Favourites, Find a
         // Station) and every other presentation draw their chrome in it, not the phone's. KS item 6: DEBUG `-qaColorScheme light|dark` wins
         // over the pin (a nil override never clears it).

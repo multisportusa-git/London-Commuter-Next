@@ -290,7 +290,7 @@ struct ContentView: View {
             }
             refreshJourneys()
         }
-        .onChange(of: settings.boardContentMode) { _ in boardStore?.routeScope = boardRouteScope }
+        .onChange(of: boardRouteShow) { _ in boardStore?.routeScope = boardRouteScope }
         .onChange(of: settings.selectedLineName) { _ in boardStore?.routeScope = boardRouteScope }
         .onChange(of: settings.destinationStationName) { _ in boardStore?.routeScope = boardRouteScope }
         .onChange(of: settings.journeyPriority) { _ in
@@ -342,10 +342,15 @@ struct ContentView: View {
         .task { makeBoardStore() }
     }
 
-    /// Settings > Boards "Your commuter route only" (M0-P1-settings-1); nil for "All transits & platforms".
+    /// Settings > Boards: the route's rows only, or every row with the route's bold and the others grey.
+    private var boardRouteShow: BoardRouteScope.Show {
+        settings.boardContentMode == .routeOnly ? .routeOnly : .all(bold: settings.highlightRouteBold, gray: settings.dimNonRouteGray)
+    }
+
+    /// The saved route as the board judges it (M0-P1-settings-1); nil with no saved route: every row, unmarked.
     private var boardRouteScope: BoardRouteScope? {
-        guard settings.boardContentMode == .routeOnly else { return nil }
-        return BoardRouteScope(isOnRoute: { [settings] in settings.isOnRoute($0) }, hasSavedLine: settings.hasSavedLine,
+        guard settings.hasSavedRoute else { return nil }
+        return BoardRouteScope(show: boardRouteShow, isOnRoute: { [settings] in settings.isOnRoute($0) }, hasSavedLine: settings.hasSavedLine,
                                isOnLine: { [settings] in settings.isOnSavedLine($0) })
     }
 

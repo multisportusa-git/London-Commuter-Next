@@ -152,10 +152,15 @@ public struct TypeRole: Sendable, Equatable {
     /// The height of a line as a fraction of the point size (Baloo 2 ships at 1.60 em, which draws a blank line between wrapped
     /// lines; 1.26 is a normal face's). nil: the face's own line height.
     public var lineHeightEm: CGFloat?
+    /// The role's heavier face, for a row drawn bold ("Bold your route"): a custom face has no synthesized bold. nil: the role's
+    /// face has none, and bold thickens it (`bolder`).
+    public var boldFamily: FontFamily?
+    /// Drawn a hair thicker: bold for a face with no heavier file (Michroma) or already at its heaviest.
+    var thickened = false
 
     public init(_ family: FontFamily, _ weight: Font.Weight, _ style: Font.TextStyle, uppercase: Bool = false,
                 effect: TextEffect? = nil, minimumScale: CGFloat? = nil, largeTextFamily: FontFamily? = nil,
-                lineHeightEm: CGFloat? = nil) {
+                lineHeightEm: CGFloat? = nil, boldFamily: FontFamily? = nil) {
         self.family = family
         self.weight = weight
         self.style = style
@@ -164,6 +169,23 @@ public struct TypeRole: Sendable, Equatable {
         self.minimumScale = minimumScale
         self.largeTextFamily = largeTextFamily
         self.lineHeightEm = lineHeightEm
+        self.boldFamily = boldFamily
+    }
+
+    /// This role one step heavier: the system font's next weight, a custom face's own heavier file, else the same face thickened.
+    var bolder: TypeRole {
+        var r = self
+        if case .custom = family {
+            if let boldFamily, boldFamily != family { r.family = boldFamily; r.weight = .bold } else { r.thickened = true }
+        } else {
+            switch weight {
+            case .black: r.thickened = true
+            case .bold, .heavy: r.weight = .black
+            case .semibold: r.weight = .heavy
+            default: r.weight = .bold
+            }
+        }
+        return r
     }
 
     /// The SwiftUI font (Dynamic Type follows `style`, custom fonts included: `Font.custom(_:size:relativeTo:)`).
@@ -382,7 +404,7 @@ extension Color {
 extension View {
     /// Applies a type role (font, case, and any effect or smallest scale) to this view and its text.
     public func role(_ r: TypeRole) -> some View {
-        self.font(r.font).textCase(r.uppercase ? .uppercase : nil).modifier(RoleExtras(effect: r.effect, minimumScale: r.minimumScale))
+        self.font(r.font).textCase(r.uppercase ? .uppercase : nil).modifier(RoleExtras(effect: r.effect, minimumScale: r.minimumScale, thickened: r.thickened))
             .modifier(RoleLeading(style: r.style, em: r.leadingEm(registry: .shared)))
     }
 }
@@ -412,9 +434,19 @@ struct RoleLeading: ViewModifier {
 struct RoleExtras: ViewModifier {
     let effect: TextEffect?
     let minimumScale: CGFloat?
+    var thickened = false
     @Environment(\.minimumScaleFactor) private var outerScale
 
     func body(content: Content) -> some View {
+        if thickened {
+            // The words twice, 0.6 pt apart, in their own colours; the second copy is drawing only.
+            plain(content).overlay(plain(content).offset(x: 0.6).accessibilityHidden(true).allowsHitTesting(false))
+        } else {
+            plain(content)
+        }
+    }
+
+    @ViewBuilder private func plain(_ content: Content) -> some View {
         if effect == nil && minimumScale == nil {
             content
         } else if let minimumScale {

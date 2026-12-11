@@ -414,7 +414,7 @@ public     init(defaults: any KeyValueStore) {
 // MARK: - Shared look for the build-10 screens
 
 /// Theme-aware style handed to the commute-first screens, so they follow
-/// Settings' Theme / Palette / Font / Text size.
+/// Settings' Theme / Font / Text size.
 struct LCStyle {
     let tokens: ThemeTokens
     let isDark: Bool

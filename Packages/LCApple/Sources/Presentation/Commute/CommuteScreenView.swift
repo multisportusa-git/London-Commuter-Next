@@ -157,12 +157,7 @@ struct CommuteParts {
     /// The words of a badge with no official colour: they sit on `surfaceRaised`, which is a dark plate in some themes (Wayfinder's
     /// Night Plate) under light-ground `textPrimary`, so take whichever of the theme's two word colours reads better on it.
     static func plainBadgeInk(_ colors: ThemeColors) -> Color {
-        // The theme's own two word roles first (they keep the look); under a Palette accent both can fail on the plate (Monochrome:
-        // black on Night Plate), so white and black are the last resort and one of them always reaches 4.5:1.
-        let plate = colors.surfaceRaised
-        func best(_ c: [Color]) -> Color { c.max { WCAGContrast.ratio($0, plate) < WCAGContrast.ratio($1, plate) }! }
-        let own = best([colors.textPrimary, colors.textOnAccent])
-        return WCAGContrast.ratio(own, plate) >= 4.5 ? own : best([.white, .black])
+        [colors.textPrimary, colors.textOnAccent].max { WCAGContrast.ratio($0, colors.surfaceRaised) < WCAGContrast.ratio($1, colors.surfaceRaised) }!
     }
 
     private func badge(_ text: String, mode: WireMode, lineID: String?) -> some View {

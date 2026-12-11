@@ -106,11 +106,11 @@ enum GridTokens {
             display: TypeRole(.custom(michroma, fallback: .default), .regular, .title2, effect: neon(glow: 3), minimumScale: 0.55,
                               largeTextFamily: narrow),
             title: TypeRole(.custom(michroma, fallback: .default), .regular, .subheadline, minimumScale: 0.6, largeTextFamily: narrow),
-            body: TypeRole(.custom(titillium, fallback: .default), .regular, .callout),
+            body: TypeRole(.custom(titillium, fallback: .default), .regular, .callout, boldFamily: .custom(titilliumBold, fallback: .default)),
             caption: TypeRole(.custom(titilliumSemiBold, fallback: .default), .semibold, .caption, uppercase: true),
             numerals: TypeRole(.custom(michroma, fallback: .default), .regular, .footnote, effect: neon(glow: 2), minimumScale: 0.7,
                                largeTextFamily: narrow),
-            board: TypeRole(.custom(titilliumSemiBold, fallback: .default), .semibold, .footnote, uppercase: true)),
+            board: TypeRole(.custom(titilliumSemiBold, fallback: .default), .semibold, .footnote, uppercase: true, boldFamily: .custom(titilliumBold, fallback: .default))),
         // The 1 pt seam round every panel (the shared skins draw it from the shape tokens; Line draws its own seams).
         shape: ThemeShape(radiusS: 8, radiusM: 14, radiusL: 20, stroke: 1, outline: ShapeOutline(width: 1, color: seam)),
         material: .slab,

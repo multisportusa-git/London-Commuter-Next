@@ -14,12 +14,13 @@ extension BoardModel {
     ///   - modesOff: Settings holds no transit mode (P1-E-4): the board says so, never "No departures".
     ///   - hiddenModes: the app's mode tokens this stop serves that Settings > Transit Modes has switched off (M0-FIX1, P2-T-1): an
     ///     empty answer then says so, never "No departures" (the request left those modes out, so the stop is empty by the rider's own choice).
+    ///   - routeMarks: each wire row's mark for the saved route, in the board's order; empty when nothing is marked.
     ///   - capabilities: what the provider serves; Arrivals is offered only
     ///     with `arrivalsBoard` (ADR-007).
     public static func make(
         stationName: String, isNationalRail: Bool, state: LoadState<BoardData>, capabilities: BrokerStatus,
         tab: BoardTab, filter: BoardFilter, expandedRowID: String?, stationGlyph: StationGlyph? = nil, modesOff: Bool = false,
-        hiddenModes: [String] = []
+        hiddenModes: [String] = [], routeMarks: [RouteMark?] = []
     ) -> BoardModel {
         var tabs: [BoardTab] = [.departures]
         if isNationalRail && capabilities.has(.arrivalsBoard) { tabs.append(.arrivals) }
@@ -29,7 +30,7 @@ extension BoardModel {
         let station = Sourced(stationName, source: .userEntered, asOf: .distantPast)
 
         let data = state.value
-        let allRows = data.map { rows(from: $0) } ?? []
+        let allRows = data.map { rows(from: $0, routeMarks: routeMarks) } ?? []
         let filters = filterChips(for: allRows)
         let selectedFilter = filters.contains(filter) ? filter : .all
         let shown = allRows.filter { matches($0, selectedFilter) }
@@ -145,7 +146,7 @@ extension BoardModel {
 
     // MARK: Rows
 
-    static func rows(from d: BoardData) -> [BoardRowModel] {
+    static func rows(from d: BoardData, routeMarks: [RouteMark?] = []) -> [BoardRowModel] {
         let src = d.source
         let at = d.fetchedAt
         func s<T: Sendable>(_ v: T) -> Sourced<T> { Sourced(v, source: src, asOf: at) }
@@ -153,7 +154,7 @@ extension BoardModel {
         var seenKeys: [String: Int] = [:]
         var seenServiceIDs: Set<String> = []
 
-        return d.board.rows.compactMap { r -> BoardRowModel? in
+        return d.board.rows.enumerated().compactMap { index, r -> BoardRowModel? in
             // A time with no UTC offset is London local time (Darwin, the planner); a row with only one of the two
             // times is still a row. Only a row with neither readable is dropped (the board then says so).
             // The steady time (R12), when the feed holds one for this service: a time that flips a minute every poll
@@ -245,6 +246,7 @@ extension BoardModel {
                 scrollKey: scrollKey)
             row.clockOffset = d.clockOffset
             row.clockUnknown = d.clockUnknown
+            row.routeMark = routeMarks.indices.contains(index) ? routeMarks[index] : nil
             row.signageTowards = (pointKind == .platform || pointKind == .unknown) ? Placeholder.destination(r.towards) : nil
             return row
         }

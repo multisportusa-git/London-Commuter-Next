@@ -357,7 +357,6 @@ Combine.Published<(stop: Domain.Station, tripKey: Swift.String)?>
 Combine.Published<A>
 Combine.Published<AppFeature.(StoredDetour in _6FDC2039A38D11F0534E3DFBB981DC83)?>
 Combine.Published<AppFeature.AppFont>
-Combine.Published<AppFeature.AppPalette>
 Combine.Published<AppFeature.AppTheme>
 Combine.Published<AppFeature.BoardContentMode>
 Combine.Published<AppFeature.CommutePeriod>

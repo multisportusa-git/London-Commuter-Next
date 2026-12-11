@@ -20,7 +20,7 @@ extension TokenSkins {
             boardHeader: { m, c in AnyView(SkinStationPlate(m: m, c: c, variant: v.stationHeader)) },
             boardTabs: { m, c in AnyView(SkinTabs(m: m, c: c, variant: v.tabs)) },
             boardFilters: { m, c in AnyView(SkinChips(m: m, c: c, variant: v.chips)) },
-            board: { m, c in AnyView(m.selectedTab == .platforms ? AnyView(SkinPlatformList(m: m, c: c)) : AnyView(SkinBoardPanel(m: m, c: c, variants: v))) },
+            board: { m, c in AnyView(m.selectedTab == .platforms ? AnyView(SkinPlatformList(m: m, c: c)) : AnyView(SkinDepartures(m: m, c: c, variants: v))) },
             callingPoints: { m, c in
                 guard let row = m.rows.first(where: { $0.id == m.expandedRowID }) else { return AnyView(EmptyView()) }
                 return AnyView(SkinCallingCard(row: row, c: c))
@@ -312,15 +312,11 @@ struct SkinBoardPanel: View {
                     SkinColumnFloor(minWidth: cols.expected) { SkinStatusWords(c: c); heading(.boardColumnExpected) }
                 }
                 .accessibilityHidden(true)
+                if variants.ruled { SkinFlapRule(c: c) }
             }
-            ForEach(m.rows) { r in
-                // A hairline between rows, for a theme that declares one (`boardRule`).
-                if let rule = c.declared(.boardRule), r.id != m.rows.first?.id {
-                    Rectangle().fill(rule).frame(height: 1).accessibilityHidden(true)
-                }
+            // A hairline between rows, for a theme that declares one (`boardRule`); the Split-flap style always has one.
+            SkinRows(rows: m.rows, c: c, rule: c.declared(.boardRule) ?? (variants.ruled ? c.boardRule : nil)) { r, c in
                 SkinBoardRow(r: r, m: m, c: c, variants: variants)
-                    // Change 263: a refresh keeps the rider's place on the board (the row's id is stable across polls).
-                    .chassisScrollAnchor(r.anchorID)
             }
             // The ticker belongs to the first train only, as on the platform
             // board; stops it will no longer call at are left out.
@@ -350,19 +346,34 @@ struct SkinBoardPanel: View {
     }
 }
 
-struct SkinBoardRow: View {
+/// The departures of a board, one `row` each, in the mark the rider's route gives it (Settings › Boards) and, between two, a
+/// hairline when there is one.
+struct SkinRows<Row: View>: View {
+    let rows: [BoardRowModel]
+    let c: SlotContext
+    let rule: Color?
+    @ViewBuilder let row: (BoardRowModel, SlotContext) -> Row
+
+    var body: some View {
+        ForEach(rows) { r in
+            if let rule, r.id != rows.first?.id {
+                Rectangle().fill(rule).frame(height: 1).accessibilityHidden(true)
+            }
+            row(r, c.boardMarked(r.routeMark))
+                // Change 263: a refresh keeps the rider's place on the board (the row's id is stable across polls).
+                .chassisScrollAnchor(r.anchorID)
+        }
+    }
+}
+
+/// What a departure row is in every board style, round whatever `content` draws: one button that follows the vehicle, one
+/// spoken label, the "Stops" control, and the open row's calling points under it.
+struct SkinRowShell<Content: View>: View {
     @Environment(\.chassisClock) private var clock
-    @Environment(\.chassisLineColour) private var lineSource
-    @Environment(\.chassisGlyphColours) private var glyphColours
     let r: BoardRowModel
     let m: BoardModel
     let c: SlotContext
-    var variants = SkinVariants()
-    /// False draws the main line alone (the row's detail line is not part of the columns; a drawn test measures the columns).
-    var showsDetail = true
-    private let cols = SkinBoardColumns()
-    @Environment(\.dynamicTypeSize) private var typeSize
-    private var arrangement: SkinBoardRowArrangement { .at(typeSize) }
+    @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
@@ -381,7 +392,32 @@ struct SkinBoardRow: View {
     }
 
     private var rowButton: some View {
-        Button { c.send(r.tapIntent) } label: {
+        // L2-A: the whole row takes the tap. A plain-style Button takes touches only where its label draws, so a row with
+        // a short line plate ("Central") had a dead middle where a long one ("Hammersmith & City") reached.
+        Button { c.send(r.tapIntent) } label: { content.contentShape(Rectangle()) }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(r.spokenLabel(now: clock.now(), source: m.sourceLine(now: clock.now()) ?? m.provider, expanded: m.expandedRowID == r.id))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(m.hint?.text(.spoken) ?? "")
+        .accessibilityAction { c.send(r.tapIntent) }
+        .a11yID(A11yID.boardRow(r.id))
+    }
+}
+
+struct SkinBoardRow: View {
+    let r: BoardRowModel
+    let m: BoardModel
+    let c: SlotContext
+    var variants = SkinVariants()
+    /// False draws the main line alone (the row's detail line is not part of the columns; a drawn test measures the columns).
+    var showsDetail = true
+    private let cols = SkinBoardColumns()
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var arrangement: SkinBoardRowArrangement { .at(typeSize) }
+
+    var body: some View {
+        SkinRowShell(r: r, m: m, c: c) {
             VStack(alignment: .leading, spacing: Space.xxs) {
                 Group {
                     switch arrangement {
@@ -419,32 +455,32 @@ struct SkinBoardRow: View {
                     }
                 }
                 .role(c.tokens.type.board)
-                .foregroundStyle(r.isCancelled ? c.tokens.colors.boardAlert : c.tokens.colors.boardText)
-                if showsDetail { detail }
+                .foregroundStyle(rowInk)
+                if showsDetail { SkinRowDetail(r: r, c: c, inAlert: variants.cancelledDetailInAlert, leading: arrangement == .columns ? cols.time + Space.s : 0,
+                                                namesOperator: variants.ruled) }
             }
-            // L2-A: the whole row takes the tap. A plain-style Button takes touches only where its label draws, so a row with
-            // a short line plate ("Central") had a dead middle where a long one ("Hammersmith & City") reached.
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(r.spokenLabel(now: clock.now(), source: m.sourceLine(now: clock.now()) ?? m.provider, expanded: m.expandedRowID == r.id))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint(m.hint?.text(.spoken) ?? "")
-        .accessibilityAction { c.send(r.tapIntent) }
-        .a11yID(A11yID.boardRow(r.id))
     }
+
+    private var rowInk: Color { r.isCancelled ? c.tokens.colors.boardAlert : c.tokens.colors.boardText }
 
     private var time: some View {
         // P2-B-2: a clock is one whole token at every arrangement. It was framed to `cols.time` and, where the row wraps
         // (`timeAndStatusWrap`), broke mid-number ("08:1" / "9") when the board face at JB's size is wider than that
         // frame. The frame is a minimum now: the column keeps its width and a wider time takes the room it needs.
-        Text(BoardFormat.clock(r.scheduled.value)).strikethrough(variants.strikeCancelledTime && r.isCancelled)
-            .boardLine(wraps: false)
+        Group {
+            if variants.flaps {
+                SkinFlaps(text: BoardFormat.clock(r.scheduled.value), c: c, ink: rowInk)
+            } else {
+                Text(BoardFormat.clock(r.scheduled.value)).strikethrough(variants.strikeCancelledTime && r.isCancelled)
+                    .boardLine(wraps: false)
+            }
+        }
+        .reportsField(.scheduled)
     }
 
     private var status: some View {
-        expected.foregroundStyle(statusInk).boardLine(wraps: arrangement.timeAndStatusWrap)
+        SkinRowStatus(r: r).foregroundStyle(c.statusInk(r)).boardLine(wraps: arrangement.timeAndStatusWrap).reportsField(.status)
     }
 
     /// The platform or stop as the row draws it in `arrangement` (review r2 of #341, B3): under the "Plat"/"Stop" heading
@@ -468,6 +504,7 @@ struct SkinBoardRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .reportsField(.destination)
     }
 
     /// The changed platform's pill: the status colour with the action's ink; under High Contrast (where both are solid
@@ -501,15 +538,21 @@ struct SkinBoardRow: View {
                     ChassisTick { WholeWordText(r.countdown(now: $0).text()) }
                 }
             }
-            .foregroundStyle(statusInk)
+            .foregroundStyle(c.statusInk(r))
             .lineLimit(2).multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
+            .reportsField(.status)
         }
     }
 
     /// The platform / stop cell: the number (the board's accent when it just changed), on a pill when the theme asks.
-    @ViewBuilder private var platformCell: some View {
+    private var platformCell: some View { platformMark.reportsField(.platform) }
+
+    @ViewBuilder private var platformMark: some View {
         let text = Text(Self.platformText(r, arrangement))
-        if variants.platformChangePill, r.platformChange != nil, r.platform != nil {
+        // A platform number on flaps like the time; a pier's name ("Greenwich") is too long for them.
+        if variants.flaps, let p = r.platform?.value, p.count <= 3, arrangement == .columns {
+            SkinFlaps(text: p, c: c, ink: r.platformChange == nil ? rowInk : c.boardAccent)
+        } else if variants.platformChangePill, r.platformChange != nil, r.platform != nil {
             let pill = Self.pill(c)
             text.foregroundStyle(pill.ink).lineLimit(1).fixedSize()
                 .padding(.horizontal, Space.xs)
@@ -520,16 +563,22 @@ struct SkinBoardRow: View {
         }
     }
 
+}
+
+extension SlotContext {
     /// A delayed or expected row's status is emphasised (`boardStatus`, the board's own text unless the theme says); a
     /// cancelled row keeps the alert colour of the whole row.
-    private var statusInk: Color {
-        guard !r.isCancelled, r.isDelayed || r.status?.key == .boardExpected else { return r.isCancelled ? c.tokens.colors.boardAlert : c.tokens.colors.boardText }
-        return c.boardStatus
+    func statusInk(_ r: BoardRowModel) -> Color {
+        guard !r.isCancelled, r.isDelayed || r.status?.key == .boardExpected else { return r.isCancelled ? tokens.colors.boardAlert : tokens.colors.boardText }
+        return boardStatus
     }
+}
 
-    /// The EXPECTED column: the board's own words; a TfL row (no status)
-    /// shows its countdown.
-    @ViewBuilder private var expected: some View {
+/// The EXPECTED column: the board's own words; a TfL row (no status) shows its countdown.
+struct SkinRowStatus: View {
+    let r: BoardRowModel
+
+    var body: some View {
         if r.isCancelled {
             Text(Phrase(.boardCancelled).text(.short))
         } else if let s = r.status {
@@ -538,32 +587,48 @@ struct SkinBoardRow: View {
             TickingText({ r.countdown(now: $0).text() })
         }
     }
+}
 
-    /// Second line, smaller: the change, via, origin, coaches, reason,
-    /// "may be delayed", replacement bus, train position.
-    @ViewBuilder private var detail: some View {
-        let parts: [String] = [
-            r.platformChange?.text(), r.vias.first?.value, r.origin?.text(), r.terminus?.text(), r.replacementBus?.text(),
-            r.coaches?.text(), r.uncertainty?.text(), r.reason?.value, r.currentLocation?.value,
-        ].compactMap { $0 }
+/// A row's second line, smaller: its route or line on a plate, the change, via, origin, coaches, reason, "may be delayed",
+/// replacement bus, train position.
+struct SkinRowDetail: View {
+    @Environment(\.chassisLineColour) private var lineSource
+    @Environment(\.chassisGlyphColours) private var glyphColours
+    let r: BoardRowModel
+    let c: SlotContext
+    /// A cancelled row's reason in the board's alert colour.
+    var inAlert = false
+    var leading: CGFloat = 0
+    /// Names the operator in words too, where no plate does (National Rail, a replacement bus).
+    var namesOperator = false
+
+    var body: some View {
         // M0-P9-B-1: the route (bus) or line (tube, DLR...) on its plate in the official colour, so a stop served by one route still
         // says which bus this is. Operators (National Rail, a replacement bus) name no line and get no plate.
         let badge = r.lineBadgeKey.flatMap { key in r.line.value.isEmpty ? nil : key }
+        let operatorName = namesOperator && badge == nil && !r.line.value.isEmpty ? r.line.value : nil
+        let parts = ([
+            (.line, operatorName), (.platform, r.platformChange?.text()), (.via, r.vias.first?.value), (.origin, r.origin?.text()),
+            (.terminus, r.terminus?.text()), (.replacementBus, r.replacementBus?.text()), (.coaches, r.coaches?.text()),
+            (.uncertainty, r.uncertainty?.text()), (.reason, r.reason?.value), (.position, r.currentLocation?.value),
+        ] as [(SlotField, String?)]).compactMap { field, words in words.map { (field, $0) } }
         if !parts.isEmpty || badge != nil {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 if let badge {
                     SkinLinePlate(label: r.line.value,
                                       official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, key: badge),
                                       ground: c.tokens.colors.boardBackground, c: c)
+                        .reportsField(.line)
                 }
                 if !parts.isEmpty {
-                    Text(parts.joined(separator: " · "))
+                    Text(parts.map(\.1).joined(separator: " · "))
                         .font(c.tokens.type.caption.font)
-                        .foregroundStyle(variants.cancelledDetailInAlert && r.isCancelled ? c.tokens.colors.boardAlert : c.boardSecondary(dim: 0.75))
+                        .foregroundStyle(inAlert && r.isCancelled ? c.tokens.colors.boardAlert : c.boardSecondary(dim: 0.75))
                         .fixedSize(horizontal: false, vertical: true)
+                        .reportsFields(parts.map(\.0))
                 }
             }
-            .padding(.leading, arrangement == .columns ? cols.time + Space.s : 0)
+            .padding(.leading, leading)
         }
     }
 }

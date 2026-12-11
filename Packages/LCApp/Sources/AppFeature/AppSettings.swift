@@ -33,48 +33,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
     }
 }
 
-enum AppPalette: String, CaseIterable, Identifiable {
-    case classic, heritage, thames, verdigris, monochrome
-
-    var id: String { rawValue }
-
-    var name: String {
-        switch self {
-        case .classic: return "Classic"
-        case .heritage: return "Heritage"
-        case .thames: return "Thames"
-        case .verdigris: return "Verdigris"
-        case .monochrome: return "Monochrome"
-        }
-    }
-
-    /// Accent hex, from Settings.dc.html's accentByPalette.
-    var accentHex: String {
-        switch self {
-        case .classic: return "#FF6A00"
-        case .heritage: return "#E2667A"
-        case .thames: return "#C9A227"
-        case .verdigris: return "#39B36E"
-        case .monochrome: return "#C9C9C1"
-        }
-    }
-
-    /// The new layer's Palette (JB D2, 21 Oct): the accent replaces the theme's accent colour only. Classic is the default, so
-    /// it applies nothing (nil): the theme keeps its own accent.
-    var appearanceAccentHex: String? { self == .classic ? nil : accentHex }
-
-    /// Swatch dot hex (the palette picker circles use slightly
-    /// different chips than the applied accent for two palettes).
-    var swatchHex: String {
-        switch self {
-        case .heritage: return "#A6192E"
-        case .verdigris: return "#1C8F52"
-        case .monochrome: return "#9B9B93"
-        default: return accentHex
-        }
-    }
-}
-
 enum AppFont: String, CaseIterable, Identifiable {
     // Change 01 (2026-10-09): added arial, courierNew, ebGaramond,
     // montserrat, roboto to the previously-shipped seven, taking the
@@ -87,7 +45,7 @@ enum AppFont: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .system: return "Theme's own fonts"
+        case .system: return "Theme default"
         case .rounded: return "Rounded"
         case .serif: return "Serif"
         case .atkinson: return "Atkinson Hyperlegible"
@@ -371,18 +329,14 @@ enum JourneyPriority: String, CaseIterable, Identifiable {
 public final class AppSettings: ObservableObject {
     private let defaults: any KeyValueStore
 
-    /// Settings › Appearance as the new layer takes it (`ChassisAppearance.shared.update`): High Contrast / Day / Night, Text
-    /// size, Palette (accent only) and Font (every role).
+    /// Settings › Appearance and Boards as the new layer takes them (`ChassisAppearance.shared.update`): High Contrast / Day /
+    /// Night, Text size, Font (every role) and the board style.
 public     var appearanceChoice: AppearanceChoice {
-        AppearanceChoice(storedMode: theme.rawValue, textScale: textScale, accentHex: palette.appearanceAccentHex,
-                         font: font.appearanceFont)
+        AppearanceChoice(storedMode: theme.rawValue, textScale: textScale, font: font.appearanceFont, boardStyle: boardStyle)
     }
 
     @Published var theme: AppTheme {
         didSet { defaults.set(theme.rawValue, forKey: "appearance.theme") }
-    }
-    @Published var palette: AppPalette {
-        didSet { defaults.set(palette.rawValue, forKey: "appearance.palette") }
     }
     @Published var font: AppFont {
         didSet { defaults.set(font.rawValue, forKey: "appearance.font") }
@@ -457,6 +411,18 @@ public     var appearanceChoice: AppearanceChoice {
     /// What the board shows — see BoardContentMode.
     @Published var boardContentMode: BoardContentMode {
         didSet { defaults.set(boardContentMode.rawValue, forKey: "board.contentMode") }
+    }
+    /// Only in `.all` content mode: the rows on the saved commuter route are drawn bold.
+    @Published var highlightRouteBold: Bool {
+        didSet { defaults.set(highlightRouteBold, forKey: "board.highlightRouteBold") }
+    }
+    /// Only in `.all` content mode: the rows not on the saved commuter route are drawn in grey.
+    @Published var dimNonRouteGray: Bool {
+        didSet { defaults.set(dimNonRouteGray, forKey: "board.dimNonRouteGray") }
+    }
+    /// How the board draws its departures (11 Dec): the theme's own list, or a style. A new key (`BoardStyle.key`).
+    @Published var boardStyle: BoardStyle {
+        didSet { defaults.set(boardStyle.rawValue, forKey: BoardStyle.key) }
     }
     /// The line an older build saved for the route (e.g. "Elizabeth line") — empty means none chosen. Feeds
     /// `isOnRoute(_:)`, so "Your commuter route only" can filter by line
@@ -620,7 +586,6 @@ public     init(defaults: any KeyValueStore) {
         }
 
         theme = load("appearance.theme", AppTheme.auto)
-        palette = load("appearance.palette", AppPalette.classic)
         font = load("appearance.font", AppFont.system)
         let storedScale = defaults.double(forKey: "appearance.textScale")
         textScale = storedScale == 0 ? 100 : storedScale
@@ -640,6 +605,9 @@ public     init(defaults: any KeyValueStore) {
         destinationStationLon = defaults.object(forKey: "route.destination.lon") as? Double
         commutePeriod = load("route.commutePeriod", CommutePeriod.morning)
         boardContentMode = load("board.contentMode", BoardContentMode.all)
+        highlightRouteBold = defaults.object(forKey: "board.highlightRouteBold") as? Bool ?? true
+        dimNonRouteGray = defaults.object(forKey: "board.dimNonRouteGray") as? Bool ?? true
+        boardStyle = BoardStyle(stored: defaults.string(forKey: BoardStyle.key))
         selectedLineName = defaults.string(forKey: "route.selectedLine") ?? ""
         if storedId == "940GZZLUEUS" && storedName == "Ealing Broadway" {
             defaults.set("Euston", forKey: "lastStation.name")
@@ -687,6 +655,9 @@ public     init(defaults: any KeyValueStore) {
     /// A line is saved for the route.
     var hasSavedLine: Bool { !selectedLineName.isEmpty }
 
+    /// There is a route to judge a departure against: a destination, a line, or both.
+    var hasSavedRoute: Bool { hasSavedLine || !destinationStationName.isEmpty }
+
     /// Whether a departure is on that saved line (the line half of `isOnRoute`).
     func isOnSavedLine(_ departure: Departure) -> Bool {
         departure.line.localizedCaseInsensitiveCompare(selectedLineName) == .orderedSame
@@ -695,7 +666,7 @@ public     init(defaults: any KeyValueStore) {
     func isOnRoute(_ departure: Departure) -> Bool {
         let hasDestination = !destinationStationName.isEmpty
         let hasLine = !selectedLineName.isEmpty
-        guard hasDestination || hasLine else { return true }
+        guard hasSavedRoute else { return true }
         var matches = true
         if hasDestination {
             matches = matches && departure.destination.localizedCaseInsensitiveContains(destinationStationName)

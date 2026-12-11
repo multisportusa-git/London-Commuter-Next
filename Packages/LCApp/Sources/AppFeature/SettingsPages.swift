@@ -106,6 +106,9 @@ struct BoardsSettingsPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {  // Change 03 (2026-10-09): widened from 22pt for section breathing room
+                // The running look's board in the chosen style, as on Appearance.
+                AppearanceLookPreview(look: ambient.liveLook.look, captionColor: tokens.muted)
+                SettingsBoardStyleSection(tokens: tokens)
                 SettingsBoardContentSection(tokens: tokens)
             }
             .padding(16)
@@ -129,9 +132,6 @@ struct AppearanceSettingsPage: View {
                 // P1-AP-1 (JB D1-D3, 21 Oct): the Preview is the running look, drawn with these choices.
                 AppearanceLookPreview(look: ambient.liveLook.look, captionColor: tokens.muted)
                 SettingsThemeSection(tokens: tokens)
-                if resolvedTheme != .highContrast {
-                    SettingsPaletteSection(tokens: tokens, lockedNote: ambient.liveLook.look.theme.paletteNote)
-                }
                 SettingsFontSection(tokens: tokens)
                 SettingsTextSizeSection(tokens: tokens)
             }
