@@ -83,7 +83,7 @@ struct GridTokenTests {
         #expect(ThemeRegistry.ids.map(\.rawValue) == ["wayfinder", "convoy", "grid"], "JB, 10 Dec: Wayfinder, Convoy, Grid")
         #expect(TestThemes.theme("grid").id == .grid)
         #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "grid"])).id == .grid)
-        #expect(ThemeRegistry.defaultTheme.id == .wayfinder, "Grid is not the default")
+        #expect(ThemeRegistry.defaultTheme.id == .convoy, "JB, 10 Dec; Grid is not the default")
     }
 
     // Grid was dark only until KD-4 (JB 21 Oct: Grid on Auto, FIX NOW): its two forms are checked by

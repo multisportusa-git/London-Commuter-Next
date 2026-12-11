@@ -18,15 +18,12 @@ Presentation ui Presentation
 AppFeature ui AppFeature
 LookFeature ui Look
 CommuterThemes ui Look
-TemplateCommuter ui Look
+TokenSkins ui Look
 TemplateLine ui Look
 TemplateTraveler ui Look
-ThemeWireframe ui Look
 ThemeWayfinder ui Look
 ThemeConvoy ui Look
 ThemeGrid ui Look
-ThemeObsidian ui Look
-ThemeHallows ui Look
 BrandMark ui Watch
 WatchPresentation ui Watch
 Composition root
@@ -35,4 +32,5 @@ LCNext shell
 LCNextWatch shell
 LCNextComplications shell
 TestSupport test
+ThemeWireframe test
 SourceTreeSupport test

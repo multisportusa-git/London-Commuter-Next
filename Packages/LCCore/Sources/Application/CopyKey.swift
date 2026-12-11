@@ -586,8 +586,6 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case lookTemplateTraveler = "look.template.traveler"
     /// Wayfinder  ·  used by the theme picker (Change 217)
     case lookThemeWayfinder = "look.theme.wayfinder"
-    /// Wireframe (test)  ·  used by the theme picker, DEBUG builds only (the QA skin) (Change 217)
-    case lookThemeWireframe = "look.theme.wireframe"
     /// Convoy  ·  used by the theme picker (Change 217)
     case lookThemeConvoy = "look.theme.convoy"
     /// Grid  ·  used by the theme picker (Change 217)

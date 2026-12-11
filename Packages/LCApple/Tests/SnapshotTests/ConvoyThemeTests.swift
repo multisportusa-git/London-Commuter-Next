@@ -149,11 +149,11 @@ enum ConvoyKeys {
 @Suite("Change 155: Convoy is registered and selectable by id (ADR-025, F10)")
 @MainActor
 struct ConvoyRegistryTests {
-    @Test func convoyIsRegisteredAfterTheP0ThemesAndWayfinderStaysTheFallback() {
+    @Test func convoyIsRegisteredAfterWayfinderAndIsTheFallback() {
         // Grid (P3, Change 156) follows Convoy; this test pins only what comes first.
         #expect(Array(ThemeRegistry.ids.map(\.rawValue).prefix(2)) == ["wayfinder", "convoy"])
         #expect(TestThemes.theme("convoy").id.rawValue == "convoy")
-        #expect(ThemeRegistry.defaultTheme.id.rawValue == "wayfinder")
+        #expect(ThemeRegistry.defaultTheme.id.rawValue == "convoy", "JB, 10 Dec")
         #expect(ThemeRegistry.theme("Grid").id == ThemeRegistry.defaultTheme.id, "ids are exact")
     }
 
