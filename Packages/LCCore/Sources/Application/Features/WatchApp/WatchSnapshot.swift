@@ -149,7 +149,7 @@ public struct ComplicationEntry: Sendable, Equatable {
 public enum ComplicationTimeline {
     /// The widget gallery's placeholder (v4: Euston, Elizabeth line).
     public static func placeholder(now: Date) -> ComplicationEntry {
-        let iso = ISO8601DateFormatter().string(from: now)
+        let iso = Clock.iso8601().string(from: now)
         return ComplicationEntry(date: now, snapshot: ComplicationSnapshot(
             stationName: "Euston", line: "Elizabeth line", destination: "Liverpool Street", platform: "3",
             expectedAt: iso, savedAt: now, dataAsOf: now))

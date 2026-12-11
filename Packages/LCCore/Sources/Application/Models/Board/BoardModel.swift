@@ -339,13 +339,7 @@ public struct BoardModel: Sendable, Equatable {
 
 /// London clock times and ages.
 public enum BoardFormat {
-    static let clockFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
-        f.locale = Locale(identifier: "en_GB")
-        f.timeZone = Clock.london
-        return f
-    }()
+    static let clockFormatter = Clock.formatter("HH:mm")
 
     public static func clock(_ date: Date) -> String { clockFormatter.string(from: date) }
 

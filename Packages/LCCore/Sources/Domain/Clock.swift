@@ -17,6 +17,23 @@ public struct Clock: Sendable {
         return c
     }()
 
+    /// A date formatter with nothing left to the machine: its format, locale and zone are given (London by default).
+    /// This file is the only place in the core that makes a formatter or a `Calendar`: a new one starts with the
+    /// phone's zone and locale, so the layer check refuses the names everywhere else (scoped_exceptions.txt).
+    public static func formatter(_ format: String, locale: String = "en_GB", timeZone: TimeZone = london) -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: locale)
+        f.timeZone = timeZone
+        f.dateFormat = format
+        return f
+    }
+    /// An ISO-8601 formatter (GMT, "2026-10-14T07:13:00Z"), with or without fractions of a second.
+    public static func iso8601(fraction: Bool = false) -> ISO8601DateFormatter {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = fraction ? [.withInternetDateTime, .withFractionalSeconds] : [.withInternetDateTime]
+        return f
+    }
+
     private let fixed: Date?
     private let hourOverride: Int?
     /// Where "now" comes from when not pinned: Device's wall clock (trial COA B: Domain never reads it).

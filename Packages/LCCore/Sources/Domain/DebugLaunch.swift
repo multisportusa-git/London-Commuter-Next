@@ -130,7 +130,7 @@ public struct DebugLaunch: Sendable {
     /// `-now 2026-10-25T01:30:00Z`: the exact instant for Clock. Partial until S3: only the
     /// commute direction reads it today; boards, leave-by and the planned window use the real time.
     public var now: Date? {
-        string(.now).flatMap { ISO8601DateFormatter().date(from: $0) }
+        string(.now).flatMap { Clock.iso8601().date(from: $0) }
     }
 
     // MARK: Screen x state (Change 170)

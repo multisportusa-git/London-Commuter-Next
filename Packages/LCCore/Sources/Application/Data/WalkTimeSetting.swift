@@ -48,7 +48,7 @@ public enum WalkTimeSetting {
         var departure = legs.first?.departureTime
         if departure == nil {
             if let start = DepartureFormatting.date(fromISO8601: route.departureTime, near: reference) {
-                departure = ISO8601DateFormatter().string(from: start.addingTimeInterval(Double(walk) * 60))
+                departure = Clock.iso8601().string(from: start.addingTimeInterval(Double(walk) * 60))
             } else {
                 departure = route.departureTime
             }

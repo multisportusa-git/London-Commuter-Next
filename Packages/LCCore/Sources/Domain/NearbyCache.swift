@@ -44,10 +44,7 @@ public struct NearbyCache: Codable, Sendable, Equatable {
     /// The list's heading when it is `.lastFound`: "Last found near Charlton · 08:14" (the first, nearest, station
     /// names the place; the time is when the list was fetched).
     public func lastFoundTitle(place: String?, timeZone: TimeZone) -> String {
-        let clock = DateFormatter()
-        clock.locale = Locale(identifier: "en_GB")
-        clock.timeZone = timeZone
-        clock.dateFormat = "HH:mm"
+        let clock = Clock.formatter("HH:mm", timeZone: timeZone)
         let when = fetchedAt.isFiniteInstant ? clock.string(from: fetchedAt) : nil
         switch (place.flatMap { $0.isEmpty ? nil : $0 }, when) {
         case let (place?, when?): return "Last found near \(place) · \(when)"

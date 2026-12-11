@@ -1113,9 +1113,7 @@ struct VehicleRunTracker: RunTracker {
     }
 
     static func iso(_ d: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.string(from: d)
+        Clock.iso8601().string(from: d)
     }
 }
 

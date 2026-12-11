@@ -104,7 +104,7 @@ public final class WatchHomeModel {
         ports.saveCache(next)
         // R225 (Change 200): the complication's age is the context's own `sentAt`.
         let payload = WatchBoard.complicationPayload(departures: decoded, sentAt: context["sentAt"], now: now)
-        let formatter = ISO8601DateFormatter()
+        let formatter = Clock.iso8601()
         let items = zip(payload.picks, payload.times).map { pick, time in
             ComplicationSnapshot.Item(line: pick.line, destination: pick.destination, platform: pick.platform,
                                       expectedAt: formatter.string(from: time))

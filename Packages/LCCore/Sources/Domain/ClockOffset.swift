@@ -26,10 +26,6 @@ public enum ClockOffset {
     /// A response's `Date` header (RFC 7231 IMF-fixdate); nil for anything else.
     public static func parse(_ header: String?) -> Date? {
         guard let header, !header.isEmpty, header.count <= 64 else { return nil }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone(identifier: "GMT")
-        f.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
-        return f.date(from: header)
+        return Clock.formatter("EEE, dd MMM yyyy HH:mm:ss 'GMT'", locale: "en_US_POSIX", timeZone: .gmt).date(from: header)
     }
 }
