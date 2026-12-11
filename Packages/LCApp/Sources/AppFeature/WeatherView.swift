@@ -30,7 +30,7 @@ struct WeatherView: View {
     @State private var refused = false
     @State private var lastAttempt: Date?
     #if DEBUG
-    @State private var qaFailuresLeft = AppAmbient.launch.int(.qaWeatherFail) ?? 0
+    @State private var qaFailuresLeft = ambient.launch.int(.qaWeatherFail) ?? 0
     #endif
 
     private var place: (location: Coordinate, name: String) {
@@ -91,7 +91,7 @@ struct WeatherView: View {
             // itself while the tab is on screen: 15 s, 30 s, 60 s, then every
             // 2 minutes. Leaving the tab or the app cancels this task.
             while failures > 0, !Task.isCancelled {
-                let wait = WeatherRefresh.retryDelay(afterFailures: failures, refused: refused) - AppAmbient.now().timeIntervalSince(lastAttempt ?? .distantPast)
+                let wait = WeatherRefresh.retryDelay(afterFailures: failures, refused: refused) - ambient.now().timeIntervalSince(lastAttempt ?? .distantPast)
                 if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
                 guard !Task.isCancelled else { return }
                 await load(force: true)
@@ -118,8 +118,8 @@ struct WeatherView: View {
         let today = weather.days.first
         return HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(Self.dayName.string(from: AppAmbient.now())).font(style.f(20, .bold)).foregroundColor(style.tokens.muted)
-                Text(Self.dayDate.string(from: AppAmbient.now())).font(style.f(34, .bold)).foregroundColor(style.tokens.ink)
+                Text(Self.dayName.string(from: ambient.now())).font(style.f(20, .bold)).foregroundColor(style.tokens.muted)
+                Text(Self.dayDate.string(from: ambient.now())).font(style.f(34, .bold)).foregroundColor(style.tokens.ink)
                 Text(loadedName ?? place.name).font(style.f(13)).foregroundColor(style.tokens.muted)
             }
             Spacer()
@@ -142,7 +142,7 @@ struct WeatherView: View {
 
     /// The commuter's question: will I get wet in the next few hours?
     private func advice(_ weather: WeatherReport, _ style: LCStyle) -> some View {
-        let next = weather.hours.filter { $0.date > AppAmbient.now().addingTimeInterval(-1800) }.prefix(10)
+        let next = weather.hours.filter { $0.date > ambient.now().addingTimeInterval(-1800) }.prefix(10)
         let wet = next.first { $0.chance >= 0.4 }
         let text: String
         let symbol: String
@@ -166,7 +166,7 @@ struct WeatherView: View {
     }
 
     private func hourly(_ weather: WeatherReport, _ style: LCStyle) -> some View {
-        let hours = Array(weather.hours.filter { $0.date > AppAmbient.now().addingTimeInterval(-3600) }.prefix(12))
+        let hours = Array(weather.hours.filter { $0.date > ambient.now().addingTimeInterval(-3600) }.prefix(12))
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 0) {
                 ForEach(hours, id: \.date) { hour in
@@ -243,15 +243,15 @@ struct WeatherView: View {
         // WeatherKit calls are metered: at most every 10 minutes unless
         // you have moved a kilometre or pulled to refresh.
         if !force, weather != nil, let loadedAt, let loadedFor,
-           AppAmbient.now().timeIntervalSince(loadedAt) < 600, RoutePath.metres(loadedFor, target) < 1000 {
+           ambient.now().timeIntervalSince(loadedAt) < 600, RoutePath.metres(loadedFor, target) < 1000 {
             return
         }
         // After a failure, a new location fix waits for the retry like everything else.
         if !force, failures > 0, let lastAttempt,
-           AppAmbient.now().timeIntervalSince(lastAttempt) < WeatherRefresh.retryDelay(afterFailures: failures, refused: refused) {
+           ambient.now().timeIntervalSince(lastAttempt) < WeatherRefresh.retryDelay(afterFailures: failures, refused: refused) {
             return
         }
-        lastAttempt = AppAmbient.now()
+        lastAttempt = ambient.now()
         do {
             #if DEBUG
             if qaFailuresLeft > 0 {
@@ -261,7 +261,7 @@ struct WeatherView: View {
             #endif
             let fresh = try await source.report(at: target)
             weather = fresh
-            loadedAt = AppAmbient.now()
+            loadedAt = ambient.now()
             loadedFor = target
             loadedName = place.name
             failures = 0
@@ -300,7 +300,7 @@ struct WeatherView: View {
     /// kept on screen if that call fails.
     private func restoreSaved() {
         guard let saved = source.lastSaved(),
-              WeatherRefresh.isUsable(savedAt: saved.savedAt, now: AppAmbient.now()) else { return }
+              WeatherRefresh.isUsable(savedAt: saved.savedAt, now: ambient.now()) else { return }
         weather = saved.report
         loadedAt = saved.savedAt
         loadedFor = Coordinate(latitude: saved.latitude, longitude: saved.longitude)

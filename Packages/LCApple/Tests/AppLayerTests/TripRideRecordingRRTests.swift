@@ -180,14 +180,14 @@ struct TripRideRecordingAppSourceRRTests {
         let app = try appSource("LondonCommuterApp.swift")
         #expect(app.contains("tripLocationsObserver"))
         // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(app.contains("AppAmbient.tripRecording.locations("))
+        #expect(app.contains("ambient.tripRecording.locations("))
         #expect(app.contains(".onChange(of: tripRoot.root.activeTripID"))
-        #expect(app.contains("AppAmbient.tripRecording.tripChanged("))
+        #expect(app.contains("ambient.tripRecording.tripChanged("))
         let recorder = try appSource("RideRecorder.swift")
         let owner = try #require(recorder.range(of: "final class TripRideRecording"))
         let body = String(recorder[owner.lowerBound...])
         #expect(body.contains("private let recorder: RideRecorder"), "the trip owner drives the recorder it is given")
-        #expect(app.contains("AppAmbient.tripRecording = TripRideRecording(recorder: recorder)") && app.contains("AppAmbient.recorder = recorder"),
+        #expect(app.contains("tripRecording = TripRideRecording(recorder: recorder)") && app.contains("recorder = RideRecorder(sink: RidesFolderSink()"),
                 "the one recorder (v4: RideRecorder.shared)")
         #expect(body.contains("logFix("), "every delivered location is a gps row, as the legacy tracker writes them")
         #expect(body.contains("TripRideRecordingPolicy"))

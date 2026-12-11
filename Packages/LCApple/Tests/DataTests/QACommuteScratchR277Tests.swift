@@ -167,8 +167,8 @@ struct QACommuteScratchR277Tests {
         }
         let content = try SourceTree.read("ContentView.swift")
         // R-INT (10 Dec): the session's recents are made once by the composition root and read through AppAmbient.
-        #expect(try SourceTree.read("LondonCommuterScene.swift").contains("AppAmbient.recents = RecentStations.session(qaSession: launch.isQASession)"))
-        let wired = content.components(separatedBy: "recents: AppAmbient.recents").count - 1
+        #expect(try SourceTree.read("LondonCommuterScene.swift").contains("recents = RecentStations.session(qaSession: launch.isQASession)"))
+        let wired = content.components(separatedBy: "recents: ambient.recents").count - 1
         #expect(wired == 2, "the Find sheet and the Near me tab both take the session's recents")
     }
 }

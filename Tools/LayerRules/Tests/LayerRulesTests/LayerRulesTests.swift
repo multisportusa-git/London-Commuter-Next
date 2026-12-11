@@ -3,8 +3,8 @@ import Foundation
 
 /// Layer rules as a test (seconds). rk (10 Dec) ports v2.6's import allowlist (rule 3) to the three-package layout.
 /// R-INT carries two from the v3.1 rehearsal set:
-/// 1. AppAmbient is the composition-set context of the app's screens (T6): only the composition root writes it, i.e. files
-///    in `Packages/LCApp/Sources/AppScene/` and `Packages/LCApple/Sources/Composition/`. Every other file may only read it.
+/// 1. `installAmbient` hands the screens their outside values (T6): only the scene root (`Packages/LCApp/Sources/AppScene/`)
+///    calls it. Nothing else can write them: every member of the `AppAmbient` protocol is read-only, so the compiler refuses.
 /// 2. No layer binds a Swift name to a C symbol (`@_silgen_name`, `@_cdecl`, `@_extern`): that skips every import rule.
 /// 3. Each layer folder imports only the modules on its list (P2 S2, S3a): Domain/Application import Foundation,
 ///    Observation and each other only; no UI target imports a Device-layer target; no Device target imports SwiftUI (UIKit
@@ -16,11 +16,6 @@ final class LayerRulesTests: XCTestCase {
 
     /// Folders whose Swift files are shipped code (every package's Sources, and each program's one-file shell).
     static let codeFolders = ["Packages/LCCore/Sources", "Packages/LCApple/Sources", "Packages/LCApp/Sources", "App", "Watch", "Complications"]
-    /// The composition root: the only folders allowed to write AppAmbient.
-    static let compositionRoot = ["Packages/LCApp/Sources/AppScene/", "Packages/LCApple/Sources/Composition/"]
-    /// The declaration itself (its setters assign the private backing stores, never `AppAmbient.x`).
-    static let declaration = "Packages/LCApp/Sources/AppFeature/AppAmbient.swift"
-
     /// Source with comments and string literals blanked (a rule never matches text in either).
     static func code(_ source: String) -> String {
         var s = source
@@ -28,40 +23,6 @@ final class LayerRulesTests: XCTestCase {
             s = s.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
         }
         return s
-    }
-
-    /// Every way a file can write AppAmbient: plain or compound assignment to a member (or a member's member/subscript),
-    /// passing a member inout, an alias of the type (so the writes cannot hide behind another name), or an extension.
-    static let writePatterns: [(String, String)] = [
-        ("assigns", #"\bAppAmbient\s*(?:\.\s*[A-Za-z_]\w*|\[[^\]\n]*\])+\s*(?:[-+*/%&|^]|<<|>>|&&|\|\|)?=(?!=)"#),
-        ("passes inout", #"(?<![&\w)\]])&\s*AppAmbient\s*\."#),
-        ("aliases", #"(?:typealias\s+\w+\s*=\s*AppAmbient\b|=\s*AppAmbient\s*\.\s*self\b)"#),
-        ("extends", #"\bextension\s+AppAmbient\b"#),
-    ]
-    /// AppAmbient members whose type is a class (checked at the declaration, file:line in the reason): writing a property
-    /// THROUGH one (`AppAmbient.recorder.autoStart = on`) changes that service's own state, not the ambient binding, so it
-    /// is a use. A write to the member itself (`AppAmbient.recorder = r`) is still refused. Reviewed list, never inferred.
-    static let referenceMembers: [String: String] = [
-        "recorder": "RideRecorder: final class (Application/AppTarget/RideRecording.swift:66)",
-        "labs": "LabsFlags: final class (Application/Data/LabsFlags.swift:34)",
-    ]
-    static func ambientWrites(in source: String) -> [String] {
-        let s = code(source)
-        var found: [String] = []
-        for (name, p) in writePatterns {
-            guard let re = try? NSRegularExpression(pattern: p) else { continue }
-            let ns = s as NSString
-            let hits = re.matches(in: s, range: NSRange(location: 0, length: ns.length)).filter { m in
-                guard name == "assigns" else { return true }
-                // the path written: AppAmbient.head.rest... ; a write through a reviewed class member is a use
-                let text = ns.substring(with: m.range)
-                let parts = text.replacingOccurrences(of: " ", with: "").split(separator: ".").map(String.init)
-                guard parts.count >= 3, let head = parts.dropFirst().first, referenceMembers[head] != nil else { return true }
-                return false
-            }
-            if !hits.isEmpty { found.append(name) }
-        }
-        return found
     }
 
     static func swiftFiles(under dir: URL) -> [URL] {
@@ -79,36 +40,25 @@ final class LayerRulesTests: XCTestCase {
             .map { (String($0.path.dropFirst(root.path.count + 1)), $0) }
     }
 
-    func testOnlyTheCompositionRootWritesAppAmbient() throws {
-        let files = Self.codeFiles()
-        XCTAssertGreaterThan(files.count, 300, "code folders not found under \(Self.root.path)")
-        var writers: [String] = [], breaches: [String] = []
-        for (rel, url) in files where rel != Self.declaration {
-            let found = Self.ambientWrites(in: try String(contentsOf: url, encoding: .utf8))
-            guard !found.isEmpty else { continue }
-            if Self.compositionRoot.contains(where: rel.hasPrefix) { writers.append(rel) }
-            else { breaches.append("\(rel) \(found.joined(separator: ", ")) AppAmbient") }
-        }
-        XCTAssertEqual(breaches, [], "AppAmbient written outside the composition root:\n" + breaches.joined(separator: "\n"))
-        XCTAssertFalse(writers.isEmpty, "no composition file writes AppAmbient: the rule reads nothing")
+    /// The files naming `installAmbient` outside its declaration and the scene root (called or aliased: any mention).
+    static func installers(_ files: [(rel: String, source: String)]) -> [String] {
+        files.filter { $0.rel != "Packages/LCApp/Sources/AppFeature/AppAmbient.swift" && !$0.rel.hasPrefix("Packages/LCApp/Sources/AppScene/")
+            && code($0.source).range(of: #"\binstallAmbient\b"#, options: .regularExpression) != nil }.map { "\($0.rel) names installAmbient" }
     }
 
-    /// Planted writes: each must be caught, reads and look-alikes must not (proves the rule is not passing by reading nothing).
-    func testPlantedAmbientWritesAreCaught() {
-        XCTAssertEqual(Self.ambientWrites(in: "AppAmbient.clock = .live"), ["assigns"])
-        XCTAssertEqual(Self.ambientWrites(in: "func f() { AppAmbient . launch=DebugLaunch(arguments: []) }"), ["assigns"])
-        XCTAssertEqual(Self.ambientWrites(in: "AppAmbient.launch.arguments = []"), ["assigns"])     // DebugLaunch: a struct
-        XCTAssertEqual(Self.ambientWrites(in: "AppAmbient.recorder = RideRecorder()"), ["assigns"])
-        XCTAssertEqual(Self.ambientWrites(in: "set: { AppAmbient.recorder.autoStart = $0 }"), [])  // a class: a use
-        XCTAssertEqual(Self.ambientWrites(in: "AppAmbient.buildLabel += \"x\""), ["assigns"])
-        XCTAssertEqual(Self.ambientWrites(in: "swap(&AppAmbient.clock, &c)"), ["passes inout"])
-        XCTAssertEqual(Self.ambientWrites(in: "typealias A = AppAmbient\nA.clock = .live"), ["aliases"])
-        XCTAssertEqual(Self.ambientWrites(in: "let t = AppAmbient.self"), ["aliases"])
-        XCTAssertEqual(Self.ambientWrites(in: "extension AppAmbient { static func set() { clock = .live } }"), ["extends"])
-        XCTAssertEqual(Self.ambientWrites(in: "if AppAmbient.labs.isOn(.newBoard) == true, AppAmbient.clock.now() != x {}"), [])
-        XCTAssertEqual(Self.ambientWrites(in: "let n = AppAmbient.now()\n// AppAmbient.clock = .live\nlet s = \"AppAmbient.clock = x\""), [])
-        XCTAssertEqual(Self.ambientWrites(in: "x = AppAmbient.recents"), [])
-        XCTAssertEqual(Self.ambientWrites(in: "if a && AppAmbient.launch.isQASession {}"), [])        // `&&`, not inout
+    func testOnlyTheSceneRootInstallsAmbient() throws {
+        let files = try Self.codeFiles().map { (rel: $0.rel, source: try String(contentsOf: $0.url, encoding: .utf8)) }
+        XCTAssertGreaterThan(files.count, 300, "code folders not found under \(Self.root.path)")
+        XCTAssertEqual(Self.installers(files), [])
+        XCTAssertEqual(files.filter { $0.rel.hasPrefix("Packages/LCApp/Sources/AppScene/") && Self.code($0.source).contains("installAmbient(") }.count, 1)
+    }
+
+    func testPlantedInstallsAreCaught() {
+        let x = "Packages/LCApp/Sources/AppFeature/X.swift"
+        XCTAssertEqual(Self.installers([(x, "func f() { installAmbient(v) }")]), ["\(x) names installAmbient"])
+        XCTAssertEqual(Self.installers([(x, "let g = installAmbient")]), ["\(x) names installAmbient"])
+        XCTAssertEqual(Self.installers([(x, "let t = ambient.now() // installAmbient(v)")]), [])
+        XCTAssertEqual(Self.installers([("Packages/LCApp/Sources/AppScene/S.swift", "installAmbient(v)")]), [])
     }
 
     static let linkerAttributes = ["@_silgen_name", "@_cdecl", "@_extern"]

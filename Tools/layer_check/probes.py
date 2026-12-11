@@ -78,7 +78,7 @@ def run_setup(out, setup):
     (out / f"build_{setup}.log").write_text(log)
     if rc: return setup, [(f"all {len(probes)} probes", "VOID", f"the copy did not build, see build_{setup}.log: " + " | ".join(l for l in log.splitlines() if re.search(r"error: (?!the following)|^  \"_|referenced", l))[:900])], [], time.time() - t0
     rules = sh(["swift", "test", "--package-path", "Tools/LayerRules"], root)[1] if setup == "app" else ""
-    lines = [l for l in rules.splitlines() if re.search(r"\.swift (imports|uses)|outside every layer|has no layer rule|has no line in targets\.txt|one @main file|AppAmbient", l)]
+    lines = [l for l in rules.splitlines() if re.search(r"\.swift (imports|uses)|outside every layer|has no layer rule|has no line in targets\.txt|one @main file|installAmbient", l)]
     for c in ("placement", "core", "ui", "device"):
         lines += [l for l in sh([sys.executable, "Tools/layer_check/closed_world.py", str(inter(out, setup)), c], root)[1].splitlines() if l.startswith(("NOT ALLOWED", "CHECK_ERROR", "Traceback"))]
     (out / f"lines_{setup}.txt").write_text("\n".join(lines) + "\n"); return setup, judge(setup, probes, lines), probes, time.time() - t0

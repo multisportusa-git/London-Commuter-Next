@@ -22,8 +22,8 @@ struct SettingsHubView: View {
     @Environment(\.colorScheme) var colorScheme
     /// Settings › Look (Change 217): the saved template · theme, re-read each time the hub appears (the Look page
     /// saves through CommuterData's `LabsLook` and reloads `LiveLook`, so a template or theme change applies at once).
-    @State private var lookSummary: String = LookPickerModel.savedSummary(store: AppAmbient.labsLook)
-    @State private var lookSpoken: String = LookPickerModel.savedSummary(store: AppAmbient.labsLook, .spoken)
+    @State private var lookSummary: String = LookPickerModel.savedSummary(store: ambient.labsLook)
+    @State private var lookSpoken: String = LookPickerModel.savedSummary(store: ambient.labsLook, .spoken)
 
     private var tokens: ThemeTokens {
         ThemeManager.resolved(settings: settings, scheme: colorScheme).tokens
@@ -161,8 +161,8 @@ struct SettingsHubView: View {
         Section {
             Button {
                 if location.status == .denied || location.status == .restricted,
-                   let url = URL(string: AppAmbient.settingsURLString) {
-                    AppAmbient.openURL(url)
+                   let url = URL(string: ambient.settingsURLString) {
+                    ambient.openURL(url)
                 }
             } label: {
                 SettingsRow(icon: "location.fill", iconColor: Color(hex: "#5B6168"),
@@ -173,7 +173,7 @@ struct SettingsHubView: View {
 
             NavigationLink(value: SettingsRoute.about) {
                 SettingsRow(icon: "info.circle.fill", iconColor: Color(hex: "#6B7280"),
-                            title: "About & Data", value: AppAmbient.buildLabel, tokens: tokens)
+                            title: "About & Data", value: ambient.buildLabel, tokens: tokens)
             }
             .a11yID(A11yID.settingsRow("about"))
         } header: {
@@ -188,9 +188,9 @@ struct SettingsHubView: View {
         // S3.4: requests, cache hits, last errors, GPS, build.
         Section {
             NavigationLink {
-                DiagnosticsView(counter: AppAmbient.counter, buildLabel: AppAmbient.buildLabel,
+                DiagnosticsView(counter: ambient.counter, buildLabel: ambient.buildLabel,
                                 gpsAccuracy: location.location?.horizontalAccuracy,
-                                themeID: AppAmbient.liveLook.look.theme.id.rawValue)
+                                themeID: ambient.liveLook.look.theme.id.rawValue)
             } label: {
                 SettingsRow(icon: "stethoscope", iconColor: Color(hex: "#5B6168"),
                             title: "Diagnostics", tokens: tokens)
@@ -224,8 +224,8 @@ struct SettingsHubView: View {
             .settingsNavBar(settings: settings, systemScheme: colorScheme, background: tokens.background)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { SettingsLockControl() } }
             .onChange(of: commute.settingsPath) {
-                lookSummary = LookPickerModel.savedSummary(store: AppAmbient.labsLook)
-                lookSpoken = LookPickerModel.savedSummary(store: AppAmbient.labsLook, .spoken)
+                lookSummary = LookPickerModel.savedSummary(store: ambient.labsLook)
+                lookSpoken = LookPickerModel.savedSummary(store: ambient.labsLook, .spoken)
             }
             .navigationDestination(for: SettingsRoute.self) { route in
                 // The lock works everywhere (JB 21 Oct): every Settings subpage carries the same control as the hub.
@@ -237,8 +237,8 @@ struct SettingsHubView: View {
                     case .look:
                         // KS4 F2: the Look page is a Form in the package, so the look's ground and scheme are put on it here.
                         LookSettingsPage(isLocked: settings.isLocked,
-                                         model: LookPickerModel(store: AppAmbient.labsLook, glyphStore: AppAmbient.glyphStore,
-                                                                args: AppAmbient.launch, live: AppAmbient.liveLook))
+                                         model: LookPickerModel(store: ambient.labsLook, glyphStore: ambient.glyphStore,
+                                                                args: ambient.launch, live: ambient.liveLook))
                             .settingsListGround(settings: settings, systemScheme: colorScheme, ground: tokens.background, separator: tokens.divider)
                     case .maps: MapsSettingsPage()
                     case .modes: TransitModesSettingsPage()

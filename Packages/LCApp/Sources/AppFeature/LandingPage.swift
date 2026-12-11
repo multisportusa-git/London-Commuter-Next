@@ -28,7 +28,7 @@ public final class LandingConfig: ObservableObject {
         }
     }
 
-public     init(defaults: any KeyValueStore = AppAmbient.standard) {
+public     init(defaults: any KeyValueStore = ambient.standard) {
         self.defaults = defaults
         greeting = defaults.string(forKey: Self.greetingKey) ?? Self.defaultGreeting
         let stored = defaults.data(forKey: Self.bubblesKey).flatMap { try? JSONDecoder().decode([LandingBubble].self, from: $0) }
@@ -252,7 +252,7 @@ struct LandingView: View {
 
     /// Hands the place to the Planner (which reads and clears the keys), then leaves the landing page.
     private func open(_ place: String) {
-        let defaults = AppAmbient.standard
+        let defaults = ambient.standard
         defaults.set(place, forKey: "planner.prefillDestination")
         if let startName, !startName.isEmpty { defaults.set(startName, forKey: "planner.prefillStart") }
         else { defaults.removeObject(forKey: "planner.prefillStart") }
@@ -505,9 +505,9 @@ struct LandingTabBar: View {
         }
         .disabled(settings.isLocked)
         .confirmationDialog("Commute", isPresented: $askDirection, titleVisibility: .visible) {
-            Button("To Work") { commute.choose(.toWork, location: location.directionFix(now: AppAmbient.now())); onDone() }
-            Button("To Home") { commute.choose(.toHome, location: location.directionFix(now: AppAmbient.now())); onDone() }
-            Button("To Custom Leg(s)") { commute.openCustomLegs(location: location.directionFix(now: AppAmbient.now())); onDone() }
+            Button("To Work") { commute.choose(.toWork, location: location.directionFix(now: ambient.now())); onDone() }
+            Button("To Home") { commute.choose(.toHome, location: location.directionFix(now: ambient.now())); onDone() }
+            Button("To Custom Leg(s)") { commute.openCustomLegs(location: location.directionFix(now: ambient.now())); onDone() }
             Button("Cancel", role: .cancel) {}
         }
     }
@@ -575,7 +575,7 @@ struct TabBarSettingsPage: View {
 /// the whole feature is a Settings toggle (Settings > Commute > Smart journey start).
 extension SmartStart {
     static let enabledKey = "journey.smartStart"
-    static var isEnabled: Bool { AppAmbient.standard.object(forKey: enabledKey) as? Bool ?? true }
+    static var isEnabled: Bool { ambient.standard.object(forKey: enabledKey) as? Bool ?? true }
 }
 
 struct SmartStartSheet: View {
@@ -608,7 +608,7 @@ struct SmartStartSheet: View {
             Text("You are at \(lcDisplayName(station.name))").font(.title3.weight(.bold)).foregroundColor(tokens.ink)
             if let knownDirection, !showBubbles {
                 Text("Start your commute \(knownDirection == .toWork ? "to work" : "to home")?").foregroundColor(tokens.ink)
-                bubble("Yes, start") { commute.choose(knownDirection, location: location.directionFix(now: AppAmbient.now())); onClose() }
+                bubble("Yes, start") { commute.choose(knownDirection, location: location.directionFix(now: ambient.now())); onClose() }
                 bubble("Somewhere else") { showBubbles = true }
             } else if !loaded {
                 ProgressView()
@@ -638,7 +638,7 @@ struct SmartStartSheet: View {
         .background(tokens.background.ignoresSafeArea())
         .presentationDetents([.medium, .large])
         .task {
-            let all = (try? await AppAmbient.broker.fetchArrivals(for: station.id)) ?? []
+            let all = (try? await ambient.broker.fetchArrivals(for: station.id)) ?? []
             departures = all
             loaded = true
         }

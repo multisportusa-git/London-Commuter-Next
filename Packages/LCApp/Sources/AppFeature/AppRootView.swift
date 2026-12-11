@@ -22,7 +22,7 @@ public struct AppRootView: View {
     @State private var showLanding: Bool = {
         #if DEBUG
         // M0 audit U-6: any QA launch goes straight to the app; `-qaLanding` asks for the page.
-        return LandingRules.showsOnLaunch(AppAmbient.launch)
+        return LandingRules.showsOnLaunch(ambient.launch)
         #else
         return true
         #endif
@@ -50,12 +50,12 @@ public struct AppRootView: View {
     }
 
     private var windowPin: ColorScheme? {
-        AppAmbient.liveLook.look.pinnedScheme(choice: settings.appearanceChoice)
+        ambient.liveLook.look.pinnedScheme(choice: settings.appearanceChoice)
     }
 
     private var qaScheme: ColorScheme? {
         #if DEBUG
-        return AppAmbient.launch.qaColorScheme.map { $0 == .dark ? ColorScheme.dark : .light }
+        return ambient.launch.qaColorScheme.map { $0 == .dark ? ColorScheme.dark : .light }
         #else
         return nil
         #endif
@@ -94,7 +94,7 @@ public struct AppRootView: View {
         // new-layer screen in both windows: each draws through `.look`, which follows `ChassisAppearance.shared`.
         // RR: a trip starts or ends (a resumed one at launch too): the ride recorder follows it.
         .onChange(of: tripRoot.root.activeTripID, initial: true) { _, id in
-            AppAmbient.tripRecording.tripChanged(id: id, autoStart: AppAmbient.recorder.autoStart,
+            ambient.tripRecording.tripChanged(id: id, autoStart: ambient.recorder.autoStart,
                                                  meta: TripRideRecordingPolicy.meta(for: tripRoot.root.session?.current))
         }
         .onChange(of: settings.theme) { _, _ in syncAppearance() }
@@ -113,7 +113,7 @@ public struct AppRootView: View {
         .onAppear {
             syncAppearance()
             // R280 (P12): bound Documents/Rides at launch.
-            AppAmbient.recorder.prune()
+            ambient.recorder.prune()
             onLaunch()
             // Quick, dynamic splash — gone within ~2.5s total.
             Task { @MainActor in

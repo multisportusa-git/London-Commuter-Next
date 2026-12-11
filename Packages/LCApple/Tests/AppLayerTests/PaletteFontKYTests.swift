@@ -142,8 +142,8 @@ struct PaletteFontWiringKYTests {
         #expect(body.contains("lockedNote") && body.contains("tokens.muted"), "the reason, in the secondary text role")
         #expect(body.contains(".accessibilityHint("), "VoiceOver says why")
         let pages = try source("SettingsPages.swift")
-        #expect(pages.contains("SettingsPaletteSection(tokens: tokens, lockedNote: AppAmbient.liveLook.look.theme.paletteNote)"))
+        #expect(pages.contains("SettingsPaletteSection(tokens: tokens, lockedNote: ambient.liveLook.look.theme.paletteNote)"))
         let scene = try source("LondonCommuterScene.swift")
-        #expect(scene.contains("AppAmbient.liveLook = LiveLook.shared"))
+        #expect(scene.contains("let liveLook = LiveLook.shared"))
     }
 }

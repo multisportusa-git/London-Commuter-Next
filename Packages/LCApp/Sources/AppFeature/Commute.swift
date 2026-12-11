@@ -162,8 +162,8 @@ public     init(defaults: any KeyValueStore) {
                            lon: defaults.object(forKey: "route.destination.lon") as? Double)
         }
         #if DEBUG
-        if let tab = AppAmbient.launch.string(.qaTab), let t = AppTab(rawValue: tab) { selectedTab = t }
-        if let route = AppAmbient.launch.string(.qaSettings), let r = SettingsRoute(rawValue: route) {
+        if let tab = ambient.launch.string(.qaTab), let t = AppTab(rawValue: tab) { selectedTab = t }
+        if let route = ambient.launch.string(.qaSettings), let r = SettingsRoute(rawValue: route) {
             selectedTab = .settings
             settingsPath = [r]
         }
@@ -178,7 +178,7 @@ public     init(defaults: any KeyValueStore) {
     /// `-qaHour 18` launch argument so both directions can be verified at
     /// any time of day (Clock, with `-now` for an exact instant).
     static func resolvingNow() -> Date {
-        AppAmbient.clock.now()
+        ambient.clock.now()
     }
 
     /// Pure resolver - location first, then time of day (CommuterCore).
@@ -211,7 +211,7 @@ public     init(defaults: any KeyValueStore) {
                                            isComplete: $0.route.isComplete, key: $0.route.key)
             }
         }()
-        return JourneyContext.make(base: base, pin: pinned?.corePin, saved: saved, now: AppAmbient.now(), pinRouteKey: pinned?.savedRoute.pinKey)
+        return JourneyContext.make(base: base, pin: pinned?.corePin, saved: saved, now: ambient.now(), pinRouteKey: pinned?.savedRoute.pinKey)
     }
 
     /// Change 158: a one-off ends when the rider flips, sets or ends a detour, or taps its X.
@@ -221,7 +221,7 @@ public     init(defaults: any KeyValueStore) {
 
     /// The commute (or detour) before any "this trip only" route.
     private func baseContext(location: LocationFix?) -> JourneyContext.Base? {
-        let realNow = AppAmbient.now()
+        let realNow = ambient.now()
         if let detour, realNow.timeIntervalSince(detour.setAt) < Self.detourHold {
             return .detour(origin: detour.origin, destination: detour.destination)
         }
@@ -263,7 +263,7 @@ public     init(defaults: any KeyValueStore) {
             return
         }
         manualDirection = next
-        manualSetAt = AppAmbient.now()
+        manualSetAt = ambient.now()
         defaults.set(next.rawValue, forKey: "commute.manualDirection")
         defaults.set(manualSetAt, forKey: "commute.manualSetAt")
     }
@@ -277,7 +277,7 @@ public     init(defaults: any KeyValueStore) {
     }
 
     private func activePin(for trip: Trip) -> PinnedJourney? {
-        guard let pinned, ThisTripOverride.applies(pinned.corePin, toTripKey: Self.tripKey(trip), now: AppAmbient.now()) else { return nil }
+        guard let pinned, ThisTripOverride.applies(pinned.corePin, toTripKey: Self.tripKey(trip), now: ambient.now()) else { return nil }
         return pinned
     }
 
@@ -307,7 +307,7 @@ public     init(defaults: any KeyValueStore) {
     func pin(_ route: CommuteRoute, for trip: Trip, oneOff: Bool = false, startAt: Date? = nil) {
         let isOneOff = (oneOff || trip.isThisTripOnly) && route.origin != nil && route.destination != nil
         let key = isOneOff ? ThisTripOverride.key(route.origin!, route.destination!) : Self.tripKey(trip)
-        pinned = PinnedJourney(tripKey: key, route: route, setAt: AppAmbient.now(), oneOff: isOneOff,
+        pinned = PinnedJourney(tripKey: key, route: route, setAt: ambient.now(), oneOff: isOneOff,
                                madeOnDetour: trip.isThisTripOnly ? trip.thisTripOverDetour : (isOneOff && hasDetour), startAt: startAt)
     }
 
@@ -348,7 +348,7 @@ public     init(defaults: any KeyValueStore) {
 
     func setDetour(origin: Station, destination: Station) {
         endPin(.detourSet)
-        detour = StoredDetour(origin: origin, destination: destination, setAt: AppAmbient.now())
+        detour = StoredDetour(origin: origin, destination: destination, setAt: ambient.now())
     }
 
     func clearDetour() {
@@ -358,7 +358,7 @@ public     init(defaults: any KeyValueStore) {
 
     var hasDetour: Bool {
         guard let detour else { return false }
-        return AppAmbient.now().timeIntervalSince(detour.setAt) < Self.detourHold
+        return ambient.now().timeIntervalSince(detour.setAt) < Self.detourHold
     }
 
     // MARK: The Commute model's inputs (Change 169)
@@ -383,7 +383,7 @@ public     init(defaults: any KeyValueStore) {
     /// fills in its coordinates or saves a route.
     private func save<T: Encodable>(_ value: T?, _ key: String) {
         #if DEBUG
-        let launchOverride = AppAmbient.launch.storeOverride(key) != nil
+        let launchOverride = ambient.launch.storeOverride(key) != nil
         #else
         let launchOverride = false
         #endif
@@ -394,7 +394,7 @@ public     init(defaults: any KeyValueStore) {
         #if DEBUG
         // QA: `-qa.commute.home <base64 JSON>` (a raw JSON launch argument
         // would be parsed by UserDefaults as a property list, not a string).
-        if let data = AppAmbient.launch.storeOverride(key),
+        if let data = ambient.launch.storeOverride(key),
            let value = try? JSONDecoder().decode(type, from: data) {
             return value
         }
@@ -547,7 +547,7 @@ struct SavedRoute: Identifiable, Codable, Hashable {
     var route: CommuteRoute
     var createdAt: Date
 
-    init(id: UUID = UUID(), name: String, route: CommuteRoute, createdAt: Date = AppAmbient.now()) {
+    init(id: UUID = UUID(), name: String, route: CommuteRoute, createdAt: Date = ambient.now()) {
         self.id = id
         self.name = name
         self.route = route
@@ -603,10 +603,10 @@ enum CommuteRouteResolver {
         guard let from = leg.from, let to = leg.to else { return [] }
         let hhmm = london("HHmm", time)
         let day = london("yyyyMMdd", time)
-        var found = (try? await AppAmbient.broker.fetchJourneyRoutes(from: placeID(from), to: placeID(to),
+        var found = (try? await ambient.broker.fetchJourneyRoutes(from: placeID(from), to: placeID(to),
                                                                       modes: appMode(leg.mode), time: hhmm, date: day)) ?? []
         if found.isEmpty {
-            found = (try? await AppAmbient.broker.fetchJourneyRoutes(from: placeID(from), to: placeID(to), time: hhmm, date: day)) ?? []
+            found = (try? await ambient.broker.fetchJourneyRoutes(from: placeID(from), to: placeID(to), time: hhmm, date: day)) ?? []
         }
         guard !leg.line.isEmpty else { return found }
         let want = TripPlan.lineKey(leg.line)
@@ -616,13 +616,13 @@ enum CommuteRouteResolver {
         return found.filter(rides) + found.filter { !rides($0) }
     }
 
-    static func resolve(_ route: CommuteRoute, departing: Date = AppAmbient.now()) async -> JourneyRoute? {
+    static func resolve(_ route: CommuteRoute, departing: Date = ambient.now()) async -> JourneyRoute? {
         await resolveNoting(route, departing: departing)?.route
     }
 
     /// `resolve`, plus a note for each leg whose typed line the planner doesn't run there, so the card can say the
     /// line was replaced instead of quietly riding another (Change 158, R100).
-    static func resolveNoting(_ route: CommuteRoute, departing: Date = AppAmbient.now()) async -> (route: JourneyRoute, lineNotes: [String])? {
+    static func resolveNoting(_ route: CommuteRoute, departing: Date = ambient.now()) async -> (route: JourneyRoute, lineNotes: [String])? {
         var notes: [String] = []
         var legs: [JourneyLeg] = []
         var cursor = departing
@@ -655,7 +655,7 @@ enum CommuteRouteResolver {
                       let when = leg.departureTime.flatMap(DepartureFormatting.date(fromISO8601:)) else { return nil }
                 return "\(mode),\(a),\(b),\(c),\(d),\(london("yyyyMMddHHmm", when)),\(leg.fromId ?? ""),\(leg.toId ?? ""),\(line.replacingOccurrences(of: "|", with: " ").replacingOccurrences(of: ",", with: " "))"
             }
-            fare = await AppAmbient.broker.fetchFare(from: placeID(from), to: placeID(to), lines: lines,
+            fare = await ambient.broker.fetchFare(from: placeID(from), to: placeID(to), lines: lines,
                                                        rides: rides.count == rideLegs.count ? rides.joined(separator: "|") : nil,
                                                        time: london("HHmm", departing), date: london("yyyyMMdd", departing))
         }

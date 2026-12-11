@@ -95,7 +95,7 @@ struct Wordmark: View {
 struct SplashScreenView: View {
     @EnvironmentObject var settings: AppSettings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var start = AppAmbient.now()
+    @State private var start = ambient.now()
 
     /// Whole sequence, start to hand-off.
     static let duration: TimeInterval = 4.0
@@ -104,7 +104,7 @@ struct SplashScreenView: View {
     /// beat can be screenshotted.
     static var frozenTime: Double? {
         #if DEBUG
-        if let raw = AppAmbient.launch.string(.qaSplashAt) { return Double(raw) }
+        if let raw = ambient.launch.string(.qaSplashAt) { return Double(raw) }
         #endif
         return nil
     }
@@ -216,7 +216,7 @@ struct SplashScreenView: View {
             }
             .ignoresSafeArea()
         }
-        .onAppear { start = AppAmbient.now() }
+        .onAppear { start = ambient.now() }
     }
 }
 
@@ -283,20 +283,3 @@ struct SplashMark: View {
     }
 }
 
-#Preview("Day") {
-    let s = AppSettings(defaults: MemoryKeyValueStore())
-    s.theme = .day
-    return SplashScreenView().environmentObject(s)
-}
-
-#Preview("Night") {
-    let s = AppSettings(defaults: MemoryKeyValueStore())
-    s.theme = .night
-    return SplashScreenView().environmentObject(s)
-}
-
-#Preview("High Contrast") {
-    let s = AppSettings(defaults: MemoryKeyValueStore())
-    s.theme = .highContrast
-    return SplashScreenView().environmentObject(s)
-}

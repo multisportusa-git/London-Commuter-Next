@@ -97,7 +97,7 @@ struct JourneyChooserView: View {
             }
             .task {
                 #if DEBUG
-                if AppAmbient.launch.string(.qaEditor) != nil, editing == nil {
+                if ambient.launch.string(.qaEditor) != nil, editing == nil {
                     editing = EditorTarget(route: commute.commuteRoute(for: trip), purpose: defaultPurpose)
                 }
                 #endif
@@ -111,7 +111,7 @@ struct JourneyChooserView: View {
                     onCommit: {
                         beforeUse()
                         commute.pin(CommuteRoute(journey: route, trip: trip), for: trip,
-                                    startAt: DepartureFormatting.date(fromISO8601: route.departureTime, near: AppAmbient.now()))
+                                    startAt: DepartureFormatting.date(fromISO8601: route.departureTime, near: ambient.now()))
                         close()
                     },
                     commitLabel: CopyKey.journeyChooseThis.text(.full))
@@ -125,7 +125,7 @@ struct JourneyChooserView: View {
                         beforeUse()
                         if b?.imOnThisPlannedJourney(r).isAnswered != true {
                             commute.pin(CommuteRoute(journey: r, trip: trip), for: trip,
-                                        startAt: DepartureFormatting.date(fromISO8601: r.departureTime, near: AppAmbient.now()))
+                                        startAt: DepartureFormatting.date(fromISO8601: r.departureTime, near: ambient.now()))
                         }
                         close()
                     },
@@ -272,18 +272,18 @@ struct JourneyChooserView: View {
     private func load() async {
         loading = true
         let preferred = settings.journeyPriority == .preferredMode
-        let walkOff = !WalkTimeSetting.read(AppAmbient.standard)   // SR-84: walk-time OFF offers what leaves now, without the walk to the stop
+        let walkOff = !WalkTimeSetting.read(ambient.standard)   // SR-84: walk-time OFF offers what leaves now, without the walk to the stop
         let modesOff = plannerSearch && ModeSelection.isNone(param: modes)   // the broker reads modes=none as no filter: not sent
         let from = CommuteRouteResolver.placeID(trip.origin)
         let to = CommuteRouteResolver.placeID(trip.destination)
         let requestModes = plannerSearch ? (modes ?? (preferred ? settings.enabledModesQueryParam : nil)) : nil
         let priority = plannerSearch && !preferred ? settings.journeyPriority.rawValue : nil
-        let routes = modesOff ? [] : (try? await AppAmbient.broker.fetchJourneyRoutes(
+        let routes = modesOff ? [] : (try? await ambient.broker.fetchJourneyRoutes(
             from: from, to: to, modes: requestModes, priority: priority)) ?? []
         // Walk OFF: a second look from the longest walk earlier, so a vehicle the rider would catch by leaving now is there.
         var extra: [JourneyRoute] = []
-        if walkOff, !modesOff, let earlier = WalkTimeSetting.earlierRequestTime(for: routes, now: AppAmbient.now()) {
-            extra = (try? await AppAmbient.broker.fetchJourneyRoutes(
+        if walkOff, !modesOff, let earlier = WalkTimeSetting.earlierRequestTime(for: routes, now: ambient.now()) {
+            extra = (try? await ambient.broker.fetchJourneyRoutes(
                 from: from, to: to, modes: requestModes, priority: priority, time: earlier.time, date: earlier.date)) ?? []
         }
         // The saved route as an option too, when the planner didn't offer it.
@@ -292,13 +292,13 @@ struct JourneyChooserView: View {
            !all.contains(where: { $0.legs.filter { !$0.isWalking }.map(\.label) == resolved.legs.filter { !$0.isWalking }.map(\.label) }) {
             all.insert(resolved, at: 0)
         }
-        options = walkOff ? WalkTimeSetting.offOptions(all, now: AppAmbient.now()) : all
+        options = walkOff ? WalkTimeSetting.offOptions(all, now: ambient.now()) : all
         loading = false
     }
 
     private func openAppleMaps() {
         guard let a = trip.origin.coordinate, let b = trip.destination.coordinate else { return }
-        AppAmbient.openTransitDirections((a, lcDisplayName(trip.origin.name)), (b, lcDisplayName(trip.destination.name)))
+        ambient.openTransitDirections((a, lcDisplayName(trip.origin.name)), (b, lcDisplayName(trip.destination.name)))
     }
 }
 
@@ -751,7 +751,7 @@ struct LegEditorCard: View {
         guard leg.from != nil, leg.to != nil else { suggestions = []; return }
         var probe = leg
         probe.line = ""
-        let options = await CommuteRouteResolver.options(for: probe, at: AppAmbient.now())
+        let options = await CommuteRouteResolver.options(for: probe, at: ambient.now())
         var seen = Set<String>()
         suggestions = options.flatMap { $0.legs.filter { !$0.isWalking } }
             .map { $0.lineName?.isEmpty == false ? $0.lineName! : $0.label }
@@ -830,7 +830,7 @@ struct PlannerView: View {
                     JourneyChooserView(trip: trip, close: { results = nil; commute.selectedTab = returnTab },
                                        plannerSearch: true, modes: modesParam, beforeUse: {
                         // The rider's direction before the one-off replaces the trip, so the Commute tab opened is theirs.
-                        let direction = commute.trip(location: location.directionFix(now: AppAmbient.now()))?.direction
+                        let direction = commute.trip(location: location.directionFix(now: ambient.now()))?.direction
                         returnTab = direction == .toHome ? .toHome : .toWork
                         commute.setDetour(origin: trip.origin, destination: trip.destination)
                     })
@@ -840,13 +840,13 @@ struct PlannerView: View {
                 StationSearchView { station in
                     if field == .origin { origin = station; originEdited = true } else { destination = station }
                 }
-                .liveLook(AppAmbient.liveLook)
+                .liveLook(ambient.liveLook)
             }
         }
         .onChange(of: location.location) { _, _ in Task { await fillOriginFromLocation() } }
         .onAppear {
             Task {
-                let hadPrefill = AppAmbient.standard.string(forKey: Self.prefillKey) != nil
+                let hadPrefill = ambient.standard.string(forKey: Self.prefillKey) != nil
                 await fillOriginFromLocation()
                 await takePrefillStart()
                 await takePrefill()
@@ -891,9 +891,9 @@ struct PlannerView: View {
     /// Q4's landing page leaves a place name here. It is looked up; the key is cleared only once a place is found, and a
     /// destination the rider has already chosen is never overwritten.
     private func takePrefill() async {
-        let defaults = AppAmbient.standard
+        let defaults = ambient.standard
         guard let name = defaults.string(forKey: Self.prefillKey), !name.isEmpty else { return }
-        guard let found = try? await AppAmbient.broker.searchStations(query: name), !found.isEmpty else {
+        guard let found = try? await ambient.broker.searchStations(query: name), !found.isEmpty else {
             prefillNotice = "Couldn't look up \(name). Search for it in To."
             return
         }
@@ -905,9 +905,9 @@ struct PlannerView: View {
 
     /// Q4's landing page may also leave a start place name; same rules as the destination, and it replaces the GPS start.
     private func takePrefillStart() async {
-        let defaults = AppAmbient.standard
+        let defaults = ambient.standard
         guard let name = defaults.string(forKey: Self.prefillStartKey), !name.isEmpty else { return }
-        guard let found = try? await AppAmbient.broker.searchStations(query: name), !found.isEmpty else {
+        guard let found = try? await ambient.broker.searchStations(query: name), !found.isEmpty else {
             prefillNotice = "Couldn't look up \(name). Search for it in From."
             return
         }

@@ -18,17 +18,17 @@ AppFeature/LandingPage SwiftUI.EnvironmentValues.openURL # holds a view with the
 AppFeature/LeaveByBoardView SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.PeriodicTimelineSchedule* ; static Foundation.Date.now # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 AppFeature/LineTimelineView Foundation.Date.timeIntervalSinceNow ; SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.PeriodicTimelineSchedule* ; SwiftUI.AnimationTimelineSchedule* # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 AppFeature/LineTimelineView SwiftUI.ShareLink* # the rider shares a recorded ride file: the system's share sheet, as v4
-AppFeature/NearbyView SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through AppAmbient.openURL
+AppFeature/NearbyView SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through ambient.openURL
 AppFeature/RouteSetupView SwiftUI.DatePicker* ; SwiftUI.CompactDatePickerStyle* ; SwiftUI.View.datePickerStyle(_:) ; SwiftUI.EnvironmentValues.locale {Foundation.Locale} # D3 (J28): the rider picks an hour; the picker is given en_GB, as v4
 AppFeature/RouteSetupView SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 AppFeature/RouteSetupView static Foundation.Calendar.current # D3 (J28): rider's locale/calendar for display formatting, as v4
 AppFeature/RouteTrackerMap C._NSRunLoopCommonModes ; C._objc_msgSend$mainRunLoop ; objc.NSRunLoop # map display link scheduled on the main run loop (UI drawing), as v4
 AppFeature/RouteTrackerMap Foundation.Date.timeIntervalSinceNow # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 AppFeature/SplashScreenView SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.AnimationTimelineSchedule* # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
-AppFeature/StationSearchView SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through AppAmbient.openURL
+AppFeature/StationSearchView SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through ambient.openURL
 AppFeature/WeatherView Foundation.FloatingPointFormatStyle* ; Foundation.FormatStyle* ; Foundation.MeasurementFormatUnitUsage* ; Foundation.NumberFormatStyleConfiguration* ; static Foundation.NumberFormatStyleConfiguration* ; (extension in Foundation):Foundation.Measurement* ; static (extension in Foundation):Foundation.* # D3 (J28): a temperature in the rider's unit and locale, as v4
 AppFeature/WeatherView SwiftUI.AsyncImage* # Apple Weather's mark, loaded from the address WeatherKit gives: its attribution rule, as v4
-AppFeature/WeatherView SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through AppAmbient.openURL
+AppFeature/WeatherView SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through ambient.openURL
 AppFeature/WeatherView objc.NSDateFormatter # D3 (J28): formats a day or time for display, as v4
 AppFeature/WeatherView static Foundation.Locale.autoupdatingCurrent # D3 (J28): rider's locale/calendar for display formatting, as v4
 Application/AppPrefs C._objc_msgSend$init # makes an NSLock (MemoryKeyValueStore's, inlined)
@@ -62,7 +62,7 @@ Presentation/OverlayWindow C._objc_msgSend$defaultCenter ; objc.NSNotificationCe
 Presentation/ScreenHosts Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 Presentation/ScreenHosts Swift.SuspendingClock* # UIUptime's animation time base (inlined)
 Presentation/ScrollAnchor Swift.SuspendingClock* # UIUptime's animation time base (inlined)
-Presentation/ServiceNoticeSlot SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through AppAmbient.openURL
+Presentation/ServiceNoticeSlot SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through ambient.openURL
 Presentation/StationMapHost Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 Presentation/StopExpansionHost Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 Presentation/TripChassisView Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it

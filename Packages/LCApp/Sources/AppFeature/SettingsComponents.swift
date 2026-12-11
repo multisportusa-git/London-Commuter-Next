@@ -74,7 +74,7 @@ struct CommuteHeroCard: View {
                                        initial: commute.morningRoute ?? commute.eveningRoute,
                                        purpose: .morning) { editing = false }
                 }
-                .liveLook(AppAmbient.liveLook)   // K82A: the sheet is its own presentation; without the look its nav title drew black on black
+                .liveLook(ambient.liveLook)   // K82A: the sheet is its own presentation; without the look its nav title drew black on black
             }
     }
 

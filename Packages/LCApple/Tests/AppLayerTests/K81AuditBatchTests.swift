@@ -236,8 +236,8 @@ struct K81AuditU6Tests {
     func appUsesTheRule() throws {
         let src = try Source.read("../LondonCommuter/LondonCommuterApp.swift")
         // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(src.contains("LandingRules.showsOnLaunch(AppAmbient.launch)"))
-        #expect(src.contains("AppAmbient.launch = launch") && src.contains("let launch = DebugLaunch.current"), "the launch is the process's")
+        #expect(src.contains("LandingRules.showsOnLaunch(ambient.launch)"))
+        #expect(src.contains("self.launch = launch") && src.contains("let launch = DebugLaunch.current"), "the launch is the process's")
         #expect(!src.contains("hasPrefix(\"-qa\") || [\"-themeLab\""))
     }
 }
@@ -369,7 +369,7 @@ struct K81AuditPref4Tests {
                                     "NoticeChoices.swift", "LabsLook.swift", "GlyphColourStore.swift", "AppDefaults.swift",
                                     "AppSettings.swift", "Commute.swift",
                                     // R-INT (10 Dec): LC Next files that name the standard defaults. The composition root
-                                    // picks it once for the app (AppAmbient.standard; screens read that), Device's stores
+                                    // picks it once for the app (ambient.standard; screens read that), Device's stores
                                     // are where v4's RecentStations / NearbyCacheStore `.standard` moved, and the Watch's
                                     // own cache (v4 LondonCommuterWatch, not scanned by v4) is the Watch app's defaults.
                                     "LondonCommuterScene.swift", "RecentStationsStores.swift", "Shared.swift", "AppGroupStore.swift"]

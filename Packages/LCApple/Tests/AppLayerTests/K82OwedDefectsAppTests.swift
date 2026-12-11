@@ -30,7 +30,7 @@ struct OwedDefectsK82Tests {
             let src = try app(file)
             let tail = src.components(separatedBy: anchor)[1]
             let block = file == "SettingsComponents.swift" ? tail.components(separatedBy: "private var card")[0] : tail.components(separatedBy: "private var weatherCover")[0]
-            #expect(block.contains("liveLook(AppAmbient.liveLook)"), "\(file): the legs sheet is not in the live look")
+            #expect(block.contains("liveLook(ambient.liveLook)"), "\(file): the legs sheet is not in the live look")
         }
     }
 
@@ -39,7 +39,7 @@ struct OwedDefectsK82Tests {
         let src = try app("ContentView.swift")
         let cover = src.components(separatedBy: "private var weatherCover")[1].components(separatedBy: "/// Q5")[0]
         #expect(!cover.contains("ZStack"), "Done must not overlay the temperature")
-        #expect(cover.contains("VStack") && cover.contains("liveLook(AppAmbient.liveLook)"))
+        #expect(cover.contains("VStack") && cover.contains("liveLook(ambient.liveLook)"))
     }
 
     @Test("D3: the Settings hub and pages take the live look's colours and chrome")
@@ -50,7 +50,7 @@ struct OwedDefectsK82Tests {
         }
         let content = try app("ContentView.swift")
         let tab = content.components(separatedBy: "private var settingsTab")[1].components(separatedBy: "/// The commute the Board")[0]
-        #expect(tab.contains("liveLook(AppAmbient.liveLook)"))
+        #expect(tab.contains("liveLook(ambient.liveLook)"))
         #expect(!(try app("SettingsPages.swift")).contains("settingsNavBar(theme:"))
     }
 

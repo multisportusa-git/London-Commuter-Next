@@ -184,8 +184,8 @@ struct LegacySearchRoutedChange229Tests {
     @Test func itAsksTheAppsOwnListFirstAndMergesTheBrokerBelow() throws {
         let s = try Self.source("StationSearchView.swift")
         // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(s.contains("AppAmbient.search?.local("), "the local answer, at once")
-        #expect(try SourceTree.read("LondonCommuterScene.swift").contains("AppAmbient.search = StationSearch.bundled"), "the app's own bundled list")
+        #expect(s.contains("ambient.search?.local("), "the local answer, at once")
+        #expect(try SourceTree.read("LondonCommuterScene.swift").contains("let search = StationSearch.bundled"), "the app's own bundled list")
         #expect(s.contains(".merge(local: shown, broker: stations"), "the broker's rows below it")
         #expect(s.contains("SearchText.isSearchable("), "from two letters")
         #expect(s.contains(".onSubmit(of: .search)"), "Return opens the first result")
@@ -217,8 +217,8 @@ struct LegacySearchRoutedChange229Tests {
 
     @Test func theNewFindRemembersRecentStations() throws {
         // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(try Self.source("ContentView.swift").contains("favourites: settings.savedStations, search: AppAmbient.search, recents: AppAmbient.recents"))
-        #expect(try SourceTree.read("LondonCommuterScene.swift").contains("AppAmbient.recents = RecentStations.session(qaSession: launch.isQASession)"))
+        #expect(try Self.source("ContentView.swift").contains("favourites: settings.savedStations, search: ambient.search, recents: ambient.recents"))
+        #expect(try SourceTree.read("LondonCommuterScene.swift").contains("recents = RecentStations.session(qaSession: launch.isQASession)"))
         #expect(try SourceTree.read("LondonCommuterScene.swift").contains("let launch = DebugLaunch.current"))
     }
 }

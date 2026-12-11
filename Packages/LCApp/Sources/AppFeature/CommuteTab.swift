@@ -32,7 +32,7 @@ struct CommuteTab: View {
     private func openPlannerIfAsked() {
         guard commute.plannerPending else { return }
         commute.plannerPending = false
-        if let context = commute.context(location: location.directionFix(now: AppAmbient.now())) { chooserTrip = Trip(context) }
+        if let context = commute.context(location: location.directionFix(now: ambient.now())) { chooserTrip = Trip(context) }
     }
 
     var body: some View {
@@ -66,7 +66,7 @@ struct CommuteTab: View {
                 }
             }
         }
-        .liveLook(AppAmbient.liveLook)
+        .liveLook(ambient.liveLook)
         .task { makeStore() }
         // Saved state changed (Settings, a flip, a pin, a detour): evaluate again, after the change has landed.
         .onReceive(commute.objectWillChange) { _ in Task { @MainActor in store?.inputsChanged() } }
@@ -99,29 +99,29 @@ struct CommuteTab: View {
         let inputs = CommuteStoreInputs(
             saved: { commute.commuteSaved },
             directionFix: {
-                location.directionFix(now: AppAmbient.now()).map { CommuteFix(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude, at: $0.timestamp) }
+                location.directionFix(now: ambient.now()).map { CommuteFix(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude, at: $0.timestamp) }
             },
             walkFix: {
                 // A fresh fix every cycle: the rider is moving, so the walk and "at the stop" must keep up.
                 location.requestIfNeeded()
-                return location.trustedFix(now: AppAmbient.now())
+                return location.trustedFix(now: ambient.now())
             },
             modes: { settings.enabledModesQueryParam },
             isLocked: { settings.isLocked || root?.environmentLock.isLocked == true },
             showFares: { settings.showFares },
             lineID: { d in LineColors.tflLineID(for: d.line) ?? (d.mode.lowercased() == "bus" ? d.line.lowercased() : nil) },
             isRiding: { root?.isRiding == true },
-            tripAutoStart: { TripAutostart.read(AppAmbient.standard) },
-            includeWalk: { WalkTimeSetting.read(AppAmbient.standard) })
+            tripAutoStart: { TripAutostart.read(ambient.standard) },
+            includeWalk: { WalkTimeSetting.read(ambient.standard) })
         // D8: the last good plan and board are kept across a launch (a QA run keeps its own file, as the trip does: R282).
-        let made = CommuteTabStore(provider: AppAmbient.provider, inputs: inputs, bridge: { root?.bridge },
-                                   now: { AppAmbient.clock.now() }, deadlines: AppAmbient.deadlines, planMemory: AppAmbient.commutePlanMemory)
-        made.onFlip = { commute.flip(location: location.directionFix(now: AppAmbient.now())) }
+        let made = CommuteTabStore(provider: ambient.provider, inputs: inputs, bridge: { root?.bridge },
+                                   now: { ambient.clock.now() }, deadlines: ambient.deadlines, planMemory: ambient.commutePlanMemory)
+        made.onFlip = { commute.flip(location: location.directionFix(now: ambient.now())) }
         made.onEndTrip = { action in
             switch action {
             case .endThisTripOnly: commute.clearPinned()
             case .endDetour: commute.clearDetour()
-            case .flip: commute.flip(location: location.directionFix(now: AppAmbient.now()))
+            case .flip: commute.flip(location: location.directionFix(now: ambient.now()))
             }
         }
         made.onChooseJourney = { context in chooserTrip = Trip(context) }
@@ -137,10 +137,10 @@ struct CommuteTab: View {
 /// `DetourOrigin.maxMetres`, or the lookup failing, the commute's own origin as before.
 @MainActor
 func startDetour(commute: CommuteStore, location: RiderLocation, to station: Station) async {
-    let fix = location.directionFix(now: AppAmbient.now())
+    let fix = location.directionFix(now: ambient.now())
     var from = commute.trip(location: fix)?.origin ?? commute.home
     if let fix,
-       let near = try? await AppAmbient.broker.fetchNearbyStations(lat: fix.coordinate.latitude, lon: fix.coordinate.longitude,
+       let near = try? await ambient.broker.fetchNearbyStations(lat: fix.coordinate.latitude, lon: fix.coordinate.longitude,
                                                                       radius: Int(DetourOrigin.maxMetres)),
        let here = DetourOrigin.nearest(to: fix, among: near) {
         from = here

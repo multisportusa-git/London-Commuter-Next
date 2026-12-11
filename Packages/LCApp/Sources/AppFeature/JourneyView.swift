@@ -32,7 +32,7 @@ struct JourneyView: View {
     /// frame (Change 57, the route tracker's engine).
     @StateObject private var motion = JourneyMotion()
     /// Fixed start for the 1-second tick, so a redraw doesn't restart it.
-    @State private var tickStart = AppAmbient.now()
+    @State private var tickStart = ambient.now()
     @State private var showProximityAlert = false
 
     private var transitLegs: [JourneyLeg] { route.legs.filter { !$0.isWalking } }
@@ -48,7 +48,7 @@ struct JourneyView: View {
             // The real clock, not the timeline entry's date: a redraw between
             // ticks (a map pan, new live data) would otherwise step the
             // motion's clock backwards (review, Change 57).
-            let progress = tick(at: Self.trackingNow(AppAmbient.now()))
+            let progress = tick(at: Self.trackingNow(ambient.now()))
             VStack(spacing: 0) {
                 header(style)
                 journeyMap(style, progress)
@@ -91,7 +91,7 @@ struct JourneyView: View {
         guard isOnBoardFlow, !showProximityAlert,
               let leg = route.legs.first(where: { !$0.isWalking }),
               let lat = leg.fromLat, let lon = leg.fromLon,
-              let fix = location.directionFix(now: AppAmbient.now()) else { return }
+              let fix = location.directionFix(now: ambient.now()) else { return }
         let dist = CLLocation(latitude: fix.coordinate.latitude, longitude: fix.coordinate.longitude)
             .distance(from: CLLocation(latitude: lat, longitude: lon))
         if dist < 500 { showProximityAlert = true }
@@ -101,7 +101,7 @@ struct JourneyView: View {
     /// later, so in-transit tracking can be verified without waiting.
     private static func trackingNow(_ date: Date) -> Date {
         #if DEBUG
-        if let offset = AppAmbient.launch.double(.qaTrainOffset) {
+        if let offset = ambient.launch.double(.qaTrainOffset) {
             return date.addingTimeInterval(offset)
         }
         #endif
@@ -206,7 +206,7 @@ struct JourneyView: View {
             let bus = active.map { route.legs[$0.legIndex].mode == "bus" } ?? false
             motion.driver = MotionDriver(maxSpeed: bus ? 16 : TrainProgress.maxSpeed)
         }
-        motion.clockOffset = Self.trackingNow(AppAmbient.now()).timeIntervalSince(AppAmbient.now())
+        motion.clockOffset = Self.trackingNow(ambient.now()).timeIntervalSince(ambient.now())
         motion.driver.update(evidence.target, at: now)
         let shown = motion.driver.chainage.map {
             TrainProgress(legs: legs, now: now, liveLocation: nil, drawn: $0)
@@ -215,8 +215,8 @@ struct JourneyView: View {
         // The ride recorder gets the rail tracker's working too: the
         // 13 Oct Thameslink recording had only GPS, so its overshoot left
         // no evidence (Change 100, F5).
-        if AppAmbient.recorder.isRecording, AppAmbient.now().timeIntervalSince(motion.lastEstimateLog) >= 5 {
-            motion.lastEstimateLog = AppAmbient.now()
+        if ambient.recorder.isRecording, ambient.now().timeIntervalSince(motion.lastEstimateLog) >= 5 {
+            motion.lastEstimateLog = ambient.now()
             var row: [String: Any] = ["source": "Timetable", "headline": shown.headline]
             if let p = shown.position { row["s"] = p.chainage; row["leg"] = p.legIndex }
             if let v = shown.vehicle { row["call"] = v.index }
@@ -229,7 +229,7 @@ struct JourneyView: View {
                     return c
                 }
             }
-            AppAmbient.recorder.log("railEstimate", row)
+            ambient.recorder.log("railEstimate", row)
         }
         #if DEBUG
         if Int(now.timeIntervalSince1970) % 5 == 0, let p = shown.position, let v = shown.vehicle {
@@ -246,7 +246,7 @@ struct JourneyView: View {
     /// stations (TfL, the NaPTAN rail table) but not its track.
     /// A rail leg's track from the shipped network, if it covers every stretch.
     private func networkTrack(_ leg: JourneyLeg, _ points: [Coordinate?]) -> [Coordinate]? {
-        guard leg.mode != "bus", !leg.isWalking, points.count > 1, let network = AppAmbient.railNetwork else { return nil }
+        guard leg.mode != "bus", !leg.isWalking, points.count > 1, let network = ambient.railNetwork else { return nil }
         var ids = [String?](repeating: nil, count: points.count)
         ids[0] = leg.fromId
         ids[ids.count - 1] = leg.toId
@@ -267,7 +267,7 @@ struct JourneyView: View {
             if mode == "bus" {
                 // A bus leg: TfL's route line follows the road.
                 guard let lineId = leg.lineId ?? Optional(name.lowercased()), let stationId = leg.fromId, !stationId.isEmpty,
-                      let sequence = try? await AppAmbient.broker.fetchLineSequence(lineId: lineId, stationId: stationId,
+                      let sequence = try? await ambient.broker.fetchLineSequence(lineId: lineId, stationId: stationId,
                                                                                      towards: leg.to.map(lcDisplayName)),
                       !Task.isCancelled else { continue }
                 let track = (sequence.path ?? []).compactMap { p -> Coordinate? in
@@ -283,7 +283,7 @@ struct JourneyView: View {
                 // order. On National Rail any operator will do: they share the
                 // rails (Change 100; the 13 Oct Thameslink was drawn off the
                 // track JB's GPS was on).
-                guard let routes = try? await AppAmbient.broker.fetchJourneyRoutes(from: from, to: to, modes: RailTrack.plannerMode(mode)),
+                guard let routes = try? await ambient.broker.fetchJourneyRoutes(from: from, to: to, modes: RailTrack.plannerMode(mode)),
                       !Task.isCancelled else { continue }
                 piece = RailTrack.pick(routes: routes, lineId: LineColors.tflLineID(for: name), lineName: name,
                                        stations: points, sameLine: mode != "national-rail")
@@ -300,9 +300,9 @@ struct JourneyView: View {
             let new = TrainProgress.callChainage(geometry(index, leg))
             if motion.activeLeg == index, let old {
                 motion.driver.remap(oldStops: old, newStops: new)
-                motion.driver.update(nil, at: Self.trackingNow(AppAmbient.now()))
+                motion.driver.update(nil, at: Self.trackingNow(ambient.now()))
             }
-            AppAmbient.recorder.log("geometry", ["leg": index, "line": name, "source": "planner-track", "points": piece.count,
+            ambient.recorder.log("geometry", ["leg": index, "line": name, "source": "planner-track", "points": piece.count,
                                                  "plannerPoints": leg.coordinates.count])
         }
     }

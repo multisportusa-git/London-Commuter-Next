@@ -36,7 +36,7 @@ struct StationSearchView: View {
     /// Whether Return may open the first result (not a guess at a typo).
     @State private var topIsSure = false
     /// Change 244 (R277): a QA launch records into the scratch, never the rider's prefs.
-    private let recents: RecentStations = AppAmbient.recents
+    private let recents: RecentStations = ambient.recents
     @State private var searchTask: Task<Void, Never>?
     @State private var mode: ViewMode = .list
     @State private var nearby: [Station] = []
@@ -238,7 +238,7 @@ struct StationSearchView: View {
                 .foregroundColor(tokens.ink)
                 .multilineTextAlignment(.center)
             Button("Open Settings") {
-                if let url = URL(string: AppAmbient.settingsURLString) {
+                if let url = URL(string: ambient.settingsURLString) {
                     openURL(url)
                 }
             }
@@ -260,7 +260,7 @@ struct StationSearchView: View {
     private func refreshNearbyIfNeeded() async {
         guard mode == .map, query.isEmpty, let fix = location.location else { return }
         do {
-            nearby = try await AppAmbient.broker.fetchNearbyStations(
+            nearby = try await ambient.broker.fetchNearbyStations(
                 lat: fix.coordinate.latitude, lon: fix.coordinate.longitude,
                 radius: settings.nearbyRadiusM, types: settings.nearbyTypesQueryParam)
         } catch {
@@ -291,7 +291,7 @@ struct StationSearchView: View {
             isLoading = false
             return
         }
-        let answer = AppAmbient.search?.local(trimmed, context: searchContext)
+        let answer = ambient.search?.local(trimmed, context: searchContext)
         let local = answer?.stations ?? []
         results = StationSearchCleanup.clean(local, enabledModes: settings.enabledModes)
         errorMessage = nil
@@ -311,17 +311,17 @@ struct StationSearchView: View {
         // The tidy-up applies to the local rows first, so a hub the settings hide is not also dropped from the broker's.
         let shown = StationSearchCleanup.clean(local, enabledModes: settings.enabledModes)
         do {
-            var stations = try await AppAmbient.broker.searchStations(query: ask)
+            var stations = try await ambient.broker.searchStations(query: ask)
             // The query as typed, always; then the name it was read as, for an alias too, or when the typed query finds
             // nothing (TfL's search has no typo tolerance). A failure of the second leaves the first's answer.
             if let name = also ?? (stations.isEmpty ? ifEmpty : nil), !Task.isCancelled,
-               let more = try? await AppAmbient.broker.searchStations(query: name) {
+               let more = try? await ambient.broker.searchStations(query: name) {
                 let have = Set(stations.map(\.id))
                 stations += more.filter { !have.contains($0.id) }
             }
             guard !Task.isCancelled else { return }
             // The local rows stay first, as they were; the broker's own copies of them are dropped.
-            let merged = AppAmbient.search.map { $0.merge(local: shown, broker: stations, query: text).map { $0.station } } ?? stations
+            let merged = ambient.search.map { $0.merge(local: shown, broker: stations, query: text).map { $0.station } } ?? stations
             results = StationSearchCleanup.clean(merged, enabledModes: settings.enabledModes)
             listNotice = nil
         } catch {
@@ -345,11 +345,6 @@ enum ViewMode: String, CaseIterable, Identifiable {
     var label: String { self == .list ? "List" : "Map" }
 }
 
-#Preview {
-    StationSearchView(onSelect: { _ in })
-        .environmentObject(AppSettings(defaults: MemoryKeyValueStore()))
-        .environment(RiderLocation(request: {}))
-}
 
 /// Station search tidy-up: the pure part (names, which results have a
 /// board) is in CommuterCore; the Settings-dependent filtering stays here.

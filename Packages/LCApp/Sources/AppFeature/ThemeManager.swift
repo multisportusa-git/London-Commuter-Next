@@ -79,7 +79,7 @@ extension ThemeManager {
     /// look never gets a pale page under dark chrome. Reading the live look inside a view body makes the view redraw when
     /// the look changes.
     @MainActor static func resolved(settings: AppSettings, scheme: ColorScheme) -> Resolved {
-        let c = AppAmbient.liveLook.look.screenColours(choice: settings.appearanceChoice, scheme: scheme)
+        let c = ambient.liveLook.look.screenColours(choice: settings.appearanceChoice, scheme: scheme)
         let tokens = ThemeTokens(
             background: c.background, surface: c.surface, ink: c.ink, muted: c.muted, accent: c.accent,
             surfaceBorder: c.border, divider: c.divider,

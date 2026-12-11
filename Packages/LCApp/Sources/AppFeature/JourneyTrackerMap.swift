@@ -533,7 +533,7 @@ struct JourneyTrackerMap: UIViewRepresentable {
         nonisolated func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
         @objc private func touched(_ recognizer: UIGestureRecognizer) {
-            if recognizer.state == .began || recognizer.state == .changed { parent.motion.lastTouch = AppAmbient.now() }
+            if recognizer.state == .began || recognizer.state == .changed { parent.motion.lastTouch = ambient.now() }
         }
 
         // MARK: Updates (about once a second, from SwiftUI)
@@ -666,7 +666,7 @@ struct JourneyTrackerMap: UIViewRepresentable {
                 if !chevrons.isEmpty { map.removeAnnotations(chevrons); chevrons = []; chevronLeg = nil }
                 return
             }
-            let now = AppAmbient.now().addingTimeInterval(motion.clockOffset)
+            let now = ambient.now().addingTimeInterval(motion.clockOffset)
             guard let s = motion.driver.frame(at: now), let point = path.point(at: s) else { return }
             let cameraHeading = map.camera.heading
 
@@ -731,7 +731,7 @@ struct JourneyTrackerMap: UIViewRepresentable {
         }
 
         private func follow(_ vehicle: CLLocationCoordinate2D, phase: VehiclePhase, map: MKMapView) {
-            guard AppAmbient.now().timeIntervalSince(parent.motion.lastTouch) > 20 else { return }
+            guard ambient.now().timeIntervalSince(parent.motion.lastTouch) > 20 else { return }
             if phase == .finalApproach, !zoomedForFinal, let end = parent.stops.first(where: \.lastStop)?.coordinate {
                 zoomedForFinal = true
                 frame([vehicle, end], in: map, minSpan: 0.006, animated: true)

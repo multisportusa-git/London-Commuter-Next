@@ -177,7 +177,7 @@ struct QABoardPinTests {
         #expect(!DebugLaunch.Name.allCases.map(\.rawValue).contains { $0.lowercased().contains("labs") })
         let content = try SourceTree.read("ContentView.swift")
         let pin = try #require(content.components(separatedBy: "private var qaBoardOverride: Bool {").dropFirst().first).prefix(160)
-        #expect(pin.contains("return AppAmbient.launch.string(.qaBoardId) != nil"))
-        #expect(content.contains("if qaBoardOverride, let qaID = AppAmbient.launch.string(.qaBoardId)"), "the board starts at that station")
+        #expect(pin.contains("return ambient.launch.string(.qaBoardId) != nil"))
+        #expect(content.contains("if qaBoardOverride, let qaID = ambient.launch.string(.qaBoardId)"), "the board starts at that station")
     }
 }

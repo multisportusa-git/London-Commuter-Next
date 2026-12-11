@@ -127,10 +127,10 @@ struct AppearanceSettingsPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {  // Change 03 (2026-10-09): widened from 22pt for section breathing room
                 // P1-AP-1 (JB D1-D3, 21 Oct): the Preview is the running look, drawn with these choices.
-                AppearanceLookPreview(look: AppAmbient.liveLook.look, captionColor: tokens.muted)
+                AppearanceLookPreview(look: ambient.liveLook.look, captionColor: tokens.muted)
                 SettingsThemeSection(tokens: tokens)
                 if resolvedTheme != .highContrast {
-                    SettingsPaletteSection(tokens: tokens, lockedNote: AppAmbient.liveLook.look.theme.paletteNote)
+                    SettingsPaletteSection(tokens: tokens, lockedNote: ambient.liveLook.look.theme.paletteNote)
                 }
                 SettingsFontSection(tokens: tokens)
                 SettingsTextSizeSection(tokens: tokens)
@@ -198,7 +198,7 @@ struct AboutSettingsPage: View {
                 // Q1: the header banner shows Apple Weather everywhere, so its attribution is always here.
                 SettingsWeatherAttributionSection(tokens: tokens)
                 SettingsLocationSection(tokens: tokens)
-                Text("London Commuter " + AppAmbient.buildLongLabel)
+                Text("London Commuter " + ambient.buildLongLabel)
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundColor(tokens.muted)
             }

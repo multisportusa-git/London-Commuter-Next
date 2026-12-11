@@ -103,8 +103,8 @@ struct SettingsNightRolesWiringKSTests {
     @Test func theAppearancePageHandsThePreviewItsSecondaryTextRole() throws {
         let s = try source("SettingsPages.swift")
         // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(s.contains("AppearanceLookPreview(look: AppAmbient.liveLook.look, captionColor: tokens.muted)"))
-        #expect(try source("LondonCommuterScene.swift").contains("AppAmbient.liveLook = LiveLook.shared"))
+        #expect(s.contains("AppearanceLookPreview(look: ambient.liveLook.look, captionColor: tokens.muted)"))
+        #expect(try source("LondonCommuterScene.swift").contains("let liveLook = LiveLook.shared"))
     }
 
     // L-2
@@ -141,14 +141,14 @@ struct LiveLookWiringKL7cTests {
     private func count(_ needle: String, in s: String) -> Int { s.components(separatedBy: needle).count - 1 }
 
     @Test func theTabHostsAndTheOverlayDrawThroughTheLiveLook() throws {
-        // R-INT (10 Dec): v4's `.liveLook()` read LiveLook.shared itself; LC Next hands it in (`.liveLook(AppAmbient.liveLook)`),
-        // and the composition root sets AppAmbient.liveLook to the same LiveLook.shared the overlay's trip root draws in.
-        #expect(count(".liveLook(AppAmbient.liveLook)", in: try source("ContentView.swift")) == 8,
+        // R-INT (10 Dec): v4's `.liveLook()` read LiveLook.shared itself; LC Next hands it in (`.liveLook(ambient.liveLook)`),
+        // and the composition root sets ambient.liveLook to the same LiveLook.shared the overlay's trip root draws in.
+        #expect(count(".liveLook(ambient.liveLook)", in: try source("ContentView.swift")) == 8,
                 "board tab, Find sheet, Near me, Planner, Settings, custom legs, smart start and weather")
-        #expect(count(".liveLook(AppAmbient.liveLook)", in: try source("CommuteTab.swift")) == 1, "the Commute tab")
+        #expect(count(".liveLook(ambient.liveLook)", in: try source("CommuteTab.swift")) == 1, "the Commute tab")
         let app = try source("LondonCommuterApp.swift")
         #expect(app.contains("TripRoot.wired(services: AppServices.app, live: .shared, launch:"))
-        #expect(app.contains("AppAmbient.liveLook = LiveLook.shared"))
+        #expect(app.contains("let liveLook = LiveLook.shared"))
     }
 
     @Test func noAppViewHoldsACopyOfTheLook() throws {

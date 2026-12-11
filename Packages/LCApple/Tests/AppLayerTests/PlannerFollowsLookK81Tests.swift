@@ -122,7 +122,7 @@ struct PlannerFollowsLookK81Tests {
     func plannerTabIsLive() throws {
         let content = try Self.app("ContentView.swift")
         let line = content.components(separatedBy: "\n").first { $0.contains("private var plannerPlaceholder") } ?? ""
-        #expect(line.contains(".liveLook(AppAmbient.liveLook)"), "plannerPlaceholder: \(line)")
+        #expect(line.contains(".liveLook(ambient.liveLook)"), "plannerPlaceholder: \(line)")
     }
 
     @Test("F6: LCStyle and the station sheet take the look's colours through ThemeManager.resolved, not the legacy palette")
@@ -134,8 +134,8 @@ struct PlannerFollowsLookK81Tests {
         let head = search.components(separatedBy: "struct StationSearchView")[1].components(separatedBy: "var body: some View")[0]
         #expect(head.contains("ThemeManager.resolved(") && !head.contains("ThemeManager.tokens(") && !head.contains("ThemeManager.resolvedTheme("))
         let planner = try Self.app("CommuteRoutes.swift").components(separatedBy: "struct PlannerView")[1]
-        #expect(planner.contains("StationSearchView") && planner.contains(".liveLook(AppAmbient.liveLook)"), "the sheet is presented in the live look")
+        #expect(planner.contains("StationSearchView") && planner.contains(".liveLook(ambient.liveLook)"), "the sheet is presented in the live look")
         let theme = try Self.app("ThemeManager.swift")
-        #expect(theme.contains("AppAmbient.liveLook.look.screenColours("), "ThemeManager.resolved asks the live look")
+        #expect(theme.contains("ambient.liveLook.look.screenColours("), "ThemeManager.resolved asks the live look")
     }
 }

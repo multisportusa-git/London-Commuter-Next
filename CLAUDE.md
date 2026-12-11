@@ -8,7 +8,7 @@ One target per layer; calls go down only. The class of every target is in `Tools
 | Application | `LCCore/Application` | stores, screen models, words, ports (protocols) | a store asks its `TransitProvider` port and a `DeadlineScheduler` | `URLSession.shared`, `UserDefaults.standard`, `Task.sleep` as a deadline |
 | Device | `LCApple/Device`, `LCApple/WatchDevice`, `LCApp/AppDevice` | adapters that implement the ports: network, storage, location, alerts, logs | `struct GCDDeadlineScheduler: DeadlineScheduler` | `import SwiftUI`, wording a message for the rider |
 | Presentation | `LCApple/Presentation`, `LCApp/AppFeature`, themes, `WatchPresentation` | views and view state | a view draws `row.due` and calls `store.send(.refresh)` | `import Device`, fetching, reading files or defaults |
-| Root | `LCApple/Composition`, `LCApp/AppScene` | builds adapters and stores once, sets `AppAmbient` | `AppAmbient.clock = .live` | any rule, format or decision |
+| Root | `LCApple/Composition`, `LCApp/AppScene` | builds adapters and stores once, hands the screens their `AppAmbient` | `let clock = Clock.live` in `LiveAmbient` | any rule, format or decision |
 | Shell | `App/`, `Watch/`, `Complications/` | one `@main` file each | `WindowGroup { WatchHomeView(model: model) }` | a second Swift file |
 
 Adding a feature: Domain type, Application store and port, Device adapter, Presentation view, then wire it in the root.

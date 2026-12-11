@@ -146,7 +146,7 @@ struct RidesFolderP12Tests {
     // AppDevice's `RidesFolderSink` (the prune queue), and the launch prune is the app root's. Same intent, found by name.
     @Test func theAppPrunesAtLaunchAndWhenARideIsClosedOnOneSerialQueueWithTheLiveFileCapturedOnTheCaller() throws {
         let root = try SourceTree.read("AppRootView.swift")
-        #expect(root.contains("AppAmbient.recorder.prune()"), "launch prunes Documents/Rides")
+        #expect(root.contains("ambient.recorder.prune()"), "launch prunes Documents/Rides")
         let recorder = try SourceTree.read("RideRecording.swift")
         let sink = try SourceTree.read("AppDevice/RideRecorder.swift")
         #expect(sink.contains("private static let pruneQueue = DispatchQueue("), "one private serial queue, so two prunes never overlap")

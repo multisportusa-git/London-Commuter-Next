@@ -500,8 +500,8 @@ struct SettingsLocationSection: View {
                 Spacer()
                 if location.status == .denied || location.status == .restricted {
                     Button("Open Settings") {
-                        if let url = URL(string: AppAmbient.settingsURLString) {
-                            AppAmbient.openURL(url)
+                        if let url = URL(string: ambient.settingsURLString) {
+                            ambient.openURL(url)
                         }
                     }
                     .font(.system(size: 12.5, weight: .bold))
