@@ -768,7 +768,7 @@ public func zzText(_ d: Date) -> String { d.description(with: Locale(identifier:
 ==== promised-file | * | RED | Foundation.URL.promisedItemResourceValues(forKeys:)
 import Foundation
 public func zzSize(_ u: URL) -> Int? { try? u.promisedItemResourceValues(forKeys: [.fileSizeKey]).fileSize }
-# --- v3.3 C: core gives the same answer on every run (FC3); views do not wait (FU3) ---
+# --- v3.3 C: core gives the same answer on every run (FC3) ---
 ==== FC3-hasher | * | RED | uses Hasher
 // the reviewer's FC3: a key from the per-process hash seed, a different answer on every run
 public enum ZZFC3 {
