@@ -21,7 +21,7 @@ import closed_world as cw
 # The project's names, in this one place (the merge renames them: project.yml, LCNext.xcodeproj, LCNext, LCNextWatch)
 SPEC, PROJECT, APP, WATCH = "project.yml", "LCNext.xcodeproj", "LCNext", "LCNextWatch"
 FOLDERS = {"*": "Packages/LCCore/Sources/Domain", "@": "Packages/LCApple/Sources/Presentation", "%": "Packages/LCApp/Sources/AppDevice"}
-JUDGED = ["Tools/checks.sh", "Tools/LayerRules"] + [f"Tools/layer_check/{f}" for f in ("closed_world.py", "probes.py", "probes.txt", "excluded_names.txt", "library_rules.txt", "targets.txt")]
+JUDGED = ["Tools/checks.sh", "Tools/LayerRules"] + [f"Tools/layer_check/{f}" for f in ("closed_world.py", "probes.py", "probes.txt", "excluded_names.txt", "library_rules.txt", "targets.txt")]   # sdk_members.txt is a list: --check judges it
 SETUPS = {"app": ("Debug", "generic/platform=iOS Simulator", []), "rel": ("Release", "generic/platform=iOS", ["BROKER_API_KEY=ci-dummy"])}   # a Release build without a key fails on purpose; nothing here is shipped
 IOVIEW = 'import SwiftUI\npublic struct {n}: View {{\n    public init() {{}}\n    public var body: some View {{ Text("x").task {{ _ = try? await URLSession.shared.data(from: URL(string: "https://example.com")!) }} }}\n}}\n'
 
@@ -131,6 +131,14 @@ def no_build(out):
             ("rule-asyncimage-ui", "library_rules.txt", "[SwiftUI: ui]\nAsyncImage", (app, "ui"), "library_rules.txt: SwiftUI.AsyncImage"),
             ("stale-scoped-line", "scoped_exceptions.txt", "Presentation/ZZGone Foundation.Date.init() # a deleted file's line", ("--stale", app, rel), "STALE scoped line: Presentation/ZZGone")]:
         hits = [l for l in edited(f, line, *args) if hit in l and l.startswith(("CHECK_ERROR", "STALE"))]; yield pid, "HELD" if hits else "BROKEN", f"{f}: {len(hits)} errors"
+    # A member a later SDK adds to an admitted type (v3.3 residual 3): one the tree uses, taken out of the SDK record, is refused
+    # wherever it is used; and the record is the SDK of this Mac, 0 names new or gone.
+    d, used = out / "edited", "Swift.Array.append(_:)"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(HERE, d)
+    (d / cw.RECORD_FILE).write_text("".join(l for l in (d / cw.RECORD_FILE).read_text().splitlines(True) if l.strip() != used))
+    hits = [l for l in sh([sys.executable, str(HERE / "closed_world.py"), app, "core"], ROOT, LAYER_CHECK_DIR=str(d))[1].splitlines() if l.startswith("NOT ALLOWED in CORE") and l.endswith(": " + used)]
+    yield "sdk-new-member", "HELD" if hits else "BROKEN", f"{used} out of {cw.RECORD_FILE}: refused on {len(hits)} objects"
+    rc, txt = sh([sys.executable, str(HERE / "closed_world.py"), "--sdk-record"], ROOT)
+    yield "sdk-record-current", "HELD" if rc == 0 else "BROKEN", (txt.strip().splitlines() or ["no output"])[-1]
 
 def record(out, setup, probes):
     """What --check judges again: [id, setup, class, object, sdk, expected, reason, names] (RED: the refused names that carry

@@ -15,14 +15,15 @@ public struct WatchPorts {
         public var isReachable: @MainActor () -> Bool
         /// The context the phone last delivered (empty when none).
         public var receivedContext: @MainActor () -> [String: Any]
-        /// Sends a request; exactly one of the two callbacks is called, on the main actor.
+        /// Sends a request; exactly one of the two callbacks is called, on the main actor. A failure comes as the error
+        /// itself: what the rider reads is worded here, never by the adapter (v3.3 FD1).
         public var send: @MainActor (_ message: [String: Any],
                                      _ reply: @escaping @MainActor ([String: Any]) -> Void,
-                                     _ failure: @escaping @MainActor (String) -> Void) -> Void
+                                     _ failure: @escaping @MainActor (any Error) -> Void) -> Void
         public init(isActivated: @escaping @MainActor () -> Bool, isReachable: @escaping @MainActor () -> Bool,
                     receivedContext: @escaping @MainActor () -> [String: Any],
                     send: @escaping @MainActor ([String: Any], @escaping @MainActor ([String: Any]) -> Void,
-                                                @escaping @MainActor (String) -> Void) -> Void) {
+                                                @escaping @MainActor (any Error) -> Void) -> Void) {
             self.isActivated = isActivated
             self.isReachable = isReachable
             self.receivedContext = receivedContext
@@ -50,9 +51,10 @@ public struct WatchPorts {
 
     /// No phone, no storage, a fixed time: previews and tests.
     public static func inert(now: Date) -> WatchPorts {
-        WatchPorts(link: Link(isActivated: { false }, isReachable: { false }, receivedContext: { [:] }, send: { _, _, f in f("No phone") }),
+        WatchPorts(link: Link(isActivated: { false }, isReachable: { false }, receivedContext: { [:] }, send: { _, _, f in f(NoPhone()) }),
                    loadCache: { nil }, saveCache: { _ in }, publishComplication: { _ in }, now: { now })
     }
+    private struct NoPhone: LocalizedError { var errorDescription: String? { "No phone" } }
 }
 
 // R-INT (10 Dec): @Observable, as the CORE closure made every Application model (ra): no Combine in CORE.
@@ -130,10 +132,10 @@ public final class WatchHomeModel {
         errorMessage = nil
         link.send(["request": "departures"], { [weak self] reply in
             self?.handle(reply: reply)
-        }, { [weak self] message in
+        }, { [weak self] error in
             guard let self else { return }
             self.isLoading = false
-            self.errorMessage = self.snapshot.hasNothing ? message : nil
+            self.errorMessage = self.snapshot.hasNothing ? error.localizedDescription : nil
         })
     }
 

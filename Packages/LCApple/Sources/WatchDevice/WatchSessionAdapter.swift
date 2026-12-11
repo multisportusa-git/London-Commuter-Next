@@ -36,8 +36,8 @@ public final class WatchSessionAdapter: NSObject, WCSessionDelegate {
                     let rBox = UncheckedBox(r)
                     Task { @MainActor in replyBox.value(rBox.value) }
                 }, errorHandler: { error in
-                    let text = error.localizedDescription
-                    Task { @MainActor in failureBox.value(text) }
+                    let errorBox = UncheckedBox(error)   // the error as it came: Application words it (v3.3 FD1)
+                    Task { @MainActor in failureBox.value(errorBox.value) }
                 })
             })
     }

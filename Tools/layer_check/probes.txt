@@ -786,3 +786,34 @@ public func zzNext(_ ids: inout Set<String>) -> String? { ids.popFirst() }
 public struct ZZFC3Line: Hashable { public let id: String; public func hash(into hasher: inout Hasher) { hasher.combine(id) } }
 public func zzFirstLine(_ ids: Set<String>) -> String? { ids.sorted().first }
 public func zzSeen(_ lines: Set<ZZFC3Line>, _ l: ZZFC3Line) -> Bool { lines.contains(l) }
+# --- v3.3 D: the rider's words in a Device adapter (FD1); a member a later SDK adds (library_rules.txt:9-10, see probes.py sdk-*) ---
+==== FD1-adapter-renders-the-copy | Packages/LCApple/Sources/Device/ZZ_FD1_adapter_renders_the_copy.swift | RED | Application.CopyVariant
+// the reviewer's FD1: an adapter that chooses and renders the rider's words from the copy table
+import Domain
+import Application
+public enum ZZFD1 {
+    public static func banner(_ line: TripLine, late: Bool) -> String { late ? CopyKey.tripLocationStopped.text(.short) : line.text(.full) }
+}
+==== FD1-adapter-returns-a-phrase | Packages/LCApple/Sources/Device/ZZ_FD1_adapter_returns_a_phrase.swift | RED | Application.Phrase
+// a type made to show words, made and handed up by an adapter
+import Application
+public enum ZZFD1Phrase { public static func notice() -> Phrase { Phrase(.tripLocationStopped) } }
+==== FD1-adapter-localizes | Packages/LCApple/Sources/Device/ZZ_FD1_adapter_localizes.swift | RED | init(localized:
+// the SDK's own wording: words that are not in the copy table
+import Foundation
+public enum ZZFD1Local { public static func notice() -> String { String(localized: "Tracking stopped") } }
+==== FD1-adapter-styles-words | Packages/LCApple/Sources/Device/ZZ_FD1_adapter_styles_words.swift | RED | Foundation.AttributedString
+import Foundation
+public enum ZZFD1Styled { public static func notice(_ body: String) -> AttributedString { var a = AttributedString(body); a.inlinePresentationIntent = .stronglyEmphasized; return a } }
+==== FD1-adapter-words-an-error | Packages/LCApple/Sources/Device/ZZ_FD1_adapter_words_an_error.swift | RED | localizedDescription
+// what WatchSessionAdapter did: the system's words for an error, handed up as the rider's message
+import Foundation
+public enum ZZFD1Error { public static func message(_ e: any Error) -> String { e.localizedDescription } }
+==== adapter-carries-words | Packages/LCApple/Sources/Device/ZZ_adapter_carries_words.swift | GREEN | 
+// what an adapter does with words: carries the String Application made, as it is
+import Foundation
+import Application
+public enum ZZCarry {
+    public static func post(_ backstop: TripBackstop, _ show: (String, Date) -> Void) { guard !backstop.body.isEmpty else { return }; show(backstop.body, backstop.fireAt) }
+    public static func failed(_ e: any Error, _ up: (any Error) -> Void) { up(e) }
+}
