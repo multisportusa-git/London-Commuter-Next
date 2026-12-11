@@ -8977,39 +8977,6 @@
         }
       }
     },
-    "look.theme.wireframe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wireframe (test)"
-          }
-        }
-      }
-    },
-    "look.theme.wireframe.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wireframe"
-          }
-        }
-      }
-    },
-    "look.theme.wireframe.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wireframe, test look"
-          }
-        }
-      }
-    },
     "look.theme.convoy": {
       "extractionState": "manual",
       "localizations": {

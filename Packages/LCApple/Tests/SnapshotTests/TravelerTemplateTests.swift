@@ -501,7 +501,7 @@ struct TravelerMapWiringTests {
             let got = TripRoot.mapFeed(for: Look(theme: ThemeWayfinder.theme, template: t)) { asked += 1; return feed }
             #expect((got != nil) == t.placesMap, "\(t.id)")
         }
-        #expect(asked == 3, "the session's feed is not even made for a template that draws no map")
+        #expect(asked == 2, "Line and Traveler: the session's feed is not even made for a template that draws no map")
     }
 
     @Test func oneFeedPerSessionSoThePlacingTokenIsNotChurned() {

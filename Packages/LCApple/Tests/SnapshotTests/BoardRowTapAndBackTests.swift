@@ -68,27 +68,20 @@ struct BoardRowTapTests {
 
     @Test func everySkinSendsTheRowsTapIntent() throws {
         // The four renderers share `tapIntent` and `StopsControl`; none sends `.selectRow` for a row tap by itself.
-        let sources = SourceTree.package("LCApple").appendingPathComponent("Sources")   // rk: shared locator
         // The list is found, not written out, so a new theme or template cannot slip past (Change 156: Grid's skin
         // was missed by a fixed list). A file draws departure rows if it loops over `m.rows` or sends a row intent.
         let known = ["Presentation/Board/BoardChassisView.swift", "TokenSkins/SkinBoard.swift",
                      "ThemeWireframe/ThemeWireframe.swift", "TemplateLine/LineBoardScreen.swift"]
-        let dirs = try FileManager.default.contentsOfDirectory(atPath: sources.path)
-            .filter { $0.hasPrefix("Theme") || $0.hasPrefix("Template") }
         var found = Set(["Presentation/Board/BoardChassisView.swift"])
-        for d in dirs {
-            let walk = FileManager.default.enumerator(atPath: sources.appendingPathComponent(d).path)
-            while let rel = walk?.nextObject() as? String {
-                guard rel.hasSuffix(".swift") else { continue }
-                let text = try String(contentsOf: sources.appendingPathComponent(d).appendingPathComponent(rel), encoding: .utf8)
-                if text.contains("ForEach(m.rows)") || text.contains("tapIntent") || text.contains("send(.selectRow(") {
-                    found.insert("\(d)/\(rel)")
-                }
-            }
+        for url in try SourceTree.kitSwiftFiles() {
+            let rel = SourceTree.targetRelative(url)
+            guard rel.hasPrefix("Theme") || rel.hasPrefix("Template") || rel.hasPrefix("TokenSkins/") else { continue }
+            let text = try String(contentsOf: url, encoding: .utf8)
+            if text.contains("ForEach(m.rows)") || text.contains("tapIntent") || text.contains("send(.selectRow(") { found.insert(rel) }
         }
         #expect(found.isSuperset(of: known), "row skins not found: \(Set(known).subtracting(found).sorted())")
         for f in found.sorted() {
-            let text = try String(contentsOf: sources.appendingPathComponent(f), encoding: .utf8)
+            let text = try SourceTree.read(f)
             #expect(text.contains("tapIntent"), "\(f) does not send the row's tap intent")
             #expect(text.contains("StopsControl("), "\(f) has no Stops control")
             #expect(!text.contains("send(.selectRow(id: r.id))"), "\(f) still sends selectRow for a row tap")
