@@ -39,15 +39,12 @@ final class AppGraph {
         AppAmbient.liveLook = LiveLook.shared
         AppAmbient.glyphStore = GlyphColourStore(defaults: AppDefaults.current)
         AppAmbient.buildLabel = BuildInfo.main.label
-        AppAmbient.openWalkingDirections = { MapsLauncher.openWalkingDirections(to: $0, name: $1) }
-        AppAmbient.walkRouting = AppleWalkRouting()
         AppAmbient.provider = AppServices.app.provider
         AppAmbient.hub = AppServices.app.hub
         AppAmbient.counter = AppServices.app.counter
         AppAmbient.setActive = { AppServices.app.setActive($0) }
         AppAmbient.nearbyCache = NearbyCacheStore.standard
         AppAmbient.commutePlanMemory = CommutePlanMemory.standard(qa: launch.isQASession)
-        AppAmbient.refineRoad = { await RoadRefiner.refine(sequence: $0, base: $1) }
         AppAmbient.openTransitDirections = { MapsLauncher.openTransitDirections(from: $0, to: $1) }
         AppAmbient.settingsURLString = UIApplication.openSettingsURLString
         AppAmbient.openURL = { UIApplication.shared.open($0) }
@@ -62,8 +59,6 @@ final class AppGraph {
         AppAmbient.boardMilestones = SignpostBoardMilestones()
         AppAmbient.deadlines = GCDDeadlineScheduler()
         AppAmbient.tripRecording = TripRideRecording(recorder: recorder)
-        AppAmbient.rideFileURL = { RidesFolderSink.directory.appendingPathComponent($0) }
-        AppAmbient.makeContinuousLocation = { TripLocationDriver.make(now: { AppAmbient.now() }) }
         watch = PhoneConnectivityManager(broker: broker, defaults: standard)
         AppAmbient.watch = watch.relay
         #if DEBUG

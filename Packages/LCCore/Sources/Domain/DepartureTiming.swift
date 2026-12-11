@@ -108,22 +108,7 @@ extension Departure {
     /// Its time has passed beyond the grace: never "Due", never catchable.
     public func hasLeft(now: Date, listedAt: Date? = nil) -> Bool { timing(now: now, listedAt: listedAt).hasLeft }
 
-    /// What a countdown column of the board styles says, in capitals: "DUE", "7M", "LEFT", "DELAYED" or
-    /// "CANCELLED". Replaces `minutesLabel(secondsToArrive: liveSecondsToArrive)`, which clamped a gone train to
-    /// "DUE" for ever and counted a late one down to its timetable (R21, R22).
-    /// Minutes only, as the legacy boards always read (seconds are the new board's, `BoardRowModel.countdown`).
-    /// `listedAt`: when the board that lists this train was fetched (see `DepartureTiming.resolve`).
-    public func countdownWord(now: Date, listedAt: Date? = nil) -> String {
-        switch timing(now: now, listedAt: listedAt) {
-        case .due(let when): return DepartureFormatting.minutesLabel(secondsToArrive: Int(safe: when.timeIntervalSince(now)))
-        case .left: return "LEFT"
-        case .delayed: return "DELAYED"
-        case .cancelled: return "CANCELLED"
-        case .unknown: return DepartureFormatting.minutesLabel(secondsToArrive: secondsToArrive)
-        }
-    }
-
-    /// The same for lists in sentence case: "Due", "7 min", "Left", "Delayed", "Cancelled".
+    /// What a countdown column says, in sentence case: "Due", "7 min", "Left", "Delayed", "Cancelled".
     public func countdownText(now: Date, listedAt: Date? = nil) -> String {
         switch timing(now: now, listedAt: listedAt) {
         case .due(let when):

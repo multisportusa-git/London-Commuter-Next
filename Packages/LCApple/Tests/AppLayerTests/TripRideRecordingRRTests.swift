@@ -36,30 +36,10 @@ struct TripRideRecordingPolicyRRTests {
         #expect(policy.recording)
     }
 
-    @Test func autoStartOffStartsNothingButAManualTapDoes() {
+    @Test func autoStartOffStartsNothing() {
         var policy = TripRideRecordingPolicy()
         #expect(policy.tripChanged(id: "trip-1", autoStart: false) == .none)
         #expect(!policy.recording)
-        #expect(policy.manualStart() == .start)
-        #expect(policy.recording)
-        #expect(policy.manualStart() == .none, "a second tap opens no second file")
-    }
-
-    @Test func aManualTapWithNoTripIsLeftToTheLegacyTracker() {
-        var policy = TripRideRecordingPolicy()
-        #expect(policy.manualStart() == .none)
-        #expect(!policy.recording)
-    }
-
-    @Test func theRiderStoppingItKeepsItStoppedForThatTrip() {
-        var policy = TripRideRecordingPolicy()
-        _ = policy.tripChanged(id: "trip-1", autoStart: true)
-        #expect(policy.manualStop() == .stop)
-        #expect(policy.stoppedByHand && !policy.recording)
-        #expect(policy.tripChanged(id: "trip-1", autoStart: true) == .none, "the same trip seen again does not restart it")
-        #expect(policy.manualStop() == .none, "nothing left to stop")
-        #expect(policy.manualStart() == .start, "the rider may start it again by hand")
-        #expect(!policy.stoppedByHand)
     }
 
     @Test func theTripEndingStopsItAndTheNextTripStartsFresh() {
@@ -68,10 +48,7 @@ struct TripRideRecordingPolicyRRTests {
         #expect(policy.tripChanged(id: nil, autoStart: true) == .stop)
         #expect(!policy.recording)
         #expect(policy.tripChanged(id: nil, autoStart: true) == .none, "ending twice stops once")
-        _ = policy.tripChanged(id: "trip-2", autoStart: true)
-        _ = policy.manualStop()
-        _ = policy.tripChanged(id: nil, autoStart: true)
-        #expect(policy.tripChanged(id: "trip-3", autoStart: true) == .start, "a hand stop belongs to its trip only")
+        #expect(policy.tripChanged(id: "trip-2", autoStart: true) == .start)
     }
 
     @Test func aTripEndingWithNothingRecordingStopsNothing() {
@@ -97,13 +74,11 @@ struct TripRideRecordingPolicyRRTests {
         #expect(manual.tripChanged(id: nil, autoStart: false) == .stop, "a recording the legacy tracker left running is not left open")
     }
 
-    @Test func aReplacedTripKeepsTheRecordingGoingAndForgetsTheHandStop() {
+    @Test func aReplacedTripKeepsTheRecordingGoing() {
         var policy = TripRideRecordingPolicy()
         _ = policy.tripChanged(id: "trip-1", autoStart: true)
         #expect(policy.tripChanged(id: "trip-2", autoStart: true) == .none, "one continuous ride file")
         #expect(policy.recording)
-        _ = policy.manualStop()
-        #expect(policy.tripChanged(id: "trip-3", autoStart: true) == .start)
     }
 
     @Test func anAppRelaunchedMidTripStartsANewFile() {

@@ -5,15 +5,11 @@ import Foundation
 
 /// v4's legacy-screen HTTP client (Device): Application's `BrokerAPI`, built once by the composition root.
 public final class BrokerClient: BrokerAPI {
-
     /// R245: how long any request waits on a dead network before failing (the system's default is 60 s, a spinner for a minute).
     static let requestTimeout: TimeInterval = 15
 
     /// KG (D1, D6): the app's one transport, so DEBUG `-replay` and `-qaOffline` reach the legacy screens too.
     private let session: any HTTPTransport
-    /// Change 196 (R39): the line-status answers this client holds (v4: one shared actor; the app builds one client).
-    private let lineStatus = LineStatusMemory()
-
     public init(session: any HTTPTransport) {
         self.session = session
     }
@@ -87,76 +83,6 @@ public final class BrokerClient: BrokerAPI {
         default:
             throw BrokerError.httpError(httpResponse.statusCode)
         }
-    }
-
-    /// Fetch current disruptions for a station from the broker's
-    /// `/disruptions` endpoint. An empty array means no current
-    /// disruption - never treated as an error on its own.
-    public func fetchDisruptions(for stopPointId: String) async throws -> [Disruption] {
-        guard let url = URL(string: "\(BrokerConfig.baseURL)/v1/stations/\(stopPointId)/disruptions") else {
-            throw BrokerError.invalidURL
-        }
-
-        var request = URLRequest(url: url)
-        request.timeoutInterval = BrokerClient.requestTimeout
-        request.setValue(BrokerConfig.apiKey, forHTTPHeaderField: BrokerConfig.apiKeyHeaderName)
-        request.setValue("LondonCommuter/1.0", forHTTPHeaderField: "User-Agent")
-
-        let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw BrokerError.invalidResponse
-        }
-        switch httpResponse.statusCode {
-        case 200:
-            do {
-                return try JSONDecoder().decode([Disruption].self, from: data)
-            } catch {
-                throw BrokerError.decodingError(error)
-            }
-        case 401:
-            throw BrokerError.unauthorized
-        case 500...599:
-            throw BrokerError.serverError(httpResponse.statusCode)
-        default:
-            throw BrokerError.httpError(httpResponse.statusCode)
-        }
-    }
-
-    /// Change 196 (R39): TfL's status for these lines (`/v1/lines/status`). An older broker without the endpoint (404)
-    /// is `.notAvailable`: nothing is claimed either way. Any other failure is `.couldNotCheck`, said on the card, never
-    /// read as "no problems". Answers are kept for two minutes per set of lines (the broker caches as long).
-    public func fetchLineStatus(_ lineIDs: [String]) async -> LineStatusAnswer {
-        guard !lineIDs.isEmpty else { return .statuses([]) }
-        let key = lineIDs.joined(separator: ",")
-        if let held = await lineStatus.answer(for: key, now: Date()) { return held }
-        var parts = URLComponents(string: "\(BrokerConfig.baseURL)/v1/lines/status")
-        parts?.queryItems = [URLQueryItem(name: "ids", value: key)]
-        guard let url = parts?.url else { return .couldNotCheck }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = BrokerClient.requestTimeout
-        request.setValue(BrokerConfig.apiKey, forHTTPHeaderField: BrokerConfig.apiKeyHeaderName)
-        request.setValue("LondonCommuter/1.0", forHTTPHeaderField: "User-Agent")
-        // Change 227: this header asks for each status's affected stops, so a caution for a part of the line the plan
-        // doesn't use is left off (`LegCaution.cautions`). Its own header, not the broker's contract level: this client
-        // never opts in to that (a test guards it). The endpoint's other fields are unchanged by it.
-        request.setValue("1", forHTTPHeaderField: "X-Client-Notices")
-        let answer: LineStatusAnswer
-        do {
-            let (data, response) = try await session.data(for: request)
-            switch (response as? HTTPURLResponse)?.statusCode {
-            case 200?:
-                if let list = try? JSONDecoder().decode([LineStatusWire].self, from: data) { answer = .statuses(list) }
-                else { answer = .couldNotCheck }
-            case 404?: answer = .notAvailable
-            default: answer = .couldNotCheck
-            }
-        } catch {
-            // A cancelled request (the card went away) is not an answer.
-            if error is CancellationError || (error as? URLError)?.code == .cancelled { return .couldNotCheck }
-            answer = .couldNotCheck
-        }
-        await lineStatus.keep(answer, for: key, now: Date())
-        return answer
     }
 
     /// Change 11 (2026-10-10): the broker's price for a route the app
@@ -280,50 +206,6 @@ public final class BrokerClient: BrokerAPI {
         }
     }
 
-    /// Search for stations by free-text name via the broker (which proxies
-    /// TfL's StopPoint search — the app never calls TfL directly).
-    /// - Parameter query: free-text station name fragment, e.g. "Ealing"
-    /// - Returns: matching stations, as returned by TfL (unsorted)
-    /// Predicted time at every stop ahead of one vehicle. Returns nil
-    /// (not an error) against a broker that predates the endpoint, so
-    /// callers fall back to estimated tracking.
-    public func fetchVehicleCalls(vehicleId: String, line: String) async -> [VehicleCall]? {
-        var components = URLComponents(string: "\(BrokerConfig.baseURL)/v1/vehicles/\(vehicleId)/calls")
-        components?.queryItems = [URLQueryItem(name: "line", value: line)]
-        guard let url = components?.url else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = BrokerClient.requestTimeout
-        request.setValue(BrokerConfig.apiKey, forHTTPHeaderField: BrokerConfig.apiKeyHeaderName)
-        request.setValue("LondonCommuter/1.0", forHTTPHeaderField: "User-Agent")
-        guard let (data, response) = try? await session.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return try? JSONDecoder().decode([VehicleCall].self, from: data)
-    }
-
-    /// Calling points of one National Rail train with actual times; nil
-    /// on any failure (older broker, upstream error), so the tracker
-    /// falls back to its own estimates.
-    /// `upcoming`: names of the stops the train has yet to leave, in
-    /// order - the broker finds the train on those stations' boards.
-    public func fetchRailCalls(serviceId: String, upcoming: [String] = [], passed: [String] = [], timeout: TimeInterval? = nil) async -> [RailCall]? {
-        var components = URLComponents(string: "\(BrokerConfig.baseURL)/v1/rail/services/\(serviceId)/calls")
-        var items: [URLQueryItem] = []
-        if !upcoming.isEmpty { items.append(URLQueryItem(name: "stops", value: upcoming.joined(separator: "|"))) }
-        // Stops already left: their actual times come from earlier boards.
-        if !passed.isEmpty { items.append(URLQueryItem(name: "passed", value: passed.joined(separator: "|"))) }
-        if !items.isEmpty { components?.queryItems = items }
-        guard let url = components?.url else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = BrokerClient.requestTimeout
-        // R193 review: the Leave-by match asks for calls off its refresh; a slow broker must not hold it.
-        if let timeout { request.timeoutInterval = timeout }
-        request.setValue(BrokerConfig.apiKey, forHTTPHeaderField: BrokerConfig.apiKeyHeaderName)
-        request.setValue("LondonCommuter/1.0", forHTTPHeaderField: "User-Agent")
-        guard let (data, response) = try? await session.data(for: request) else { return nil }
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return try? JSONDecoder().decode([RailCall].self, from: data)
-    }
-
     public func searchStations(query: String) async throws -> [Station] {
         guard !query.trimmingCharacters(in: .whitespaces).isEmpty else {
             return []
@@ -423,4 +305,3 @@ public final class BrokerClient: BrokerAPI {
         }
     }
 }
-

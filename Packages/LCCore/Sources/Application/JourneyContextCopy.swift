@@ -57,16 +57,6 @@ extension JourneyContext {
     /// The journey card's source label.
     public func cardLabel(_ variant: CopyVariant = .full) -> String { card.label(variant) }
 
-    /// "Leave Charlton Park Road".
-    public func heroLeave(boarding: Station?, board: Station?, _ variant: CopyVariant = .full) -> String {
-        Self.leaveText(heroLeavePlace(boarding: boarding, board: board), variant)
-    }
-
-    /// "Arrive Wyndcliff Road 09:42" (or "about 09:42" when the arrival is approximate).
-    public func heroArrive(time: Date, approximate: Bool, _ variant: CopyVariant = .full) -> String {
-        Self.arriveText(heroArrivePlace, time: time, approximate: approximate, variant)
-    }
-
     /// The hero's leave words for a place (shared with the Commute model's hero, Change 169).
     public static func leaveText(_ place: Station, _ variant: CopyVariant = .full) -> String {
         CopyKey.journeyHeroLeave.text(variant, ["place": lcDisplayName(place.name)])

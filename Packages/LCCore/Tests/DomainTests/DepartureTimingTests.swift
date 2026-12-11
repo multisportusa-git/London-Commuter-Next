@@ -134,18 +134,14 @@ struct DelayedWithoutEstimateTests {
     }
 }
 
-@Suite("The legacy boards' countdown word (R21, R22)")
+@Suite("The countdown words (R21, R22)")
 struct CountdownWordTests {
-    @Test func theBoardStylesSayLeftAndDelayedNotDue() {
-        #expect(dep(in: 5 * 60 + 20).countdownWord(now: base) == "5M")
-        #expect(dep(in: 20).countdownWord(now: base) == "DUE")
-        #expect(dep(in: -1500).countdownWord(now: base) == "LEFT", "the old clamp read DUE for ever")
-        #expect(dep(in: -300, status: "Delayed").countdownWord(now: base) == "DELAYED", "not DUE: it is late, not here")
-        #expect(dep(in: 600, status: "Cancelled").countdownWord(now: base) == "CANCELLED")
+    @Test func theCountdownSaysLeftAndDelayedNotDue() {
         #expect(dep(in: 5 * 60 + 20).countdownText(now: base) == "5 min")
         #expect(dep(in: -1500).countdownText(now: base) == "Left")
         #expect(dep(in: -300, status: "Delayed").countdownText(now: base) == "Delayed")
         #expect(dep(in: 20).countdownText(now: base) == "Due")
+        #expect(dep(in: 600, status: "Cancelled").countdownText(now: base) == "Cancelled")
     }
 }
 
@@ -155,9 +151,8 @@ struct LegacyCountdownWordingTests {
     // (BoardPrecisionTests). The safety words (LEFT, DELAYED, CANCELLED) stay.
     @Test func aBusUnderAMinuteIsDueOnTheLegacyBoards() {
         let bus = dep(in: 45, mode: "bus", id: nil, vehicle: "YX61DPF")
-        #expect(bus.countdownText(now: base) == "Due" && bus.countdownWord(now: base) == "DUE")
+        #expect(bus.countdownText(now: base) == "Due")
         #expect(dep(in: 125, mode: "bus", id: nil, vehicle: "YX61DPF").countdownText(now: base) == "2 min")
-        #expect(dep(in: 125, mode: "tube").countdownWord(now: base) == "2M")
     }
 }
 
@@ -169,7 +164,7 @@ struct ListedAfterItsTimeTests {
         let d = dep(in: -120)                                   // two minutes past its time
         #expect(d.timing(now: base, listedAt: base) == .due(base.addingTimeInterval(-120)))
         #expect(!d.hasLeft(now: base, listedAt: base.addingTimeInterval(-10)))
-        #expect(d.countdownWord(now: base, listedAt: base) == "DUE")
+        #expect(d.countdownText(now: base, listedAt: base) == "Due")
     }
 
     @Test func aBoardFetchedBeforeTheTimeIsLeftOnceItHasPassed() {

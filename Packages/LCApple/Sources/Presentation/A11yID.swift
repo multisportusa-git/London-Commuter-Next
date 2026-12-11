@@ -16,7 +16,6 @@ public enum A11yID {
     public static let tabPlanner = "tab.planner"
     public static let tabCommute = "tab.commute"
     public static let tabOrderReset = "settings.tab-order.reset"
-    public static let commuteRouteMap = "commute.route-map"
     public static func tabOrderUp(_ name: String) -> String { "settings.tab-order.up." + name }
     public static func tabOrderDown(_ name: String) -> String { "settings.tab-order.down." + name }
     public static let plannerFrom = "planner.from"

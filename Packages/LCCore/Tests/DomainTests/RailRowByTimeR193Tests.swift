@@ -210,29 +210,6 @@ struct RailRowByTimeR193Review1Tests {
         #expect(TripPlan.callsAfter(ending, boarding: "Charlton").map { TripPlan.calls($0, at: "Woolwich Dockyard") } == true)
     }
 
-    /// B2: on the refresh that loads the plan no rail row matches yet (no calls, no termini), and the board moved to the
-    /// planner's boarding stop id (910GCHARLTN), whose legacy board is empty: "No departures", stuck. A board that lists
-    /// the leg's line, or a leg that starts at this very station, is never left.
-    @Test func aRailBoardThatListsTheLegsLineIsNeverLeft() throws {
-        let saved = TripPlan.terminusCoordinates
-        defer { TripPlan.terminusCoordinates = saved }
-        TripPlan.terminusCoordinates = [:]
-        let here = Station(id: "CTN", name: "Charlton", lat: charlton.0, lon: charlton.1)
-        let plan = loopPlan(departs: 20)
-        let leg = try #require(plan.routes.first?.legs.first { !$0.isWalking })
-        var fromNaPTAN = leg
-        fromNaPTAN.fromId = "910GCHARLTN"
-        let board = [rail(to: "London Cannon Street", platform: "1", at: 19), rail(to: "Dartford", platform: "2", at: 20)]
-        #expect(!LeaveBy.followsPlannerBoardingStop(departures: board, plan: plan, leg: fromNaPTAN, station: here))
-        #expect(!LeaveBy.followsPlannerBoardingStop(departures: [], plan: plan, leg: fromNaPTAN, station: here),
-                "the leg starts here: stay, even with nothing listed yet")
-        // A different stop with nothing of the leg's line on this board: follow, as before.
-        var elsewhere = fromNaPTAN
-        elsewhere.from = "Woolwich Arsenal"
-        elsewhere.fromId = "910GWOLWXR"
-        #expect(LeaveBy.followsPlannerBoardingStop(departures: [], plan: plan, leg: elsewhere, station: here))
-    }
-
     /// Review 2 (M): a saved route's preset plan is resolved once and not re-planned while the app is open, so after its
     /// 09:20 has gone no later train was ever within the planned minutes, and the hero said NEXT ON YOUR PLAN for every
     /// train. A train whose calls are known and include the leg's alighting station serves the leg at any time.
@@ -251,32 +228,6 @@ struct RailRowByTimeR193Review1Tests {
         skips.serviceId = "SKIPS"
         TripPlan.railCallsByRID["SKIPS"] = ["Woolwich Arsenal", "Plumstead"].map(TripPlan.placeKey)
         #expect(plan.route(for: skips) == nil, "does not call at Woolwich Dockyard")
-    }
-
-    /// Review 2 (M, N1): the two stay rules are for National Rail legs only. A bus leg "from Charlton Station" (the 486's
-    /// stop, place key "charlton") must still move the board off Charlton rail station; a plan boarding at Nadine Street
-    /// Stop M must still move off Stop L although L lists a 486 (to Bexleyheath). Both followed before Change 194.
-    @Test func busLegsStillFollowThePlannersStop() throws {
-        func busLeg(from: String, fromId: String) -> JourneyLeg {
-            JourneyLeg(label: "486", color: "#DC241F", mode: "bus", from: from, to: "North Greenwich",
-                       path: [[51.4868, 0.0320], [51.5005, 0.0045]], departureTime: at(20), lineName: "486",
-                       directions: ["North Greenwich"], fromId: fromId)
-        }
-        func plan(_ leg: JourneyLeg) -> TripPlan {
-            TripPlan(routes: [JourneyRoute(durationMinutes: 20, departureTime: at(20), arrivalTime: at(40), legs: [leg],
-                                           transferNote: "", fare: nil)])
-        }
-        let ctn = Station(id: "CTN", name: "Charlton", lat: charlton.0, lon: charlton.1)
-        let fromStation = busLeg(from: "Charlton Station", fromId: "490005183E")
-        #expect(LeaveBy.followsPlannerBoardingStop(departures: [rail(to: "London Cannon Street", platform: "1", at: 19)],
-                                                   plan: plan(fromStation), leg: fromStation, station: ctn),
-                "a bus stop named after the station is another stop: follow it")
-        let stopL = Station(id: "490010146L", name: "Nadine Street", lat: 51.4846, lon: 0.0390)
-        let atM = busLeg(from: "Nadine Street", fromId: "490010146N")
-        let bexleyheath = Departure(line: "486", mode: "bus", platform: "L", direction: "", destination: "Bexleyheath",
-                                    expectedAt: at(18), scheduledAt: at(18), secondsToArrive: 1080, operatorName: nil, status: nil)
-        #expect(LeaveBy.followsPlannerBoardingStop(departures: [bexleyheath], plan: plan(atM), leg: atM, station: stopL),
-                "Stop L's 486 runs the other way: move to Stop M")
     }
 }
 }

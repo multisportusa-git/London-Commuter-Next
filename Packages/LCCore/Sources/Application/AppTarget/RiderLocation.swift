@@ -34,9 +34,6 @@ public final class RiderLocation {
     }
 
     // MARK: v4's rules, unchanged (callers pass now)
-    public func fixProblem(now: Date) -> LeaveByFix.Problem? {
-        LeaveByFix.problem(location, permission: leaveByPermission, precise: isPrecise, now: now)
-    }
     public func directionFix(now: Date) -> LocationFix? {
         CommuteResolver.directionFix(location, permission: leaveByPermission, precise: isPrecise, now: now)
     }

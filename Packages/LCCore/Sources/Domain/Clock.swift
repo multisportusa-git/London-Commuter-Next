@@ -68,30 +68,4 @@ public struct Clock: Sendable {
         c.minute = minuteOfDay % 60
         return calendar.date(from: c)
     }
-
-    /// "yyyyMMdd" of the London date (planner requests and cache keys).
-    public static func dayString(_ date: Date) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d%02d%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-    }
-
-    /// Whether `date`'s London clock time falls inside a commute window
-    /// (minutes of day, start <= end: Route Setup cannot express a window
-    /// that wraps past midnight).
-    public static func isWithin(window start: Int, _ end: Int, at date: Date) -> Bool {
-        let m = minuteOfDay(date)
-        return m >= start && m <= end
-    }
-
-    /// The day a commute window refers to (tomorrow once today's has
-    /// passed) and the first minute of it still ahead, rounded down to ten
-    /// minutes inside the window so a planner key changes at most every
-    /// ten minutes.
-    public static func plannedWindow(now: Date, start: Int, end: Int) -> (day: Date, startMinute: Int, isToday: Bool) {
-        let nowMinute = minuteOfDay(now)
-        if nowMinute > end {
-            return (calendar.date(byAdding: .day, value: 1, to: now) ?? now, start, false)
-        }
-        return (now, max(start, nowMinute / 10 * 10), true)
-    }
 }

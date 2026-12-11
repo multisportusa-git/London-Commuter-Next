@@ -283,13 +283,6 @@ struct RouteOffsetTests {
         #expect(RouteOffset.nearsideOffset(for: .nan) == nil)
     }
 
-    @Test func onScreenTheNearsideIsUpForEastboundAndDownForWestbound() {
-        let east = RouteOffset.screenOffset(heading: 90)!
-        #expect(abs(east.y + RouteOffset.screenPoints) < 1e-9 && abs(east.x) < 1e-9)
-        let west = RouteOffset.screenOffset(heading: 270)!
-        #expect(abs(west.y - RouteOffset.screenPoints) < 1e-9 && abs(west.x) < 1e-9)
-    }
-
     @Test func bothDirectionsOfOneRoadSitSideBySide() {
         // One road, east-west, in map points (y down). The eastbound line and the westbound line.
         let road = (0...10).map { P(x: Double($0) * 50, y: 0) }
@@ -334,16 +327,6 @@ struct StationMapRiderTests {
         Coordinate(latitude: M.bus.latitude + metres / 111_320, longitude: M.bus.longitude)
     }
 
-    @Test func theStopTheRiderIsAtGetsTheHalo() {
-        let stops: [Coordinate?] = [Self.north(200), M.bus, nil, Self.north(25)]
-        #expect(RiderMarker.coinciding(rider: M.rider(5), accuracy: 10, age: 2, glyphs: stops) == 1, "the nearest within 30 m")
-        #expect(RiderMarker.coinciding(rider: M.rider(80), accuracy: 10, age: 2, glyphs: stops) == nil, "not at a stop: the dot")
-        #expect(RiderMarker.coinciding(rider: M.rider(35), accuracy: 10, age: 2, glyphs: stops, previous: 1) == 1, "no flicker")
-        #expect(RiderMarker.coinciding(rider: M.rider(5), accuracy: 90, age: 2, glyphs: stops) == nil, "a vague fix keeps its glow")
-        #expect(RiderMarker.coinciding(rider: nil, accuracy: nil, age: nil, glyphs: stops) == nil)
-        #expect(RiderMarker.coinciding(rider: M.rider(5), accuracy: 10, age: 2, glyphs: [], previous: 4) == nil)
-    }
-
     @Test func opensOnTheRiderCloseEnoughForTheNearestStop() {
         let rider = M.bus
         let points = StationMapFraming.framePoints(rider: rider, stops: [Self.north(90), Self.north(600)], selected: Self.north(1_500))
@@ -375,15 +358,15 @@ struct MapFollowTests {
 
     @Test func followPauseRecentre() {
         var f = MapFollowState()
-        #expect(f.isFollowing && !f.showsRecentre)
+        #expect(f.isFollowing && f.isFollowing)
         let first = Self.move(&f, [P(x: 390, y: 100)], at: 0)
         #expect(first, "the bus near the edge: follow")
         f.userMoved()
-        #expect(f.showsRecentre)
+        #expect(!f.isFollowing)
         let paused = Self.move(&f, [P(x: 900, y: 100)], at: 10)
         #expect(!paused, "panned by hand: left alone, even with the bus off the map")
         f.recentre()
-        #expect(f.isFollowing && !f.showsRecentre)
+        #expect(f.isFollowing && f.isFollowing)
         let resumed = Self.move(&f, [P(x: 900, y: 100)], at: 10.2)
         #expect(resumed, "Re-centre moves at once")
     }

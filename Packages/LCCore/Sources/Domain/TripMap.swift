@@ -280,23 +280,6 @@ public enum RiderMarker {
         return RoutePath.metres(rider, vehicle) <= limit ? .halo : .dot
     }
 
-    /// R125 (Stations map, JB 10:37-10:39): the glyph the rider is at, if any: the nearest within `mergeMetres` on a
-    /// good fresh fix (kept until `splitMetres` once chosen). That glyph gets the halo and the dot is not drawn over it.
-    public static func coinciding(rider: Coordinate?, accuracy: Double?, age: TimeInterval?,
-                                  glyphs: [Coordinate?], previous: Int? = nil) -> Int? {
-        func near(_ i: Int, _ was: Style) -> Bool {
-            RiderMarker.style(onBoard: true, rider: rider, accuracy: accuracy, age: age, vehicle: glyphs[i], previous: was) == .halo
-        }
-        if let previous, glyphs.indices.contains(previous), near(previous, .halo) { return previous }
-        guard let rider, rider.isUsablePlace else { return nil }
-        return glyphs.indices
-            .compactMap { i -> (index: Int, metres: Double)? in
-                guard let glyph = glyphs[i], near(i, .dot) else { return nil }
-                return (i, RoutePath.metres(rider, glyph))
-            }
-            .min { $0.metres < $1.metres }?.index
-    }
-
     /// What VoiceOver says for the glyph when the halo is shown ("You're on this bus"); nil otherwise.
     public static func spokenLabel(_ style: Style, noun: String) -> String? {
         style == .halo ? "You're on this \(noun.lowercased())" : nil
@@ -336,13 +319,6 @@ public enum RouteOffset {
         // Travel is (sin b, cos b) east/north; its left is a quarter turn anticlockwise.
         let left = (east: -cos(b), north: sin(b))
         return side == .left ? left : (east: -left.east, north: -left.north)
-    }
-
-    /// The same on screen: `heading` is the direction of travel in degrees clockwise from screen-up (bearing less the
-    /// camera's heading); the result is `points` long, y down.
-    public static func screenOffset(heading: Double, points: Double = screenPoints, side: DrivingSide = uk) -> PlanarPoint? {
-        guard points.isFinite, let n = nearsideOffset(for: heading, side: side) else { return nil }
-        return PlanarPoint(x: n.east * points, y: -n.north * points)
     }
 
     /// A polyline (y down) moved `distance` to the nearside of its own direction. Corners are mitred (limited to
@@ -396,9 +372,6 @@ public struct MapFollowState: Equatable, Sendable {
     public init() {}
 
     public var isFollowing: Bool { mode == .following }
-    /// The Re-centre button shows while following is paused.
-    public var showsRecentre: Bool { mode == .paused }
-
     /// The rider moved the map by hand.
     public mutating func userMoved() { mode = .paused }
 

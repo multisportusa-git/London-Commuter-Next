@@ -447,15 +447,6 @@ struct TripBridgeTests {
         #expect(root.bridge.track(station: station, departure: dep(line: "486", mode: "bus", destination: "X")) == .unavailable)
         #expect(root.pillPresentation == nil)
     }
-
-    @Test func f2RefusalStillStopsAFarVehicleBeforeAnyStart() {
-        // The refusal runs in the legacy button, before the bridge: a vehicle 5 km away is refused.
-        let fix = RiderFix(LocationFix(coordinate: Coordinate(latitude: 51.4846, longitude: 0.039), altitude: 0,
-                                     horizontalAccuracy: 10, verticalAccuracy: -1, course: 0, speed: 0, timestamp: Date()))
-        let gap = OnBoardDetector.refusal(rider: fix, onPath: (chainage: 1_000, offset: 5), vehicleChainage: 6_000, isLive: true, now: Date())
-        #expect(gap != nil && (gap ?? 0) >= 4_000)
-        #expect(OnBoardDetector.refusal(rider: fix, onPath: (chainage: 1_000, offset: 5), vehicleChainage: 1_100, isLive: true, now: Date()) == nil)
-    }
 }
 
 // MARK: One lock

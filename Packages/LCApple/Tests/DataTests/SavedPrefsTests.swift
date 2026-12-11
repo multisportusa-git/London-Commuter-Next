@@ -96,42 +96,6 @@ struct SavedPrefsTests {
         #expect(SavedPrefs.readList(Station.self, key: "savedStations", in: d).count == 1)
         #expect(d.object(forKey: "savedStations.backup") == nil)
     }
-
-    @Test func coordinatesAreTakenOnlyFromTheSameStation() {
-        let rainhamKent = Station(id: "910GRainhmK", name: "Rainham")
-        let rainhamEssex = Station(id: "910GRAINHMR", name: "Rainham", lat: 51.5168, lon: 0.1906)
-        #expect(SavedPrefs.coordinateMatch(for: rainhamKent, in: [rainhamEssex]) == nil,
-                "a station with the same name elsewhere never moves Home")
-        let same = Station(id: "910GRainhmK", name: "Rainham (Kent)", lat: 51.3664, lon: 0.6110)
-        let fixed = SavedPrefs.coordinateMatch(for: rainhamKent, in: [rainhamEssex, same])
-        #expect(fixed?.lat == 51.3664)
-        #expect(fixed?.name == "Rainham", "the saved name is kept")
-    }
-
-    /// R283 (Change 201, P0 by the Home/Work rule): the coordinate lookup awaits the broker; a Home the rider changed
-    /// meanwhile must not be replaced by the old station with coordinates.
-    @Test func aLookupNeverReplacesAHomeChangedWhileItWaited() {
-        let old = Station(id: "490010146N", name: "Nadine Street")
-        let fixed = Station(id: "490010146N", name: "Nadine Street", lat: 51.4881, lon: 0.0399)
-        #expect(SavedPrefs.applyingCoordinates(fixed, to: old)?.lat == 51.4881, "the same station still saved: coordinates added")
-        let changed = Station(id: "940GZZLUNGW", name: "North Greenwich")
-        #expect(SavedPrefs.applyingCoordinates(fixed, to: changed) == nil, "Home changed during the lookup: kept")
-        #expect(SavedPrefs.applyingCoordinates(fixed, to: nil) == nil, "Home cleared during the lookup: stays cleared")
-        #expect(SavedPrefs.applyingCoordinates(nil, to: old) == nil)
-        let renamed = Station(id: "490010146N", name: "Nadine St")
-        let applied = SavedPrefs.applyingCoordinates(fixed, to: renamed)
-        #expect(applied?.lat == 51.4881 && applied?.lon == 0.0399)
-        #expect(applied?.name == "Nadine St", "only the coordinates are added to what is saved now")
-        let located = Station(id: "490010146N", name: "Nadine Street", lat: 51.5, lon: 0.04)
-        #expect(SavedPrefs.applyingCoordinates(fixed, to: located) == nil, "coordinates saved meanwhile are kept")
-    }
-
-    /// R283: the app's lookup goes through `applyingCoordinates` after each await, never a bare `home = fixed`.
-    @Test func theAppAppliesLookedUpCoordinatesOnlyThroughTheSamePlaceCheck() throws {
-        let source = try SourceTree.read("Commute.swift")
-        #expect(!source.contains("{ home = fixed }") && !source.contains("{ work = fixed }"), "Commute.swift assigns a looked-up station directly")
-        #expect(source.contains("SavedPrefs.applyingCoordinates("), "Commute.swift must apply coordinates through the same-place check")
-    }
 }
 
 private struct Unencodable: Encodable {
