@@ -97,7 +97,7 @@ struct StoredLookUpgradeTests {
         #expect(source.contains(".dynamicTypeSize(LookPreviewSample.dynamicTypeSize)"), "the preview card applies it")
     }
 
-    /// JB, 10 Dec: Commuter, Classic, Obsidian and Hallows are dropped. A rider who had chosen one gets the default in its
+    /// JB, 10 Dec: Commuter, Classic, Obsidian and Hallows are dropped, and Wireframe is for tests only. A rider who had chosen one gets the default in its
     /// place, is told so on the Look page, and keeps what was stored (an older build would still read it).
     @Test func aStoredDroppedLookDrawsTheDefaultInItsPlace() throws {
         let standard = ThemeRegistry.defaultTheme.id
@@ -107,6 +107,8 @@ struct StoredLookUpgradeTests {
             (["template": "commuter", "theme": "obsidian"], .line, standard), (["template": "line", "theme": "hallows"], .line, standard),
             (["template": "traveler", "theme": "obsidian"], .traveler, standard),
             (["template": "commuter", "theme": "hallows", "classic": true], .line, standard),
+            (["template": "line", "theme": "wireframe"], .line, standard), (["template": "commuter", "theme": "wireframe"], .line, standard),
+            (["theme": "wireframe"], .line, standard),
         ]
         for c in cases {
             let d = try fresh()

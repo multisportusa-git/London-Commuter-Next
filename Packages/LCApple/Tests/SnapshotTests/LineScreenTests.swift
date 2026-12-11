@@ -243,8 +243,8 @@ struct LineCopyAndRegistryTests {
         #expect(Phrase(.linePlatformChangesHere).text() == "Platform changes appear here first")
         #expect(Phrase(.lineThen, text: ["place": "Work"]).text() == "then Work")
         #expect(Phrase(.lineSeparator).text() == " \u{00B7} " && Phrase(.lineSeparator).text(.spoken) == ", ")
-        // The Labs "Look" row became Settings › Look (Change 217).
-        #expect(Phrase(.lookTitle).text() == "Look" && Phrase(.lookTemplateCommuter).text() == "Commuter" && Phrase(.lookTemplateLine).text() == "Line")
+        // The old Labs "Look" row became Settings › Look (Change 217).
+        #expect(Phrase(.lookTitle).text() == "Look" && Phrase(.lookTemplateLine).text() == "Line")
         #expect(Phrase(.lookAppliesNow).text() == "Changes to template, theme and glyph colours apply at once.")
         // A stop is never a platform (CLAUDE.md): the bus-stop board has its own words.
         #expect(Phrase(.lineOtherStop).text() == "Other stop" && Phrase(.lineNextThreeBuses).text() == "Next three buses")

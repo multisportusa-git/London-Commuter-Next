@@ -47,6 +47,7 @@ struct OwedDefectsK82Tests {
         for file in ["SettingsHubView.swift", "SettingsPages.swift"] {
             let src = try app(file)
             #expect(!src.contains("ThemeManager.tokens("), "\(file) still draws with the legacy palette")
+        }
         let content = try app("ContentView.swift")
         let tab = content.components(separatedBy: "private var settingsTab")[1].components(separatedBy: "/// The commute the Board")[0]
         #expect(tab.contains("liveLook(AppAmbient.liveLook)"))
