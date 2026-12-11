@@ -69,7 +69,9 @@ case $what in
     echo "STORE OK ($n tests)" ;;
   probes)
     if [ -n "${CI_BASE:-}" ]; then
-      judged=$(git diff --name-only "$CI_BASE...HEAD" -- Tools project.yml LCNext.xcodeproj 'Packages/*/Package.swift' Config .github) \
+      # Not for a line of a member list or a scoped line: `layers` judges every probe's names again on those (probes.py --check)
+      judged=$(git diff --name-only "$CI_BASE...HEAD" -- $(python3 -I Tools/layer_check/probes.py --judged) Tools/layer_check/PROBES_PASS Tools/ci.sh \
+        .github/workflows/probes.yml project.yml LCNext.xcodeproj 'Packages/*/Package.swift' Config) \
         || die "cannot compare with $CI_BASE"
       [ -n "$judged" ] || { echo "PROBES NOT NEEDED: nothing they judge changed since $CI_BASE"; exit 0; }
     fi

@@ -7,8 +7,8 @@ One target per layer; calls go down only. The class of every target is in `Tools
 | Domain | `LCCore/Domain` | what things are, time and distance rules | `func minutes(to due: Date, now: Date) -> Int` | `Date()`, `TimeZone.current`, `print`: now and zone are passed in |
 | Application | `LCCore/Application` | stores, screen models, words, ports (protocols) | a store asks its `TransitProvider` port and a `DeadlineScheduler` | `URLSession.shared`, `UserDefaults.standard`, `Task.sleep` as a deadline |
 | Device | `LCApple/Device`, `LCApple/WatchDevice`, `LCApp/AppDevice` | adapters that implement the ports: network, storage, location, alerts, logs | `struct GCDDeadlineScheduler: DeadlineScheduler` | `import SwiftUI`, wording a message for the rider |
-| Presentation | `LCApple/Presentation`, `LCApp/AppFeature`, themes, `WatchPresentation` | views and view state | a view draws `row.due` and calls `store.send(.refresh)` | `import Device`, fetching, reading files or defaults |
-| Root | `LCApple/Composition`, `LCApp/AppScene` | builds adapters and stores once, hands the screens their `AppAmbient` | `let clock = Clock.live` in `LiveAmbient` | any rule, format or decision |
+| Presentation | `LCApple/Presentation`, `LCApp/AppFeature`, themes, `WatchPresentation` | views and view state | a view draws `row.due` and calls `store.send(.refresh)` | `import Device`, naming a port (`any KeyValueStore`), fetching, reading files or defaults, a link inside words |
+| Root | `LCApple/Composition`, `LCApp/AppScene` | builds adapters and stores once, hands the screens their `AppAmbient` | `let clock = Clock.live` in `LiveAmbient` | any rule, format or decision; `Date()`, `URLSession` |
 | Shell | `App/`, `Watch/`, `Complications/` | one `@main` file each | `WindowGroup { WatchHomeView(model: model) }` | a second Swift file |
 
 Adding a feature: Domain type, Application store and port, Device adapter, Presentation view, then wire it in the root.
@@ -19,7 +19,9 @@ Adding a feature: Domain type, Application store and port, Device adapter, Prese
 - Once, on the finished change: `Tools/ci.sh layers <out>` and `Tools/ci.sh suites <out>`.
 - Views changed: also `Tools/ci.sh snapshot <out>` (about 27 min; CI runs it nightly).
 - Purchases changed: also `Tools/ci.sh store <out>` (needs a simulator; the table of products is `LookAccess.lcNext`).
-- Checker, `project.yml` or a `Package.swift` changed: also `Tools/ci.sh probes <out>`.
+- A checker file (`python3 Tools/layer_check/probes.py --judged` lists them), `project.yml` or a `Package.swift` changed: also
+  `Tools/ci.sh probes <out>`, as the LAST step, after the last edit and merge: it stamps the files as they are (`PROBES_PASS`),
+  and any later edit of one makes the stamp stale. `checks.sh` names the files that changed since.
 - Words: edit `Packages/LCCore/Copy/Localizable.xcstrings`, then `python3 Tools/gen_copy_table.py`. Never the generated file.
 - Project: edit `project.yml`, then `Tools/ci.sh project`, and commit `LCNext.xcodeproj` with it. Never the project itself.
 
@@ -29,10 +31,13 @@ Adding a feature: Domain type, Application store and port, Device adapter, Prese
    `core_members_reviewed.txt` or `ui_members_reviewed.txt` (both in `Tools/layer_check/`), with the reason in a `#` line.
 3. Device work (a name that matches `excluded_names.txt`) is never allowed for a whole layer. One object may use it with a line
    in `scoped_exceptions.txt`: `<Target>/<file> <name> # reason`.
-4. `layers` judges every probe again on the new lists. A change of the checker itself, `targets.txt` or `excluded_names.txt` needs
-   `Tools/ci.sh probes` first; only that run writes `PROBES_PASS`, never a hand.
+4. `layers` judges every probe again on the new lists. A change of a checker file (above) needs `Tools/ci.sh probes`;
+   only that run writes `PROBES_PASS`, never a hand.
 5. Lists, checks, `project.yml`, `Package.swift`, shells, the root, `.github/` and this file are JB's to approve
    (`.github/CODEOWNERS`): change them in their own pull request and say so in its first line.
+
+No check sees a Device adapter that words a message for the rider or decides a rule: names cannot show it, the review of the PR must.
+A new protocol in Application needs a line in `targets.txt`: `port` (asks the outside world) or `given` (what a view is handed).
 
 ## Always
 - A fix starts with a test that fails because of the cause. No retries, raised limits or weakened assertions.

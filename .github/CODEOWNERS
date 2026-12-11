@@ -13,3 +13,5 @@
 /Complications/                           @multisportusa-git
 /Packages/LCApple/Sources/Composition/    @multisportusa-git
 /Packages/LCApp/Sources/AppScene/         @multisportusa-git
+# Which looks are paid, and with which product
+/Packages/LCCore/Sources/Application/Features/Shop/LookAccess.swift   @multisportusa-git
