@@ -504,9 +504,9 @@ struct LightContrastR94Tests {
 
     /// Both passedDim colours (node dot = textSecondary, rail segment = textPrimary, each blended at passedOpacity)
     /// are not close (within 20 channels) to any actual text colour: the graphic-exclusion in `judge` won't silently
-    /// swallow legitimate text in any non-solid theme (convoy, wayfinder, grid, obsidian, hallows).
+    /// swallow legitimate text in any non-solid theme (convoy, wayfinder, grid).
     @Test func thePassedRailDimIsNotATextColour() {
-        for themeId in ["convoy", "wayfinder", "grid", "obsidian", "hallows"] {
+        for themeId in ["convoy", "wayfinder", "grid"] {
             let t = ThemeRegistry.theme(themeId).tokens
             let alpha = t.dim(0.55)
             guard alpha < 1 else { continue }

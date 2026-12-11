@@ -222,7 +222,7 @@ struct K81AuditU6Tests {
     @Test("F3: -qaLanding asks for it, with or without other arguments")
     func asked() {
         #expect(LandingRules.showsOnLaunch(args("-qaLanding")))
-        #expect(LandingRules.showsOnLaunch(args("-template", "line", "-theme", "obsidian", "-qaLanding")))
+        #expect(LandingRules.showsOnLaunch(args("-template", "line", "-theme", "grid", "-qaLanding")))
         #expect(!LandingRules.showsOnLaunch(args("-qaLanding", "NO", "-template", "line")))
     }
 

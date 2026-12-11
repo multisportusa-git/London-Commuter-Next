@@ -95,7 +95,7 @@ struct SettingsThemeSection: View {
 struct SettingsPaletteSection: View {
     @EnvironmentObject var settings: AppSettings
     let tokens: ThemeTokens
-    /// KY (Change 297, JB 22 Oct): non-nil when the running look keeps its own colours (Hallows and the like): the Palette is
+    /// KY (Change 297, JB 22 Oct): non-nil when the running look keeps its own colours (Convoy, Grid): the Palette is
     /// greyed out, cannot be tapped, and this line (the look's own reason) sits under it. The stored Palette is untouched.
     var lockedNote: String? = nil
     var body: some View {

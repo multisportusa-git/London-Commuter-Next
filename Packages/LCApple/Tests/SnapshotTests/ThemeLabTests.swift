@@ -33,7 +33,7 @@ struct ThemeLabTests {
         // What must be drawn is fixed here, not decided by the code under
         // test: a slot that vanishes from a fixture fails, it does not turn
         // into "not shown".
-        for theme in ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"] {
+        for theme in ["wayfinder", "wireframe", "convoy", "grid"] {
             let r = try #require(report.results[theme])
             for variant in ["F05", "F05-F16", "F05-F17-themeMax"] {
                 let f05 = try #require(r[variant])
@@ -52,7 +52,7 @@ struct ThemeLabTests {
             // Every key has a status: no slot is silently absent.
             for (_, slots) in r { #expect(!slots.values.contains("")) }
         }
-        #expect(Set(report.results.keys) == ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"])
+        #expect(Set(report.results.keys) == ["wayfinder", "wireframe", "convoy", "grid"])
         #expect(report.results["wayfinder"]?.keys.count == LabFixture.allCases.count * LabVariant.allCases.count)
         // Commuter's PNGs only: the other templates' are in template-<id>/ folders of the shared export.
         let pngs = FileManager.default.enumerator(atPath: folder.path)?.compactMap { $0 as? String }
@@ -77,8 +77,8 @@ struct ThemeLabTripTests {
         let required = root.tripRequired, drawn = root.tripDrawn
         let tripResults = root.tripResults
         let rows = (1 + TripFixture.allCases.count) * LabVariant.allCases.count
-        #expect(Set(tripResults.keys) == ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"])
-        for theme in ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"] { #expect(tripResults[theme]?.count == rows, "\(theme)") }
+        #expect(Set(tripResults.keys) == ["wayfinder", "wireframe", "convoy", "grid"])
+        for theme in ["wayfinder", "wireframe", "convoy", "grid"] { #expect(tripResults[theme]?.count == rows, "\(theme)") }
 
         let wireframe = try #require(tripResults["wireframe"])
         for fixture in [nil] + TripFixture.allCases.map({ Optional($0) }) {

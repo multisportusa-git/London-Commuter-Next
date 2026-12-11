@@ -12,7 +12,7 @@ import TestSupport
 // likewise. Cause: those pre-Look screens drew with the legacy Day/Night palette (`LCStyle`, `StationSearchView`) while the
 // window was pinned to the look's scheme. `Look.screenColours(choice:scheme:)` is the palette they now draw with.
 // Failure modes, each below:
-//  - F1 a dark-only look (Obsidian ...) draws a dark ground under every system scheme and Appearance mode; a light-only look a light one
+//  - F1 a dark-only look draws a dark ground under every system scheme and Appearance mode; a light-only look a light one
 //  - F2 every theme x Appearance mode x system scheme x palette: ink, secondary text and accent text read (4.5:1) on ground and surface
 //  - F3 the ground is the scheme the look pins for the window (no light page under a dark chrome, no dark page under a light one)
 //  - F4 High Contrast is the solid white-on-black pair with a border; F5 broken Appearance values (NaN size, bad accent) still read
@@ -44,16 +44,19 @@ struct PlannerFollowsLookK81Tests {
         }
     }
 
-    @Test("F1: Obsidian specifically is dark under Day, Night and Auto on a light phone")
-    func obsidianIsDark() {
-        let c = lookOf("obsidian").screenColours(choice: AppearanceChoice(mode: .day), scheme: .light)
+    /// No registered theme is dark only any more: Grid's Night tokens as a one-form dark theme stand for one.
+    @Test("F1: a dark-only look is dark under Day, Night and Auto on a light phone")
+    func aDarkOnlyLookIsDark() {
+        let grid = ThemeRegistry.theme("grid")
+        let darkOnly = Theme(id: ThemeID("dark-only"), tokens: grid.tokens(for: .dark), skins: grid.skins, maxDynamicType: grid.maxDynamicType, appearance: .dark)
+        let c = Look(theme: darkOnly, template: TemplateRegistry.all[0]).screenColours(choice: AppearanceChoice(mode: .day), scheme: .light)
         #expect(c.isDark)
         #expect(CommuterContrast.luminance(c.background) < 0.179)
         #expect(CommuterContrast.ratio(c.ink, c.background) >= 4.5)
     }
 
     struct Case: Sendable { let theme: String; let mode: AppearanceChoice.Mode; let dark: Bool; let hex: String? }
-    nonisolated static let cases: [Case] = ["wayfinder", "convoy", "grid", "wireframe", "obsidian", "hallows"].flatMap { t in
+    nonisolated static let cases: [Case] = ["wayfinder", "convoy", "grid", "wireframe"].flatMap { t in
         AppearanceChoice.Mode.allCases.flatMap { m in
             [false, true].flatMap { d in [nil, "#E2667A", "#C9A227", "#39B36E", "#C9C9C1"].map { Case(theme: t, mode: m, dark: d, hex: $0) } }
         }

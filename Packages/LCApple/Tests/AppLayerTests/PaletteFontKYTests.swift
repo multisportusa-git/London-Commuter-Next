@@ -8,7 +8,7 @@ import TestSupport
 
 // KY (Change 297; JB decide-r6, 22 Oct): (1) the Font list's first row, stored value `system`, reads "Theme's own fonts" with the
 // hint "Each theme's own lettering" (and stays honest on Classic, where `system` is Space Grotesk); (2) a theme that keeps its own
-// colours (Hallows, and every theme that fixes its button, selected-tab and mark colours) is left exactly as designed: the Palette
+// colours (Convoy, Grid: every theme that fixes its button, selected-tab and mark colours) is left exactly as designed: the Palette
 // is greyed out with a one-line reason and the theme takes no Palette accent. Failure modes, each with a test below:
 //  - F1 a Palette stored earlier (Monochrome on JB's phone) half-recolours a theme that keeps its own colours
 //  - F2 a theme is added that fixes its colours but is not flagged (drift)   - F3 the flag also drops Font, Mode or Text size
@@ -17,7 +17,7 @@ import TestSupport
 //  - F8 a broken stored hex on a keeping theme crashes or leaks through        - F9 the Font row says something false on Classic
 
 private let mono = AppearanceChoice(accentHex: "#C9C9C1")
-private let keeping = ["convoy", "grid", "obsidian", "hallows"]
+private let keeping = ["convoy", "grid"]
 
 @MainActor
 private func theme(_ id: String) -> Theme { ThemeRegistry.theme(id) }
@@ -25,7 +25,7 @@ private func theme(_ id: String) -> Theme { ThemeRegistry.theme(id) }
 @Suite("KY: a theme that keeps its own colours takes no Palette")
 @MainActor
 struct PaletteKeepsOwnColoursKYTests {
-    @Test("F1: Hallows, Convoy, Grid and Obsidian draw exactly as designed under any stored Palette; Wayfinder still takes it")
+    @Test("F1: Convoy and Grid draw exactly as designed under any stored Palette; Wayfinder still takes it")
     func paletteIgnored() {
         for id in keeping {
             let t = theme(id)
@@ -60,7 +60,7 @@ struct PaletteKeepsOwnColoursKYTests {
     @Test("F3: Font, Mode and Text size still apply on a keeping theme; only the accent is dropped")
     func othersStillApply() {
         let face = AppearanceFont(regular: "Test-Regular", emphasized: "Test-Bold", fallback: .serif)
-        let t = theme("hallows")
+        let t = theme("convoy")
         let c = t.effective(AppearanceChoice(mode: .night, textScale: 120, accentHex: "#39B36E", font: face))
         #expect(c.accentHex == nil && c.font == face && c.mode == .night && c.textScale == 120)
         let drawn = t.drawnTokens(.dark, solid: nil, reduceMotion: false, appearance: AppearanceChoice(accentHex: "#39B36E", font: face))
@@ -74,7 +74,7 @@ struct PaletteKeepsOwnColoursKYTests {
     @Test("F8: a broken stored hex on a keeping theme is dropped, never a crash or a colour")
     func brokenHex() {
         for bad in ["", "#12", "zzzzzz", "#GGGGGG"] {
-            let t = theme("hallows")
+            let t = theme("convoy")
             let drawn = t.drawnTokens(.dark, solid: nil, reduceMotion: false, appearance: AppearanceChoice(accentHex: bad))
             #expect(drawn.colors == t.drawnTokens(.dark, solid: nil, reduceMotion: false).colors, "\(bad)")
         }
@@ -82,15 +82,15 @@ struct PaletteKeepsOwnColoursKYTests {
 
     @Test("F7: High Contrast still wins on a keeping theme")
     func highContrast() {
-        let t = theme("hallows")
+        let t = theme("convoy")
         let d = t.drawnTokens(.dark, solid: AppearanceChoice.highContrastPair, reduceMotion: false,
                               appearance: AppearanceChoice(mode: .highContrast, accentHex: "#39B36E"))
         #expect(d.colors.accent == .white && d.colors.background == .black)
     }
 
-    @Test("the control tint follows the same rule (the tab bar and toggles do not take the Palette on Hallows)")
+    @Test("the control tint follows the same rule (the tab bar and toggles do not take the Palette on Convoy)")
     func controlTint() {
-        let t = theme("hallows")
+        let t = theme("convoy")
         let tinted = ChassisControlTint.tint(theme: t, scheme: .dark, choice: mono, solid: nil)
         let plain = ChassisControlTint.tint(theme: t, scheme: .dark, choice: .system, solid: nil)
         #expect(tinted == plain)
@@ -102,8 +102,8 @@ struct PaletteKeepsOwnColoursKYTests {
 struct PaletteNoteKYTests {
     @Test("F5: a keeping theme names itself; a theme that takes a Palette has no note")
     func note() {
-        #expect(theme("hallows").paletteNote == "Hallows keeps its own colours")
-        #expect(theme("obsidian").paletteNote == "Obsidian keeps its own colours")
+        #expect(theme("convoy").paletteNote == "Convoy keeps its own colours")
+        #expect(theme("grid").paletteNote == "Grid keeps its own colours")
         #expect(theme("wayfinder").paletteNote == nil)
         for id in keeping { #expect(theme(id).paletteNote != nil, "\(id)") }
     }

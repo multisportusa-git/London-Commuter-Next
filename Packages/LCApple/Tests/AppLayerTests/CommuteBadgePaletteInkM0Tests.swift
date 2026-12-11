@@ -15,7 +15,7 @@ import Testing
 @Suite("M0-P1-badge-1: Commute badge words under every palette")
 @MainActor
 struct CommuteBadgePaletteInkM0Tests {
-    nonisolated static let themes = ["wayfinder", "convoy", "grid", "wireframe", "obsidian", "hallows"]
+    nonisolated static let themes = ["wayfinder", "convoy", "grid", "wireframe"]
     /// Classic (nil), Heritage, Thames, Verdigris, Monochrome.
     nonisolated static let palettes: [String?] = [nil, "#E2667A", "#C9A227", "#39B36E", "#C9C9C1"]
 

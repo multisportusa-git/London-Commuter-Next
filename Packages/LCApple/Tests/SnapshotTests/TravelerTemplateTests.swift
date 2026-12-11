@@ -305,7 +305,7 @@ struct TravelerContrastTests {
 @Suite("Traveler × Wayfinder, × Convoy and × Grid (R358, R361, R362): golden renders")
 @MainActor
 struct TravelerGoldenTests {
-    nonisolated static let goldens: [Golden] = ["wayfinder", "convoy", "grid", "obsidian", "hallows"].flatMap { t in
+    nonisolated static let goldens: [Golden] = ["wayfinder", "convoy", "grid"].flatMap { t in
         ["board", "platform", "find", "trip", "trip-map"].flatMap { s in
             [GoldenVariant.normal, .highContrast].map { Golden(theme: "traveler-\(t)", screen: s, variant: $0) }
         }
@@ -386,7 +386,7 @@ struct TravelerGridTests {
     @Test func gridIsBuiltAndOfferedForTraveler() {
         let catalogue = LookCatalogue(includeQA: false)
         #expect(catalogue.isBuilt(.grid, for: .traveler))
-        #expect(catalogue.themes(for: .traveler).map(\.id) == [.wayfinder, .convoy, .grid, ThemeID("obsidian"), ThemeID("hallows")])
+        #expect(catalogue.themes(for: .traveler).map(\.id) == [.wayfinder, .convoy, .grid])
         let picked = catalogue.resolve(template: "traveler", theme: "grid")
         #expect(picked.template.id == .traveler && picked.theme.id == .grid && picked.fallback == nil)
     }

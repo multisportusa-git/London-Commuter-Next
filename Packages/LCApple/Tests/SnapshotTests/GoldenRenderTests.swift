@@ -44,7 +44,7 @@ struct Golden: CustomTestStringConvertible, Sendable {
 
     /// The four screens in Wayfinder and Wireframe, as drawn normally; Convoy's joined with Change 219 (P5, recorded
     /// after review of its renders, not before the template work: the P0 four stay the pre-template record).
-    static let all: [Golden] = ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"].flatMap { t in
+    static let all: [Golden] = ["wayfinder", "wireframe", "convoy", "grid"].flatMap { t in
         ["board", "platform", "find", "trip"].map { Golden(theme: t, screen: $0) }
     }
 

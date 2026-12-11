@@ -23,8 +23,6 @@ let package = Package(
         .target(name: "ThemeWayfinder", dependencies: ui + ["TemplateCommuter"]),
         .target(name: "ThemeConvoy", dependencies: ui + ["TemplateCommuter"], resources: [.copy("Fonts")]),
         .target(name: "ThemeGrid", dependencies: ui + ["TemplateCommuter"], resources: [.copy("Fonts")]),
-        .target(name: "ThemeObsidian", dependencies: ui + ["TemplateCommuter"], resources: [.copy("Fonts")]),
-        .target(name: "ThemeHallows", dependencies: ui + ["TemplateCommuter"], resources: [.copy("Fonts")]),
         .target(name: "TemplateLine", dependencies: ui),
         .target(name: "TemplateTraveler", dependencies: ui + ["TemplateCommuter"]),
         .target(name: "LookFeature", dependencies: ui + ["CommuterThemes"]),
@@ -35,15 +33,15 @@ let package = Package(
         .target(name: "WatchPresentation", dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore"), "BrandMark"]),
         // The Watch's adapters: WCSession, App Group/defaults, WidgetKit provider and reload, wall clock.
         .target(name: "WatchDevice", dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore")]),
-        .target(name: "CommuterThemes", dependencies: ui + ["ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows", "TemplateLine", "TemplateTraveler"]),
-        .target(name: "TestSupport", dependencies: ui + [.product(name: "SourceTreeSupport", package: "LCTestSupport"), "Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows"], path: "Tests/TestSupport"),
-        .testTarget(name: "DataTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows"] + ["TestSupport"]),
-        .testTarget(name: "AppLayerTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows"] + ["TestSupport"]),
+        .target(name: "CommuterThemes", dependencies: ui + ["ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "TemplateLine", "TemplateTraveler"]),
+        .target(name: "TestSupport", dependencies: ui + [.product(name: "SourceTreeSupport", package: "LCTestSupport"), "Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"], path: "Tests/TestSupport"),
+        .testTarget(name: "DataTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"]),
+        .testTarget(name: "AppLayerTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"]),
         // R-INT (10 Dec): v4 CommuterCoreTests' device-side tests, on the Device layer (were parked in LCCore/Device_moved).
         .testTarget(name: "DeviceTests", dependencies: ["Device", .product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore"), "TestSupport"]),
         // R-INT: v4's snapshot suite (rehearsal E)
-        .testTarget(name: "SnapshotTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows"] + ["TestSupport"],
+        .testTarget(name: "SnapshotTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"],
                     resources: [.copy("Goldens")]),
-        .testTarget(name: "ReplayTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows"] + ["TestSupport"]),
+        .testTarget(name: "ReplayTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"]),
     ]
 )

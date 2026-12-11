@@ -210,7 +210,7 @@ enum C149 {
     /// The themes with one form (dark mode changes nothing) and with a Day and a Night form (KD-1, KD-2, KD-4). Literal, so
     /// `@Test(arguments:)` can read them outside the main actor; `theRegisteredThemesAndTemplatesAreTheOnesCovered`
     /// checks them against the registry.
-    nonisolated static let oneFormThemes = ["wireframe", "obsidian", "hallows"]
+    nonisolated static let oneFormThemes = ["wireframe"]
     nonisolated static let dayAndNightThemes = ["wayfinder", "convoy", "grid"]
 
     struct Case: CustomTestStringConvertible, Sendable {
@@ -233,7 +233,7 @@ enum C149 {
 struct DarkGroundChange149Tests {
     @Test func theRegisteredThemesAndTemplatesAreTheOnesCovered() {
         // Grid (P3, Change 156) is covered by GridContrastTests: each form (Day, Night since KD-4) strict 4.5:1 in its system appearance.
-        #expect(Set(ThemeRegistry.all.map(\.id.rawValue)) == ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"])
+        #expect(Set(ThemeRegistry.all.map(\.id.rawValue)) == ["wayfinder", "wireframe", "convoy", "grid"])
         #expect(Set(TemplateRegistry.all.map(\.id.rawValue)) == ["commuter", "line", "traveler"])
         // The parameterised tests below take literal ids (the registry is main-actor and `@Test(arguments:)` is not):
         // they must still be the registry's one-form and Day-and-Night themes.

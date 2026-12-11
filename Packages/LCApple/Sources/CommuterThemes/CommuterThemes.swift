@@ -3,8 +3,6 @@ import Presentation
 import Domain
 import ThemeConvoy
 import ThemeGrid
-import ThemeHallows
-import ThemeObsidian
 import ThemeWayfinder
 import ThemeWireframe
 
@@ -22,8 +20,6 @@ public enum ThemeRegistry {
         ThemeEntry(ThemeWireframe.theme, builtFor: [.commuter, .line], qaOnly: true),
         ThemeEntry(ThemeConvoy.theme, builtFor: [.commuter, .line, .traveler]),
         ThemeEntry(ThemeGrid.theme, builtFor: [.commuter, .line, .traveler]),
-        ThemeEntry(ThemeObsidian.theme, builtFor: [.commuter, .line, .traveler]),
-        ThemeEntry(ThemeHallows.theme, builtFor: [.commuter, .line, .traveler]),
     ]
 
     @MainActor public static let all: [Theme] = registered(entries.map(\.theme))

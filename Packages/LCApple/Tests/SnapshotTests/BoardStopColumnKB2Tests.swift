@@ -11,11 +11,9 @@ import SwiftUI
 @testable import TemplateCommuter
 import Testing
 import ThemeConvoy
-import ThemeHallows
-import ThemeObsidian
 import ThemeWayfinder
 
-// KB2 (Change 296, J26 defect D2, JB 22 Oct): on the Commuter board (Hallows, Convoy, Obsidian, Wayfinder x Serif / System)
+// KB2 (Change 296, J26 defect D2, JB 22 Oct): on the Commuter board (Convoy, Wayfinder x Serif / System)
 // the STOP column heading wraps mid-word ("STO" over "P") and a first row's "Due, checking" runs left over the stop letter.
 // Cause: fixed scaled columns (`CommuterBoardColumns.base` 30 / 74 pt): the heading has no line limit, and the status is
 // one line at its own width in a 74 pt frame.
@@ -35,7 +33,7 @@ struct BoardStopColumnKB2Tests {
     private static let rowWidth: CGFloat = panelWidth - 2 * Space.m
     private static let lead: CGFloat = 28
 
-    private static let themes: [Theme] = [ThemeWayfinder.theme, ThemeConvoy.theme, ThemeObsidian.theme, ThemeHallows.theme]
+    private static let themes: [Theme] = [ThemeWayfinder.theme, ThemeConvoy.theme]
     private static let faces: [(label: String, name: String)] = [
         ("System", "HelveticaNeue-Bold"), ("Serif", "Georgia-Bold"), ("Rounded", "ArialRoundedMTBold"), ("Terminal Mono", "Menlo-Bold"),
     ]

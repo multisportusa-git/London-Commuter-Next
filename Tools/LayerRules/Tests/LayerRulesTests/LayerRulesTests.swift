@@ -312,7 +312,7 @@ final class LayerRulesTests: XCTestCase {
         // P2's lines, on the lists themselves
         for c in ["Domain", "Application"] { XCTAssertTrue(Self.allowed(for: c)!.isSubset(of: Self.core.union(["Domain"]))) }
         for uiFolder in ["Presentation", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeGrid", "ThemeConvoy",
-                         "ThemeWayfinder", "ThemeObsidian", "ThemeHallows", "ThemeWireframe", "CommuterThemes", "LookFeature",
+                         "ThemeWayfinder", "ThemeWireframe", "CommuterThemes", "LookFeature",
                          "BrandMark", "WatchPresentation", "AppFeature"] {
             XCTAssertTrue(Self.allowed(for: uiFolder)!.isDisjoint(with: Self.deviceTargets), "\(uiFolder) may import a Device target")
         }
