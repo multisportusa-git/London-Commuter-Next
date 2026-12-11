@@ -672,6 +672,7 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case shopWaiting = "shop.waiting"
     /// The App Store couldn't do that. Please try again later.  ·  used by the Look page, a purchase or restore that failed (goal 3)
     case shopFailed = "shop.failed"
+    case shopNoticeOK = "shop.noticeOK"
     /// There are no purchases to restore on this Apple account.  ·  used by the Look page, after Restore (goal 3)
     case shopNothingToRestore = "shop.nothingToRestore"
     /// {look} needs a purchase, so {shown} is shown.  ·  used by the Look page, a saved look no longer owned (goal 3)

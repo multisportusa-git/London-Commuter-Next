@@ -160,6 +160,22 @@ struct ShopStoreTests {
         #expect((m.shopNotice != nil) == (notice != nil))
     }
 
+    /// The answer to a buy or a restore is shown where the rider is (11 Dec, by hand: a buy from a locked Template or Theme row that failed
+    /// said so only in the LC Plus section's footer, out of view): an alert over the Look page, gone with OK.
+    @Test func theShopsAnswerIsAnAlertOverThePageAndOKClearsIt() async throws {
+        store.outcome = .failed
+        let shop = shop(); await shop.refresh()
+        let m = picker(try prefs(nil), shop)
+        await m.buy(plus, locked: false)
+        #expect(m.shopNotice == CopyKey.shopFailed.text())
+        shop.dismissNotice()
+        #expect(shop.notice == nil && m.shopNotice == nil)
+        let page = try SourceTree.read("LookSettingsPage.swift")
+        #expect(page.contains(".alert(model.shopNotice ?? \"\", isPresented:"), "the answer is an alert over the whole page")
+        #expect(page.contains(".dismissNotice()") && page.contains("CopyKey.shopNoticeOK"), "OK clears it")
+        #expect(!page.contains("if let notice = model.shopNotice"), "no copy of it left in one section's footer")
+    }
+
     @Test func restoreSaysWhenThereIsNothingAndWhenTheStoreIsAway() async {
         let shop = shop()
         await shop.restore(); #expect(shop.notice == .nothingToRestore)

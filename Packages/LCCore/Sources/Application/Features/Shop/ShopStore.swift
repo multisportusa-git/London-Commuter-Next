@@ -48,6 +48,9 @@ public final class ShopStore {
         ownedChanged()
     }
 
+    /// The rider has read the answer (OK on the Look page's alert).
+    public func dismissNotice() { notice = nil }
+
     public func loadPrices() async {
         let found = await purchases.prices(of: access.products)
         if !found.isEmpty { prices = found }

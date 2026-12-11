@@ -99,6 +99,10 @@ public struct LookSettingsPage: View {
             }
         }
         .navigationTitle(CopyKey.lookTitle.text())
+        // The answer to a buy or a restore, over the whole page: a buy starts from a Template or Theme row as often as from LC Plus.
+        .alert(model.shopNotice ?? "", isPresented: Binding(get: { model.shopNotice != nil }, set: { if !$0 { model.shop?.dismissNotice() } })) {
+            Button(CopyKey.shopNoticeOK.text()) { model.shop?.dismissNotice() }
+        }
         .task { await model.shop?.pageOpened() }
         .onChange(of: model.shop?.owned) { model.reload() }
     }
@@ -122,10 +126,7 @@ public struct LookSettingsPage: View {
         } header: {
             Text(CopyKey.shopPlus.text())
         } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                if let line = model.plusLine { Text(line) }
-                if let notice = model.shopNotice { Text(notice) }
-            }
+            if let line = model.plusLine { Text(line) }
         }
         .disabled(shop.isBusy)
         .lookInert(isLocked)
