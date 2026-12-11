@@ -62,9 +62,18 @@ case $what in
     xcrun simctl boot "$sim" && xcrun simctl bootstatus "$sim" >/dev/null || die "the simulator did not boot"
     # The app asks for the location at its first launch; answered here, so no system alert stands over the tests.
     xcrun simctl privacy "$sim" grant location com.coresf.londoncommuter.next || die "the location question was not answered"
-    xcodebuild test -project LCNext.xcodeproj -scheme LCNext -destination "id=$sim" -derivedDataPath "$O/store" ARCHS=arm64 \
-      -test-timeouts-enabled YES -maximum-test-execution-time-allowance 60 > "$O/store.log" 2>&1 \
-      || { grep -E "error:|Test Case .* failed" "$O/store.log" | sort -u | head -20; die "a purchase test is red, see $O/store.log"; }
+    tests() {  # <name> <xcodebuild argument>...: one launch of the app with its tests
+      xcodebuild "${@:2}" -project LCNext.xcodeproj -scheme LCNext -destination "id=$sim" -derivedDataPath "$O/store" ARCHS=arm64 \
+        -test-timeouts-enabled YES -maximum-test-execution-time-allowance 60 > "$O/$1.log" 2>&1 \
+        || { grep -E "error:|Test Case .* failed" "$O/$1.log" | sort -u | head -20; die "$1 is red, see $O/$1.log"; }
+    }
+    # The product list first, in a process of its own, and seen to be there: a process that starts without it stays on
+    # Apple's sandbox (11 Dec: red on every new simulator). Naming it in the scheme does not reach xcodebuild's test launch.
+    app=com.coresf.londoncommuter.next
+    tests store_setup test -only-testing:StoreTests/StoreListSetup
+    list=$(grep -rl "$app.plus" "$HOME/Library/Developer/CoreSimulator/Devices/$sim/data/Containers/Shared/AppGroup"/*/Documents/Persistence/Octane/"$app" 2>/dev/null)
+    [ -n "$list" ] || die "the product list is not in place on the simulator"
+    tests store test-without-building -skip-testing:StoreTests/StoreListSetup
     n=$(grep -cE "Test Case .* passed" "$O/store.log"); [ "$n" -gt 0 ] || die "no purchase test ran"
     echo "STORE OK ($n tests)" ;;
   probes)

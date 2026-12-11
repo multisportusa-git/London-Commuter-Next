@@ -96,6 +96,23 @@ struct ShopStoreTests {
         store.end(); await running.value
     }
 
+    /// 11 Dec: StoreKit can lose a report (a refund that meets another change). The look is right again when the app is in front.
+    @Test func aChangeNobodyReportedIsReadWhenTheAppIsInFrontAgain() async throws {
+        store.ownedNow = [plus]
+        let d = try prefs(paid), shop = shop(), live = look(d, shop)
+        await shop.setActive(true)
+        #expect(shop.owned == nil, "the first answer is `run`'s to ask for")
+        await shop.refresh()
+        store.ownedNow = []
+        await shop.setActive(false)
+        #expect(shop.owned == [plus] && live.look.theme.id.rawValue == "grid")
+        await shop.setActive(true)
+        #expect(shop.owned == [] && live.look.theme.id.rawValue == "convoy", "not left open")
+        store.ownedNow = [plus]
+        await shop.setActive(true)
+        #expect(shop.owned == [plus] && live.look.theme.id.rawValue == "grid", "not left locked")
+    }
+
     @Test func aLockedOptionSaysSoAndIsNotPicked() async throws {
         let d = try prefs(nil), shop = shop(); await shop.refresh()
         let m = picker(d, shop)

@@ -3,6 +3,16 @@ import Device
 import StoreKitTest
 import XCTest
 
+/// Puts the local product list in place and asks nothing of StoreKit. `Tools/ci.sh store` runs it alone, in a process of its own,
+/// before the purchase tests: StoreKit settles a process's store (Apple's or the local one) when that process first connects, so
+/// on a new simulator a process that starts before the list is there stays on Apple's sandbox.
+final class StoreListSetup: XCTestCase {
+    func testTheListIsPutInPlace() throws {
+        let products = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "LCNext", withExtension: "storekit"))
+        _ = try SKTestSession(contentsOf: products)
+    }
+}
+
 /// Goal 3 against Apple's own StoreKit, with a local product list (StoreTests/LCNext.storekit, in this test bundle only).
 /// It runs inside the app on a simulator: buying is refused to a process with no app.
 final class StoreKitPurchasesTests: XCTestCase {
@@ -43,7 +53,12 @@ final class StoreKitPurchasesTests: XCTestCase {
         let after = await purchases.owned()
         XCTAssertEqual(after, [plus])
         let bought = try XCTUnwrap(session.allTransactions().first)
-        let refunded = try await owned(after: { try session.refundTransaction(identifier: bought.identifier) }, until: \.isEmpty)
+        // Read after a sync, not after a report: StoreKit loses the report of a refund that falls while the app is still taking in
+        // the purchase (it asks for changes since the end of its last look, and that look ended before it knew of the refund).
+        try session.refundTransaction(identifier: bought.identifier)
+        let synced = await purchases.restore()
+        XCTAssertTrue(synced)
+        let refunded = await purchases.owned()
         XCTAssertEqual(refunded, [])
     }
 
