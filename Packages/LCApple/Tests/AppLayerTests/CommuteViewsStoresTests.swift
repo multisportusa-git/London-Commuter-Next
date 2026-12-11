@@ -21,7 +21,7 @@ struct JourneyChooserStampsTests {
         let route = C237.fastest(now: morning)
         let saved = store.saved(route, name: "Mum", trip: trip)
         #expect(saved.name == "Mum" && saved.createdAt == morning)
-        #expect(saved.route == CommuteRoute(journey: route, trip: trip))
+        #expect(saved.route.key == CommuteRoute(journey: route, trip: trip).key, "the same legs (a leg's id is its own)")
         #expect(store.startAt(route) == DepartureFormatting.date(fromISO8601: route.departureTime, near: morning))
         #expect(store.startAt(route) != nil)
         #expect(!store.opensEditor, "only a DEBUG -qaEditor run opens the editor")

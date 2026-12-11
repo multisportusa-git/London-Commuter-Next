@@ -29,8 +29,8 @@ public final class ScreenStores {
     private let tracks: JourneyTracks
     /// The app's ride recorder, built by the root before the stores.
     private let recorder: RideRecorder
-    /// The planner's answers for a leg (the Route legs editor).
-    public let legs: CommuteRouteResolver
+    /// The planner's answers for a leg (the Route legs editor's lines).
+    private let legs: CommuteRouteResolver
 
     /// `standard`: the standard store. `search`, `gazetteer`, `network`: the bundled data (nil when unreadable).
     public init(launch: DebugLaunch, standard: any KeyValueStore, broker: any BrokerAPI, provider: any TransitProvider, hub: BoardFeedHub,
@@ -91,7 +91,25 @@ public final class ScreenStores {
         return JourneyTrackingStore(route: route, tracks: tracks, recorder: recorder, offset: offset, verify: verify, now: { now() })
     }
 
-    public func journeyChooser() -> JourneyChooserStore { JourneyChooserStore(broker: broker, defaults: standard, now: now) }
+    public func journeyChooser() -> JourneyChooserStore {
+        #if DEBUG
+        let opensEditor = launch.string(.qaEditor) != nil   // `-qaEditor`: Choose journey opens on the leg editor
+        #else
+        let opensEditor = false
+        #endif
+        return JourneyChooserStore(broker: broker, defaults: standard, opensEditor: opensEditor, now: now)
+    }
+    /// One leg card's lines running, at the wall clock.
+    public func legLines() -> LegLinesStore { LegLinesStore(resolver: legs, now: now) }
+    /// The themed pre-board preview's trip for `target`, at the wall clock (FLOW-3; it starts nothing).
+    public func tripPreview(_ target: TripPreviewTarget) -> NowModel { TripPreview.nowModel(target, now: now()) }
+    /// DEBUG `-qaSplashAt 1.3`: the splash holds on that moment, so each beat can be screenshotted; nil: it runs.
+    public var splashFrozenAt: Double? {
+        #if DEBUG
+        if let raw = launch.string(.qaSplashAt) { return Double(raw) }
+        #endif
+        return nil
+    }
     public func boardJourneys() -> BoardJourneys { BoardJourneys(broker: broker) }
     public func planner() -> PlannerStore { PlannerStore(broker: broker, defaults: standard) }
     public func stationSearch() -> StationSearchStore { StationSearchStore(broker: broker, search: search, recents: recents) }

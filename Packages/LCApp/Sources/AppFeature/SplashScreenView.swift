@@ -100,14 +100,8 @@ struct SplashScreenView: View {
     /// Whole sequence, start to hand-off.
     static let duration: TimeInterval = 4.0
 
-    /// DEBUG: `-qaSplashAt 1.3` holds the splash on that moment so each
-    /// beat can be screenshotted.
-    static var frozenTime: Double? {
-        #if DEBUG
-        if let raw = ambient.launch.string(.qaSplashAt) { return Double(raw) }
-        #endif
-        return nil
-    }
+    /// The moment the splash holds on, in a run that asks (the store's launch decision); nil: it runs.
+    static var frozenTime: Double? { ambient.stores.splashFrozenAt }
 
     // One idea, told quietly: the lines of a city drawing themselves and
     // resolving into the mark - out in the morning, back in the evening.

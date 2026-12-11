@@ -26,9 +26,21 @@ public final class JourneyChooserStore {
     @ObservationIgnored private let broker: any BrokerAPI
     @ObservationIgnored private let defaults: any KeyValueStore
     @ObservationIgnored private let now: () -> Date
+    /// DEBUG `-qaEditor`: the page opens on the leg editor (the root's launch decision, made by `ScreenStores`).
+    public let opensEditor: Bool
 
-    public init(broker: any BrokerAPI, defaults: any KeyValueStore, now: @escaping () -> Date) {
-        self.broker = broker; self.defaults = defaults; self.now = now
+    public init(broker: any BrokerAPI, defaults: any KeyValueStore, opensEditor: Bool = false, now: @escaping () -> Date) {
+        self.broker = broker; self.defaults = defaults; self.opensEditor = opensEditor; self.now = now
+    }
+
+    /// "Save to My Routes": the journey under `name`, stamped now.
+    public func saved(_ route: JourneyRoute, name: String, trip: Trip) -> SavedRoute {
+        SavedRoute(name: name, route: CommuteRoute(journey: route, trip: trip), createdAt: now())
+    }
+
+    /// When a chosen journey starts: its departure, read against now (nil when the planner's time is unreadable).
+    public func startAt(_ route: JourneyRoute) -> Date? {
+        DepartureFormatting.date(fromISO8601: route.departureTime, near: now())
     }
 
     /// `preference`: the Planner's one-off search plans under the rider's routing preference and the mode pills'
