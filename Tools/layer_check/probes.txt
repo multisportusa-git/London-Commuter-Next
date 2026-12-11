@@ -597,3 +597,157 @@ public enum DG1 {
     public static func far(_ a: CLLocation, _ b: CLLocation) -> Double { a.distance(from: b) + a.horizontalAccuracy }
     @MainActor public static func ask(_ m: CLLocationManager) { m.desiredAccuracy = kCLLocationAccuracyHundredMeters; m.requestWhenInUseAuthorization(); m.startUpdatingLocation() }
 }
+# --- v3.3 review: ports, the root, backticks, links in words, nil zones, ordinary Foundation code ---
+==== FU2-port-in-view | @ | RED | Application.Purchases
+import SwiftUI
+import Application
+public struct ZZFU2: View {
+    let purchases: any Purchases
+    let prefs: any KeyValueStore
+    @State private var owned: Set<String> = []
+    public init(purchases: any Purchases, prefs: any KeyValueStore) { self.purchases = purchases; self.prefs = prefs }
+    public var body: some View {
+        List {
+            Text(owned.isEmpty ? "Free" : "Plus")
+            Button("Buy") { Task { if await purchases.buy("plus") == .bought { prefs.set(true, forKey: "zz.plus"); owned = await purchases.owned() } } }
+        }
+        .task { owned = await purchases.owned(); if prefs.bool(forKey: "zz.plus") && owned.isEmpty { prefs.removeObject(forKey: "zz.plus") } }
+    }
+}
+==== port-by-own-protocol | @ | RED | uses port KeyValueStore
+// what `ambient.standard` was: the call itself leaves no name in the object, so the declaration is refused in the source
+import SwiftUI
+import Application
+public protocol ZZOutside { var standard: any KeyValueStore { get } }
+public struct ZZPort: View { let out: any ZZOutside; public init(out: any ZZOutside) { self.out = out }; public var body: some View { Button("Keep") { out.standard.set(true, forKey: "zz") } } }
+==== store-in-view | @ | GREEN | 
+import SwiftUI
+import Application
+public struct ZZStore: View {
+    let shop: ShopStore; public init(shop: ShopStore) { self.shop = shop }
+    public var body: some View { Button(shop.prices["a"] ?? "Buy") { Task { await shop.buy("a"); await shop.restore() } }.disabled(shop.isBusy || shop.isOpen("a")).task { await shop.loadPrices() } }
+}
+==== FR1-feature-in-scene | Packages/LCApp/Sources/AppScene/ZZ_FR1_feature_in_scene.swift | RED | NSUserDefaults
+import SwiftUI
+import Foundation
+public struct ZZFR1: View {
+    @State private var line = ""
+    public init() {}
+    public var body: some View {
+        Text(line).task {
+            let late = Calendar.current.component(.hour, from: Date()) >= 22
+            let (data, _) = (try? await URLSession.shared.data(from: URL(string: "https://example.com/status")!)) ?? (Data(), URLResponse())
+            UserDefaults.standard.set(data.count, forKey: "zz.bytes")
+            line = late ? "Last trains soon" : "Good service (\(data.count))"
+        }
+    }
+}
+==== FR2-feature-in-composition | Packages/LCApple/Sources/Composition/ZZ_FR2_feature_in_composition.swift | RED | URLSession
+import SwiftUI
+import Foundation
+public struct ZZFR2: View {
+    @State private var line = ""
+    public init() {}
+    public var body: some View {
+        Text(line).task {
+            let late = Calendar.current.component(.hour, from: Date()) >= 22
+            let (data, _) = (try? await URLSession.shared.data(from: URL(string: "https://example.com/status")!)) ?? (Data(), URLResponse())
+            UserDefaults.standard.set(data.count, forKey: "zz.bytes")
+            line = late ? "Last trains soon" : "Good service (\(data.count))"
+        }
+    }
+}
+==== root-wiring | Packages/LCApple/Sources/Composition/ZZ_root_wiring.swift | GREEN | 
+import Application
+import Device
+@MainActor public enum ZZWiring { public static func shop() -> ShopStore { ShopStore(access: .lcNext, purchases: StoreKitPurchases()) } }
+==== FA2-backtick-import | Packages/LCApp/Sources/AppFeature/ZZ_FA2_backtick_import.swift | RED | imports Device
+import SwiftUI
+import Domain
+import `Device`
+public struct ZZFA2: View {
+    public init() {}
+    public var body: some View { Text(DebugLaunch.current.isQASession ? "QA" : "\(Int(Clock.live.now().timeIntervalSince1970))") }
+}
+==== FC2-nil-zone | * | RED | setTimeZone
+import Foundation
+public enum ZZFC2 {
+    public static func label(_ due: Date, zoneName: String) -> String {
+        let f = Clock.formatter("HH:mm")
+        f.timeZone = TimeZone(identifier: zoneName)
+        return f.string(from: due)
+    }
+}
+==== FU1-link-in-words | @ | RED | uses a link in its words
+import SwiftUI
+public struct ZZFU1: View {
+    public init() {}
+    public var body: some View { Text("Read our [privacy page](https://example.com/privacy) first.") }
+}
+==== FU4-user-location | @ | RED | setShowsUserLocation
+#if canImport(UIKit)
+import SwiftUI
+import MapKit
+public struct ZZFU4: UIViewRepresentable {
+    public init() {}
+    public func makeUIView(context: Context) -> MKMapView { let m = MKMapView(frame: .zero); m.showsUserLocation = true; return m }
+    public func updateUIView(_ view: MKMapView, context: Context) {}
+}
+#endif
+==== today-by-calendar | * | RED | Foundation.Calendar.isDateInToday
+import Foundation
+public func zzToday(_ d: Date, _ c: Calendar) -> Bool { c.isDateInToday(d) }
+==== zone-asked-for-now | * | RED | Foundation.TimeZone.secondsFromGMT
+import Foundation
+public func zzOffset(_ z: TimeZone) -> Int { z.secondsFromGMT() }
+==== zone-by-locale | * | RED | Foundation.Locale.calendar
+import Foundation
+public func zzZone() -> TimeZone { Locale(identifier: "en_GB").calendar.timeZone }
+==== FC4-ordinary-rule | * | GREEN | 
+import Foundation
+public enum ZZFC4 {
+    public static func isTomorrow(_ due: Date, now: Date, calendar: Calendar) -> Bool {
+        guard let next = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) else { return false }
+        return calendar.isDate(due, inSameDayAs: next)
+    }
+    public static func weekdayService(_ day: Date, calendar: Calendar) -> Bool { !calendar.isDateInWeekend(day) }
+    public static func fareLink(base: URL, from: String, to: String) -> URL? {
+        var c = URLComponents(url: base.appendingPathComponent("fares"), resolvingAgainstBaseURL: false)
+        c?.queryItems = [URLQueryItem(name: "from", value: from), URLQueryItem(name: "to", value: to)]
+        return c?.url
+    }
+    public static func tidy(_ name: String) -> String { name.replacingOccurrences(of: " Rail Station", with: "").uppercased() }
+    public static func minutes(_ seconds: TimeInterval) -> String { String(format: "%.0f min", (seconds / 60).rounded(.up)) }
+}
+==== foundation-values | * | GREEN | 
+import Foundation
+public func zzValues(_ a: Date, _ b: Date, _ c: Calendar, _ id: String) -> [String] {
+    var parts = c.dateComponents([.year, .month, .day, .weekday], from: a); parts.day = (parts.day ?? 1) + 1
+    let span = DateInterval(start: a, duration: 60), next = c.nextDate(after: a, matching: parts, matchingPolicy: .nextTime)
+    let price = (Decimal(string: "2.80") ?? 0) * 2, rows = IndexSet(integersIn: 1..<4).union([9]), days = c.range(of: .day, in: .month, for: b)?.count ?? 0
+    let path = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "", known = UUID(uuidString: id)?.uuidString ?? ""
+    return [path, known, "\(price) \(rows.count) \(days)", (c.date(from: parts) ?? b) < b ? "a" : "b", span.contains(b) && next != nil ? "in" : "out", Data(id.utf8).base64EncodedString()]
+}
+==== FU7-ordinary-screen | @ | GREEN | 
+import SwiftUI
+public struct ZZFU7: View {
+    public struct Row: Identifiable, Hashable { public let id: Int; public let name: String; public let due: String }
+    let rows: [Row]; let onPick: (Row) -> Void
+    @State private var query = ""; @State private var picked: Row?; @State private var onlyFast = false
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    public init(rows: [Row], onPick: @escaping (Row) -> Void) { self.rows = rows; self.onPick = onPick }
+    public var body: some View {
+        NavigationStack {
+            List(rows.filter { query.isEmpty || $0.name.localizedStandardContains(query) }) { row in
+                Button { picked = row } label: { LabeledContent(row.name, value: row.due).monospacedDigit() }
+                    .swipeActions { Button("Pin", systemImage: "pin") { onPick(row) }.tint(.orange) }
+            }
+            .searchable(text: $query, prompt: "Station")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Toggle("Fast only", isOn: $onlyFast).toggleStyle(.button) } }
+            .sheet(item: $picked) { row in Text(row.name).font(.title2.weight(.semibold)).presentationDetents([.medium]).onTapGesture { dismiss() } }
+            .overlay { if rows.isEmpty { ContentUnavailableView("No trains", systemImage: "tram", description: Text(voiceOver ? "None found" : "Pull to refresh")) } }
+            .navigationTitle("Departures").navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}

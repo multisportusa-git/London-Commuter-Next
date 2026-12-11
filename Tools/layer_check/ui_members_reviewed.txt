@@ -18,22 +18,6 @@
 (extension in Accessibility):Accessibility._AccessibilityNotifications.post()
 (extension in CoreText):Foundation.AttributedString.LineHeight
 (extension in Foundation):CoreGraphics.CGFloat._bridgeToObjectiveC()
-(extension in Foundation):Foundation._BridgedStoredNSError.code
-(extension in Foundation):Foundation._BridgedStoredNSError.init(_: A.Code, userInfo: [Swift.String : Any])
-(extension in Foundation):Foundation._KeyValueCodingAndObserving.observe<A>(_: Swift.KeyPath<A, A1>, options: __C.NSKeyValueObservingOptions, changeHandler: (A, Foundation.NSKeyValueObservedChange<A1>) -> ())
-(extension in Foundation):Swift.Array._bridgeToObjectiveC()
-(extension in Foundation):Swift.Dictionary._bridgeToObjectiveC()
-(extension in Foundation):Swift.Error.localizedDescription
-(extension in Foundation):Swift.String._bridgeToObjectiveC()
-(extension in Foundation):Swift.String.init(format: Swift.String, _: Swift.CVarArg...)
-(extension in Foundation):Swift.StringProtocol.capitalized
-(extension in Foundation):Swift.StringProtocol.caseInsensitiveCompare<A where A1: Swift.StringProtocol>(A1)
-(extension in Foundation):Swift.StringProtocol.components(separatedBy: Foundation.CharacterSet)
-(extension in Foundation):Swift.StringProtocol.localizedCaseInsensitiveCompare<A where A1: Swift.StringProtocol>(A1)
-(extension in Foundation):Swift.StringProtocol.localizedCaseInsensitiveContains<A where A1: Swift.StringProtocol>(A1)
-(extension in Foundation):Swift.StringProtocol.range<A where A1: Swift.StringProtocol>(of: A1, options: __C.NSStringCompareOptions, range: Swift.Range<Swift.String.Index>?, locale: Foundation.Locale?)
-(extension in Foundation):Swift.StringProtocol.replacingOccurrences<A, B where A1: Swift.StringProtocol, B1: Swift.StringProtocol>(of: A1, with: B1, options: __C.NSStringCompareOptions, range: Swift.Range<Swift.String.Index>?)
-(extension in Foundation):Swift.StringProtocol.trimmingCharacters(in: Foundation.CharacterSet)
 (extension in Foundation):__C.NSNumber.init(integerLiteral: Swift.Int)
 (extension in QuartzCore):__C.CAFrameRateRange.init(minimum: Swift.Float, maximum: Swift.Float, preferred: Swift.Float?)
 (extension in UIKit):__C.UIImage.baselineOffsetFromBottom
@@ -132,7 +116,6 @@ C._objc_msgSend$addAnnotations:
 C._objc_msgSend$addChildViewController:
 C._objc_msgSend$addGestureRecognizer:
 C._objc_msgSend$addLineToPoint:
-C._objc_msgSend$addObserverForName:object:queue:usingBlock:
 C._objc_msgSend$addOverlay:level:
 C._objc_msgSend$addOverlays:level:
 C._objc_msgSend$addSublayer:
@@ -286,7 +269,6 @@ C._objc_msgSend$setLineCap:
 C._objc_msgSend$setLineDashPattern:
 C._objc_msgSend$setLineJoin:
 C._objc_msgSend$setLineWidth:
-C._objc_msgSend$setLocale:
 C._objc_msgSend$setMapType:
 C._objc_msgSend$setMinimumPressDuration:
 C._objc_msgSend$setModalInPresentation:
@@ -309,13 +291,11 @@ C._objc_msgSend$setShadowOffset:
 C._objc_msgSend$setShadowOpacity:
 C._objc_msgSend$setShadowRadius:
 C._objc_msgSend$setShowsCompass:
-C._objc_msgSend$setShowsUserLocation:
 C._objc_msgSend$setStartPoint:
 C._objc_msgSend$setState:
 C._objc_msgSend$setStroke
 C._objc_msgSend$setStrokeColor:
 C._objc_msgSend$setText:
-C._objc_msgSend$setTimeZone:
 C._objc_msgSend$setTransform:
 C._objc_msgSend$setType:
 C._objc_msgSend$setUserInteractionEnabled:
@@ -387,67 +367,19 @@ Foundation.AttributeContainer
 Foundation.AttributeContainer.init()
 Foundation.AttributeDynamicLookup
 Foundation.AttributeDynamicLookup.subscript
-Foundation.AttributeDynamicLookup.subscript<A where A: Foundation.AttributedStringKey>(dynamicMember: Swift.KeyPath<Foundation.AttributeScopes.FoundationAttributes, A>)
 Foundation.AttributeScopes.FoundationAttributes
 Foundation.AttributeScopes.FoundationAttributes.InlinePresentationIntentAttribute
 Foundation.AttributeScopes.FoundationAttributes.inlinePresentationIntent
 Foundation.AttributedString
 Foundation.AttributedString.init()
-Foundation.AttributedString.init(_: Swift.String, attributes: Foundation.AttributeContainer)
 Foundation.AttributedString.subscript
 Foundation.AttributedStringKey
-Foundation.CharacterSet
-Foundation.CharacterSet.init(charactersIn: Swift.String)
-Foundation.CharacterSet.inverted
-Foundation.CharacterSet.union(Foundation.CharacterSet)
-Foundation.Data
-Foundation.Date
-Foundation.Date._bridgeToObjectiveC()
-Foundation.Date.addingTimeInterval(Swift.Double)
-Foundation.Date.init(timeIntervalSince1970: Swift.Double)
-Foundation.Date.timeIntervalSince(Foundation.Date)
-Foundation.Date.timeIntervalSince1970
-Foundation.Date.timeIntervalSinceReferenceDate
-Foundation.IndexSet
-Foundation.IndexSet.init(integer: Swift.Int)
-Foundation.JSONDecoder
-Foundation.JSONDecoder.__allocating_init()
-Foundation.JSONDecoder.decode<A where A: Swift.Decodable>(_: A.Type, from: Foundation.Data)
-Foundation.JSONDecoder.init()
-Foundation.JSONEncoder
-Foundation.JSONEncoder.__allocating_init()
-Foundation.JSONEncoder.encode<A where A: Swift.Encodable>(A)
-Foundation.JSONEncoder.init()
-Foundation.Locale
-Foundation.Locale._bridgeToObjectiveC()
-Foundation.Locale.init(identifier: Swift.String)
-Foundation.Measurement
-Foundation.Measurement.init(value: Swift.Double, unit: A)
-Foundation.Measurement<A>
 Foundation.NSKeyValueObservation
 Foundation.NSKeyValueObservedChange
 Foundation.NSKeyValueObservedChange.newValue
 Foundation.NSKeyValueObservedChange.oldValue
-Foundation.NSKeyValueObservedChange<A1>
 Foundation.Notification
-Foundation.TimeZone
-Foundation.TimeZone._bridgeToObjectiveC()
-Foundation.TimeZone.init(identifier: Swift.String)
-Foundation.URL
-Foundation.URL._bridgeToObjectiveC()
-Foundation.URL.appendingPathComponent(Swift.String)
-Foundation.URL.init(fileURLWithPath: Swift.String)
-Foundation.URL.init(string: Swift.String)
-Foundation.URL.path
-Foundation.URL.standardizedFileURL
-Foundation.URLError
-Foundation.URLError.Code
-Foundation.URLError._nsError
-Foundation.UUID
-Foundation.UUID.init()
-Foundation._BridgedStoredNSError
 Foundation._KeyValueCodingAndObserving
-Foundation._convertNSErrorToError(__C.NSError?)
 ObjectiveC.ObjCBool
 ObjectiveC._convertBoolToObjCBool(Swift.Bool)
 ObjectiveC._convertObjCBoolToBool(ObjectiveC.ObjCBool)
@@ -554,12 +486,6 @@ static (extension in DeveloperToolsSupport):DeveloperToolsSupport.PreviewRegistr
 static (extension in Foundation):CoreGraphics.CGFloat._conditionallyBridgeFromObjectiveC(_: __C.NSNumber, result: inout CoreGraphics.CGFloat?)
 static (extension in Foundation):CoreGraphics.CGFloat._forceBridgeFromObjectiveC(_: __C.NSNumber, result: inout CoreGraphics.CGFloat?)
 static (extension in Foundation):CoreGraphics.CGFloat._unconditionallyBridgeFromObjectiveC(__C.NSNumber?)
-static (extension in Foundation):Swift.Array._unconditionallyBridgeFromObjectiveC(__C.NSArray?)
-static (extension in Foundation):Swift.Dictionary._unconditionallyBridgeFromObjectiveC(__C.NSDictionary?)
-static (extension in Foundation):Swift.Set._unconditionallyBridgeFromObjectiveC(__C.NSSet?)
-static (extension in Foundation):Swift.String._conditionallyBridgeFromObjectiveC(_: __C.NSString, result: inout Swift.String?)
-static (extension in Foundation):Swift.String._forceBridgeFromObjectiveC(_: __C.NSString, result: inout Swift.String?)
-static (extension in Foundation):Swift.String._unconditionallyBridgeFromObjectiveC(__C.NSString?)
 static (extension in ObjectiveC):__C.NSObject.== infix(__C.NSObject, __C.NSObject)
 static (extension in UIKit):UIKit._UIKitNumericRawRepresentable.+ infix(A, A.RawValue)
 static (extension in WidgetKit):SwiftUI.ContainerBackgroundPlacement.widget
@@ -570,23 +496,6 @@ static DeveloperToolsSupport.PreviewRegistry.fileID
 static DeveloperToolsSupport.PreviewRegistry.line
 static DeveloperToolsSupport.PreviewRegistry.makePreview()
 static DeveloperToolsSupport.PreviewRegistry.preview
-static Foundation.AttributedString.+= infix(inout Foundation.AttributedString, Foundation.AttributedString)
-static Foundation.CharacterSet.alphanumerics
-static Foundation.CharacterSet.whitespaces
-static Foundation.CharacterSet.whitespacesAndNewlines
-static Foundation.Data.== infix(Foundation.Data, Foundation.Data)
-static Foundation.Data._unconditionallyBridgeFromObjectiveC(__C.NSData?)
-static Foundation.Date.< infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.<= infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.== infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.> infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.distantPast
-static Foundation.Notification._unconditionallyBridgeFromObjectiveC(__C.NSNotification?)
-static Foundation.URL.== infix(Foundation.URL, Foundation.URL)
-static Foundation.URL._unconditionallyBridgeFromObjectiveC(__C.NSURL?)
-static Foundation.URLError.Code.networkConnectionLost
-static Foundation.URLError.Code.notConnectedToInternet
-static Foundation.UUID.== infix(Foundation.UUID, Foundation.UUID)
 C._UITextContentType*
 __C.UIKeyboardType*
 __C.UITextContentType*
@@ -602,11 +511,6 @@ static (extension in os):__C.os_log_type_t.fault*
 (extension in CoreGraphics):__C.CGMutablePathRef.addLine(to: __C.CGPoint, transform: __C.CGAffineTransform)
 (extension in CoreGraphics):__C.CGMutablePathRef.move(to: __C.CGPoint, transform: __C.CGAffineTransform)
 (extension in SwiftUI):DeveloperToolsSupport.Preview.init(_: Swift.String?, traits: DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>..., body: @Swift.MainActor () -> SwiftUI.View)
-(extension in SwiftUI):Foundation.AttributeDynamicLookup.subscript
-(extension in SwiftUI):Foundation.AttributeDynamicLookup.subscript<A where A: Foundation.AttributedStringKey>(dynamicMember: Swift.KeyPath<(extension in SwiftUI):Foundation.AttributeScopes.SwiftUIAttributes, A>)
-(extension in SwiftUI):Foundation.AttributeScopes.SwiftUIAttributes
-(extension in SwiftUI):Foundation.AttributeScopes.SwiftUIAttributes.FontAttribute
-(extension in SwiftUI):Foundation.AttributeScopes.SwiftUIAttributes.font
 (extension in SwiftUI):__C.UIColor.init(SwiftUI.Color)
 Combine.Published<A>.Publisher
 DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>...
@@ -617,3 +521,14 @@ Swift.ManagedBuffer.headerAddress
 Swift.Unmanaged
 SwiftUI.Font.init(_:) {__C.CTFontRef}
 static (extension in SwiftUI):Combine.ObservableObject.environmentStore
+Foundation.AttributeDynamicLookup.subscript(dynamicMember:)
+Foundation.AttributedString.init(_:attributes:)
+Foundation._KeyValueCodingAndObserving.observe(_:options:changeHandler:)
+SwiftUI.AttributeDynamicLookup.subscript {Foundation.AttributeScopes, Foundation.AttributedStringKey}
+SwiftUI.AttributeDynamicLookup.subscript(dynamicMember:) {Foundation.AttributeScopes}
+SwiftUI.AttributeScopes.SwiftUIAttributes
+SwiftUI.AttributeScopes.SwiftUIAttributes.FontAttribute
+SwiftUI.AttributeScopes.SwiftUIAttributes.FontAttribute {Foundation.AttributedStringKey}
+SwiftUI.AttributeScopes.SwiftUIAttributes.font {Foundation.AttributeScopes}
+static Foundation.AttributedString.+= infix(_:_:)
+static Foundation.Notification._unconditionallyBridgeFromObjectiveC(_:)
