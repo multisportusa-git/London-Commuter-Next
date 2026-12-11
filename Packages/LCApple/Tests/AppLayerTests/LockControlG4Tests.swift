@@ -13,8 +13,8 @@ import Testing
 // the lock intent to the root.
 
 @MainActor
-private func root(locked: Bool = false, newTrip: Bool = false) -> TripRoot {
-    TripRoot(session: { nil }, lock: AppLock(locked: locked), isEnabled: { newTrip }, now: { Date() })
+private func root(locked: Bool = false) -> TripRoot {
+    TripRoot(session: { nil }, lock: AppLock(locked: locked), now: { Date() })
 }
 
 @MainActor
@@ -37,10 +37,9 @@ struct LockControlG4Tests {
         #expect(sent.intents.isEmpty, "locked: the control is inert (only the hold unlocks)")
     }
 
-    /// The board's control reaches the root (BoardStore drops `.toggleLock`) and locks it, Labs newTrip off or on.
-    @Test(arguments: [false, true])
-    func theBoardsControlLocksTheApp(newTrip: Bool) {
-        let r = root(newTrip: newTrip)
+    /// The board's control reaches the root (BoardStore drops `.toggleLock`) and locks it.
+    @Test func theBoardsControlLocksTheApp() {
+        let r = root()
         let board = Sent()
         let tapped = ChassisLockControl.tap(lock: r.environmentLock) { _ = NewBoardScreen.route($0, root: r, board: { board.intents.append($0) }) }
         #expect(tapped && r.lock.state.isLocked && r.environmentLock.isLocked)
@@ -76,10 +75,9 @@ struct LockControlG4Tests {
     }
 
     /// G4 7B (JB 21 Oct 00:1x: "LOCK IS ON PLATFORM AND COMMUTE SCREENS"): the Commute screen's control reaches the root
-    /// (CommuteTabStore drops `.toggleLock`) and locks it, Labs newTrip off or on.
-    @Test(arguments: [false, true])
-    func theCommutesControlLocksTheApp(newTrip: Bool) {
-        let r = root(newTrip: newTrip)
+    /// (CommuteTabStore drops `.toggleLock`) and locks it.
+    @Test func theCommutesControlLocksTheApp() {
+        let r = root()
         let commute = Sent()
         let tapped = ChassisLockControl.tap(lock: r.environmentLock) { _ = NewCommuteScreen.route($0, root: r, commute: { commute.intents.append($0) }) }
         #expect(tapped && r.lock.state.isLocked && r.environmentLock.isLocked)

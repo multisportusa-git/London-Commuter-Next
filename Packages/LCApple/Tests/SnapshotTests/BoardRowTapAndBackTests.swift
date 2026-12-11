@@ -15,7 +15,7 @@ import Testing
 
 @MainActor
 private func lockedRoot(_ session: ScriptedTripSession, locked: Bool = false) -> TripRoot {
-    TripRoot(session: { session }, lock: AppLock(locked: locked), isEnabled: { true }, now: { Date() })
+    TripRoot(session: { session }, lock: AppLock(locked: locked), now: { Date() })
 }
 
 private let nadine = Station(id: "490010146N", name: "Nadine Street", lat: 51.4846, lon: 0.0390)
@@ -120,7 +120,7 @@ struct BoardTripBackAndLockTests {
         #expect(root.isTripOpen && session.current?.phase == .atStop)
         root.closeTripScreen()
         #expect(session.endCalls == 1 && session.current == nil, "nothing left following the vehicle")
-        #expect(!root.isTripOpen && root.pillPresentation == nil && !root.suppressesLegacyTracking)
+        #expect(!root.isTripOpen && root.pillPresentation == nil && !root.isTripRunning)
     }
 
     @Test func leavingWithoutBackEndsItToo() {

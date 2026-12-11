@@ -225,51 +225,25 @@ struct TripRobustnessTests {
         #expect(rig.session.current?.instruction.isComplete == true || rig.session.current?.instruction.kind == .fallback)
     }
 
-    // MARK: Labs newTrip off = today's app
+    // MARK: The session is built on first use
 
-    func services(newTrip: Bool) -> (AppServices, () -> Int) {
-        let defaults = UserDefaults(suiteName: "pra3-\(UUID().uuidString)") ?? .standard
-        let labs = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: newTrip ? ["-labs", "newTrip"] : []))
-        if !newTrip { labs.set(.newTrip, on: false) }  // Change 222: New Trip is on by default; off is an explicit choice
+    func services() -> (AppServices, () -> Int) {
         var built = 0
         let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
-        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t"), labs: labs) { _ in
+        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
             built += 1
             return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
         }
         return (s, { built })
     }
 
-    @Test func withNewTripOffNothingIsBuilt() {
-        let (s, built) = services(newTrip: false)
-        #expect(s.trip == nil)
-        #expect(built() == 0)
-    }
-
-    @Test func withNewTripOffNothingIsReadStartedOrResumed() async {
-        let store = MemoryStore(TripSnapshot(savedAt: T.t0, plan: T.plan([T.busLeg()]), legIndex: 0,
-                                             legs: [LegMemory(legID: "leg-bus", phase: .onBoard)]).encoded())
-        let loc = FakeLocation()
-        let defaults = UserDefaults(suiteName: "pra3-\(UUID().uuidString)") ?? .standard
-        let labs = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: []))
-        labs.set(.newTrip, on: false)  // Change 222: off is an explicit choice now
-        let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
-        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t"), labs: labs) { _ in
-            TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: loc, store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
-        }
-        await s.resumeTripIfNeeded()
-        #expect(store.loads == 0, "no snapshot read")
-        #expect(loc.starts == 0, "no location started")
-        #expect(s.trip == nil, "nothing resumed")
-    }
-
-    @Test func withNewTripOnTheSessionIsBuiltOnceOnFirstUse() async {
-        let (s, built) = services(newTrip: true)
+    @Test func theSessionIsBuiltOnceOnFirstUse() async {
+        let (s, built) = services()
         #expect(built() == 0, "not at launch")
         let a = s.trip
         let b = s.trip
-        #expect(a != nil && a === b && built() == 1)
-        await s.resumeTripIfNeeded()
-        #expect(a?.current == nil)
+        #expect(a === b && built() == 1)
+        await a.resumeIfNeeded()
+        #expect(a.current == nil)
     }
 }

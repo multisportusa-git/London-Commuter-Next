@@ -14,7 +14,7 @@ struct LegacySafetyChange201Tests {
     /// R276 (P1): "Go back to the fastest route each time" deleted both saved routes on one tap. One tap now only asks;
     /// the routes go only from the confirmation's destructive button (Cancel is the default).
     @Test func oneTapOnGoBackToTheFastestRouteDeletesNothing() throws {
-        let source = try appSource("CommuteView.swift")
+        let source = try appSource("PlacesScreen.swift")
         let lines = source.components(separatedBy: "\n")
         let i = try #require(lines.firstIndex { $0.contains("Button(\"Go back to the fastest route each time\")") })
         // The button's own action: up to its closing brace.

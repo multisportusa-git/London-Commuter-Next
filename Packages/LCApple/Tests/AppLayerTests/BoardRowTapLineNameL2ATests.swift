@@ -98,7 +98,7 @@ private func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation =
     func everyRowTapStartsATripThroughTheBridge(json: String) async throws {
         let s = board(json)
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         var outcomes: [TripBridgeOutcome] = []
         s.onOpenDeparture = { r in
             outcomes.append(root.bridge.trackFromBoard(station: Station(id: r.stationID, name: r.stationName), departure: r.departure,
@@ -118,7 +118,7 @@ private func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation =
     @Test func aRunningTripIsAskedAboutForEveryRow() async throws {
         let s = board(L2ARows.mixed)
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         var outcomes: [String: TripBridgeOutcome] = [:]
         s.onOpenDeparture = { r in
             outcomes[r.departure.line] = root.bridge.trackFromBoard(

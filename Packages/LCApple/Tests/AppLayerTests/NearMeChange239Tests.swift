@@ -190,22 +190,12 @@ struct NearMeChange239Tests {
         #expect(s.model.searchState != Phrase(.findNearbyNoLocation))
     }
 
-    // Built and (N9, K13) on by default; an explicit off, Classic and safe mode keep the legacy Stations screen.
-    @Test func flagIsBuiltAndOnByDefault() {
-        #expect(LabsFlag.built.contains(.newNearMe))
-        #expect(LabsFlag.defaultOn.contains(.newNearMe), "N9: parity a-d verified on the phone (K13), so Near me is the default Stations tab")
-    }
-
     /// The app target is not built by `swift test`: the routing is checked from source (as Change 229's legacy search).
     static func source(_ file: String) throws -> String { try SourceTree.read(file) }
 
-    @Test func stationsTabRoutesByTheFlag() throws {
+    @Test func theStationsTabIsNearMe() throws {
         let s = try Self.source("ContentView.swift")
-        // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(s.contains("AppAmbient.labs.isOn(.newNearMe)"))
-        #expect(try Self.source("LondonCommuterScene.swift").contains("AppAmbient.labs = LabsFlags.shared"))
-        #expect(s.contains("newNearMeTab"), "flag on: the Find / Near me host")
-        #expect(s.contains("NearbyView()"), "flag off: the legacy screen, unchanged")
+        #expect(s.contains("nearMeTab.tabItem"), "the Find / Near me host")
         #expect(s.contains("store.updateLocation(.denied)"), "a denied permission reaches the store")
         #expect(s.contains("store.updateLocation(.fix("), "and a fix")
         #expect(s.contains("store.updateLocation(.waiting)"), "and waiting for one")

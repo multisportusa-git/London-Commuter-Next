@@ -8,21 +8,13 @@ import SwiftUI
 
 // Journey on the map (mockup "3 - Journey on the map"), build 10.
 //
-// Opened by tapping a train on the Commute tab: the whole trip for THAT
-// train - the route drawn in line colours, every stop named on the map,
-// where you change, and when you arrive. Times come from TfL's Journey
-// Planner, shifted to the train that was tapped; for the train you board
-// they are replaced by live ones (Darwin calling points for National
-// Rail, TfL's per-stop predictions otherwise), and a stop the train has
-// already called at shows the time it actually got there.
+// Opened from Choose journey: the whole planned trip - the route drawn in
+// line colours, every stop named on the map, where you change, and when you
+// arrive. Times come from TfL's Journey Planner.
 
 struct JourneyView: View {
     let trip: Trip
     let route: JourneyRoute
-    let departure: Departure?
-    let plan: TripPlan
-    /// Wiring PR: false when an outer tracker (LineTimelineView) already shows "Trip in progress · Open".
-    var showsTripRow = true
     /// J13: "Choose this journey" callback; shown when non-nil.
     var onCommit: (() -> Void)? = nil
     /// Button label; default is "Choose this journey" (J13); "I'm on board, start trip" for J1 flow.
@@ -33,19 +25,6 @@ struct JourneyView: View {
     @EnvironmentObject var settings: AppSettings
     @Environment(RiderLocation.self) var location
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.scenePhase) private var scenePhase
-    /// Wiring PR (Change 120): while a trip session runs this tracker polls nothing of its own (the session does).
-    @Environment(\.tripRoot) private var tripRoot
-
-    /// National Rail calling points of the boarded train (actual times).
-    @State private var railCalls: [RailCall]?
-    /// TfL: the last predicted time at each stop (by place key) for the
-    /// boarded vehicle, and which stops are still being predicted - a stop
-    /// that drops out has been called at, at its last predicted time.
-    @State private var lastPredicted: [String: Date] = [:]
-    /// Holds each stop's predicted time steady between fetches (R12).
-    @State private var predictionSmoother: PredictionSmoother?
-    @State private var stillPredicted: Set<String> = []
     @State private var mapRegion: MKCoordinateRegion?
     /// A TfL line's own track for a leg on it, by leg index (Change 57).
     @State private var trackLines: [Int: [Coordinate]] = [:]
@@ -56,28 +35,12 @@ struct JourneyView: View {
     @State private var tickStart = AppAmbient.now()
     @State private var showProximityAlert = false
 
-    /// A trip session is running (Labs `newTrip` on). Always false with the flag off.
-    private var tripRunning: Bool { tripRoot?.suppressesLegacyTracking == true }
-
     private var transitLegs: [JourneyLeg] { route.legs.filter { !$0.isWalking } }
     private var boardLegIndex: Int? { route.legs.firstIndex { !$0.isWalking } }
-    /// "bus", "train"...: what the rider boards first (R392: never a hard-coded "train").
-    private var boardedVehicle: String { VehicleWord.word(forMode: boardLegIndex.flatMap { route.legs.indices.contains($0) ? route.legs[$0].mode : nil }) }
-
-    /// Seconds between the tapped train and the one the planner assumed.
-    private var shift: TimeInterval {
-        guard let departure,
-              let expected = DepartureFormatting.date(fromISO8601: departure.expectedAt),
-              let planned = route.plannedBoarding else { return 0 }
-        return expected.timeIntervalSince(planned)
-    }
 
     private func clock(_ iso: String?) -> String? {
-        guard let iso, let date = DepartureFormatting.date(fromISO8601: iso) else { return nil }
-        return DepartureFormatting.clockTime(from: date.addingTimeInterval(shift))
+        iso.flatMap(DepartureFormatting.date(fromISO8601:)).map(DepartureFormatting.clockTime(from:))
     }
-
-    private var isApproximate: Bool { transitLegs.count > 1 && abs(shift) > 120 }
 
     var body: some View {
         let style = LCStyle(settings: settings, scheme: scheme)
@@ -114,21 +77,9 @@ struct JourneyView: View {
             }
         }
         .onAppear { checkProximity() }
-        .tripInProgressInset(showsTripRow)
+        .tripInProgressInset()
         .background(style.tokens.background.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: "\(scenePhase == .active)|\(tripRunning)") {
-            // No double tracking: with a trip session running the journey stays drawn, read-only, without polls, and
-            // live data from before the trip is dropped rather than left to age as if live.
-            if tripRunning {
-                railCalls = nil
-                predictionSmoother = nil
-                stillPredicted = []
-                lastPredicted = [:]
-            }
-            guard scenePhase == .active, !tripRunning else { return }
-            await pollLive()
-        }
         .task { await loadTrackLines() }
         .alert(CopyKey.journeyStartPrompt.text(.full), isPresented: $showProximityAlert) {
             Button(CopyKey.journeyStartPromptConfirm.text(.full)) { onCommit?() }
@@ -155,47 +106,6 @@ struct JourneyView: View {
         }
         #endif
         return date
-    }
-
-    // MARK: Live data
-
-    private func pollLive() async {
-        #if DEBUG
-        let calls = timedLegs.flatMap(\.calls)
-        print("[LC-VERIFY] journey calls=\(calls.count) board=\(calls.first.map { Int($0.time.timeIntervalSinceNow) } ?? -1)s end=\(calls.last.map { Int($0.time.timeIntervalSinceNow) } ?? -1)s located=\(route.legs.compactMap(\.stopCoords).count)")
-        #endif
-        guard let departure else { return }
-        #if DEBUG
-        print("[LC-VERIFY] journey live ids serviceId=\(departure.serviceId ?? "nil") vehicleId=\(departure.vehicleId ?? "nil")")
-        #endif
-        while !Task.isCancelled {
-            if let rid = departure.serviceId, !rid.isEmpty {
-                let boardCalls = timedLegs.first.map(\.calls) ?? []
-                // Stops the train has yet to leave (a minute's grace).
-                let upcoming = boardCalls.filter { ($0.actual == nil) && $0.time > AppAmbient.now().addingTimeInterval(-60) }.map(\.name)
-                let passed = boardCalls.filter { $0.time <= AppAmbient.now().addingTimeInterval(-30) }.map(\.name)
-                if let calls = await AppAmbient.broker.fetchRailCalls(serviceId: rid, upcoming: upcoming.isEmpty ? boardCalls.map(\.name) : upcoming,
-                                                                        passed: passed) {
-                    railCalls = calls
-                    #if DEBUG
-                    print("[LC-VERIFY] rail calls OK rid=\(rid) count=\(calls.count) actuals=\(calls.filter { $0.actualTime != nil }.count)")
-                    #endif
-                }
-            } else if let vehicle = departure.vehicleId, !vehicle.isEmpty,
-                      let raw = await AppAmbient.broker.fetchVehicleCalls(vehicleId: vehicle, line: departure.line) {
-                var smoother = predictionSmoother ?? PredictionSmoother(mode: departure.mode, policy: .motion)
-                let calls = smoother.ingest(raw, vehicle: vehicle)
-                predictionSmoother = smoother
-                var keys = Set<String>()
-                for call in calls {
-                    let key = TripPlan.placeKey(call.stopName)
-                    keys.insert(key)
-                    if let date = DepartureFormatting.date(fromISO8601: call.expectedAt) { lastPredicted[key] = date }
-                }
-                stillPredicted = keys
-            }
-            try? await Task.sleep(nanoseconds: 20_000_000_000)
-        }
     }
 
     // MARK: Timed calls
@@ -248,19 +158,16 @@ struct JourneyView: View {
         return built
     }
 
-    /// Every transit leg as an ordered list of calls, each with a time, a
-    /// place on the leg's line and (for the boarded train) live data.
-    /// Boarding and alighting times are TfL's; calls in between are spaced
-    /// evenly and shown as estimates - unless live data for the boarded
-    /// train says otherwise.
+    /// Every transit leg as an ordered list of calls, each with a time and a
+    /// place on the leg's line. Boarding and alighting times are TfL's; calls
+    /// in between are spaced evenly and shown as estimates.
     private var timedLegs: [TrainProgress.Leg] {
         var result: [TrainProgress.Leg] = []
-        var cursor = DepartureFormatting.date(fromISO8601: route.departureTime)?.addingTimeInterval(shift)
-        let realNow = AppAmbient.now()
+        var cursor = DepartureFormatting.date(fromISO8601: route.departureTime)
         for (index, leg) in route.legs.enumerated() {
             let minutes = Double(leg.durationMinutes ?? 0)
-            let start = leg.departureTime.flatMap(DepartureFormatting.date(fromISO8601:))?.addingTimeInterval(shift) ?? cursor
-            let end = leg.arrivalTime.flatMap(DepartureFormatting.date(fromISO8601:))?.addingTimeInterval(shift)
+            let start = leg.departureTime.flatMap(DepartureFormatting.date(fromISO8601:)) ?? cursor
+            let end = leg.arrivalTime.flatMap(DepartureFormatting.date(fromISO8601:))
                 ?? start?.addingTimeInterval(minutes * 60)
             cursor = end
             guard !leg.isWalking, let start, let end, end > start else { continue }
@@ -270,36 +177,17 @@ struct JourneyView: View {
             let chainage = TrainProgress.callChainage(geo)
             let count = names.count
 
-            let live = index == boardLegIndex
-            var usedLive = false
             let step = end.timeIntervalSince(start) / Double(max(1, count - 1))
             var calls: [TrainProgress.Call] = []
             for (i, name) in names.enumerated() {
-                let key = TripPlan.placeKey(name)
                 var time = start.addingTimeInterval(step * Double(i))
-                var exact = i == 0 || i == count - 1
-                var actual: Date?
-                var departure: Date?
-                var left = false
-                if live, let call = railCalls?.first(where: { TripPlan.placeKey($0.name) == key }) {
-                    if let best = (i == 0 ? call.bestDeparture : call.bestArrival) ?? call.bestTime { time = best; exact = true }
-                    actual = call.actualTime
-                    departure = call.bestDeparture
-                    left = call.actualDeparture != nil
-                    usedLive = true
-                } else if live, let predicted = lastPredicted[key] {
-                    time = predicted
-                    exact = true
-                    if !stillPredicted.contains(key), predicted <= realNow { actual = predicted; left = true }
-                    usedLive = true
-                }
                 if let previous = calls.last, time < previous.time { time = previous.time }
                 let snapped = geo.snapped.indices.contains(i) ? geo.snapped[i] : nil
-                calls.append(TrainProgress.Call(name: lcDisplayName(name), time: time, exact: exact, actual: actual,
-                                                departure: departure.map { max($0, time) }, left: left,
+                calls.append(TrainProgress.Call(name: lcDisplayName(name), time: time, exact: i == 0 || i == count - 1, actual: nil,
+                                                departure: nil, left: false,
                                                 coordinate: snapped ?? points[i], chainage: chainage.indices.contains(i) ? chainage[i] : 0))
             }
-            result.append(TrainProgress.Leg(legIndex: index, calls: calls, isLive: usedLive, vehicle: VehicleWord.word(forMode: leg.mode)))
+            result.append(TrainProgress.Leg(legIndex: index, calls: calls, isLive: false, vehicle: VehicleWord.word(forMode: leg.mode)))
         }
         return result
     }
@@ -310,25 +198,18 @@ struct JourneyView: View {
     /// the map agree with the marker.
     private func tick(at now: Date) -> TrainProgress {
         let legs = timedLegs
-        let evidence = TrainProgress(legs: legs, now: now, liveLocation: departure?.currentLocation)
+        let evidence = TrainProgress(legs: legs, now: now, liveLocation: nil)
         let active = evidence.activeLeg
         if active?.legIndex != motion.activeLeg {
             // A different train (or none): start again, placed at the evidence.
             motion.activeLeg = active?.legIndex
             let bus = active.map { route.legs[$0.legIndex].mode == "bus" } ?? false
             motion.driver = MotionDriver(maxSpeed: bus ? 16 : TrainProgress.maxSpeed)
-            motion.hadLive = false
-        }
-        // The planner's times giving way to live ones the first time: place
-        // the train, don't glide it there.
-        if active?.isLive == true, !motion.hadLive {
-            motion.hadLive = true
-            motion.driver.reset()
         }
         motion.clockOffset = Self.trackingNow(AppAmbient.now()).timeIntervalSince(AppAmbient.now())
         motion.driver.update(evidence.target, at: now)
         let shown = motion.driver.chainage.map {
-            TrainProgress(legs: legs, now: now, liveLocation: departure?.currentLocation, drawn: $0)
+            TrainProgress(legs: legs, now: now, liveLocation: nil, drawn: $0)
         } ?? evidence
         motion.progress = shown
         // The ride recorder gets the rail tracker's working too: the
@@ -336,7 +217,7 @@ struct JourneyView: View {
         // no evidence (Change 100, F5).
         if AppAmbient.recorder.isRecording, AppAmbient.now().timeIntervalSince(motion.lastEstimateLog) >= 5 {
             motion.lastEstimateLog = AppAmbient.now()
-            var row: [String: Any] = ["source": active?.isLive == true ? "Live · rail" : "Timetable", "headline": shown.headline]
+            var row: [String: Any] = ["source": "Timetable", "headline": shown.headline]
             if let p = shown.position { row["s"] = p.chainage; row["leg"] = p.legIndex }
             if let v = shown.vehicle { row["call"] = v.index }
             if let t = evidence.target { row["target"] = t.chainage; row["upper"] = t.upper; row["speed"] = t.speed }
@@ -353,7 +234,7 @@ struct JourneyView: View {
         #if DEBUG
         if Int(now.timeIntervalSince1970) % 5 == 0, let p = shown.position, let v = shown.vehicle {
             let t = evidence.target
-            print("[LC-VERIFY] journey track leg=\(p.legIndex) call=\(v.index)/\((active?.calls.count ?? 1) - 1) drawn=\(Int(p.chainage)) target=\(t.map { Int($0.chainage) } ?? -1) upper=\(t.map { Int($0.upper) } ?? -1) speed=\(t.map { String(format: "%.1f", $0.speed) } ?? "-") phase=\(shown.phase.map { "\($0)" } ?? "nil") live=\(active?.isLive ?? false) \(shown.headline)")
+            print("[LC-VERIFY] journey track leg=\(p.legIndex) call=\(v.index)/\((active?.calls.count ?? 1) - 1) drawn=\(Int(p.chainage)) target=\(t.map { Int($0.chainage) } ?? -1) upper=\(t.map { Int($0.upper) } ?? -1) speed=\(t.map { String(format: "%.1f", $0.speed) } ?? "-") phase=\(shown.phase.map { "\($0)" } ?? "nil") \(shown.headline)")
         }
         #endif
         return shown
@@ -633,26 +514,22 @@ struct JourneyView: View {
     // MARK: Panel
 
     private func panel(_ style: LCStyle, _ progress: TrainProgress) -> some View {
-        let finalCall = progress.legs.last?.calls.last
-        let liveArrival = finalCall.flatMap { $0.actual ?? ($0.exact && transitLegs.count == 1 ? $0.time : nil) }
-        let arrive = liveArrival.map(DepartureFormatting.clockTime(from:)) ?? clock(route.arrivalTime) ?? "-"
-        let arrived = finalCall?.actual != nil
-        let board = progress.legs.first?.calls.first.map { DepartureFormatting.clockTime(from: $0.actual ?? $0.time) } ?? "-"
-        let platform = departure.map { PlatformFormatting.cleanPlatform($0.platform) } ?? ""
-        let heading = departure?.direction ?? ""
+        let onlyRideEnds = transitLegs.count == 1 ? progress.legs.last?.calls.last?.time : nil
+        let arrive = onlyRideEnds.map(DepartureFormatting.clockTime(from:)) ?? clock(route.arrivalTime) ?? "-"
+        let board = progress.legs.first?.calls.first.map { DepartureFormatting.clockTime(from: $0.time) } ?? "-"
         return VStack(alignment: .leading, spacing: 12) {
             Capsule().fill(style.tokens.divider).frame(width: 36, height: 5).frame(maxWidth: .infinity)
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(arrived ? "ARRIVED" : "ARRIVE") \(lcDisplayName(trip.destination.name).uppercased())")
+                Text("ARRIVE \(lcDisplayName(trip.destination.name).uppercased())")
                     .font(style.f(13, .semibold)).kerning(0.6).foregroundColor(style.tokens.muted)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 HStack(alignment: .lastTextBaseline, spacing: 12) {
-                    Text((isApproximate && liveArrival == nil ? "~" : "") + arrive)
+                    Text(arrive)
                         .font(style.f(36, .bold)).foregroundColor(style.tokens.ink).monospacedDigit()
                         .fixedSize()
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(["Departs \(board)", heading, platform.isEmpty ? "" : (departure?.pointLabel(platform, .short) ?? "")].filter { !$0.isEmpty }.joined(separator: " · "))
+                        Text("Departs \(board)")
                         Text("\(route.durationMinutes) min · \(route.transferNote)")
                     }
                     .font(style.f(14)).foregroundColor(style.tokens.muted)
@@ -669,10 +546,6 @@ struct JourneyView: View {
                         legRows(leg, legIndex: index, progress, style)
                     }
                 }
-            }
-            if isApproximate {
-                Text("Times after the first change are estimated from this \(boardedVehicle)'s departure.")
-                    .font(style.f(12)).foregroundColor(style.tokens.muted)
             }
         }
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 28)
@@ -732,7 +605,7 @@ struct JourneyView: View {
                             .foregroundColor(state == .passed ? style.tokens.muted : style.tokens.ink)
                             .lineLimit(1)
                         if i == 0 {
-                            Text(towards(leg, legIndex: legIndex)).font(style.f(12)).foregroundColor(style.tokens.muted).lineLimit(1)
+                            Text(towards(leg)).font(style.f(12)).foregroundColor(style.tokens.muted).lineLimit(1)
                         }
                         if state == .here {
                             Text(i == 0 && legIndex == boardLegIndex && progress.now < call.time
@@ -776,16 +649,11 @@ struct JourneyView: View {
         }
     }
 
-    /// "Southeastern · towards Slade Green · 5 stops". For the train you
-    /// board, "towards" is that train's own destination from the board;
-    /// TfL's leg lists every terminus the line can run to, and the first
-    /// of those (Cannon Street) is not necessarily this train's.
-    private func towards(_ leg: JourneyLeg, legIndex: Int) -> String {
+    /// "Southeastern · towards Slade Green · 5 stops".
+    private func towards(_ leg: JourneyLeg) -> String {
         let stopCount = leg.stops?.count ?? 0
         var parts = [leg.label]
-        if legIndex == boardLegIndex, let destination = departure?.destination, !destination.isEmpty {
-            parts.append("towards \(lcDisplayName(destination))")
-        } else if let direction = bestDirection(leg), !direction.isEmpty {
+        if let direction = bestDirection(leg), !direction.isEmpty {
             parts.append("towards \(lcDisplayName(direction))")
         }
         if stopCount > 0 { parts.append(stopCount == 1 ? "1 stop" : "\(stopCount) stops") }
@@ -805,7 +673,7 @@ struct JourneyView: View {
 
 // MARK: - Tracker map pieces (2026-10-07)
 //
-// Shared by JourneyView and LineTimelineView: the name bubble on every
+// The name bubble on every
 // stop, the rule that decides which bubbles fit at the current zoom, and
 // the vehicle marker whose halo says what the train is doing.
 

@@ -32,8 +32,7 @@ struct LegacyBoundItalicX4Tests {
 
     /// X4-3: every legacy screen that draws the direction label names the face its text is in.
     @Test func everyLegacyScreenThatDrawsTheDirectionNamesItsFace() {
-        for path in ["../LondonCommuter/TransitGlyph.swift", "../LondonCommuter/CommuteRoutes.swift",
-                     "../LondonCommuter/LineTimelineView.swift", "../LondonCommuter/CountdownView.swift"] {
+        for path in ["../LondonCommuter/TransitGlyph.swift", "../LondonCommuter/CommuteRoutes.swift"] {
             let s = source(path)
             #expect(s.contains("TripDirectionText("), "\(path) is read")
             #expect(s.contains(".legacyBoundFace("), "X4-3: \(path) draws the bound without naming its face")

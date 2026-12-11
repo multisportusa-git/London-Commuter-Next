@@ -452,20 +452,19 @@ struct DebugLaunchTests {
     @Test func catalogueNamesAndValues() {
         let b64 = Data(#"{"id":"CTN"}"#.utf8).base64EncodedString()
         let d = DebugLaunch(arguments: ["/app", "-qaTab", "nearby", "-qaBoardLat", "51.5", "-qaTrainOffset", "-120",
-                                        "-qaPlanned", "YES", "-themeLab", "-qaHour", "18", "-qa.commute.home", b64,
+                                        "-qaLanding", "YES", "-themeLab", "-qaHour", "18", "-qa.commute.home", b64,
                                         "-now", "2026-10-25T01:30:00Z", "stray"])
         #expect(d.string(.qaTab) == "nearby")
         #expect(d.double(.qaBoardLat) == 51.5)
         #expect(d.double(.qaTrainOffset) == -120)
-        #expect(d.bool(.qaPlanned) && d.bool(.themeLab) && !d.bool(.qaChooser))
-        #expect(d.int(.qaHour) == 18 && d.string(.qaChooser) == nil)
+        #expect(d.bool(.qaLanding) && d.bool(.themeLab) && !d.bool(.qaEditor))
+        #expect(d.int(.qaHour) == 18 && d.string(.qaEditor) == nil)
         #expect(d.storeOverride("commute.home") == Data(#"{"id":"CTN"}"#.utf8))
         #expect(d.now == ISO8601DateFormatter().date(from: "2026-10-25T01:30:00Z"))
-        #expect(!DebugLaunch(arguments: ["-qaPlanned", "NO"]).bool(.qaPlanned))
-        #expect(DebugLaunch.Name.allCases.count == 40, "24 from spec 10.4, -qa.crashTest (S2.2 brief), -qaWeatherFail (F6), -qaFault (PR-A3), -template (P0, ADR-032), -qaScreen and -qaState (Change 170), -qaPlanFail (Change 187), -qaResume (Change 212), -qaTripPhase (Change 264), -qaUnavailable (V-D2), -qaRider and -qaOffline (KG), -qaLocation (P1-C-11), -qaColorScheme (KS), -qaLanding (K81 audit U-6), -qaTripMap (sprint harness a74f9d19)")
+        #expect(!DebugLaunch(arguments: ["-qaLanding", "NO"]).bool(.qaLanding))
+        #expect(DebugLaunch.Name.allCases.count == 33, "17 from spec 10.4 (24 less -labs and the original screens' -qaStage, -qaTrackLine, -qaJourney, -qaChooser, -qaPlanned, -qaBoardMode, dropped 10 Dec), -qa.crashTest (S2.2 brief), -qaWeatherFail (F6), -qaFault (PR-A3), -template (P0, ADR-032), -qaScreen and -qaState (Change 170), -qaPlanFail (Change 187), -qaResume (Change 212), -qaTripPhase (Change 264), -qaUnavailable (V-D2), -qaRider and -qaOffline (KG), -qaLocation (P1-C-11), -qaColorScheme (KS), -qaLanding (K81 audit U-6), -qaTripMap (sprint harness a74f9d19)")
         #expect(DebugLaunch(arguments: ["/app", "-template", "line"]).string(.template) == "line")
     }
-
 }
 
 @Suite("Sourced and LoadState")

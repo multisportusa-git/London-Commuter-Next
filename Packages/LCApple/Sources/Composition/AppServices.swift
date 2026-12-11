@@ -11,17 +11,15 @@ import Foundation
 public final class AppServices {
     public let provider: BrokerProvider
     public let hub: BoardFeedHub
-    public let labs: LabsFlags
 
-    public convenience init(endpoint: BrokerEndpoint, labs: LabsFlags = .shared) {
-        self.init(endpoint: endpoint, labs: labs, makeTrip: nil)
+    public convenience init(endpoint: BrokerEndpoint) {
+        self.init(endpoint: endpoint, makeTrip: nil)
     }
 
     /// `makeTrip`: tests build the trip session from fakes; nil builds the app's own (`defaultTrip`).
-    init(endpoint: BrokerEndpoint, labs: LabsFlags, makeTrip: (@MainActor (AppServices) -> TripSession)?) {
+    init(endpoint: BrokerEndpoint, makeTrip: (@MainActor (AppServices) -> TripSession)?) {
         provider = BrokerProvider(endpoint: endpoint, transport: Self.transport(.current))
         hub = BoardFeedHub(provider: provider, now: { Date() })  // the wall clock, as v4
-        self.labs = labs
         self.makeTrip = makeTrip ?? { $0.defaultTrip() }
     }
 
@@ -58,7 +56,7 @@ public final class AppServices {
 
     private var phaseChange: Task<Void, Never>?
 
-    // MARK: Trip (PR-A3, Labs `newTrip`)
+    // MARK: Trip (PR-A3)
 
     /// RR: told every location the trip's own GPS delivers (the app's ride recorder listens; nil: nobody does). Set at launch,
     /// read when the trip session is built, so the app never reaches into `TripSession`.
@@ -71,46 +69,14 @@ public final class AppServices {
     /// moments are then a haptic only, not a notification.
     public var isTripScreenShowing: @MainActor () -> Bool = { false }
 
-    /// The one trip session, built on first use and only while Labs `newTrip` is on. With it off this is nil and
-    /// nothing is built, read (no snapshot), started (no location, no polling) or resumed: the app is exactly
-    /// today's. PR-C takes it as a parameter; the lead wires it after B and C merge.
-    public var trip: TripSession? {
-        guard labs.isOn(.newTrip) else {
-            endTrip()
-            return nil
-        }
+    /// The one trip session, built on first use: until then nothing is read (no snapshot), started (no location, no
+    /// polling) or resumed. `TripRoot.resumeOnce` resumes it at launch.
+    public var trip: TripSession {
         if let builtTrip { return builtTrip }
         let session = makeTrip(self)
         session.isTripScreenShowing = { [weak self] in self?.isTripScreenShowing() ?? false }
         builtTrip = session
-        watchLabs()
         return session
-    }
-
-    /// Labs `newTrip` switched off while a session exists: the trip ends at once (no pill, no screen, no polling,
-    /// no location, no snapshot) and the session is dropped; switched on again, a fresh one is built on first use.
-    private func watchLabs() {
-        withObservationTracking {
-            _ = labs.isOn(.newTrip)
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in self?.labsChanged() }
-        }
-    }
-
-    private func labsChanged() {
-        guard builtTrip != nil else { return }
-        if labs.isOn(.newTrip) { watchLabs() } else { endTrip() }
-    }
-
-    private func endTrip() {
-        builtTrip?.end()
-        builtTrip = nil
-    }
-
-    /// At launch: resume a trip from its snapshot, only when Labs `newTrip` is on.
-    public func resumeTripIfNeeded() async {
-        guard labs.isOn(.newTrip), let trip else { return }
-        await trip.resumeIfNeeded()
     }
 
     private static var qaTripStartedFresh = false
@@ -138,7 +104,7 @@ public final class AppServices {
         let location: any LocationSource = replayed ?? system
         let file = FileTripSnapshotStore.standard(qa: DebugLaunch.current.isQASession)
         // KO / P1-C-9: a QA run's trip file is dropped at the first build of the session, so a trip left running by the last
-        // QA launch never hides this one's `-qaTab` (unless `-qaResume`). Later builds (Labs toggled) keep the live trip's file.
+        // QA launch never hides this one's `-qaTab` (unless `-qaResume`). Later builds keep the live trip's file.
         if !Self.qaTripStartedFresh { Self.qaTripStartedFresh = true; file?.startFresh(for: DebugLaunch.current) }
         let store: any TripSnapshotStoring = file ?? NoTripSnapshotStore()
         return TripSession(provider: tripProvider, clock: clock, location: location, store: store, alerts: SystemTripAlerts(), railNetwork: RailNetwork.shared,

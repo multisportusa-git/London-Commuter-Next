@@ -12,8 +12,7 @@ import UIKit
 /// Unified onto ThemeManager.tokens (JB, 2026-10-05): this sheet used
 /// to render in plain system colors (.primary/.secondary/.gray) with
 /// no app branding at all, so it felt like a different app from
-/// whichever screen presented it (ContentView or RouteSetupView, both
-/// already theme-reactive). It now tracks the live Theme/Palette and
+/// whichever screen presented it (already theme-reactive). It now tracks the live Theme/Palette and
 /// carries the same CommuterMark wordmark used elsewhere.
 ///
 /// List|Map toggle added (Apple Maps integration, build 7 — see
@@ -22,14 +21,6 @@ import UIKit
 /// closure so picking a station behaves identically either way.
 struct StationSearchView: View {
     let onSelect: (Station) -> Void
-    /// When false, selecting a station calls `onSelect` without
-    /// dismissing the sheet — used by My Stations' "Add station" flow
-    /// (manual multi-station entry, 2026-10-06) so the person can add
-    /// several stations in one visit instead of being kicked back out
-    /// after the first pick. Defaults to true, so every existing call
-    /// site (pick-my-board-station, pick-a-destination) keeps its
-    /// original single-select-then-dismiss behavior unchanged.
-    var dismissesOnSelect: Bool = true
 
     @EnvironmentObject var settings: AppSettings
     @Environment(RiderLocation.self) var location
@@ -59,7 +50,7 @@ struct StationSearchView: View {
     @Environment(AppPrefs.self) private var prefs
     private var hasSeenMapToggle: Bool { get { prefs.hasSeenMapToggle } nonmutating set { prefs.hasSeenMapToggle = newValue } }
 
-    /// M0-K81 (theme-2): the sheet draws in the live look and Appearance (Classic: the legacy palette), so it agrees with
+    /// M0-K81 (theme-2): the sheet draws in the live look and Appearance, so it agrees with
     /// the window's pinned scheme and its system chrome (Cancel pill, segmented control, search field).
     private var screen: ThemeManager.Resolved { ThemeManager.resolved(settings: settings, scheme: systemScheme) }
     private var tokens: ThemeTokens { screen.tokens }
@@ -132,7 +123,7 @@ struct StationSearchView: View {
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(dismissesOnSelect ? "Cancel" : "Done") { dismiss() }
+                    Button("Cancel") { dismiss() }
                         .tint(tokens.accent)
                 }
             }
@@ -189,18 +180,6 @@ struct StationSearchView: View {
                 .background(tokens.background)
             } else {
                 List(results) { station in
-                    // Visible confirmation for the non-dismissing "Add
-                    // station" flow (My Stations, 2026-10-06): without
-                    // this, tapping a result in that mode did nothing
-                    // the person could see (no dismiss, no change to
-                    // the still-visible results list), so it read as a
-                    // dead tap even though `onSelect` had actually
-                    // fired and saved the station. Only relevant when
-                    // `dismissesOnSelect` is false — the single-select
-                    // call sites dismiss immediately, so this would
-                    // never be visible there anyway.
-                    let isAdded = !dismissesOnSelect
-                        && settings.savedStations.contains(where: { $0.id == station.id })
                     Button {
                         selectStation(station)
                     } label: {
@@ -213,14 +192,8 @@ struct StationSearchView: View {
                                     .foregroundColor(tokens.muted)
                             }
                             .padding(.vertical, 2)
-                            if isAdded {
-                                Spacer()
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundColor(tokens.accent)
-                            }
                         }
                     }
-                    .disabled(isAdded)
                     .listRowBackground(tokens.surface)
                 }
                 .listStyle(.plain)
@@ -280,9 +253,7 @@ struct StationSearchView: View {
     private func selectStation(_ station: Station) {
         recents.record(station)
         onSelect(station)
-        if dismissesOnSelect {
-            dismiss()
-        }
+        dismiss()
     }
 
     @MainActor
@@ -432,123 +403,5 @@ extension StationSearchCleanup {
         if s.id.hasPrefix("940GZZCR") { return "Tram" }
         if s.id.hasPrefix("910G") { return "Rail" }
         return "Station"
-    }
-}
-
-/// Manual multi-station entry (product request, 2026-10-06) — a
-/// person's saved list of commuter stations, separate from the single
-/// `lastStation`/board concept everywhere else in this app. Lives in
-/// the new "Stations" tab (see `ContentView.stationsTab`). Tapping a
-/// row sets it as the live board's station (same `onSelect` contract
-/// `StationSearchView` has always used); "+" opens Station Search in
-/// its non-dismissing "Add" mode so several stations can be added in
-/// one visit, and swipe-to-delete removes one.
-struct MyStationsView: View {
-    let currentStationId: String
-    let onSelect: (Station) -> Void
-
-    @EnvironmentObject var settings: AppSettings
-    @Environment(\.colorScheme) private var systemScheme
-    @State private var showAddStation = false
-
-    private var tokens: ThemeTokens {
-        ThemeManager.resolved(settings: settings, scheme: systemScheme).tokens
-    }
-
-    var body: some View {
-        Group {
-            if settings.savedStations.isEmpty {
-                emptyState
-            } else {
-                List {
-                    ForEach(settings.savedStations) { station in
-                        Button {
-                            onSelect(station)
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(station.name)
-                                        .font(.system(size: 15, weight: .semibold))
-                                        .foregroundColor(tokens.ink)
-                                    if let modes = station.modes, !modes.isEmpty {
-                                        Text(modes.joined(separator: ", ").capitalized)
-                                            .font(.system(size: 11.5))
-                                            .foregroundColor(tokens.muted)
-                                    }
-                                }
-                                Spacer()
-                                if station.id == currentStationId {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundColor(tokens.accent)
-                                }
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        // KS4 sweep: the row sits on the look's surface, not the system's list row.
-                        .listRowBackground(tokens.surface)
-                    }
-                    .onDelete { offsets in
-                        settings.removeSavedStations(at: offsets)
-                    }
-                }
-                .listStyle(.plain)
-                .settingsListGround(settings: settings, systemScheme: systemScheme, ground: tokens.background,
-                                    separator: tokens.divider)
-            }
-        }
-        .background(tokens.background.ignoresSafeArea())
-        .navigationTitle("Stations")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    showAddStation = true
-                } label: {
-                    Image(systemName: "plus")
-                        .foregroundColor(tokens.accent)
-                }
-            }
-        }
-        .sheet(isPresented: $showAddStation) {
-            // onSelect is StationSearchView's first (unlabeled-at-call-site
-            // via trailing closure) property, so it must come first/last
-            // consistently — can't mix a labeled dismissesOnSelect: before
-            // a trailing closure for onSelect (confirmed via a real CI
-            // build failure: "incorrect argument labels in call"). Passing
-            // both by label, in declaration order, instead.
-            StationSearchView(
-                onSelect: { station in settings.addSavedStation(station) },
-                dismissesOnSelect: false
-            )
-        }
-    }
-
-    private var emptyState: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "mappin.and.ellipse")
-                .font(.system(size: 34))
-                .foregroundColor(tokens.muted)
-            Text("No stations added yet")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(tokens.ink)
-            Text("Add the stations you commute through — tap + to search and add as many as you like.")
-                .font(.system(size: 12.5))
-                .foregroundColor(tokens.muted)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 36)
-            Button {
-                showAddStation = true
-            } label: {
-                Text("Add a station")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(tokens.onFill)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 10)
-                    .background(tokens.fill)
-                    .cornerRadius(10)
-            }
-            .padding(.top, 4)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

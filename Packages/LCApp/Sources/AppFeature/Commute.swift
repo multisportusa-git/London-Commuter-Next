@@ -172,25 +172,6 @@ public     init(defaults: any KeyValueStore) {
 
     var isConfigured: Bool { home != nil && work != nil }
 
-    /// A station saved without coordinates (picked before search carried
-    /// them) breaks direction-by-location and the walk time: look them up.
-    /// R283 (Change 201): the lookup awaits the broker, and the rider may change Home or Work meanwhile; the result is
-    /// applied only to the same station still saved without coordinates (never Home/Work replaced by an old pick).
-    @MainActor
-    func resolveCoordinates() async {
-        let homeFixed = await Self.withCoordinates(home)
-        if let next = SavedPrefs.applyingCoordinates(homeFixed, to: home) { home = next }
-        let workFixed = await Self.withCoordinates(work)
-        if let next = SavedPrefs.applyingCoordinates(workFixed, to: work) { work = next }
-    }
-
-    private static func withCoordinates(_ station: Station?) async -> Station? {
-        guard let station, station.coordinate == nil else { return nil }
-        let found = (try? await AppAmbient.broker.searchStations(query: lcDisplayName(station.name))) ?? []
-        // Same station only: a same-named one elsewhere never moves Home (R18).
-        return SavedPrefs.coordinateMatch(for: station, in: found)
-    }
-
     // MARK: Direction
 
     /// The time used for direction resolving. DEBUG builds accept a
@@ -383,8 +364,7 @@ public     init(defaults: any KeyValueStore) {
     // MARK: The Commute model's inputs (Change 169)
 
     /// What this store has saved, as CommuterCore's Commute model reads it (`CommuteModel.screen`). Read only: the
-    /// model never writes Home, Work or anything else back. The new Commute tab (Phase C) reads this instead of the
-    /// legacy rules above.
+    /// model never writes Home, Work or anything else back. The Commute tab reads this.
     var commuteSaved: CommuteSaved {
         CommuteSaved(home: home, work: work, morningRoute: morningRoute?.savedRoute, eveningRoute: eveningRoute?.savedRoute,
                      eveningReversesMorning: eveningReversesMorning,
@@ -392,25 +372,6 @@ public     init(defaults: any KeyValueStore) {
                      detour: detour.map { CommuteSaved.Detour(origin: $0.origin, destination: $0.destination, setAt: $0.setAt) },
                      pin: pinned?.corePin, pinnedRoute: pinned?.savedRoute)
     }
-
-    #if DEBUG
-    /// Change 169 field check: the Commute model, given this store's saved state and the same fix, must name the same
-    /// trip and chosen route as the legacy tab (`context(location:)`). Logged, never shown; nil when they agree.
-    func modelDisagreement(location: LocationFix?, now: Date = AppAmbient.now()) -> String? {
-        let fix = location.map { CommuteFix(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude, at: $0.timestamp) }
-        let model = CommuteModel().screen(CommuteInputs(saved: commuteSaved, live: CommuteLive(location: fix), now: now)).context
-        let legacy = context(location: location)
-        guard model?.planKey != legacy?.planKey else { return nil }
-        // Which part differs, never the values: the key holds Home/Work and stop ids (review of #227).
-        let names = ["purpose", "direction", "places", "chosen route", "route legs"]
-        let a = model?.planKey.components(separatedBy: "|") ?? [], b = legacy?.planKey.components(separatedBy: "|") ?? []
-        guard !a.isEmpty, !b.isEmpty else { return model == nil ? "model has no trip" : "legacy has no trip" }
-        // The route legs' key has "|" inside it: everything after the fourth part is the legs.
-        func part(_ k: [String], _ i: Int) -> String { i < 4 ? (i < k.count ? k[i] : "") : k.dropFirst(4).joined(separator: "|") }
-        let differs = names.indices.filter { part(a, $0) != part(b, $0) }.map { names[$0] }
-        return "differs in " + (differs.isEmpty ? "key shape" : differs.joined(separator: ", "))
-    }
-    #endif
 
     // MARK: Persistence (JSON strings, so a value can also be supplied
     // as a launch argument for QA).
@@ -453,7 +414,7 @@ public     init(defaults: any KeyValueStore) {
 // MARK: - Shared look for the build-10 screens
 
 /// Theme-aware style handed to the commute-first screens, so they follow
-/// Settings' Theme / Palette / Font / Text size like the App board does.
+/// Settings' Theme / Palette / Font / Text size.
 struct LCStyle {
     let tokens: ThemeTokens
     let isDark: Bool
@@ -464,8 +425,7 @@ struct LCStyle {
     let font: AppFont
     let scale: CGFloat
 
-    init(settings: AppSettings, scheme: ColorScheme) {
-        // M0-K81: a non-Classic run draws in the live look (and the rider's Appearance); Classic keeps the legacy palette.
+    @MainActor init(settings: AppSettings, scheme: ColorScheme) {
         let resolved = ThemeManager.resolved(settings: settings, scheme: scheme)
         tokens = resolved.tokens
         isDark = resolved.isDark
@@ -487,72 +447,12 @@ struct LCStyle {
     /// theme - it has to be the first thing the eye lands on.
     var heroBackground: Color { isDark ? Color(hex: "#0E0E10") : Color(hex: "#14171C") }
     var heroInk: Color { .white }
-    var heroMuted: Color { Color(hex: "#C9CDD4") }
     var heroTime: Color { Color(hex: "#FF9A4D") }
     var good: Color { isDark ? Color(hex: "#8FC97A") : Color(hex: "#15803D") }
     var warn: Color { isDark ? Color(hex: "#FFB07A") : Color(hex: "#9A3412") }
     var bad: Color { isDark ? Color(hex: "#F08A9B") : Color(hex: "#B42338") }
     var highlightRow: Color { isDark ? Color(hex: "#3A2A1C") : Color(hex: "#FFF4EC") }
 }
-
-// MARK: - Multi-leg trips: one board per boarding station
-
-/// One place you board on the way: stage 0 is where the trip starts,
-/// each further stage is a change.
-struct TripStage: Identifiable {
-    let id: Int
-    /// Index of this stage's leg in the route.
-    let legIndex: Int
-    let leg: JourneyLeg
-    /// The rest of the journey from here, as its own route - what the
-    /// stage's board matches departures against.
-    let remainder: JourneyRoute
-    /// Planned moment you reach this stage's station (end of the leg
-    /// and any walk before it); nil for the first stage.
-    let reachStation: Date?
-
-    var boardName: String { lcDisplayName(leg.from ?? "") }
-    var coordinate: Coordinate? {
-        // Change 214 (R25): a (0,0), non-finite or out-of-range position is none (was `lat != 0` only).
-        if let place = Coordinate.usablePlace(lat: leg.fromLat, lon: leg.fromLon) { return place }
-        return leg.coordinates.first.flatMap { $0.isUsablePlace ? $0 : nil }
-    }
-
-    static let stamp: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone(identifier: "Europe/London")
-        return f
-    }()
-
-    static func stages(for route: JourneyRoute) -> [TripStage] {
-        var result: [TripStage] = []
-        var cursor = DepartureFormatting.date(fromISO8601: route.departureTime)
-        for (index, leg) in route.legs.enumerated() {
-            let start = leg.departureTime.flatMap(DepartureFormatting.date(fromISO8601:)) ?? cursor
-            let end = leg.arrivalTime.flatMap(DepartureFormatting.date(fromISO8601:))
-                ?? start?.addingTimeInterval(Double(leg.durationMinutes ?? 0) * 60)
-            let reached = cursor
-            cursor = end
-            guard !leg.isWalking, let start else { continue }
-            let arrival = DepartureFormatting.date(fromISO8601: route.arrivalTime) ?? start
-            let rest = Array(route.legs[index...])
-            let changes = rest.filter { !$0.isWalking }.count - 1
-            result.append(TripStage(
-                id: result.count, legIndex: index, leg: leg,
-                remainder: JourneyRoute(durationMinutes: max(0, Int(arrival.timeIntervalSince(start) / 60)),
-                                        departureTime: stamp.string(from: start), arrivalTime: route.arrivalTime, legs: rest,
-                                        transferNote: changes <= 0 ? "no changes" : (changes == 1 ? "1 change" : "\(changes) changes")),
-                reachStation: result.isEmpty ? nil : reached))
-        }
-        return result
-    }
-
-    /// Planned time this stage's train or bus leaves.
-    var plannedDeparture: Date? { DepartureFormatting.date(fromISO8601: remainder.departureTime) }
-}
-
 
 // MARK: - Commute routes, leg by leg (2026-10-07)
 
@@ -770,11 +670,6 @@ extension View {
     /// bound is drawn in a slant of it.
     func legacyBoundFace(_ style: LCStyle, _ size: CGFloat, _ weight: Font.Weight = .regular) -> some View {
         environment(\.legacyBoundFace, style.boundFace(size, weight))
-    }
-
-    /// The same for a screen that sets its text straight from the chosen face, at the text's own point size.
-    func legacyBoundFace(_ font: AppFont, _ size: CGFloat, _ weight: Font.Weight = .regular) -> some View {
-        environment(\.legacyBoundFace, font.boundFace(size: size, weight: weight))
     }
 }
 

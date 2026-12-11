@@ -44,10 +44,6 @@ public struct LookResolution: @unchecked Sendable {
 /// UPDATES FOR FUTURE 'TEMPLATES' AND 'THEMES'"). Every answer is a built pair; nothing here traps.
 @MainActor
 public struct LookCatalogue {
-    /// The Classic option's id in the Template picker (Change 222): the original screens, always listed last. Not a
-    /// template (there is nothing to draw), so never in `templates` and never passed to `resolve`; saved as
-    /// `labs.look.v1` `classic`, not as a template id. A registered template may not take this id (guard test).
-    nonisolated public static let classicID = TemplateID("classic")
     /// The offered templates, in registry order: each has at least one offered theme built for it.
     public let templates: [Template]
     /// The offered themes, in registry order (QA skins only in DEBUG builds).

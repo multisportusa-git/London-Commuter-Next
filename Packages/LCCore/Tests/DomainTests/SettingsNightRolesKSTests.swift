@@ -143,15 +143,16 @@ struct LiveLookWiringKL7cTests {
     @Test func theTabHostsAndTheOverlayDrawThroughTheLiveLook() throws {
         // R-INT (10 Dec): v4's `.liveLook()` read LiveLook.shared itself; LC Next hands it in (`.liveLook(AppAmbient.liveLook)`),
         // and the composition root sets AppAmbient.liveLook to the same LiveLook.shared the overlay's trip root draws in.
-        #expect(count(".liveLook(AppAmbient.liveLook)", in: try source("ContentView.swift")) == 3, "board tab, Find sheet and Near me")
-        #expect(count(".liveLook(AppAmbient.liveLook)", in: try source("CommuteView.swift")) == 1, "the Commute tab")
+        #expect(count(".liveLook(AppAmbient.liveLook)", in: try source("ContentView.swift")) == 8,
+                "board tab, Find sheet, Near me, Planner, Settings, custom legs, smart start and weather")
+        #expect(count(".liveLook(AppAmbient.liveLook)", in: try source("CommuteTab.swift")) == 1, "the Commute tab")
         let app = try source("LondonCommuterApp.swift")
         #expect(app.contains("TripRoot.wired(services: AppServices.app, live: .shared, launch:"))
         #expect(app.contains("AppAmbient.liveLook = LiveLook.shared"))
     }
 
     @Test func noAppViewHoldsACopyOfTheLook() throws {
-        for name in ["ContentView.swift", "CommuteView.swift", "LondonCommuterApp.swift", "SettingsPages.swift", "SettingsHubView.swift"] {
+        for name in ["ContentView.swift", "CommuteTab.swift", "LondonCommuterApp.swift", "SettingsPages.swift", "SettingsHubView.swift"] {
             let s = try source(name)
             #expect(!s.contains("AppLook.launch"), "\(name): the launch-time look is gone")
             #expect(!s.contains("@State private var look = LiveLook"), "\(name): a stored look would not redraw")

@@ -19,8 +19,7 @@ import Testing
 // Failure modes, each with its test below: K295-1 a pick does not reach the live look; K295-2 a change mid-ride drops the
 // On board pill, the trip or its phase, or leaves the trip screen in the old look; K295-3 a pick while locked changes
 // anything; K295-4 a rapid double change ends on the wrong pair or the store and the screens disagree; K295-5 an
-// unreadable stored value traps or draws something other than Commuter × Wayfinder; K295-6 Classic chosen switches the
-// screens mid-run (it waits for the next launch, and the footer says so); K295-7 `-template`/`-theme`/`-themeSafeMode`
+// unreadable stored value traps or draws something other than Commuter × Wayfinder; K295-7 `-template`/`-theme`/`-themeSafeMode`
 // lose to a pick for the run; K295-8 the glyph colour choice still waits for the next launch; K295-9 the footer still
 // says "next time you open the app" for a change that now applies at once.
 
@@ -35,11 +34,9 @@ private func fresh() throws -> UserDefaults {
 private func args(_ a: String...) -> DebugLaunch { DebugLaunch(arguments: ["app"] + a) }
 
 @MainActor
-private func services(_ d: UserDefaults) -> AppServices {
-    let labs = LabsFlags(defaults: d, launch: DebugLaunch(arguments: []))
-    labs.set(.newTrip, on: true)
+private func services() -> AppServices {
     let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
-    return AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t"), labs: labs) { _ in
+    return AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
         TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
     }
 }
@@ -93,7 +90,7 @@ struct LookLiveChange295Tests {
     @Test func k295ChangeMidRideKeepsThePillAndTheTripAndRedrawsTheTripScreen() async throws {
         let d = try fresh()
         let l = live(d)
-        let w = TripRoot.wired(services: services(d), live: l, launch: args("-qaTripPhase", "onBoard")); let r = w.root
+        let w = TripRoot.wired(services: services(), live: l, launch: args("-qaTripPhase", "onBoard")); let r = w.root
         await r.resumeOnce()
         r.closeTripScreen()
         let session = try #require(r.session as? FixtureTripSession)
@@ -115,7 +112,7 @@ struct LookLiveChange295Tests {
     @Test func k295APickWhileLockedChangesNothing() async throws {
         let d = try fresh()
         let l = live(d)
-        let w = TripRoot.wired(services: services(d), live: l, launch: args("-qaTripPhase", "onBoard")); let r = w.root
+        let w = TripRoot.wired(services: services(), live: l, launch: args("-qaTripPhase", "onBoard")); let r = w.root
         r.lock.lock()
         let m = model(d, l)
         m.choose(template: .line, locked: r.lock.state.isLocked)
@@ -149,7 +146,7 @@ struct LookLiveChange295Tests {
     // MARK: K295-5 — an unreadable stored value: Commuter × Wayfinder, no trap; a pick then applies
 
     @Test func k295UnreadableStoredValueDrawsTheDefaultThenAPickApplies() throws {
-        for corrupt: Any in ["line", 42, ["template": 7], ["template": "line", "theme": 3], ["classic": 1]] {
+        for corrupt: Any in ["line", 42, ["template": 7], ["template": "line", "theme": 3]] {
             let d = try fresh()
             d.set(corrupt, forKey: LabsLook.key)
             let l = live(d)
@@ -166,34 +163,6 @@ struct LookLiveChange295Tests {
         d.set(Data([0xFF]), forKey: LabsLook.key)
         l.reload()
         #expect(l.look.template.id == .commuter && l.look.theme.id == wayfinder, "\(pair(l))")
-    }
-
-    // MARK: K295-6 — Classic: the screens switch at the next launch, and the footer says exactly that
-
-    @Test func k295ClassicChosenWaitsForTheNextLaunchAndSaysSo() throws {
-        let d = try fresh()
-        let flags = LabsFlags(defaults: d, launch: args())
-        let l = live(d)
-        let m = model(d, l)
-        m.choose(template: .line)
-        m.choose(template: LookCatalogue.classicID)
-        #expect(flags.isOn(.newBoard) && !flags.isClassicRun, "this run keeps its new screens")
-        #expect(l.look.template.id == .line, "the live look keeps the saved pair (any new screen Labs keeps on)")
-        #expect(m.appliesLine(flags: flags) == "Classic starts next time you open the app.")
-        m.choose(template: .line)
-        #expect(m.appliesLine(flags: flags) == "Changes to template, theme and glyph colours apply at once.")
-
-        // A Classic run: leaving Classic brings the new screens back at the next launch; the pick still reaches the live look.
-        let c = try fresh()
-        c.set(["classic": true], forKey: LabsLook.key)
-        let classicFlags = LabsFlags(defaults: c, launch: args())
-        let cl = live(c)
-        let cm = model(c, cl)
-        #expect(classicFlags.isClassicRun && cm.appliesLine(flags: classicFlags) == nil, "Classic in a Classic run: nothing waits")
-        cm.choose(template: .line)
-        #expect(classicFlags.isClassicRun && !classicFlags.isOn(.newBoard), "the original screens stay for this run")
-        #expect(cm.appliesLine(flags: classicFlags) == "The new screens come back next time you open the app.")
-        #expect(cl.look.template.id == .line)
     }
 
     // MARK: K295-7 — launch arguments still win for the run
@@ -228,8 +197,7 @@ struct LookLiveChange295Tests {
     @Test func k295FooterSaysChangesApplyAtOnce() throws {
         let d = try fresh()
         let m = model(d, live(d))
-        let flags = LabsFlags(defaults: d, launch: args())
-        #expect(m.appliesLine(flags: flags) == "Changes to template, theme and glyph colours apply at once.")
+        #expect(m.appliesLine == "Changes to template, theme and glyph colours apply at once.")
         let glyphFooter = CopyKey.lookGlyphFooter.text()
         #expect(!glyphFooter.contains("next time"), "glyph colours apply at once: \(glyphFooter)")
     }
@@ -239,9 +207,8 @@ struct LookLiveChange295Tests {
         let d = try fresh()
         let safe = args("-themeSafeMode")
         let m = model(d, live(d, safe), safe)
-        let flags = LabsFlags(defaults: d, launch: safe)
         #expect(m.safeMode)
-        #expect(m.appliesLine(flags: flags) == nil, "only the safe-mode line shows: \(String(describing: m.appliesLine(flags: flags)))")
+        #expect(m.appliesLine == nil, "only the safe-mode line shows: \(String(describing: m.appliesLine))")
     }
 
     /// Review P2-3 (with #449): the Palette lock note follows the live theme after a pick, not the launch theme.

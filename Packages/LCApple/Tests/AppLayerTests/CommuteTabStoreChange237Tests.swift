@@ -425,7 +425,7 @@ struct CommuteStoreChange237Tests {
         var calls = 0
         store.onFlip = { calls += 1 }
         store.onGoElsewhere = { calls += 1 }
-        store.onTrackUnavailable = { _, _ in calls += 1 }
+        store.onOpenRow = { _ in calls += 1 }
         await store.refresh()
         #expect(store.model.actions.isEmpty && store.model.isLocked)
         store.send(.commute(.flip))
@@ -436,7 +436,7 @@ struct CommuteStoreChange237Tests {
 
     @Test func trackWithBridgeAvailableOpensTheRowPreview() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
                               bridge: root.bridge)
@@ -454,15 +454,19 @@ struct CommuteStoreChange237Tests {
         #expect(opened?.context != nil, "labelled as the commute (Change 166)")
     }
 
-    @Test func trackWithoutTheNewTripOpensTheAppsTracker() async throws {
+    /// A row that has gone, or no session wired: nothing opens.
+    @Test func trackOnARowThatHasGoneOpensNothing() async throws {
+        let session = ScriptedTripSession()
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
-        let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now))
-        var opened: (Station, Departure)?
-        store.onTrackUnavailable = { opened = ($0, $1) }
+        let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
+                              bridge: root.bridge)
+        var opened: TripPreviewTarget?
+        store.onOpenRow = { opened = $0 }
         await store.refresh()
         let row = try #require(store.model.departures.first)
         store.send(.commute(.track(rowID: row.id)))
-        #expect(opened?.0.id == C237.busStop.id && opened?.1.line == "486")
+        #expect(opened?.station.id == C237.busStop.id && opened?.departure.line == "486")
         // A row that has gone starts nothing.
         opened = nil
         store.send(.commute(.track(rowID: "no-such-row")))
@@ -485,7 +489,7 @@ struct CommuteStoreChange237Tests {
 
     @Test func aRowTiedToNoRouteOpensThePreviewNotTheSession() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         // Only the 472 runs: nothing on the board is the plan's, so the whole board is listed as information.
         provider.setArrivals { _ in .fresh([C237.departure("472", to: "Thamesmead", at: C237.london("08:09"), vehicle: "LJ15CCC")],
@@ -593,21 +597,11 @@ struct CommutePlannerChange237Tests {
     }
 }
 
-// MARK: Flags
+// MARK: Templates
 
-@Suite("New Commute flag (Change 237)")
+@Suite("Every template draws the Commute tab (Change 237)")
 @MainActor
-struct NewCommuteFlagChange237Tests {
-    @Test func onByDefaultOffInClassic() throws {
-        let d = try #require(UserDefaults(suiteName: "c237-\(UUID())"))
-        #expect(LabsFlag.built.contains(.newCommute) && LabsFlag.defaultOn.contains(.newCommute))
-        #expect(LabsFlags(defaults: d, launch: DebugLaunch(arguments: ["app"])).isOn(.newCommute))
-        #expect(!LabsFlags(defaults: d, launch: DebugLaunch(arguments: ["app", "-themeSafeMode", "1"])).isOn(.newCommute))
-        d.set(["classic": true], forKey: LabsLook.key)
-        #expect(!LabsFlags(defaults: d, launch: DebugLaunch(arguments: ["app"])).isOn(.newCommute), "Classic keeps the original tab")
-        #expect(!LabsFlag.built.contains(.newPlanner), "Choose journey stays the original screen")
-    }
-
+struct CommuteInEveryTemplateChange237Tests {
     @Test func everyRegisteredTemplateDrawsTheCommuteInTheChassisArrangement() {
         for template in TemplateRegistry.all {
             #expect(template.commute.isDefault, "\(template.id): a template renderer would need its own tests")
@@ -709,7 +703,7 @@ struct TripAutostartFixT1Tests {
 
     @Test func trackingARowDoesNotStartTheTripSession() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
                               bridge: root.bridge)
@@ -724,7 +718,7 @@ struct TripAutostartFixT1Tests {
 
     @Test func trackingAnUnmatchedRowDoesNotStartTheTripSession() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         provider.setArrivals { _ in .fresh([C237.departure("472", to: "Thamesmead", at: C237.london("08:09"), vehicle: "LJ15CCC")],
                                            asOf: C237.london("08:00")) }
@@ -748,7 +742,7 @@ struct TripPreviewFlow3Tests {
     let now = C237.london("08:00")
 
     @Test func theMatchedRowBuildsAPreBoardTripWithEveryLegNotYetBoarded() async throws {
-        let root = TripRoot(session: { ScriptedTripSession() }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { ScriptedTripSession() }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
                               bridge: root.bridge)
@@ -793,7 +787,7 @@ struct TripAutoStartToggleA134Tests {
 
     @Test func defaultOffDoesNotStartTripSession() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
                               bridge: root.bridge, autoStart: { false })
@@ -808,7 +802,7 @@ struct TripAutoStartToggleA134Tests {
 
     @Test func onStartsTripSessionDirectly() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
                               bridge: root.bridge, autoStart: { true })

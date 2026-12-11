@@ -201,26 +201,6 @@ struct SystemLocationSourceForwardingRRTests {
 
 @Suite("RR: the app target records a trip's ride (source checks)")
 struct TripRideRecordingAppSourceRRTests {
-    @Test func theRecordMenuItemIsNotDisabledWhileATripRuns() throws {
-        let timeline = try appSource("LineTimelineView.swift")
-        #expect(!timeline.contains(".disabled(tripRunning)"))
-        // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(timeline.contains("AppAmbient.tripRecording.manualStart("), "the item starts the trip-owned recording")
-        #expect(timeline.contains("AppAmbient.tripRecording.manualStop()"), "and Stop is the trip owner's while a trip runs")
-    }
-
-    @Test func theLegacyTrackerLeavesATripsRecordingAlone() throws {
-        let timeline = try appSource("LineTimelineView.swift")
-        let stop = try #require(timeline.range(of: "private func stopTracking() {"))
-        let end = try #require(timeline.range(of: "fileprivate func recorderMenu", range: stop.upperBound..<timeline.endIndex))
-        let body = String(timeline[stop.upperBound..<end.lowerBound])
-        #expect(body.contains("tripLocation.stop()"), "its own GPS still stops")
-        #expect(body.contains("if !tripRunning { recorder.stop() }"), "the recorder stops only when no trip holds it")
-        let change = try #require(timeline.range(of: ".onChange(of: tripRunning)"))
-        let tail = timeline[change.upperBound...].prefix(400)
-        #expect(!tail.contains("recorder.stop()"))
-    }
-
     @Test func theAppRoutesTheTripsLocationsToTheRecorder() throws {
         let app = try appSource("LondonCommuterApp.swift")
         #expect(app.contains("tripLocationsObserver"))
@@ -233,7 +213,7 @@ struct TripRideRecordingAppSourceRRTests {
         let body = String(recorder[owner.lowerBound...])
         #expect(body.contains("private let recorder: RideRecorder"), "the trip owner drives the recorder it is given")
         #expect(app.contains("AppAmbient.tripRecording = TripRideRecording(recorder: recorder)") && app.contains("AppAmbient.recorder = recorder"),
-                "the same recorder the timeline uses (v4: RideRecorder.shared)")
+                "the one recorder (v4: RideRecorder.shared)")
         #expect(body.contains("logFix("), "every delivered location is a gps row, as the legacy tracker writes them")
         #expect(body.contains("TripRideRecordingPolicy"))
         #expect(body.contains("recorder.isRecording"), "nothing is written unless a file is open")
@@ -250,6 +230,6 @@ struct TripRideRecordingAppSourceRRTests {
     @Test func theTripRootNamesTheRunningTrip() throws {
         let root = try SourceTree.read("Application/Features/Root/TripRoot.swift")  // v4 CommuterFeatures/Root/TripRoot.swift: the state half
         let start = try #require(root.range(of: "public var activeTripID: String?"))
-        #expect(root[start.upperBound...].prefix(200).contains("suppressesLegacyTracking"))
+        #expect(root[start.upperBound...].prefix(200).contains("isTripRunning"))
     }
 }

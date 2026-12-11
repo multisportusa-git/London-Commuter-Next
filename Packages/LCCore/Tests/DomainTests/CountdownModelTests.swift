@@ -235,11 +235,4 @@ struct CountdownCancelledDelayedTests {
         #expect(CountdownModel(timing: .left(base.addingTimeInterval(-300)), now: base, walkSeconds: 120).isDeparted)
         #expect(CountdownModel(timing: .unknown, now: base, walkSeconds: 120).statusLabel == "--:--")
     }
-
-    @Test func theCountdownScreenFeedsTheDeparturesTiming() throws {
-        let url = try SourceTree.url("CountdownView.swift")
-        let source = try String(contentsOf: url, encoding: .utf8)
-        #expect(!source.contains("CountdownModel(expected:"), "CountdownView builds the model from the expected time alone")
-        #expect(source.contains("CountdownModel(timing:"))
-    }
 }

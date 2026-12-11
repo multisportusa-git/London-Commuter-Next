@@ -186,7 +186,7 @@ enum C149 {
     /// The trip screen in the overlay: `TripScreenHost` (its ground painted outside the look) with the wired factory.
     static func overlayTrip(_ fixture: TripFixture, look: Look) -> some View {
         let session = ScriptedTripSession(TripFixtures.make(fixture, now: now))
-        let root = TripRoot(session: { session }, isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, now: { Date() })
         // R-INT: fx (port defect 3) hands the overlay its trip screen explicitly; the environment route is gone.
         return TripScreenHost(root: root, locked: false, screen: TripRoot.tripScreenFactory(look: look))
     }
@@ -321,7 +321,7 @@ struct DarkGroundChange149Tests {
     @Test(arguments: [TripFixture.onBoard, .offline])
     func theOnBoardPillReadsInDarkMode(_ fixture: TripFixture) throws {
         let session = ScriptedTripSession(TripFixtures.make(fixture, now: C149.now))
-        let root = TripRoot(session: { session }, isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, now: { Date() })
         let pill = try #require(OnBoardPillPresentation.make(session.current, at: C149.now))
         let view = OnBoardPillView(root: root, pill: pill).padding(12).frame(maxHeight: .infinity, alignment: .top)
         let img = try C149.hosted(view, appearance: .darkAqua, name: "pill-\(fixture.rawValue)-dark")

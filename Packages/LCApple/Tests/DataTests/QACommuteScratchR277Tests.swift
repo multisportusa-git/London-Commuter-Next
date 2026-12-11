@@ -65,13 +65,12 @@ struct QACommuteScratchR277Tests {
         #expect(SavedPrefs.commuteStore(for: real, qaSession: false) === real)
     }
 
-    /// Review: lanes that avoid the commute overrides (`-qaHour 18`, `-labs`, `-qaBoardId`) still flipped and pinned on
+    /// Review: lanes that avoid the commute overrides (`-qaHour 18`, `-qaBoardId`) still flipped and pinned on
     /// JB's prefs: any QA launch argument makes a QA session. A launch from the home screen (no arguments, or only the
     /// system's own) does not.
     @Test func anyQALaunchArgumentMakesAQASession() {
         #expect(DebugLaunch(arguments: ["app", "-qa.commute.home", "e30="]).isQASession)
         #expect(DebugLaunch(arguments: ["app", "-qaTab", "commute", "-qaHour", "18"]).isQASession)
-        #expect(DebugLaunch(arguments: ["app", "-labs", "newBoard,newTrip"]).isQASession)
         #expect(DebugLaunch(arguments: ["app", "-qaBoardId", "HUBLBG"]).isQASession)
         #expect(DebugLaunch(arguments: ["app", "-now", "2026-10-25T01:30:00Z"]).isQASession)
         #expect(!DebugLaunch(arguments: ["app"]).isQASession)

@@ -51,7 +51,7 @@ struct SettingsHubView: View {
     }
 
     private var boardsSummary: String {
-        "\(settings.boardStyle.name) · \(settings.boardContentMode.label)"
+        settings.boardContentMode.label
     }
 
     private var mapsSummary: String {
@@ -173,7 +173,7 @@ struct SettingsHubView: View {
 
             NavigationLink(value: SettingsRoute.about) {
                 SettingsRow(icon: "info.circle.fill", iconColor: Color(hex: "#6B7280"),
-                            title: "About & Data", value: SettingsView.buildLabel, tokens: tokens)
+                            title: "About & Data", value: AppAmbient.buildLabel, tokens: tokens)
             }
             .a11yID(A11yID.settingsRow("about"))
         } header: {
@@ -183,70 +183,12 @@ struct SettingsHubView: View {
 
     }
 
-    @ViewBuilder private var labsSection: some View {
-        // Labs (ADR-008, S3.2): a journey's new screens, turned on or off
-        // here (or on with -labs for one run). With no choice made, New
-        // Board and Trip are on, and Classic turns them off (the toggles are disabled while
-        // Classic is chosen; saved choices come back when it is left) (Change 222).
-        Section {
-            Toggle(isOn: Binding(
-                get: { AppAmbient.labs.isOn(.newBoard) },
-                set: { AppAmbient.labs.set(.newBoard, on: $0) }
-            )) {
-                SettingsRow(icon: "flask.fill", iconColor: Color(hex: "#7C3AED"),
-                            title: "New Board", tokens: tokens)
-            }
-            .disabled(AppAmbient.labs.isForcedOn(.newBoard) || AppAmbient.labs.isClassicRun)
-            .a11yID(A11yID.settingsRow("labs-new-board"))
-            // Cycle 1 PR-C: the trip overlay (On board pill, one app-wide lock) and "Track" / "I'm on this"
-            // starting the new trip. Off by default; off is exactly the app as it was.
-            Toggle(isOn: Binding(
-                get: { AppAmbient.labs.isOn(.newTrip) },
-                set: { AppAmbient.labs.set(.newTrip, on: $0) }
-            )) {
-                SettingsRow(icon: "flask.fill", iconColor: Color(hex: "#7C3AED"),
-                            title: "New Trip", tokens: tokens)
-            }
-            .disabled(AppAmbient.labs.isForcedOn(.newTrip) || AppAmbient.labs.isClassicRun)
-            .a11yID(A11yID.settingsRow("labs-new-trip"))
-            // Change 237: the Commute tab on the new layers, in the chosen Look. On by default; off is the original tab.
-            Toggle(isOn: Binding(
-                get: { AppAmbient.labs.isOn(.newCommute) },
-                set: { AppAmbient.labs.set(.newCommute, on: $0) }
-            )) {
-                SettingsRow(icon: "flask.fill", iconColor: Color(hex: "#7C3AED"),
-                            title: "New Commute", tokens: tokens)
-            }
-            .disabled(AppAmbient.labs.isForcedOn(.newCommute) || AppAmbient.labs.isClassicRun)
-            .a11yID(A11yID.settingsRow("labs-new-commute"))
-            // Change 239: the Stations tab as the new Find / Near me. On by default (N9, K13); off is the original screen.
-            Toggle(isOn: Binding(
-                get: { AppAmbient.labs.isOn(.newNearMe) },
-                set: { AppAmbient.labs.set(.newNearMe, on: $0) }
-            )) {
-                SettingsRow(icon: "flask.fill", iconColor: Color(hex: "#7C3AED"),
-                            title: "New Near me", tokens: tokens)
-            }
-            .disabled(AppAmbient.labs.isForcedOn(.newNearMe) || AppAmbient.labs.isClassicRun)
-            .a11yID(A11yID.settingsRow("labs-new-near-me"))
-        } header: {
-            Text("Labs").foregroundColor(tokens.muted)
-        } footer: {
-            Text(AppAmbient.labs.isClassicRun
-                 ? "Classic is chosen in Look, so these stay off. Choose another look to use them."
-                 : CopyKey.settingsLabsFooter.text())
-                .foregroundColor(tokens.muted)
-        }
-        .listRowBackground(tokens.surface)
-
-    }
-
     @ViewBuilder private var developerSection: some View {
         #if DEBUG
-        // S3.4: requests, cache hits, last errors, GPS, flags, build.
+        // S3.4: requests, cache hits, last errors, GPS, build.
         Section {
             NavigationLink {
-                DiagnosticsView(labs: AppAmbient.labs, counter: AppAmbient.counter, buildLabel: AppAmbient.buildLabel,
+                DiagnosticsView(counter: AppAmbient.counter, buildLabel: AppAmbient.buildLabel,
                                 gpsAccuracy: location.location?.horizontalAccuracy,
                                 themeID: AppAmbient.liveLook.look.theme.id.rawValue)
             } label: {
@@ -269,7 +211,6 @@ struct SettingsHubView: View {
                 sectionC
                 sectionD
                 moreSection
-                labsSection
                 developerSection
             }
             .navigationTitle("Settings")
@@ -295,7 +236,7 @@ struct SettingsHubView: View {
                     case .appearance: AppearanceSettingsPage()
                     case .look:
                         // KS4 F2: the Look page is a Form in the package, so the look's ground and scheme are put on it here.
-                        LookSettingsPage(isLocked: settings.isLocked, flags: AppAmbient.labs,
+                        LookSettingsPage(isLocked: settings.isLocked,
                                          model: LookPickerModel(store: AppAmbient.labsLook, glyphStore: AppAmbient.glyphStore,
                                                                 args: AppAmbient.launch, live: AppAmbient.liveLook))
                             .settingsListGround(settings: settings, systemScheme: colorScheme, ground: tokens.background, separator: tokens.divider)

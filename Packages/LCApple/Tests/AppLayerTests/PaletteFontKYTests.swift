@@ -132,32 +132,18 @@ struct PaletteFontWiringKYTests {
         #expect(s.contains("guard self != .system else { return nil }"), "D3 is unchanged: system applies nothing")
     }
 
-    @Test("F9: on Classic the row names the face it really is (Space Grotesk), not 'Theme's own fonts'")
-    func classicWording() throws {
-        let s = try source("AppSettings.swift")
-        #expect(s.contains("func label(newLayer: Bool)") && s.contains("func hint(newLayer: Bool)"))
-        #expect(s.contains("newLayer ? \"Theme's own fonts\" : \"Space Grotesk\""))
-        let sections = try source("SettingsSections.swift")
-        // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(sections.contains("font.label(newLayer: !AppAmbient.labs.isClassicRun)"))
-        #expect(sections.contains("font.hint(newLayer: !AppAmbient.labs.isClassicRun)"))
-        #expect(try source("LondonCommuterScene.swift").contains("AppAmbient.labs = LabsFlags.shared"))
-    }
-
-    @Test("F5/F6: the Palette is disabled, dimmed and explained when the look keeps its own colours; Classic never")
+    @Test("F5/F6: the Palette is disabled, dimmed and explained when the look keeps its own colours")
     func paletteWiring() throws {
         let sections = try source("SettingsSections.swift")
         let at = try #require(sections.range(of: "struct SettingsPaletteSection"))
-        let end = try #require(sections.range(of: "struct SettingsBoardStyleSection"))
+        let end = try #require(sections.range(of: "struct SettingsBoardContentSection"))
         let body = String(sections[at.lowerBound..<end.lowerBound])
         #expect(body.contains(".disabled(") && body.contains(".opacity("), "not tappable and visibly dimmed")
         #expect(body.contains("lockedNote") && body.contains("tokens.muted"), "the reason, in the secondary text role")
         #expect(body.contains(".accessibilityHint("), "VoiceOver says why")
         let pages = try source("SettingsPages.swift")
-        #expect(pages.contains("SettingsPaletteSection(tokens: tokens, lockedNote:"))
-        // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(pages.contains("AppAmbient.labs.isClassicRun ? nil : AppAmbient.liveLook.look.theme.paletteNote"))
+        #expect(pages.contains("SettingsPaletteSection(tokens: tokens, lockedNote: AppAmbient.liveLook.look.theme.paletteNote)"))
         let scene = try source("LondonCommuterScene.swift")
-        #expect(scene.contains("AppAmbient.labs = LabsFlags.shared") && scene.contains("AppAmbient.liveLook = LiveLook.shared"))
+        #expect(scene.contains("AppAmbient.liveLook = LiveLook.shared"))
     }
 }

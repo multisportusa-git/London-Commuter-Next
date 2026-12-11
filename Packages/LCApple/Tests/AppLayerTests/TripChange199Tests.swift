@@ -131,7 +131,7 @@ import Testing
 
         let store = MemoryStore(saved)
         let relaunched = Rig(now: T.at(1), store: store)
-        let root = TripRoot(session: { relaunched.session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { relaunched.session }, lock: AppLock(locked: false), now: { Date() })
         await root.resumeOnce()
         #expect(relaunched.session.current != nil, "precondition: resumed")
         // Review 1 (L) B1: with NO leaving yet, the resumed trip is never unseen: its screen is open again.
@@ -149,7 +149,7 @@ import Testing
         await first.at(T.t0)
         let store = MemoryStore(try #require(first.store.contents))
         let relaunched = Rig(now: T.at(1), store: store)
-        let root = TripRoot(session: { relaunched.session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { relaunched.session }, lock: AppLock(locked: false), now: { Date() })
         await root.resumeOnce()
         root.riderLeftTrip()
         #expect(relaunched.session.current != nil)

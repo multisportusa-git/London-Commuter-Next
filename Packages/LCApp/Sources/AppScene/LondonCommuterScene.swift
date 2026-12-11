@@ -35,7 +35,6 @@ final class AppGraph {
         AppAmbient.appStore = AppDefaults.current
         let broker = BrokerClient(session: AppTransport.shared)
         AppAmbient.broker = broker
-        AppAmbient.labs = LabsFlags.shared
         AppAmbient.labsLook = LabsLook(defaults: AppDefaults.current)
         AppAmbient.liveLook = LiveLook.shared
         AppAmbient.glyphStore = GlyphColourStore(defaults: AppDefaults.current)

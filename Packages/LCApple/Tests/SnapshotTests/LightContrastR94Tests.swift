@@ -534,7 +534,7 @@ struct LightContrastR94Tests {
     @Test(arguments: [TripFixture.onBoard, .offline])
     func theOnBoardPillReadsInLightMode(_ fixture: TripFixture) throws {
         let session = ScriptedTripSession(TripFixtures.make(fixture, now: C149.now))
-        let root = TripRoot(session: { session }, isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, now: { Date() })
         let pill = try #require(OnBoardPillPresentation.make(session.current, at: C149.now))
         if fixture == .offline { #expect(pill.stateLine != nil, "the offline fixture has no state line to measure") }
         let view = OnBoardPillView(root: root, pill: pill).padding(12).frame(maxHeight: .infinity, alignment: .top)

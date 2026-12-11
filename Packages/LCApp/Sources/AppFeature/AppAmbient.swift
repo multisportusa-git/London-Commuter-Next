@@ -20,11 +20,9 @@ public enum AppAmbient {
     /// a QA run), both chosen by Device.
     nonisolated(unsafe) public static var standard: any KeyValueStore = MemoryKeyValueStore()
     nonisolated(unsafe) public static var appStore: any KeyValueStore = MemoryKeyValueStore()
-    /// The broker as v4's legacy screens ask it (Device's `BrokerClient`).
+    /// The broker as the app's own screens ask it (Device's `BrokerClient`).
     nonisolated(unsafe) public static var broker: any BrokerAPI = NoBroker()
-    /// Labs switches, the bundled station search and gazetteer, and the recent stations (v4: process-wide singletons).
-    nonisolated(unsafe) private static var _labs: LabsFlags?
-    public static var labs: LabsFlags { get { _labs! } set { _labs = newValue } }
+    /// The bundled station search and gazetteer, and the recent stations (v4: process-wide singletons).
     nonisolated(unsafe) public static var search: StationSearch?
     nonisolated(unsafe) public static var gazetteer: StationGazetteer?
     nonisolated(unsafe) public static var railNetwork: RailNetwork?

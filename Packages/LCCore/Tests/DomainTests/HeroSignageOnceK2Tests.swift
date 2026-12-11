@@ -53,13 +53,4 @@ struct HeroSignageOnceK2Tests {
         let unsigned = departure(direction: "").heroText(clock: "20:30", platform: "4")
         #expect(unsigned.spokenDetail == "Jubilee, Platform 4")
     }
-
-    // The struct is not enough: the hero's detail Text sits under .accessibilityElement(children: .combine), so VoiceOver
-    // read the visible words and dropped "as signed" until the view carried the spoken form (review of PR 340).
-    @Test("the hero's detail line is labelled with the spoken detail")
-    func heroViewUsesTheSpokenDetail() throws {
-        let view = try SourceTree.url("LeaveByBoardView.swift")
-        let source = try String(contentsOf: view, encoding: .utf8)
-        #expect(source.contains(".accessibilityLabel(heroText.spokenDetail)"))
-    }
 }

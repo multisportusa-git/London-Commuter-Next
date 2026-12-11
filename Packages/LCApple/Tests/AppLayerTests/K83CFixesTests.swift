@@ -14,32 +14,6 @@ import TestSupport
 //  - S-3 (M0-P9-S-3): a QA launch that reorders the tab bar wrote the rider's real prefs: the three readers of `tabbar.order`
 //    take the QA scratch store (`AppDefaults.current`) like every other setting.
 
-@Suite("K83C S-1: Board style is greyed, with its reason, where the look draws the board")
-struct K83CBoardStyleLockTests {
-    private func source(_ name: String) throws -> String {
-        try SourceTree.read(name)
-    }
-
-    @Test func theSectionTakesALockedNoteAndIsDisabledDimmedAndExplained() throws {
-        let sections = try source("SettingsSections.swift")
-        let at = try #require(sections.range(of: "struct SettingsBoardStyleSection"))
-        let end = try #require(sections.range(of: "struct SettingsAppBoardOnlyNote"))
-        let body = String(sections[at.lowerBound..<end.lowerBound])
-        #expect(body.contains("var lockedNote: String?"), "the page passes the reason")
-        #expect(body.contains(".disabled(lockedNote != nil)") && body.contains(".opacity("), "not tappable and visibly dimmed")
-        #expect(body.contains("tokens.muted") && body.contains("Text(lockedNote)"), "the reason, in the secondary text role")
-        #expect(body.contains(".accessibilityHint("), "VoiceOver says why")
-    }
-
-    @Test func theBoardsPageLocksItWhereTheNewBoardIsOn() throws {
-        let pages = try source("SettingsPages.swift")
-        // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(try SourceTree.read("LondonCommuterScene.swift").contains("AppAmbient.labs = LabsFlags.shared"))
-        #expect(pages.contains("SettingsBoardStyleSection(tokens: tokens, lockedNote: AppAmbient.labs.isOn(.newBoard) ?"),
-                "locked exactly while the new Board is the one drawn (Classic keeps its four styles)")
-    }
-}
-
 @Suite("K83C T-1: the Traveler sheet's end clears the home-indicator zone")
 struct K83CTravelerSheetLayoutTests {
     @Test func theSheetEndsAboveTheHomeIndicatorZone() {

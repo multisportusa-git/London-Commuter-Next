@@ -119,12 +119,6 @@ enum AppFont: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The Font list's rows. `.system` is "the theme's own fonts" on the new layer, but on Classic (no new-layer theme) it is the
-    /// app's face, Space Grotesk, so there the row names that instead of claiming a theme (KY, JB 22 Oct). The stored value is
-    /// `system` either way.
-    func label(newLayer: Bool) -> String { self == .system ? (newLayer ? "Theme's own fonts" : "Space Grotesk") : label }
-    func hint(newLayer: Bool) -> String { self == .system ? (newLayer ? "Each theme's own lettering" : "The app default") : hint }
-
     /// PostScript name of this font's bundled Regular-weight file
     /// (Fonts/*.ttf, registered via Info.plist's UIAppFonts) — the
     /// exact web fonts the canvas named (Space Grotesk, Nunito, Source
@@ -212,15 +206,6 @@ enum AppFont: String, CaseIterable, Identifiable {
         return LegacyBoundFace(postScriptName: name, size: size)
     }
 
-    /// Same bundled face as `font(size:weight:)`, as a UIFont — used to
-    /// measure text widths (see `WordSafeText`).
-    func uiFont(size: CGFloat, weight: Font.Weight = .regular) -> UIFont {
-        let emphasized = Self.emphasizedWeights.contains(weight)
-        let name = emphasized ? emphasizedPostScriptName : regularPostScriptName
-        return UIFont(name: name, size: size)
-            ?? .systemFont(ofSize: size, weight: emphasized ? .semibold : .regular)
-    }
-
     /// The new layer's Font (JB D3, 21 Oct): this face replaces every text role of the theme. `.system` is "the app default",
     /// which on the new layer is the theme's own faces, so it applies nothing (nil). The fallback design is the system font
     /// the role is drawn in if the bundled face cannot be loaded.
@@ -234,102 +219,6 @@ enum AppFont: String, CaseIterable, Identifiable {
         default: design = .default
         }
         return AppearanceFont(regular: regularPostScriptName, emphasized: emphasizedPostScriptName, fallback: design)
-    }
-}
-
-enum BoardStyle: String, CaseIterable, Identifiable {
-    case app, literal, minimal, widget
-
-    var id: String { rawValue }
-
-    var name: String {
-        switch self {
-        case .app: return "App (Dark)"
-        case .literal: return "Split-flap"
-        case .minimal: return "Minimal (Daylight)"
-        case .widget: return "Widget (Compact)"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .app: return "Rounded cards, segmented toggle, lock button"
-        case .literal: return "Literal black-and-amber departure board"
-        case .minimal: return "Clean typographic board, high contrast"
-        case .widget: return "One glanceable card, no scrolling"
-        }
-    }
-
-    var swatchBackgroundHex: String {
-        switch self {
-        case .app: return "#242426"
-        case .literal: return "#000000"
-        case .minimal: return "#FAF8F3"
-        case .widget: return "#EDF1F4"
-        }
-    }
-
-    var swatchForegroundHex: String {
-        switch self {
-        case .app: return "#FF6A00"
-        case .literal: return "#FFB400"
-        case .minimal: return "#14171C"
-        case .widget: return "#1C1C1E"
-        }
-    }
-}
-
-enum BoardColor: String, CaseIterable, Identifiable {
-    case amber, green, white, blue
-
-    var id: String { rawValue }
-
-    var name: String {
-        switch self {
-        case .amber: return "AMBER"
-        case .green: return "GREEN"
-        case .white: return "WHITE"
-        case .blue: return "BLUE"
-        }
-    }
-
-    var hex: String {
-        switch self {
-        case .amber: return "#FFB400"
-        case .green: return "#33FF66"
-        case .white: return "#F5F1E8"
-        case .blue: return "#6FD3FF"
-        }
-    }
-
-    /// Secondary/tertiary shades for the Split-flap board, from
-    /// BoardLiteral.dc.html's `palettes` table (dim text, double-rule,
-    /// and row-divider colors per board color).
-    var dimHex: String {
-        switch self {
-        case .amber: return "#8A6300"
-        case .green: return "#1A8033"
-        case .white: return "#8A8680"
-        case .blue: return "#3D7A99"
-        }
-    }
-
-    var ruleHex: String {
-        switch self {
-        case .amber: return "#4A3400"
-        case .green: return "#0F3317"
-        case .white: return "#3A3832"
-        case .blue: return "#163142"
-        }
-    }
-
-    var rowBorderHex: String {
-        switch self {
-        case .amber: return "#241900"
-        case .green: return "#07190B"
-        case .white: return "#201F1C"
-        case .blue: return "#0B1A21"
-        }
     }
 }
 
@@ -359,10 +248,7 @@ enum MapMarkerStyle: String, CaseIterable, Identifiable {
     }
 }
 
-/// Which commute the App board's route chip is showing — toggling this
-/// swaps the window chip between the morning and evening commute
-/// windows (Route Setup's own WINDOW FROM/TO always edits whichever
-/// period is currently active).
+/// Which commute is current: the morning's or the evening's.
 enum CommutePeriod: String, CaseIterable, Identifiable {
     case morning, evening
 
@@ -376,7 +262,7 @@ enum CommutePeriod: String, CaseIterable, Identifiable {
     }
 }
 
-/// What the App board's table shows: every departure at the station, or
+/// What the board shows: every departure at the station, or
 /// only the ones that match the saved commuter route (destination and/or
 /// line — see AppSettings.isOnRoute).
 enum BoardContentMode: String, CaseIterable, Identifiable {
@@ -395,44 +281,6 @@ enum BoardContentMode: String, CaseIterable, Identifiable {
         switch self {
         case .all: return "Shows every departure at the station."
         case .routeOnly: return "Shows only departures on your saved route."
-        }
-    }
-}
-
-enum BoardDensity: String, CaseIterable, Identifiable {
-    case compact, comfortable, spacious
-
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .compact: return "COMPACT"
-        case .comfortable: return "COMFORTABLE"
-        case .spacious: return "SPACIOUS"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .compact: return "Tighter rows — see more departures without scrolling."
-        case .comfortable: return "The default balance of spacing and row count."
-        case .spacious: return "Generous spacing and bigger touch targets."
-        }
-    }
-
-    var rowPadding: CGFloat {
-        switch self {
-        case .compact: return 12
-        case .comfortable: return 16
-        case .spacious: return 22
-        }
-    }
-
-    var rowGap: CGFloat {
-        switch self {
-        case .compact: return 6
-        case .comfortable: return 10
-        case .spacious: return 14
         }
     }
 }
@@ -480,7 +328,7 @@ enum TransitMode: String, CaseIterable, Identifiable {
     }
 }
 
-/// How Route Setup's Journey Planner should rank route options — maps
+/// How the Journey Planner should rank route options — maps
 /// to the broker's `priority` query param (internal/planner.
 /// journeyPreferenceFor) one-for-one by rawValue.
 enum JourneyPriority: String, CaseIterable, Identifiable {
@@ -539,17 +387,7 @@ public     var appearanceChoice: AppearanceChoice {
     @Published var font: AppFont {
         didSet { defaults.set(font.rawValue, forKey: "appearance.font") }
     }
-    @Published var boardStyle: BoardStyle {
-        didSet { defaults.set(boardStyle.rawValue, forKey: "appearance.boardStyle") }
-    }
-    @Published var boardColor: BoardColor {
-        didSet { defaults.set(boardColor.rawValue, forKey: "appearance.boardColor") }
-    }
-    @Published var density: BoardDensity {
-        didSet { defaults.set(density.rawValue, forKey: "appearance.density") }
-    }
-    /// 85–135, percent. 100 = default. Feeds the Settings preview card and, through `appearanceChoice`, Dynamic Type on every
-    /// new-layer screen.
+    /// 85–135, percent. 100 = default. Through `appearanceChoice`, Dynamic Type on every screen.
     @Published var textScale: Double {
         didSet { defaults.set(textScale, forKey: "appearance.textScale") }
     }
@@ -567,7 +405,7 @@ public     var appearanceChoice: AppearanceChoice {
     /// previously only `id`/`name` were persisted here, so a station
     /// picked via the Nearby map lost its lat/lon the instant it round-
     /// tripped through `settings.route` and was read back — e.g. on next
-    /// launch, or re-opening Route Setup — silently breaking the
+    /// launch — silently breaking the
     /// walk-time row and journey map for exactly the station that picked
     /// them up in the first place. nil (key absent) for a station that
     /// never had coordinates (search-only result, or an install from
@@ -612,57 +450,21 @@ public     var appearanceChoice: AppearanceChoice {
             else { defaults.removeObject(forKey: "route.destination.lon") }
         }
     }
-    /// Morning commute window, minutes after midnight (Route Setup's
-    /// WINDOW FROM/TO while the route chip is set to "Morning commute";
-    /// shown on the App board's window chip). Keys unchanged from
-    /// before the AM/PM toggle existed, so this is the one persisted
-    /// window every earlier build already had.
-    @Published var windowStartMinutes: Int {
-        didSet { defaults.set(windowStartMinutes, forKey: "route.window.start") }
-    }
-    @Published var windowEndMinutes: Int {
-        didSet { defaults.set(windowEndMinutes, forKey: "route.window.end") }
-    }
-    /// Evening commute window — same idea as windowStartMinutes/
-    /// EndMinutes above, but for when the route chip is toggled to
-    /// "Evening commute".
-    @Published var eveningWindowStartMinutes: Int {
-        didSet { defaults.set(eveningWindowStartMinutes, forKey: "route.eveningWindow.start") }
-    }
-    @Published var eveningWindowEndMinutes: Int {
-        didSet { defaults.set(eveningWindowEndMinutes, forKey: "route.eveningWindow.end") }
-    }
-    /// Which commute the route chip/window chip currently show. Not
-    /// about which window is being *edited* in Route Setup — that's
-    /// always whichever period is active here.
+    /// The commute's direction as a period (`CommuteChoice.boardPeriodName`): the custom legs are the morning's or the evening's.
     @Published var commutePeriod: CommutePeriod {
         didSet { defaults.set(commutePeriod.rawValue, forKey: "route.commutePeriod") }
     }
-    /// What the App board's table shows — see BoardContentMode.
+    /// What the board shows — see BoardContentMode.
     @Published var boardContentMode: BoardContentMode {
         didSet { defaults.set(boardContentMode.rawValue, forKey: "board.contentMode") }
     }
-    /// Only meaningful in `.all` content mode: bold the rows that match
-    /// the saved commuter route.
-    @Published var highlightRouteBold: Bool {
-        didSet { defaults.set(highlightRouteBold, forKey: "board.highlightRouteBold") }
-    }
-    /// Only meaningful in `.all` content mode: gray out the rows that
-    /// don't match the saved commuter route.
-    @Published var dimNonRouteGray: Bool {
-        didSet { defaults.set(dimNonRouteGray, forKey: "board.dimNonRouteGray") }
-    }
-    /// The line chosen for the route under Route Setup's Manual Legs tab
-    /// (e.g. "Elizabeth line") — empty means none chosen. Also feeds
+    /// The line an older build saved for the route (e.g. "Elizabeth line") — empty means none chosen. Feeds
     /// `isOnRoute(_:)`, so "Your commuter route only" can filter by line
     /// as well as by destination.
     @Published var selectedLineName: String {
         didSet { defaults.set(selectedLineName, forKey: "route.selectedLine") }
     }
-    /// Shared lock state for every board/drill-down screen (App board,
-    /// Split-flap, Minimal, Widget, Line Timeline, Platform board,
-    /// Countdown) — one lock, not per-screen, so locking on one board
-    /// style stays locked if the person switches styles mid-commute.
+    /// The app-wide lock as the settings know it (one lock, `TripRoot` keeps the two as one).
     /// Intentionally not persisted: a fresh launch always starts
     /// unlocked.
     @Published var isLocked: Bool = false
@@ -679,7 +481,7 @@ public     var appearanceChoice: AppearanceChoice {
             defaults.set(enabledModes.map(\.rawValue).joined(separator: ","), forKey: "transit.enabledModes")
         }
     }
-    /// Route Setup's trip-priority picker (Journey Planner). Defaults to
+    /// The Journey Planner's trip priority. Defaults to
     /// `.fastest`, matching the broker's own TfL default when no
     /// `priority` param is sent.
     @Published var journeyPriority: JourneyPriority {
@@ -688,15 +490,7 @@ public     var appearanceChoice: AppearanceChoice {
 
     // MARK: - My Stations (manual multi-station entry, 2026-10-06)
     //
-    // Everything else in this file is built around ONE origin station
-    // (lastStationId/Name/Lat/Lon) — a deliberate single-station
-    // product scope. This adds a *list* the person can build up by
-    // hand via Station Search's "Add" mode (StationSearchView's
-    // `dismissesOnSelect: false`), so someone with more than one
-    // regular commuter station (morning line vs. evening line, two
-    // changes of office, etc.) doesn't have to re-search from scratch
-    // every time — they pick one from this list instead, which then
-    // becomes `lastStationId`/Name/Lat/Lon via the usual onSelect path.
+    // The rider's favourites (Find a board, Near me, landing).
     // Persisted as JSON (UserDefaults has no native array-of-struct
     // type); an unreadable entry is skipped (not the whole list) and the
     // stored data backed up first, rather than crashing the app on launch.
@@ -706,15 +500,6 @@ public     var appearanceChoice: AppearanceChoice {
                 defaults.set(data, forKey: "savedStations")
             }
         }
-    }
-
-    /// Adds `station` to the saved list if it isn't already there
-    /// (matched by id), most-recently-added first. Safe to call
-    /// repeatedly for the same station — used as Station Search's
-    /// "Add" callback, which can be tapped several times in one visit.
-    func addSavedStation(_ station: Station) {
-        guard !savedStations.contains(where: { $0.id == station.id }) else { return }
-        savedStations.insert(station, at: 0)
     }
 
     func removeSavedStations(at offsets: IndexSet) {
@@ -837,9 +622,6 @@ public     init(defaults: any KeyValueStore) {
         theme = load("appearance.theme", AppTheme.auto)
         palette = load("appearance.palette", AppPalette.classic)
         font = load("appearance.font", AppFont.system)
-        boardStyle = load("appearance.boardStyle", BoardStyle.app)
-        boardColor = load("appearance.boardColor", BoardColor.amber)
-        density = load("appearance.density", BoardDensity.comfortable)
         let storedScale = defaults.double(forKey: "appearance.textScale")
         textScale = storedScale == 0 ? 100 : storedScale
         let storedId = defaults.string(forKey: "lastStation.id") ?? "940GZZLUEUS"
@@ -856,14 +638,8 @@ public     init(defaults: any KeyValueStore) {
         destinationStationName = defaults.string(forKey: "route.destination.name") ?? ""
         destinationStationLat = defaults.object(forKey: "route.destination.lat") as? Double
         destinationStationLon = defaults.object(forKey: "route.destination.lon") as? Double
-        windowStartMinutes = defaults.object(forKey: "route.window.start") as? Int ?? 8 * 60
-        windowEndMinutes = defaults.object(forKey: "route.window.end") as? Int ?? 10 * 60
-        eveningWindowStartMinutes = defaults.object(forKey: "route.eveningWindow.start") as? Int ?? 17 * 60
-        eveningWindowEndMinutes = defaults.object(forKey: "route.eveningWindow.end") as? Int ?? 19 * 60
         commutePeriod = load("route.commutePeriod", CommutePeriod.morning)
         boardContentMode = load("board.contentMode", BoardContentMode.all)
-        highlightRouteBold = defaults.object(forKey: "board.highlightRouteBold") as? Bool ?? true
-        dimNonRouteGray = defaults.object(forKey: "board.dimNonRouteGray") as? Bool ?? true
         selectedLineName = defaults.string(forKey: "route.selectedLine") ?? ""
         if storedId == "940GZZLUEUS" && storedName == "Ealing Broadway" {
             defaults.set("Euston", forKey: "lastStation.name")
@@ -903,37 +679,12 @@ public     init(defaults: any KeyValueStore) {
         showFares = FareDisplay.read(defaults)
     }
 
-    /// "08:00–10:00"
-    var windowLabel: String {
-        "\(Self.clock(windowStartMinutes))–\(Self.clock(windowEndMinutes))"
-    }
-
-    /// Start/end/label of whichever window `commutePeriod` currently
-    /// selects — what the App board's WINDOW chip and route chip show,
-    /// and what Route Setup edits.
-    var activeWindowStartMinutes: Int {
-        get { commutePeriod == .morning ? windowStartMinutes : eveningWindowStartMinutes }
-        set {
-            if commutePeriod == .morning { windowStartMinutes = newValue } else { eveningWindowStartMinutes = newValue }
-        }
-    }
-    var activeWindowEndMinutes: Int {
-        get { commutePeriod == .morning ? windowEndMinutes : eveningWindowEndMinutes }
-        set {
-            if commutePeriod == .morning { windowEndMinutes = newValue } else { eveningWindowEndMinutes = newValue }
-        }
-    }
-    var activeWindowLabel: String {
-        "\(Self.clock(activeWindowStartMinutes))–\(Self.clock(activeWindowEndMinutes))"
-    }
-
     /// Whether a departure belongs to the saved commuter route: matches
-    /// the set destination by name, or the line picked under Route
-    /// Setup's Manual Legs tab, or both when both are set. With neither
+    /// the set destination by name, or the saved line, or both when both are set. With neither
     /// set there's no route to match against, so every departure counts
     /// as "on route" — the same departures "All transits" would show,
     /// since there's nothing yet to filter or highlight by.
-    /// A line was picked under Route Setup's Manual Legs tab.
+    /// A line is saved for the route.
     var hasSavedLine: Bool { !selectedLineName.isEmpty }
 
     /// Whether a departure is on that saved line (the line half of `isOnRoute`).
@@ -955,12 +706,8 @@ public     init(defaults: any KeyValueStore) {
         return matches
     }
 
-    static func clock(_ minutes: Int) -> String {
-        String(format: "%02d:%02d", (minutes / 60) % 24, minutes % 60)
-    }
-
     /// The current Route (origin always set; destination only when one
-    /// has been chosen in Route Setup).
+    /// has been chosen).
     var route: Route {
         get {
             let origin = Station(id: lastStationId, name: lastStationName, lat: lastStationLat, lon: lastStationLon)

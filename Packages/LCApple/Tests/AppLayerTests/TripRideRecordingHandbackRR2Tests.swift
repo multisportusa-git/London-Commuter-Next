@@ -279,24 +279,6 @@ struct TripRideRecordingPolicyRR2Tests {
 
 @Suite("RR2: the app target hands the ride back (source checks)")
 struct TripHandbackAppSourceRR2Tests {
-    @Test func theTimelineAsksTheTripOwnerBeforeItRecords() throws {
-        let timeline = try appSource("LineTimelineView.swift")
-        let start = try #require(timeline.range(of: "private func startTracking() {"))
-        let end = try #require(timeline.range(of: "private func stopTracking() {", range: start.upperBound..<timeline.endIndex))
-        let body = String(timeline[start.upperBound..<end.lowerBound])
-        // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(body.contains("AppAmbient.tripRecording.legacyRecordingRequested("), "the legacy tracker asks, never starts blind")
-        #expect(body.contains("handBack:"), "and leaves the app a callback for when the trip's file closes")
-        #expect(!body.contains("if RideRecorder.autoStart && !recorderStoppedByHand { startRecording() }"))
-        #expect(body.contains("AppAmbient.recorder.heldByTrip"), "its own fixes never go into a trip's file")
-        let stop = try #require(timeline.range(of: "private func stopTracking() {"))
-        let tail = String(timeline[stop.upperBound...].prefix(500))
-        #expect(tail.contains("AppAmbient.tripRecording.legacyWithdrawn()"), "a screen that closes withdraws its request")
-        let scene = try appSource("LondonCommuterScene.swift")
-        #expect(scene.contains("AppAmbient.recorder = recorder") && scene.contains("AppAmbient.tripRecording = TripRideRecording(recorder: recorder)"),
-                "one recorder: the timeline's and the trip owner's")
-    }
-
     @Test func theTripOwnerHandsBackAfterItClosesTheFile() throws {
         let recorder = try appSource("RideRecorder.swift")
         let owner = try #require(recorder.range(of: "final class TripRideRecording"))

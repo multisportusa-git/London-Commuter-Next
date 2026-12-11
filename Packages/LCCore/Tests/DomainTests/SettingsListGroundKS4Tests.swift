@@ -66,13 +66,4 @@ struct SettingsListGroundWiringKS4Tests {
         #expect(list.contains(".settingsListGround("), "ground, separators and scheme from the shared modifier")
         #expect(list.contains(".listRowBackground(style.tokens.surface)"), "rows sit on the look's surface")
     }
-
-    // Sweep
-    @Test func theSavedStationsListPaintsItsRowsAndGroundInTheLook() throws {
-        let s = try source("StationSearchView.swift")
-        let at = try #require(s.range(of: "struct MyStationsView"))
-        let body = String(s[at.lowerBound...])
-        #expect(body.contains(".settingsListGround("), "ground, separators and scheme from the shared modifier")
-        #expect(body.contains(".listRowBackground(tokens.surface)"), "rows sit on the look's surface")
-    }
 }

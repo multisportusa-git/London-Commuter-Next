@@ -2,7 +2,7 @@ import Application
 import Domain
 import SwiftUI
 
-// Wiring PR (Change 120): PR-B's trip screen in the overlay window, and the legacy screens' "Trip in progress · Open"
+// Wiring PR (Change 120): PR-B's trip screen in the overlay window, and the "Trip in progress · Open"
 // row. Neutral system chrome (the composition root, not a theme); every word is a copy key.
 
 /// The trip screen as the overlay window shows it: a Back bar (the overlay covers the app, so the screen needs its own
@@ -152,11 +152,11 @@ extension TripRoot {
     }
 }
 
-// MARK: The legacy screens' row
+// MARK: "Trip in progress · Open"
 
-/// "Trip in progress · Open" on the screen that started a trip (Leave-by board) and on the legacy trackers while a
-/// trip session runs: one line that opens the trip screen (`.trip(.openTrip)` through the root's router). Draws
-/// nothing at all unless Labs `newTrip` is on and a trip is running with neither its pill nor its screen showing.
+/// "Trip in progress · Open" on the journey map while a trip session runs: one line that opens the trip screen
+/// (`.trip(.openTrip)` through the root's router). Draws nothing at all unless a trip is running with neither its pill
+/// nor its screen showing.
 public struct TripInProgressRow: View {
     @Environment(\.tripRoot) private var root
 
@@ -188,11 +188,8 @@ public struct TripInProgressRow: View {
 }
 
 extension View {
-    /// The legacy trackers carry the row above their content (`shown: false` where an outer tracker already does).
-    /// With `newTrip` off the inset is empty (no height, no spacing): the screen is exactly today's.
-    public func tripInProgressInset(_ shown: Bool = true) -> some View {
-        safeAreaInset(edge: .top, spacing: 0) {
-            if shown { TripInProgressRow() }
-        }
+    /// The row above the content; with no row to show the inset is empty (no height, no spacing).
+    public func tripInProgressInset() -> some View {
+        safeAreaInset(edge: .top, spacing: 0) { TripInProgressRow() }
     }
 }
