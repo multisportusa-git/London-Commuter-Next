@@ -30,7 +30,10 @@ struct LiveAmbient: @preconcurrency AppAmbient {
     let openURL: @MainActor (URL) -> Void = { UIApplication.shared.open($0) }
     let openTransitDirections: @MainActor ((Coordinate, String), (Coordinate, String)) -> Void = { MapsLauncher.openTransitDirections(from: $0, to: $1) }
     let counter = AppServices.app.counter
-    let setActive: @MainActor (Bool) -> Void = { AppServices.app.setActive($0) }
+    let setActive: @MainActor (Bool) -> Void = { active in
+        AppServices.app.setActive(active)
+        Task { await ShopStore.shared.setActive(active) }
+    }
 
     init(launch: DebugLaunch, standard: UserDefaults, broker: any BrokerAPI, watch: WatchRelay, clock: Clock, wallClock: Clock) {
         self.launch = launch

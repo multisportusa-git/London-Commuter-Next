@@ -29,6 +29,12 @@ public final class ShopStore {
         for await _ in changes { await refresh() }
     }
 
+    /// In front again: what is owned is read once more, so a change nobody reported does not wait for the next launch.
+    /// Before the first answer `run` is already asking.
+    public func setActive(_ active: Bool) async {
+        if active, owned != nil { await refresh() }
+    }
+
     public func refresh() async {
         let now = await purchases.owned()
         guard now != owned else { return }
