@@ -148,8 +148,10 @@ def interface_names(text, fam):
             pre = "static " if fam == "Foundation" and re.search(r"\b(static|class)\s+" + kind, line) else ""
             if kind == "func" and (n := re.match(r"\s*(`?\w+`?|[^\s(<\w`]+)\s*(<(?:[^<>]|<[^<>]*>)*>)?\s*\(", rest)):
                 name = n[1].strip("`")
-                if not re.match(r"\w", name): name += " " + next((f for f in ("prefix", "postfix") if re.search(rf"\b{f}\s+func", line)), "infix")
-                out.add(f"{pre}{base}{name}({_labels(rest, n.end() - 1, False)})")
+                labels = _labels(rest, n.end() - 1, False)
+                if not re.match(r"\w", name):   # an operator: its fixity, and no argument labels (lhs, rhs are inner names)
+                    name += " " + next((f for f in ("prefix", "postfix") if re.search(rf"\b{f}\s+func", line)), "infix"); labels = "_:" * labels.count(":")
+                out.add(f"{pre}{base}{name}({labels})")
             elif kind in ("init", "subscript") and (n := re.match(r"\s*[?!]?\s*(<(?:[^<>]|<[^<>]*>)*>)?\s*\(", rest)):
                 out.add(f"{pre}{base}{kind}({_labels(rest, n.end() - 1, kind == 'subscript')})")
             elif kind in ("var", "let"): out |= {pre + base + v for v in re.findall(r"(?:^|,)\s*`?(\w+)`?\s*:", rest)}
@@ -172,6 +174,7 @@ def sdk_names():
             out |= interface_names(iface[0].read_text(), FAMILY[m])
     sw = sorted(syms); dem = subprocess.run(["xcrun", "swift-demangle", "--compact"], input="\n".join(x[1:] for x in sw), capture_output=True, text=True).stdout.splitlines()
     if len(dem) != len(sw): raise SystemExit(f"CHECK_ERROR demangler returned {len(dem)} lines for {len(sw)} symbols")
+    dem = [d.replace("__C.NSDecimal", "Foundation.Decimal") for d in dem]   # as names() reads an object: Decimal is a C type
     return out | {n for d in dem for _, n in members(d) if FAMILY.get(n.removeprefix("static ").split(".", 1)[0])}
 def sdk_record(write):
     now, stamp = sdk_names(), sdk_stamp(); new, gone = sorted(now - RECORD), sorted(RECORD - now)
