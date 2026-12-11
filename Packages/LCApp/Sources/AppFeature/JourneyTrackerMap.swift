@@ -650,6 +650,7 @@ struct JourneyTrackerMap: UIViewRepresentable {
                 if !chevrons.isEmpty { map.removeAnnotations(chevrons); chevrons = []; chevronLeg = nil }
                 return
             }
+            let now = tracking.trackingNow
             guard let s = tracking.frame(), let point = path.point(at: s) else { return }
             let cameraHeading = map.camera.heading
 

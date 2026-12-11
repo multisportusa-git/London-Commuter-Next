@@ -50,8 +50,8 @@ public final class JourneyTrackingStore {
     /// The motion's top speed for the vehicle being tracked.
     public var maxSpeed: Double { driver.motion.maxSpeed }
 
-    /// The journey's clock: the wall clock, moved by the DEBUG offset.
-    private var trackingNow: Date { now().addingTimeInterval(offset) }
+    /// The journey's clock: the wall clock, moved by the DEBUG offset (the map's frames run on it).
+    public var trackingNow: Date { now().addingTimeInterval(offset) }
 
     /// Every display frame: steps the motion; the drawn chainage.
     @discardableResult
