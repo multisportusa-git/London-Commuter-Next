@@ -18,7 +18,7 @@ Adding a feature: Domain type, Application store and port, Device adapter, Prese
   `cd Packages/LCApple && swift test --no-parallel --filter '^AppLayerTests\.'` (`--no-parallel`: see `Tools/suites.sh`).
 - Once, on the finished change: `Tools/ci.sh layers <out>` and `Tools/ci.sh suites <out>`.
 - Views changed: also `Tools/ci.sh snapshot <out>` (about 27 min; CI runs it nightly).
-- Checker, lists, `project.yml` or a `Package.swift` changed: also `Tools/ci.sh probes <out>`.
+- Checker, `project.yml` or a `Package.swift` changed: also `Tools/ci.sh probes <out>`.
 - Words: edit `Packages/LCCore/Copy/Localizable.xcstrings`, then `python3 Tools/gen_copy_table.py`. Never the generated file.
 - Project: edit `project.yml`, then `Tools/ci.sh project`, and commit `LCNext.xcodeproj` with it. Never the project itself.
 
@@ -28,7 +28,8 @@ Adding a feature: Domain type, Application store and port, Device adapter, Prese
    `core_members_reviewed.txt` or `ui_members_reviewed.txt` (both in `Tools/layer_check/`), with the reason in a `#` line.
 3. Device work (a name that matches `excluded_names.txt`) is never allowed for a whole layer. One object may use it with a line
    in `scoped_exceptions.txt`: `<Target>/<file> <name> # reason`.
-4. Run `Tools/ci.sh probes`: the check stays red until the probes have passed on the new lists. Never write `PROBES_PASS` by hand.
+4. `layers` judges every probe again on the new lists. A change of the checker itself, `targets.txt` or `excluded_names.txt` needs
+   `Tools/ci.sh probes` first; only that run writes `PROBES_PASS`, never a hand.
 5. Lists, checks, `project.yml`, `Package.swift`, shells, the root, `.github/` and this file are JB's to approve
    (`.github/CODEOWNERS`): change them in their own pull request and say so in its first line.
 

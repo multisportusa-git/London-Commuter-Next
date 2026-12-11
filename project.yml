@@ -116,13 +116,8 @@ targets:
     dependencies:
       - package: LCApple
         product: LCWatch
-# Shared schemes: a fresh clone (CI, Xcode Cloud) has only these. LCNext embeds the Watch app and the complication;
-# LCNextWatch is the watchOS build of record for the layer checks.
+# Shared scheme: a fresh clone (CI, Xcode Cloud) has only this one. It builds the Watch app and the complication too (embedded).
 schemes:
-  LCNextWatch:
-    build:
-      targets:
-        LCNextWatch: all
   LCNext:
     build:
       targets:

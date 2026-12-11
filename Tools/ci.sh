@@ -2,7 +2,7 @@
 # ci.sh <project|layers|suites|snapshot|probes> [out dir]: the one script behind each workflow in .github/workflows; the
 # same command runs on this Mac. The workflows only check out and call it.
 #   project   generate LCNext.xcodeproj from project.yml; red if the committed project was not equal (then commit the new one)
-#   layers    project, the three builds of record from clean, the words table, LayerRules, CORE / UI / DEVICE (checks.sh)
+#   layers    project, the two builds of record from clean (each holds the Watch app and its complication), the words table, LayerRules, CORE / UI / DEVICE (checks.sh)
 #   suites    the per-PR suites (core in three zones, apple); no snapshot
 #   snapshot  the snapshot suite (nightly)
 #   probes    the checker's probes. With CI_BASE set (a PR), only when the PR touches what they judge: the job itself always
@@ -35,8 +35,7 @@ case $what in
     project
     build ios_debug LCNext Debug 'generic/platform=iOS Simulator' ARCHS=arm64   # the reviewed lists are from arm64
     build ios_release LCNext Release 'generic/platform=iOS'
-    build watch_debug LCNextWatch Debug 'generic/platform=watchOS Simulator'
-    bash Tools/checks.sh "$O/ios_debug" "$O/ios_release" "$O/watch_debug" || die "a layer check is red" ;;
+    bash Tools/checks.sh "$O/ios_debug" "$O/ios_release" || die "a layer check is red" ;;
   suites) bash Tools/suites.sh "$O" core apple || die "a suite is red" ;;
   snapshot) bash Tools/suites.sh "$O" snapshot || die "the snapshot suite is red" ;;
   probes)
