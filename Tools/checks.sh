@@ -11,7 +11,7 @@ judge() {  # <prefix> <closed_world.py arguments>: its verdict; when red, first 
   echo "$1$(tail -1 <<< "$out") ($(grep -c . <<< "$rows") refused names, at most 40 shown)"
 }
 python3 "$here/gen_copy_table.py" --check || rc=1
-(cd "$here/LayerRules" && swift test 2>&1 | grep -E "Executed .* tests|\.swift (imports|uses) " | sort -u | tail -40) || rc=1
+(cd "$here/LayerRules" && swift test 2>&1 | grep -E "Executed .* tests?,|^[^ ]+\.swift (imports|uses) " | sort -u | tail -40) || rc=1
 "$here/broker_contract.sh" check || rc=1
 # Gate 2: the checker counts only after the whole probe set ran on it, and every probe's verdict holds on today's lists
 python3 "$here/layer_check/probes.py" --check || rc=1

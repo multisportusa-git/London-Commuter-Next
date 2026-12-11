@@ -14,7 +14,7 @@
 ^static Foundation\.Date\.timeIntervalSinceReferenceDate\b
 ^Foundation\.Date\.timeIntervalSinceNow\b
 ^Foundation\.Calendar\.isDateIn(Today|Yesterday|Tomorrow)\b|^Foundation\.DateComponents\.date$|^Foundation\.DateInterval\.init\(\)$
-^Foundation\.Locale\.calendar\b
+^Foundation\.Locale\.calendar\b|^Foundation\.Date\.description\(with:|^Foundation\.(TimeZone|Locale|Calendar) : Swift\.Decodable$
 ^C\._objc_msgSend\$date$
 ^(static )?Foundation\.(TimeZone|Locale|Calendar)\.(current|autoupdatingCurrent)\b
 ^(static )?Foundation\.Locale\.preferredLanguages\b
@@ -50,7 +50,7 @@ UIApplication|UIDevice|UIPasteboard|UIScreen|WKInterfaceDevice|WKApplication|WKE
 # notifications, to the rider and inside the app
 UNUserNotification|^UserNotifications\.|CFNotificationCenter|^C\._objc_msgSend\$addObserverForName:
 # more of files and databases
-^C\._(openat|close|stat|lstat|access|unlink|rename|mkdir|opendir)$|NSFileCoordinator|NSFileWrapper|NSPipe|^Foundation\.URL\.(checkResourceIs|checkPromised|setResource|bookmarkData|resolv\w*Symlinks|startAccessing)|NSManagedObject|NSPersistent|^(CoreData|SwiftData|CloudKit)\.|CKContainer|NSUbiquitous
+^C\._(openat|close|stat|lstat|access|unlink|rename|mkdir|opendir)$|NSFileCoordinator|NSFileWrapper|NSPipe|^(static )?Foundation\.URL\.\w*([rR]esource(Value|Is)|PromisedItem|[bB]ookmark|Symlinks|SecurityScoped)|NSManagedObject|NSPersistent|^(CoreData|SwiftData|CloudKit)\.|CKContainer|NSUbiquitous
 # secrets and who the rider is
 ^C\._k?Sec[A-Z]|^Security\.|LAContext|ASAuthorization|AppTracking|ASIdentifier
 # sound, camera, pictures, people, diary, motion, health, radio, haptics, shop and Apple's services

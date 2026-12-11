@@ -34,7 +34,7 @@ __C.CGRect
 __C.CGSize
 __C.NSComparisonResult
 __C.NSData
-__C.NSDataBase64DecodingOptions
+__C.NSDataBase64*
 __C.NSDate
 __C.NSDateFormatter
 __C.NSDictionary
