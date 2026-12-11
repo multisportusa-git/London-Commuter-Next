@@ -4,7 +4,8 @@
 #   xcodegen  fetch the pinned XcodeGen into <out dir> unless it is already the one on PATH (checked by sha256)
 #   project   generate LCNext.xcodeproj from project.yml; red if the committed project was not equal (then commit the new one)
 #   layers    project, the two builds of record from clean (each holds the Watch app and its
-#             complication), the words table, LayerRules, CORE / UI / DEVICE (checks.sh)
+#             complication; the simulator one signed to run locally and checked to carry its entitlements), the words
+#             table, LayerRules, CORE / UI / DEVICE (checks.sh)
 #   suites    the per-PR suites (core in three zones, apple); no snapshot
 #   snapshot  the snapshot suite (nightly)
 #   store     the purchase tests on Apple's StoreKit, inside the app on a simulator made for the run and deleted after it
@@ -38,10 +39,10 @@ project() {
     || { head -20 "$O/project.diff"; die "the committed project differs from project.yml; it is now regenerated: commit it"; }
   echo "PROJECT OK (committed = generated)"
 }
-build() {  # <name> <scheme> <configuration> <destination> [setting]...: from clean, unsigned
+build() {  # <name> <scheme> <configuration> <destination> [setting]...: from clean; signing as the settings say
   local n=$1 rc t; t=$(date +%s); rm -rf "$O/$n"
   xcodebuild build -project LCNext.xcodeproj -scheme "$2" -configuration "$3" -destination "$4" -derivedDataPath "$O/$n" \
-    CODE_SIGNING_ALLOWED=NO "${@:5}" > "$O/$n.log" 2>&1; rc=$?
+    "${@:5}" > "$O/$n.log" 2>&1; rc=$?
   echo "BUILD $n exit $rc $(( $(date +%s)-t ))s"
   [ $rc -eq 0 ] || { grep -E 'error:' "$O/$n.log" | sort -u | head -20; die "build $n failed, see $O/$n.log"; }
 }
@@ -50,8 +51,12 @@ case $what in
   project) project ;;
   layers)
     project
-    build ios_debug LCNext Debug 'generic/platform=iOS Simulator' ARCHS=arm64   # the reviewed lists are from arm64
-    build ios_release LCNext Release 'generic/platform=iOS' BROKER_API_KEY=ci-dummy   # not a key: Release refuses none
+    # The simulator build is the app that runs (walks, pictures, paired runs): signed to run locally, which needs no account,
+    # so its binaries carry their entitlements; a simulator reads them there (WeatherKit, the App Group). The device build is
+    # checked, never installed: unsigned (a device install is signed with JB's account).
+    build ios_debug LCNext Debug 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGN_IDENTITY=-   # the reviewed lists are from arm64
+    python3 -I Tools/sim_entitlements.py "$O/ios_debug" || die "a simulator binary lacks its entitlements"
+    build ios_release LCNext Release 'generic/platform=iOS' BROKER_API_KEY=ci-dummy CODE_SIGNING_ALLOWED=NO   # not a key: Release refuses none
     bash Tools/checks.sh "$O/ios_debug" "$O/ios_release" || die "a layer check is red" ;;
   suites) bash Tools/suites.sh "$O" core apple || die "a suite is red" ;;
   snapshot) bash Tools/suites.sh "$O" snapshot || die "the snapshot suite is red" ;;

@@ -18,7 +18,7 @@ packages:
     path: Packages/LCApple
   LCApp:
     path: Packages/LCApp
-# Every target: version 1.0 build 1, v4's team. Layer builds pass CODE_SIGNING_ALLOWED=NO (Tools/ci.sh); a signed build needs JB's account.
+# Every target: version 1.0 build 1, v4's team. Tools/ci.sh signs the simulator build to run locally (its entitlements are in the binaries) and leaves the device build unsigned; a device install needs JB's account.
 settings:
   base:
     SWIFT_VERSION: "6.0"
