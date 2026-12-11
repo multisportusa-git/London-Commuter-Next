@@ -22,12 +22,12 @@ London Commuter shows what leaves your station next, and stays with you until yo
 
 No account, no advertising, no tracking.
 
-LC Next Plus is a single optional purchase. It opens the Traveler template and the Wayfinder and Grid themes. Departures, trips and alerts are in the free app.
+LC Plus is a single optional purchase. It opens the Traveler template and the Wayfinder and Grid themes. Departures, trips and alerts are in the free app.
 
 Powered by TfL Open Data. National Rail data from National Rail Enquiries. An independent app, not made or endorsed by Transport for London or National Rail.
 
 ## In-app purchase
-Non-consumable `com.coresf.londoncommuter.next.plus`, "LC Next Plus", "The Traveler template and two more themes." Price: J6.
+Non-consumable `com.coresf.londoncommuter.next.plus`, "LC Plus", "The Traveler template and two more themes." Price: J6.
 
 ## App privacy answers (equal to App/PrivacyInfo.xcprivacy)
 Precise location and search history: collected, app functionality, not linked to the rider, not used for tracking. Nothing else.
