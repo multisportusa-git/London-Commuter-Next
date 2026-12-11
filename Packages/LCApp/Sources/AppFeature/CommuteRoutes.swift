@@ -62,7 +62,7 @@ struct JourneyChooserView: View {
                 TextField("Name", text: $savingRouteName)
                 Button("Save") {
                     if let route = savingRoute, !savingRouteName.trimmingCharacters(in: .whitespaces).isEmpty {
-                        settings.addSavedRoute(SavedRoute(name: savingRouteName, route: CommuteRoute(journey: route, trip: trip), createdAt: ambient.now()))
+                        settings.addSavedRoute(store.saved(route, name: savingRouteName, trip: trip))
                     }
                     savingRoute = nil
                 }
@@ -95,11 +95,9 @@ struct JourneyChooserView: View {
                 Text(route.legs.filter { !$0.isWalking }.map { $0.lineName?.isEmpty == false ? $0.lineName! : $0.label }.joined(separator: " › "))
             }
             .task {
-                #if DEBUG
-                if ambient.launch.string(.qaEditor) != nil, editing == nil {
+                if store.opensEditor, editing == nil {
                     editing = EditorTarget(route: commute.commuteRoute(for: trip), purpose: defaultPurpose)
                 }
-                #endif
                 await load()
             }
     }
@@ -109,8 +107,7 @@ struct JourneyChooserView: View {
         JourneyView(trip: trip, route: route,
                     onCommit: {
                         beforeUse()
-                        commute.pin(CommuteRoute(journey: route, trip: trip), for: trip,
-                                    startAt: DepartureFormatting.date(fromISO8601: route.departureTime, near: ambient.now()))
+                        commute.pin(CommuteRoute(journey: route, trip: trip), for: trip, startAt: store.startAt(route))
                         close()
                     },
                     commitLabel: CopyKey.journeyChooseThis.text(.full))
@@ -118,13 +115,12 @@ struct JourneyChooserView: View {
 
     @ViewBuilder
     private func pendingDestination(_ route: JourneyRoute) -> some View {
-        let r = route, b = tripBridge
+        let r = route, b = tripBridge, s = store
         JourneyView(trip: trip, route: r,
                     onCommit: {
                         beforeUse()
                         if b?.imOnThisPlannedJourney(r).isAnswered != true {
-                            commute.pin(CommuteRoute(journey: r, trip: trip), for: trip,
-                                        startAt: DepartureFormatting.date(fromISO8601: r.departureTime, near: ambient.now()))
+                            commute.pin(CommuteRoute(journey: r, trip: trip), for: trip, startAt: s.startAt(r))
                         }
                         close()
                     },
@@ -579,7 +575,9 @@ struct LegEditorCard: View {
     let pickTo: () -> Void
     let delete: () -> Void
 
-    @State private var suggestions: [String] = []
+    /// The lines running between the two stations: the store asks and holds them.
+    @State private var lines = ambient.stores.legLines()
+    private var suggestions: [String] { lines.running }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -701,9 +699,7 @@ struct LegEditorCard: View {
     }
 
     /// Lines the planner actually uses between the two stations.
-    private func suggest() async {
-        suggestions = await ambient.stores.legs.linesRunning(on: leg, at: ambient.now())
-    }
+    private func suggest() async { await lines.load(leg) }
 }
 
 // MARK: - Planner tab (Q3)

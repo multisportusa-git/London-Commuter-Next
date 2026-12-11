@@ -169,6 +169,22 @@ struct ServiceNoticeFeedC227Tests {
 
     // MARK: Trip screen
 
+    /// 11 Dec 2026: the trip screen's minute cadence is the feed's (it was a loop in the view): asked, then a minute's wait,
+    /// for as long as the screen follows; a cancelled wait ends it.
+    @Test func theFeedAsksAgainEveryMinuteWhileTheScreenFollows() async {
+        actor Waits {
+            private(set) var all: [Duration] = []
+            func note(_ d: Duration) throws { all.append(d); if all.count == 3 { throw CancellationError() } }
+        }
+        let clock = Clock(), waits = Waits()
+        let p = NoticeProvider(diverted)
+        let feed = ServiceNoticeFeed(provider: p, now: { clock.t }, sleep: { d in try await waits.note(d); clock.t += 121 })
+        await feed.follow(["380"])
+        #expect(await waits.all == [.seconds(60), .seconds(60), .seconds(60)])
+        #expect(await p.asked.count == 3, "each minute past the two-minute hold asks again")
+        #expect(ServiceNoticeFeed.askEvery == .seconds(60))
+    }
+
     @Test func theTripScreenCarriesTheNoticesForItsRides() async {
         let feed = ServiceNoticeFeed(provider: NoticeProvider(diverted), now: { Date() })
         await feed.load(["380"])

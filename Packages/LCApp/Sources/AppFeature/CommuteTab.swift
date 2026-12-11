@@ -53,7 +53,7 @@ struct CommuteTab: View {
             // FLOW-3: "Track" opens the themed pre-board preview in the chosen Look (pushed). "I'm on this" hands over to the trip session; Back leaves, having started nothing.
             .navigationDestination(isPresented: Binding(get: { previewTarget != nil }, set: { if !$0 { previewTarget = nil } })) {
                 if let t = previewTarget {
-                    TripPreviewScreen(target: t, send: { tripRoot?.send($0) },
+                    TripPreviewScreen(target: t, trip: { ambient.stores.tripPreview($0) }, send: { tripRoot?.send($0) },
                                       onImOnThis: { startImOnThis($0) },
                                       onBack: { previewTarget = nil })
                     .toolbar(.hidden, for: .navigationBar)

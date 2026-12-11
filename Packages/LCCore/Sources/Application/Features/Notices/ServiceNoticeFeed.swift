@@ -20,18 +20,32 @@ public final class ServiceNoticeFeed {
     @ObservationIgnored private var loading: Set<String> = []
     @ObservationIgnored private let provider: any TransitProvider
     @ObservationIgnored private let now: () -> Date
+    /// The wait between two asks while a screen follows its lines (tests inject theirs).
+    @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
 
     /// A line is asked for again after this long; after a failure, sooner.
     static let refreshAfter: TimeInterval = 120
     static let retryAfter: TimeInterval = 30
     /// An answer older than this is shown with "couldn't check".
     static let staleAfter: TimeInterval = 600
+    /// A screen that follows its lines asks this often (the feed asks the broker only when a line is due; review 1 F4).
+    static let askEvery: Duration = .seconds(60)
     /// Lines kept; the oldest go first.
     static let maxKept = 200
 
-    public init(provider: any TransitProvider, now: @escaping () -> Date) {
+    public init(provider: any TransitProvider, now: @escaping () -> Date,
+                sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) {
         self.provider = provider
         self.now = now
+        self.sleep = sleep
+    }
+
+    /// While a screen is up: asks for its lines, then again every `askEvery`, until the caller's task is cancelled.
+    public func follow(_ ids: [String]) async {
+        while !Task.isCancelled {
+            await load(ids)
+            do { try await sleep(Self.askEvery) } catch { return } // cancelled: the screen went away
+        }
     }
 
     /// A key for a set of lines: their ids cleaned, once each, sorted, at most 20 ("" when none).

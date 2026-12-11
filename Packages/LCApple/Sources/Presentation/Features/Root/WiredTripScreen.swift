@@ -76,15 +76,8 @@ struct WiredTripScreen: View {
             TripScreen(model: shown, send: { intent in Self.deliver(intent, to: send) })
                 .chassisMapFeed(mapFeed)
         }
-        // Asked again every minute while the screen is up (the feed asks the broker only when due; review 1 F4).
-        .task(id: ServiceNoticeFeed.key(rides.map(\.lineID))) {
-            guard let notices else { return }
-            let ids = rides.map(\.lineID)
-            while !Task.isCancelled {
-                await notices.load(ids)
-                do { try await Task.sleep(for: .seconds(60)) } catch { return } // cancelled: the screen went away
-            }
-        }
+        // The feed follows the rides' lines while the screen is up (its own cadence); leaving cancels it.
+        .task(id: ServiceNoticeFeed.key(rides.map(\.lineID))) { await notices?.follow(rides.map(\.lineID)) }
         // R87 (Change 149): the ground under the Back bar and the screen is painted INSIDE the look, in the scheme the
         // look draws its text in. The host's own ground (`TripScreenHost`) is outside the look, in the system's scheme:
         // in dark mode with a light-only theme that was black under black text.

@@ -1,5 +1,6 @@
 import Domain
 import Foundation
+import Observation
 
 /// Turns a saved route into a timed journey the boards and tracker can
 /// follow: each leg planned in turn from where the last one gets in,
@@ -89,4 +90,18 @@ public struct CommuteRouteResolver: Sendable {
             .filter { seen.insert($0).inserted }
             .prefix(8).map { $0 }
     }
+}
+
+/// The Route legs editor's suggestions for one leg: the lines the planner actually uses between its two stations, asked at
+/// the store's clock and held here (none while an end is missing).
+@Observable
+@MainActor
+public final class LegLinesStore {
+    public private(set) var running: [String] = []
+    @ObservationIgnored private let resolver: CommuteRouteResolver
+    @ObservationIgnored private let now: () -> Date
+
+    public init(resolver: CommuteRouteResolver, now: @escaping () -> Date) { self.resolver = resolver; self.now = now }
+
+    public func load(_ leg: CommuteLeg) async { running = await resolver.linesRunning(on: leg, at: now()) }
 }
