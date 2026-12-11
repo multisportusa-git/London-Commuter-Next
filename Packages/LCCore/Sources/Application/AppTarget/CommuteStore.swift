@@ -130,6 +130,8 @@ public final class CommuteStore {
         }
     }
 
+    public var isConfigured: Bool { home != nil && work != nil }
+
     // MARK: Direction
 
     /// Location first, then time of day (`CommuteResolver`), at the app clock's time: DEBUG builds accept `-qaHour 18`

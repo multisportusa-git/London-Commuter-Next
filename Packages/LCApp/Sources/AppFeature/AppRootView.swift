@@ -10,11 +10,10 @@ import SwiftUI
 /// `onLaunch` (Device's launch work: diagnostics, the watch link).
 public struct AppRootView: View {
     @ObservedObject private var settings: AppSettings
-    @ObservedObject private var commute: CommuteStore
+    private let commute: CommuteStore
     private let location: RiderLocation
     private let landing: LandingConfig
     private let prefs: AppPrefs
-    private let weather: any WeatherSource
     private let tripRoot: TripRootWiring
     private let onLaunch: @MainActor () -> Void
     @State private var showSplash = true
@@ -29,9 +28,9 @@ public struct AppRootView: View {
     }()
 
     public init(settings: AppSettings, commute: CommuteStore, location: RiderLocation, landing: LandingConfig, prefs: AppPrefs,
-                weather: any WeatherSource, tripRoot: TripRootWiring, onLaunch: @escaping @MainActor () -> Void) {
+                tripRoot: TripRootWiring, onLaunch: @escaping @MainActor () -> Void) {
         self.settings = settings; self.commute = commute; self.location = location; self.landing = landing; self.prefs = prefs
-        self.weather = weather; self.tripRoot = tripRoot; self.onLaunch = onLaunch
+        self.tripRoot = tripRoot; self.onLaunch = onLaunch
     }
 
     /// Once, before the first screen: the skins and Line draw a mode's or line's glyph in its official colour (JB,
@@ -66,10 +65,11 @@ public struct AppRootView: View {
             ContentView()
                 .environmentObject(settings)
                 .environment(location)
-                .environmentObject(commute)
+                .environment(commute)
+                .environment(landing)
+                .environmentObject(commute)   // the Settings pages: see AwaitingSettings
                 .environmentObject(landing)
                 .environment(prefs)
-                .environment(\.weatherSource, weather)
                 .tripRoot(tripRoot.root)
                 .environment(\.tripScreenFactory, tripRoot.screen)
 
@@ -77,10 +77,9 @@ public struct AppRootView: View {
                 LandingView(onDone: { withAnimation(.easeInOut(duration: 0.3)) { showLanding = false } })
                     .environmentObject(settings)
                     .environment(location)
-                    .environmentObject(commute)
-                    .environmentObject(landing)
+                    .environment(commute)
+                    .environment(landing)
                     .environment(prefs)
-                    .environment(\.weatherSource, weather)
                     .transition(.opacity)
             }
 

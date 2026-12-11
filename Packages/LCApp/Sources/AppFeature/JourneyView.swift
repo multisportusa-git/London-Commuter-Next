@@ -139,7 +139,7 @@ struct JourneyView: View {
         // Rail: London's track, shipped with the app, when it covers every
         // stretch of the leg (Change 101); else the planner's own path when
         // it is track, else the track fetched for it (Change 100).
-        let network = networkTrack(leg, points)
+        let network = ambient.stores.tracks.shipped(leg, points: points)
         let detailed = network != nil || !RailTrack.isChords(leg.coordinates, stops: points.count)
         let track = network ?? (detailed ? nil : trackLines[index])
         let line = track ?? leg.coordinates
@@ -240,54 +240,14 @@ struct JourneyView: View {
         return shown
     }
 
-    /// A leg on a TfL line (Underground, Overground, DLR, Elizabeth line,
-    /// tram, bus) is drawn on that line's own track, from the broker's line
-    /// sequence (Change 57). National Rail has none: the broker knows its
-    /// stations (TfL, the NaPTAN rail table) but not its track.
-    /// A rail leg's track from the shipped network, if it covers every stretch.
-    private func networkTrack(_ leg: JourneyLeg, _ points: [Coordinate?]) -> [Coordinate]? {
-        guard leg.mode != "bus", !leg.isWalking, points.count > 1, let network = ambient.railNetwork else { return nil }
-        var ids = [String?](repeating: nil, count: points.count)
-        ids[0] = leg.fromId
-        ids[ids.count - 1] = leg.toId
-        let run = network.track(ids: ids, coordinates: points)
-        return run.onTrack == run.stretches && run.path.count > 1 ? run.path : nil
-    }
-
     private func loadTrackLines() async {
         for (index, leg) in route.legs.enumerated() where !leg.isWalking && trackLines[index] == nil {
             let name = leg.lineName?.isEmpty == false ? leg.lineName! : leg.label
-            let mode = leg.mode ?? ""
             let points = stations(leg).points
-            // Already on the shipped track: nothing to fetch.
-            if networkTrack(leg, points) != nil { continue }
-            // The planner's own path is the track when it is dense enough.
-            guard RailTrack.isChords(leg.coordinates, stops: points.count) else { continue }
-            var piece: [Coordinate]?
-            if mode == "bus" {
-                // A bus leg: TfL's route line follows the road.
-                guard let lineId = leg.lineId ?? Optional(name.lowercased()), let stationId = leg.fromId, !stationId.isEmpty,
-                      let sequence = try? await ambient.broker.fetchLineSequence(lineId: lineId, stationId: stationId,
-                                                                                     towards: leg.to.map(lcDisplayName)),
-                      !Task.isCancelled else { continue }
-                let track = (sequence.path ?? []).compactMap { p -> Coordinate? in
-                    p.count == 2 ? Coordinate(latitude: p[0], longitude: p[1]) : nil
-                }
-                if let a = points.first.flatMap({ $0 }), let b = points.last.flatMap({ $0 }) {
-                    piece = RouteGeometry.trackPiece(track, from: a, to: b, calls: points.compactMap { $0 })
-                }
-            } else if let from = leg.fromId, !from.isEmpty, let to = leg.toId, !to.isEmpty {
-                // Rail sent as station-to-station chords (TfL's line shape is
-                // only the stations too): ask the planner for this leg's two
-                // stations and take a journey whose track passes its calls in
-                // order. On National Rail any operator will do: they share the
-                // rails (Change 100; the 13 Oct Thameslink was drawn off the
-                // track JB's GPS was on).
-                guard let routes = try? await ambient.broker.fetchJourneyRoutes(from: from, to: to, modes: RailTrack.plannerMode(mode)),
-                      !Task.isCancelled else { continue }
-                piece = RailTrack.pick(routes: routes, lineId: LineColors.tflLineID(for: name), lineName: name,
-                                       stations: points, sameLine: mode != "national-rail")
-            }
+            // Already on the shipped track, or the planner's own path is dense enough to be the track: nothing to fetch.
+            guard ambient.stores.tracks.shipped(leg, points: points) == nil,
+                  RailTrack.isChords(leg.coordinates, stops: points.count) else { continue }
+            let piece = await ambient.stores.tracks.fetched(leg, points: points)
             guard let piece else {
                 #if DEBUG
                 print("[LC-VERIFY] journey leg \(index) no track for \(name) (planner points=\(leg.coordinates.count))")

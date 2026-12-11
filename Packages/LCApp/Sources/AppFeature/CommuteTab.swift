@@ -12,7 +12,7 @@ import SwiftUI
 /// (`TripBridge`).
 struct CommuteTab: View {
     @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.tripRoot) private var tripRoot
@@ -25,7 +25,7 @@ struct CommuteTab: View {
 
     /// R303: a one-off trip starts where the rider is (the station nearest a usable fix), else from the commute's origin.
     private func setDetour(to station: Station) async {
-        await startDetour(commute: commute, location: location, to: station)
+        await commute.startDetour(to: station, at: location.directionFix(now: ambient.now()), nearest: ambient.stores.nearestStation)
     }
 
     /// Q1: the Planner tab was tapped: open Choose journey for the current trip, once.
@@ -68,8 +68,8 @@ struct CommuteTab: View {
         }
         .liveLook(ambient.liveLook)
         .task { makeStore() }
-        // Saved state changed (Settings, a flip, a pin, a detour): evaluate again, after the change has landed.
-        .onReceive(commute.objectWillChange) { _ in Task { @MainActor in store?.inputsChanged() } }
+        // Saved state changed (Settings, a flip, a pin, a detour): evaluate again.
+        .onChange(of: commute.commuteSaved) { _, _ in store?.inputsChanged() }
         // K82A: boarding or ending a ride re-evaluates the tab at once (no wrong "Too tight" / stale verdict until the next poll).
         .onChange(of: tripRoot?.isRiding) { _, _ in store?.inputsChanged() }
         // The Board tab shows the stop the Commute tab boards at, when it isn't the trip's origin (Change 96).
@@ -109,13 +109,9 @@ struct CommuteTab: View {
             modes: { settings.enabledModesQueryParam },
             isLocked: { settings.isLocked || root?.environmentLock.isLocked == true },
             showFares: { settings.showFares },
-            lineID: { d in LineColors.tflLineID(for: d.line) ?? (d.mode.lowercased() == "bus" ? d.line.lowercased() : nil) },
-            isRiding: { root?.isRiding == true },
-            tripAutoStart: { TripAutostart.read(ambient.standard) },
-            includeWalk: { WalkTimeSetting.read(ambient.standard) })
-        // D8: the last good plan and board are kept across a launch (a QA run keeps its own file, as the trip does: R282).
-        let made = CommuteTabStore(provider: ambient.provider, inputs: inputs, bridge: { root?.bridge },
-                                   now: { ambient.clock.now() }, deadlines: ambient.deadlines, planMemory: ambient.commutePlanMemory)
+            lineID: { TfLLine.id(for: $0) },
+            isRiding: { root?.isRiding == true })
+        let made = ambient.stores.commuteTab(inputs, bridge: { root?.bridge })
         made.onFlip = { commute.flip(location: location.directionFix(now: ambient.now())) }
         made.onEndTrip = { action in
             switch action {
@@ -132,18 +128,3 @@ struct CommuteTab: View {
     }
 }
 
-/// R303: the one-off ("Going somewhere else today?") was planned from the commute's origin (Charlton) even with the rider
-/// standing at Aldgate. The origin is the station nearest the rider's usable fix; with no fix, or no station within
-/// `DetourOrigin.maxMetres`, or the lookup failing, the commute's own origin as before.
-@MainActor
-func startDetour(commute: CommuteStore, location: RiderLocation, to station: Station) async {
-    let fix = location.directionFix(now: ambient.now())
-    var from = commute.trip(location: fix)?.origin ?? commute.home
-    if let fix,
-       let near = try? await ambient.broker.fetchNearbyStations(lat: fix.coordinate.latitude, lon: fix.coordinate.longitude,
-                                                                      radius: Int(DetourOrigin.maxMetres)),
-       let here = DetourOrigin.nearest(to: fix, among: near) {
-        from = here
-    }
-    if let from { commute.setDetour(origin: from, destination: station) }
-}

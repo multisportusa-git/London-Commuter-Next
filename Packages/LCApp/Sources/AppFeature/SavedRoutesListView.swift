@@ -9,7 +9,7 @@ import SwiftUI
 // JourneyChooserView's "Save to My Routes…" action.
 struct SavedRoutesListView: View {
     @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(CommuteStore.self) var commute
     @Environment(\.colorScheme) private var scheme
     @State private var renaming: SavedRoute?
     @State private var renameText: String = ""
@@ -124,7 +124,7 @@ struct SavedRoutesListView: View {
 private struct SavedRouteDetailView: View {
     let saved: SavedRoute
     @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(CommuteStore.self) var commute
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
     @State private var refusal: String?
