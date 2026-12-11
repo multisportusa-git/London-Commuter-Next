@@ -18,7 +18,7 @@ public final class PhoneConnectivityManager: NSObject, WCSessionDelegate {
     public let relay: WatchRelay
 
     /// Built once by the composition root (v4: `shared`), with the app's broker client and standard store.
-    public init(broker: any BrokerAPI, defaults: UserDefaults) {
+    public init(broker: any BrokerAPI, defaults: any KeyValueStore) {
         relay = WatchRelay(currentStation: Self.savedStation(defaults), fetch: { stationID, modes in
             do {
                 let report = try await broker.fetchArrivalsReport(for: stationID, modes: modes)
@@ -54,7 +54,7 @@ public final class PhoneConnectivityManager: NSObject, WCSessionDelegate {
     /// product audit, 2026-10-06, finding 9), not a hardcoded fallback: `WCSession` can background-launch the app purely
     /// to answer a Watch message without SwiftUI ever composing `ContentView`, whose `.task` would otherwise correct it.
     /// Includes `AppSettings.init`'s Euston/Ealing-Broadway correction.
-    private static func savedStation(_ defaults: UserDefaults) -> Station {
+    private static func savedStation(_ defaults: any KeyValueStore) -> Station {
         let id = defaults.string(forKey: "lastStation.id") ?? "940GZZLUEUS"
         var name = defaults.string(forKey: "lastStation.name") ?? "Euston"
         if id == "940GZZLUEUS" && name == "Ealing Broadway" { name = "Euston" }

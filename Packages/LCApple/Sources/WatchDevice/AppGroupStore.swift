@@ -1,4 +1,5 @@
 import Application
+import Domain
 import Foundation
 import WidgetKit
 
@@ -56,6 +57,18 @@ public enum AppGroupStore {
 }
 
 /// The wall clock, read here only (Domain and Application never call `Date()`).
+/// Never inlined, so a Release build keeps the reading here too (as `Clock.formatter`).
 public enum WatchWallClock {
-    public static func now() -> Date { Date() }
+    @inline(never) public static func now() -> Date { Date() }
+}
+
+extension WatchQA {
+    /// This run's `-qaWatch...` arguments (DEBUG); nil in a release build.
+    @inline(never) public static func process() -> WatchQA? {
+        #if DEBUG
+        return WatchQA(arguments: ProcessInfo.processInfo.arguments)
+        #else
+        return nil
+        #endif
+    }
 }

@@ -3,7 +3,6 @@
 # The Release build inlines small functions into their callers: a line may name an object whose source only holds or calls the
 # thing (marked "inlined").
 # Format: <Target>/<object> <name>[ ; <name>...] # reason        `X*` admits every name of that object that starts with X
-AppFeature/Commute objc.NSDateFormatter # D3 (J28): formats a day or time for display, as v4
 AppFeature/CommuteRoutes SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 AppFeature/ContentView Foundation.FloatingPointFormatStyle* ; Foundation.FormatStyle* ; Foundation.MeasurementFormatUnitUsage* ; Foundation.NumberFormatStyleConfiguration* ; static Foundation.NumberFormatStyleConfiguration* ; Foundation.Measurement.FormatStyle* ; Foundation.Measurement.formatted(_:) ; static Foundation.FormatStyle.measurement(width:usage:hidesScaleName:numberFormatStyle:) ; static Foundation.Measurement.FormatStyle.UnitWidth* ; static Foundation.MeasurementFormatUnitUsage.weather # D3 (J28): a temperature in the rider's unit and locale, as v4
 AppFeature/ContentView static Foundation.Locale.autoupdatingCurrent # D3 (J28): rider's locale/calendar for display formatting, as v4
@@ -21,6 +20,7 @@ Application/BoardFeed Foundation.UUID.init() # a fresh identity for a request or
 Application/BoardFeed Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(for:tolerance:) ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
 Application/BoardStore Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(for:tolerance:) ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
 Application/ChassisMapFeed C._objc_msgSend$init # makes an NSLock
+Application/CommuteRoute Foundation.UUID.init() # a fresh identity for a leg or a saved route; no meaning is read from it
 Application/CommuteTabStore C._objc_msgSend$init # makes an NSLock
 Application/CommuteTabStore Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.ContinuousClock.Instant ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
 Application/FindBoardStore Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(for:tolerance:) ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
@@ -64,7 +64,6 @@ AppFeature/CommuteTab SwiftUI.EnvironmentValues.openURL # holds a view with the 
 AppFeature/PlacesScreen SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 TokenSkins/SkinBoard Foundation.Date.init() # ChassisClock.now(), inlined; D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 TokenSkins/SkinTrip Foundation.Date.init() # ChassisClock.now(), inlined; D3 (J28): wall clock read in a view for display, as v4; Core refuses it
-AppFeature/Commute C._objc_msgSend$setLocale: ; C._objc_msgSend$setTimeZone: # its own NSDateFormatter (above), given a fixed zone and locale
 AppFeature/WeatherView C._objc_msgSend$setLocale: # its own NSDateFormatter (above), given a fixed locale
 Presentation/ChassisBanner C._objc_msgSend$setLocale: ; C._objc_msgSend$setTimeZone: # its own NSDateFormatter (above), given a fixed zone and locale
 LookFeature/LookPreviewSample C._objc_msgSend$setTimeZone: # the preview's fixed clock: an ISO formatter given Clock.london
@@ -72,16 +71,11 @@ AppFeature/JourneyTrackerMap C._objc_msgSend$setShowsUserLocation: # the tracker
 AppFeature/StationMapView C._objc_msgSend$setShowsUserLocation: # shows the rider only when the screen was given a position, as v4
 Presentation/ChassisMapHost C._objc_msgSend$setShowsUserLocation: # switches it off: the map draws the rider from the model
 Presentation/StationMapHost C._objc_msgSend$setShowsUserLocation: # switches it off: the map draws the rider from the model
-# The root and the shells: what a program's entry is made of, and device names that would be better in a Device adapter ("move")
+# The root and the shells: what a program's entry is made of
 LCNext/LondonCommuterApp SwiftUI.App ; SwiftUI.App.* ; SwiftUI.Scene ; SwiftUI.SceneBuilder.* # the program's entry
 LCNextWatch/LondonCommuterWatchApp SwiftUI.App ; SwiftUI.App.* ; SwiftUI.AnyLocation ; SwiftUI.Scene ; SwiftUI.SceneBuilder.* ; SwiftUI.WindowGroup* # the program's entry
-LCNextWatch/LondonCommuterWatchApp C._objc_msgSend$arguments ; C._objc_msgSend$processInfo ; objc.NSProcessInfo ; Foundation.Date.init() # move: launch arguments and the wall clock of the watch, to WatchDevice
 LCNextComplications/LondonCommuterComplications SwiftUI.Widget ; SwiftUI.Widget.* ; SwiftUI.WidgetBundle ; SwiftUI.WidgetBundle.* ; SwiftUI.WidgetBundleBuilder.* ; SwiftUI.WidgetConfiguration ; SwiftUI.LocalizedStringKey.FormatArgument ; WidgetKit.StaticConfiguration* ; WidgetKit.TimelineProvider ; (extension in WidgetKit):SwiftUI.WidgetConfiguration.* ; static (extension in WidgetKit):SwiftUI.WidgetBundle.main() # the program's entry
 AppScene/LondonCommuterScene SwiftUI.Scene ; SwiftUI.Scene.* ; SwiftUI.SceneBuilder.* ; SwiftUI._Scene* ; SwiftUI.WindowGroup* # the app's one scene
-AppScene/LondonCommuterScene C._UIApplicationOpenSettingsURLString ; C._objc_msgSend$openURL:options:completionHandler: ; C._objc_msgSend$sharedApplication ; __C.UIApplicationOpenExternalURLOptionsKey ; objc.UIApplication # move: opens a page or Settings on the rider's tap, to an AppDevice adapter
-AppScene/LondonCommuterScene C._objc_msgSend$bundleIdentifier ; C._objc_msgSend$mainBundle ; C._objc_msgSend$standardUserDefaults ; __C.NSUserDefaults ; objc.NSUserDefaults # move: picks the defaults store every screen gets, to Device's AppDefaults
-AppScene/LondonCommuterScene C._objc_msgSend$URLsForDirectory:inDomains: ; C._objc_msgSend$defaultManager ; __C.NSFileManager ; objc.NSFileManager # move: the folder Diagnostics writes to, to Device
-AppScene/LondonCommuterScene Foundation.Date.init() ; Dispatch.DispatchQoS.QoSClass* # the wall clock handed to the screens (move: Device's Clock.live); a default argument of GCDDeadlineScheduler
-Composition/AppServices C._objc_msgSend$defaultManager ; __C.NSFileManager ; __C.NSUserDefaults ; objc.NSFileManager # default arguments of Device's own initialisers
-Composition/AppServices Foundation.Date.init() ; Dispatch.DispatchQoS.QoSClass* # the wall clock handed to the feeds (move: Device's Clock.live); the trip timers' priority
-Composition/TripRootWiring Foundation.Date.init() # the wall clock handed to the trip root (move: Device's Clock.live)
+AppScene/LondonCommuterScene Dispatch.DispatchQoS.QoSClass* # a default argument of GCDDeadlineScheduler
+Composition/AppServices Dispatch.DispatchQoS.QoSClass* # the trip timers' priority (.userInitiated), a value handed to GCDDeadlineScheduler
+AppDevice/MapsLauncher C._UIApplicationOpenSettingsURLString ; objc.UIApplication # SystemPages: opens a page or this app's Settings on the rider's tap (the root's former call); no view

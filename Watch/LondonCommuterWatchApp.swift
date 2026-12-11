@@ -24,11 +24,7 @@ struct LondonCommuterWatchApp: App {
         session.activate()
         self.session = session
         _model = State(initialValue: model)
-        #if DEBUG
-        qa = WatchQA(arguments: ProcessInfo.processInfo.arguments)
-        #else
-        qa = nil
-        #endif
+        qa = WatchQA.process()
     }
 
     var body: some Scene {

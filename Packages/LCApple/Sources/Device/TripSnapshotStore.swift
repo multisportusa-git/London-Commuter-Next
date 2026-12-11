@@ -18,8 +18,8 @@ public struct FileTripSnapshotStore: TripSnapshotStoring {
 
     /// `Application Support/LondonCommuter/Trip/trip-snapshot.json` (`trip-snapshot-qa.json` for a QA run) in the app's container; nil if the system gives
     /// no Application Support directory (never seen; the trip then simply cannot resume).
-    public static func standard(fileManager: FileManager = .default, qa: Bool = false) -> FileTripSnapshotStore? {
-        guard let base = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+    public static func standard(qa: Bool = false) -> FileTripSnapshotStore? {
+        guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
         // R282: a QA run's trip lives in a file of its own, so it is never resumed as the rider's (nor theirs in a QA run).
         let name = qa ? "trip-snapshot-qa.json" : "trip-snapshot.json"
         return FileTripSnapshotStore(url: base.appendingPathComponent("LondonCommuter/Trip/\(name)", isDirectory: false))

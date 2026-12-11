@@ -40,10 +40,13 @@ struct WatchQALaunchArgsKWTests {
     @Test func theWatchViewIsWiredAndDebugOnly() throws {
         let watch = try SourceTree.url("WatchHomeView.swift")
         let source = try String(contentsOf: watch, encoding: .utf8)
-        // R-INT (10 Dec): the Watch shell parses the launch arguments (Watch/LondonCommuterWatchApp.swift) and hands them to
-        // the view (WatchPresentation reads no process state); the DEBUG guard is checked where the parse now is.
-        let shell = try SourceTree.read("LondonCommuterWatchApp.swift")
-        #expect(shell.contains("WatchQA(arguments: ProcessInfo.processInfo.arguments)") && shell.contains("WatchHomeView(model: model, qa: qa)"))
+        // R-INT (10 Dec): the Watch shell hands the parsed launch arguments to the view (WatchPresentation reads no process
+        // state). 11 Dec: WatchDevice reads the process's arguments (`WatchQA.process()`); the DEBUG guard is checked there.
+        let wiring = try SourceTree.read("LondonCommuterWatchApp.swift")
+        #expect(wiring.contains("qa = WatchQA.process()") && wiring.contains("WatchHomeView(model: model, qa: qa)"))
+        #expect(!wiring.contains("ProcessInfo"), "the shell reads no process state")
+        let shell = try SourceTree.read("AppGroupStore.swift")
+        #expect(shell.contains("WatchQA(arguments: ProcessInfo.processInfo.arguments)"))
         #expect(source.contains("ScrollViewReader"))
         #expect(source.contains("WatchQA.boardID("))
         #expect(source.contains("WatchQA.journeyID("))
