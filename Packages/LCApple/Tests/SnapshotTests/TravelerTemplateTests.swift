@@ -64,7 +64,7 @@ struct TravelerRegistryTests {
     }
 
     @Test func settingsLookOffersTravelerWithWayfinder() {
-        let catalogue = LookCatalogue(includeQA: false)
+        let catalogue = LookCatalogue()
         #expect(catalogue.templates.map(\.id).contains(.traveler))
         #expect(catalogue.isBuilt(.wayfinder, for: .traveler))
         #expect(catalogue.firstTheme(for: .traveler).id == .wayfinder)
@@ -313,7 +313,7 @@ struct TravelerGoldenTests {
     @Test(arguments: goldens)
     func matchesItsGolden(_ g: Golden) {
         let isMap = g.screen == "trip-map"
-        let theme = ThemeRegistry.theme(String(g.theme.dropFirst("traveler-".count)))
+        let theme = TestThemes.theme(String(g.theme.dropFirst("traveler-".count)))
         #expect("traveler-\(theme.id.rawValue)" == g.theme, "the golden's theme is the registered one, not the Wayfinder fallback")
         let screen = GoldenRender.screen(Golden(theme: theme.id.rawValue, screen: isMap ? "trip" : g.screen))
             .chassisMapFeed(isMap ? FakeMapFeed(map: TravelerProbe.mapModel()) : nil)
@@ -342,7 +342,7 @@ struct TravelerLargestTextGoldenTests {
 @MainActor
 struct TravelerConvoyTests {
     @Test func convoyIsBuiltAndOfferedForTraveler() {
-        let catalogue = LookCatalogue(includeQA: false)
+        let catalogue = LookCatalogue()
         #expect(catalogue.isBuilt(.convoy, for: .traveler))
         let picked = catalogue.resolve(template: "traveler", theme: "convoy")
         #expect(picked.template.id == .traveler && picked.theme.id == .convoy && picked.fallback == nil)
@@ -399,7 +399,7 @@ struct TravelerConvoyTests {
 @MainActor
 struct TravelerGridTests {
     @Test func gridIsBuiltAndOfferedForTraveler() {
-        let catalogue = LookCatalogue(includeQA: false)
+        let catalogue = LookCatalogue()
         #expect(catalogue.isBuilt(.grid, for: .traveler))
         #expect(catalogue.themes(for: .traveler).map(\.id) == [.wayfinder, .convoy, .grid])
         let picked = catalogue.resolve(template: "traveler", theme: "grid")

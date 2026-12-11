@@ -8,13 +8,10 @@ public struct ThemeEntry: @unchecked Sendable {
     public let theme: Theme
     /// The templates this theme has been built and checked on, in no particular order.
     public let builtFor: [TemplateID]
-    /// A QA skin (Wireframe): offered in Settings › Look only in DEBUG builds.
-    public let qaOnly: Bool
 
-    public init(_ theme: Theme, builtFor: [TemplateID], qaOnly: Bool = false) {
+    public init(_ theme: Theme, builtFor: [TemplateID]) {
         self.theme = theme
         self.builtFor = builtFor
-        self.qaOnly = qaOnly
     }
 }
 
@@ -46,25 +43,16 @@ public struct LookResolution: @unchecked Sendable {
 public struct LookCatalogue {
     /// The offered templates, in registry order: each has at least one offered theme built for it.
     public let templates: [Template]
-    /// The offered themes, in registry order (QA skins only in DEBUG builds).
+    /// The offered themes, in registry order.
     public let entries: [ThemeEntry]
 
     /// Registers the offered themes' font files (once per file), so each theme row can show its name in the theme's own
     /// face before it is picked; a missing file falls back to the system face of the same role.
     public init(templates: [Template] = TemplateRegistry.all, entries: [ThemeEntry] = ThemeRegistry.entries,
-                includeQA: Bool = LookCatalogue.isDebugBuild, fonts: FontRegistry = .shared) {
-        let offered = entries.filter { includeQA || !$0.qaOnly }
-        ThemeRegistry.registerFonts(offered.map(\.theme), registry: fonts)
-        self.entries = offered
-        self.templates = templates.filter { t in offered.contains { $0.builtFor.contains(t.id) } }
-    }
-
-    public static var isDebugBuild: Bool {
-        #if DEBUG
-        true
-        #else
-        false
-        #endif
+                fonts: FontRegistry = .shared) {
+        ThemeRegistry.registerFonts(entries.map(\.theme), registry: fonts)
+        self.entries = entries
+        self.templates = templates.filter { t in entries.contains { $0.builtFor.contains(t.id) } }
     }
 
     /// The offered themes built for `template`, in registry order.

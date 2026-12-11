@@ -4,6 +4,7 @@
 import Foundation
 import SwiftUI
 import Testing
+import TestSupport
 
 // M0-P1-badge-1 (P1): on Line x Wayfinder, Day, Monochrome palette the Commute screen's operator pill ("Southeastern") and bus
 // badge ("380") drew black words on Wayfinder's near-black Night Plate. With no official colour the words are chosen from the
@@ -28,7 +29,7 @@ struct CommuteBadgePaletteInkM0Tests {
     func plainBadgeWordsReadUnderEveryPalette(_ k: Case) {
         let (id, scheme, hex) = (k.theme, k.dark ? ColorScheme.dark : .light, k.hex)
         let choice = hex.map { AppearanceChoice(accentHex: $0) } ?? .system
-        let c = ThemeRegistry.theme(id).drawnTokens(scheme, solid: nil, reduceMotion: false, appearance: choice).colors
+        let c = TestThemes.theme(id).drawnTokens(scheme, solid: nil, reduceMotion: false, appearance: choice).colors
         let ink = CommuteParts.plainBadgeInk(c)
         #expect(WCAGContrast.ratio(ink, c.surfaceRaised) >= 4.5, "\(id) \(scheme) \(hex ?? "classic")")
     }

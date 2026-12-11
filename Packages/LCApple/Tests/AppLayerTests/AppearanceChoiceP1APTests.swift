@@ -24,7 +24,7 @@ private func roles(_ t: ThemeTypography) -> [TypeRole] { [t.display, t.title, t.
 
 @MainActor
 private func allTokens() -> [(tag: String, tokens: ThemeTokens)] {
-    ThemeRegistry.entries.flatMap { entry in
+    TestThemes.entries.flatMap { entry in
         [Appearance.light, .dark].map { ("\(entry.theme.id.rawValue)/\($0)", entry.theme.tokens(for: $0)) }
     }
 }
@@ -86,7 +86,7 @@ struct AppearanceModeP1APTests {
     @Test("High Contrast draws the white-on-black pair in the dark scheme for every registered theme, from either system scheme")
     func highContrast() {
         let hc = AppearanceChoice(mode: .highContrast)
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for system in [ColorScheme.light, .dark] {
                 let e = env(Look(theme: entry.theme), hc, scheme: system)
                 #expect(e.scheme == .dark, "\(entry.theme.id.rawValue) from \(system)")
@@ -139,7 +139,7 @@ struct AppearanceModeP1APTests {
 
     @Test("nothing chosen draws exactly the system: scheme, no forced pair, text size")
     func systemIsUnchanged() {
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for system in [ColorScheme.light, .dark] {
                 let e = env(Look(theme: entry.theme), .system, scheme: system)
                 #expect(e.scheme == entry.theme.scheme(for: system))
@@ -220,7 +220,7 @@ struct AppearancePaletteP1APTests {
     @Test("review MEDIUM 1: a Chassis screen's controls take the palette's text-safe accent; no palette leaves the theme's own")
     func controlTintFollowsPalette() {
         let heritage = AppearanceChoice(accentHex: "#E2667A")
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for scheme in [ColorScheme.light, .dark] {
                 let tokens = entry.theme.tokens(for: Appearance(scheme))
                 let tag = "\(entry.theme.id.rawValue)/\(scheme)"
@@ -247,7 +247,7 @@ struct AppearancePaletteP1APTests {
     @Test("High Contrast wins over a palette accent (the solid pair is the only colour)")
     func highContrastBeatsPalette() {
         let choice = AppearanceChoice(mode: .highContrast, accentHex: "#E2667A")
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             let t = entry.theme.drawnTokens(.dark, solid: pair, reduceMotion: false, typeSize: .large, appearance: choice)
             #expect(t.colors.accent == .white)
             #expect(t.colors.background == .black)
@@ -285,7 +285,7 @@ struct AppearanceFontP1APTests {
     @Test("the face holds above the theme's text-size limit (no largeTextFamily swap), and with High Contrast")
     func holdsAtLargeSizeAndHighContrast() {
         let choice = AppearanceChoice(font: Self.face)
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             let big = entry.theme.drawnTokens(.light, solid: nil, reduceMotion: false, typeSize: .accessibility5, appearance: choice)
             for r in roles(big.type) { #expect(r.family == Self.face.family(weight: r.weight), "\(entry.theme.id.rawValue)") }
             let hc = entry.theme.drawnTokens(.dark, solid: pair, reduceMotion: false, typeSize: .large,

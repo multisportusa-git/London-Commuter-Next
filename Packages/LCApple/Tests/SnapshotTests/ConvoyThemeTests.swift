@@ -21,7 +21,7 @@ import TemplateLine
 
 @MainActor
 enum ConvoyProbe {
-    static var theme: Theme { ThemeRegistry.theme("convoy") }
+    static var theme: Theme { TestThemes.theme("convoy") }
     static let now = GoldenRender.now
 
     /// The faces Convoy's roles name, by PostScript name (named instances of the two variable files).
@@ -151,8 +151,8 @@ enum ConvoyKeys {
 struct ConvoyRegistryTests {
     @Test func convoyIsRegisteredAfterTheP0ThemesAndWayfinderStaysTheFallback() {
         // Grid (P3, Change 156) follows Convoy; this test pins only what comes first.
-        #expect(Array(ThemeRegistry.ids.map(\.rawValue).prefix(3)) == ["wayfinder", "wireframe", "convoy"])
-        #expect(ThemeRegistry.theme("convoy").id.rawValue == "convoy")
+        #expect(Array(ThemeRegistry.ids.map(\.rawValue).prefix(2)) == ["wayfinder", "convoy"])
+        #expect(TestThemes.theme("convoy").id.rawValue == "convoy")
         #expect(ThemeRegistry.defaultTheme.id.rawValue == "wayfinder")
         #expect(ThemeRegistry.theme("Grid").id == ThemeRegistry.defaultTheme.id, "ids are exact")
     }
@@ -160,7 +160,7 @@ struct ConvoyRegistryTests {
     /// `-theme convoy` (DEBUG) starts in Convoy; `-themeSafeMode` still wins.
     @Test func theLaunchArgumentSelectsConvoy() {
         #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "convoy"])).id.rawValue == "convoy")
-        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "convoy", "-themeSafeMode"])).id.rawValue == "wireframe")
+        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "grid", "-themeSafeMode"])).id == ThemeRegistry.defaultTheme.id)
     }
 
     /// A rider who never passes `-theme` gets the saved pair, resolved to a built one (Change 217 added the reader of
@@ -170,7 +170,7 @@ struct ConvoyRegistryTests {
         let suite = "convoy-155-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let entries = [ThemeEntry(ThemeRegistry.theme("wayfinder"), builtFor: [.line, .traveler]),
+        let entries = [ThemeEntry(TestThemes.theme("wayfinder"), builtFor: [.line, .traveler]),
                        ThemeEntry(ConvoyProbe.theme, builtFor: [.line])]
         let cases: [([String: String]?, String)] = [(nil, "convoy"), (["template": "line"], "convoy"), (["template": "line", "theme": "wayfinder"], "wayfinder"),
                                                      (["template": "line", "theme": "convoy"], "convoy"), (["theme": "convoy"], "convoy"),
@@ -186,7 +186,7 @@ struct ConvoyRegistryTests {
         let t = ConvoyProbe.theme
         // KD-2 (JB 21 Oct): Convoy has a Night form; Day stays its own (previews, the Look swatch).
         #expect(t.supports == .both && t.primary == .light && t.tokens(for: .light) == t.tokens && t.tokens(for: .dark) != t.tokens)
-        #expect(t.tokens != ThemeRegistry.theme("wayfinder").tokens)
+        #expect(t.tokens != TestThemes.theme("wayfinder").tokens)
         #expect(t.maxDynamicType == .xxxLarge, "Change 248: JB's text size")
     }
 }
@@ -331,7 +331,7 @@ struct ConvoyRenderTests {
     /// Convoy is not Wayfinder recoloured: a Line board in Convoy differs from the same board in Wayfinder.
     @Test func convoyDrawsDifferentlyFromWayfinder() {
         let board = LineProbe.boardScreen(LabData.model(.f05, now: ConvoyProbe.now))
-        #expect(LineProbe.draw(board, theme: ConvoyProbe.theme).png != LineProbe.draw(board, theme: ThemeRegistry.theme("wayfinder")).png)
+        #expect(LineProbe.draw(board, theme: ConvoyProbe.theme).png != LineProbe.draw(board, theme: TestThemes.theme("wayfinder")).png)
     }
 
     /// In light mode (Convoy's only appearance, and what it draws in dark mode too) every band of text in the Line and

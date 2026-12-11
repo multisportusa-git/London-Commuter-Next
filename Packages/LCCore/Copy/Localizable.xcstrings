@@ -9808,7 +9808,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Safe mode is on, so this run uses the plain look."
+            "value": "Safe mode is on, so this run uses the default look."
           }
         }
       }
@@ -9830,7 +9830,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Safe mode is on, so this run uses the plain look."
+            "value": "Safe mode is on, so this run uses the default look."
           }
         }
       }

@@ -29,7 +29,7 @@ enum LineProbe {
     static let now = GoldenRender.now
     static var line: Template { TemplateLine.template }
     /// Every registered theme (ADR-025: the registry is the only list), so a new theme is drawn in Line by these tests too.
-    static var themes: [(name: String, theme: Theme)] { ThemeRegistry.all.map { ($0.id.rawValue, $0) } }
+    static var themes: [(name: String, theme: Theme)] { TestThemes.all.map { ($0.id.rawValue, $0) } }
 
     static func trip(_ f: TripFixture?) -> TripScreenModel { TripScreenModel.make(f.map { TripFixtures.make($0, now: now) }) }
 

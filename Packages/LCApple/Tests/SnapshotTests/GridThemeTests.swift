@@ -56,7 +56,7 @@ struct GridFontTests {
             #expect(outcomes[face.ps] == .registered || outcomes[face.ps] == .alreadyAvailable, "\(face.ps): \(String(describing: outcomes[face.ps]))")
             #expect(FontRegistry.shared.isAvailable(face.ps), "\(face.ps) does not resolve in CoreText")
         }
-        #expect(ThemeRegistry.all.first { $0.id == .grid } != nil)
+        #expect(TestThemes.all.first { $0.id == .grid } != nil)
     }
 
     @Test func everyCustomRoleNamesAListedFace() {
@@ -80,8 +80,8 @@ struct GridTokenTests {
 
     @Test func gridIsRegisteredAndSelectableByIdAndLaunchArgument() {
         #expect(ThemeRegistry.ids.contains(.grid) && ThemeID.grid.rawValue == "grid")
-        #expect(Array(ThemeRegistry.ids.map(\.rawValue).prefix(4)) == ["wayfinder", "wireframe", "convoy", "grid"], "Grid is registered after Convoy; Group B follows")
-        #expect(ThemeRegistry.theme("grid").id == .grid)
+        #expect(ThemeRegistry.ids.map(\.rawValue) == ["wayfinder", "convoy", "grid"], "JB, 10 Dec: Wayfinder, Convoy, Grid")
+        #expect(TestThemes.theme("grid").id == .grid)
         #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "grid"])).id == .grid)
         #expect(ThemeRegistry.defaultTheme.id == .wayfinder, "Grid is not the default")
     }
@@ -156,7 +156,7 @@ struct GridLineTests {
             let d = LineProbe.draw(view, theme: ThemeGrid.theme)
             #expect(!LineProbe.isBlank(d.png), "\(name): blank")
             #expect(!d.slots.isEmpty && !d.fields.isEmpty, "\(name): reported no slots/fields")
-            let wayfinder = LineProbe.draw(view, theme: ThemeRegistry.theme("wayfinder"))
+            let wayfinder = LineProbe.draw(view, theme: TestThemes.theme("wayfinder"))
             #expect(d.png != wayfinder.png, "\(name): Grid draws like Wayfinder")
             #expect(d.slots == wayfinder.slots && d.fields == wayfinder.fields, "\(name): Grid drops slots or fields Line draws in Wayfinder")
         }
@@ -227,7 +227,7 @@ struct GridCommuterRowWordsTests {
             let m = LabData.model(fixture, now: LineProbe.now)
             covered.formUnion(m.rows.reduce(into: Set<SlotField>()) { $0.formUnion(Self.wayfinderFields($1)) })
             let grid = LineProbe.draw(LineProbe.boardScreen(m), theme: ThemeGrid.theme, template: .skinsOnly)
-            let wayfinder = LineProbe.draw(LineProbe.boardScreen(m), theme: ThemeRegistry.theme("wayfinder"), template: .skinsOnly)
+            let wayfinder = LineProbe.draw(LineProbe.boardScreen(m), theme: TestThemes.theme("wayfinder"), template: .skinsOnly)
             #expect(grid.fields == wayfinder.fields && grid.slots == wayfinder.slots, "\(fixture.rawValue)")
             #expect(!LineProbe.isBlank(grid.png) && grid.png != wayfinder.png, "\(fixture.rawValue): blank or not Grid's own look")
         }

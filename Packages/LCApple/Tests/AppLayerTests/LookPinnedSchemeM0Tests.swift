@@ -44,7 +44,7 @@ struct LookPinnedSchemeM0Tests {
 
     @Test("P3: High Contrast pins dark for every registered theme")
     func highContrast() {
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             #expect(Look(theme: entry.theme).pinnedScheme(choice: AppearanceChoice(mode: .highContrast)) == .dark)
         }
     }

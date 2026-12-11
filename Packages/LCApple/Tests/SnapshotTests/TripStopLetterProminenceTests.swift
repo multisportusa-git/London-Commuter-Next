@@ -28,7 +28,7 @@ struct TripStopLetterProminenceTests {
         return (roles.roles, slots.slots)
     }
 
-    static func isFieldPrinter(_ entry: ThemeEntry, _ id: TemplateID) -> Bool { entry.qaOnly && id == Template.skinsOnly.id }
+    static func isFieldPrinter(_ entry: ThemeEntry, _ id: TemplateID) -> Bool { entry.theme.tokens.printsFieldNames && id != .line }
 
     @Test(arguments: [TripFixture.planned, .atStop, .boarding, .didYouBoard])
     func theStopLetterIsDrawnInTheDestinationsRole(_ f: TripFixture) throws {
@@ -36,7 +36,7 @@ struct TripStopLetterProminenceTests {
         let v = try #require(m.vehicle, "\(f.rawValue): the fixture has a vehicle")
         #expect(v.place?.text() == "Stop M" || v.point?.value == "M", "\(f.rawValue): the fixture boards at Stop M")
         var checked = 0
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for id in entry.builtFor where !Self.isFieldPrinter(entry, id) {
                 let template = try #require(TemplateRegistry.all.first { $0.id == id })
                 let tag = "\(f.rawValue) \(id.rawValue) x \(entry.theme.id.rawValue)"

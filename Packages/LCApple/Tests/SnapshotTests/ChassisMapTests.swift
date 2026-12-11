@@ -141,9 +141,9 @@ struct ThemeLabMapTests {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ThemeLabMap-\(UUID())")
         defer { try? FileManager.default.removeItem(at: folder) }
         var required = 0, drawn = 0
-        let results = try ThemeLabExport.runMaps(into: folder, themes: ThemeRegistry.all, now: MapFixtures.referenceNow, required: &required, drawn: &drawn)
+        let results = try ThemeLabExport.runMaps(into: folder, themes: TestThemes.all, now: MapFixtures.referenceNow, required: &required, drawn: &drawn)
         #expect(Set(results.keys) == ["wayfinder", "wireframe", "convoy", "grid"])
-        #expect(required == ThemeRegistry.all.count * MapFixture.allCases.count * 3 && drawn == required, "\(drawn)/\(required)")
+        #expect(required == TestThemes.all.count * MapFixture.allCases.count * 3 && drawn == required, "\(drawn)/\(required)")
         for (theme, rows) in results {
             #expect(rows.count == MapFixture.allCases.count * 3, "\(theme)")
             #expect(!rows.values.contains("missing"), "\(theme)")

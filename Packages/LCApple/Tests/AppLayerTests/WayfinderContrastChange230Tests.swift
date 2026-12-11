@@ -7,6 +7,7 @@
 import Foundation
 import SwiftUI
 import Testing
+import TestSupport
 
 // Change 230 (R350, Group A spec line-wayfinder.md #1): the words ON the accent fill read at 4.5:1 in every theme. Live defect: the selected
 // Line board tab, a changed platform pill and the primary trip action ("I'm on", "Keep tracking") were white on Signal Orange #FF6A00, 2.87:1.
@@ -35,7 +36,7 @@ struct WayfinderContrastChange230Tests {
 
     @Test(arguments: ["wayfinder", "wireframe", "convoy", "grid"])
     func theWordsOnTheAccentReadAt4_5(_ id: String) {
-        let c = ThemeRegistry.theme(id).tokens.colors
+        let c = TestThemes.theme(id).tokens.colors
         let r = Self.ratio(c.textOnAccent, c.accent)
         // KP: Wayfinder's white on Signal Orange (2.87:1) is JB's explicit order (2026-10-21); it is the one exception to 4.5:1.
         if c.accent == Color(hex: "#FF6A00") { #expect(r >= 2.8, "\(id): \(r)"); return }
@@ -44,7 +45,7 @@ struct WayfinderContrastChange230Tests {
 
     /// Wayfinder specifically: white on Signal Orange (2.87:1), JB's order (KP).
     @Test func wayfinderTextOnAccentIsWhite() {
-        let c = ThemeRegistry.theme("wayfinder").tokens.colors
+        let c = TestThemes.theme("wayfinder").tokens.colors
         #expect(c.textOnAccent == Color(hex: "#FFFFFF"))
     }
 
@@ -52,7 +53,7 @@ struct WayfinderContrastChange230Tests {
     /// Wayfinder's Night Plate stays white (not ink on dark) and reads.
     @Test(arguments: ["wayfinder", "convoy"])
     func theStationRowGlyphReadsOnThePlate(_ id: String) {
-        let k = SlotContext(tokens: ThemeRegistry.theme(id).tokens, send: { _ in })
+        let k = SlotContext(tokens: TestThemes.theme(id).tokens, send: { _ in })
         #expect(SkinStationRow.glyphInk(k) == k.plateText)
         #expect(Self.ratio(SkinStationRow.glyphInk(k), k.plateFill) >= 4.5, "\(id)")
     }

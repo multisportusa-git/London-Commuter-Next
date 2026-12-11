@@ -80,7 +80,7 @@ struct OfficialBadgeRenderTests {
         let find = AnyView(FindBoardScreen(model: LabData.find(now: S.now), send: { _ in }))
         let screens: [(String, AnyView)] = [("board", AnyView(S.board)), ("find", find), ("trip", AnyView(S.trip))]
         for id in ["wayfinder", "convoy"] {
-            let theme = ThemeRegistry.theme(id)
+            let theme = TestThemes.theme(id)
             for (name, screen) in screens {
                 let plain = try #require(png(screen, theme, source: nil)), coloured = try #require(png(screen, theme, source: source(red)))
                 #expect(plain != coloured, "\(id) \(name): the official colour changed nothing")

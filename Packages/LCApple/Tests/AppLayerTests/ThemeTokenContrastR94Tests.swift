@@ -3,6 +3,7 @@
 @testable import CommuterThemes
 import SwiftUI
 import Testing
+import TestSupport
 
 // Change 157 (R94): every colour pair the fix declares reads at 4.5:1 or better, computed from the tokens (no drawing).
 // `LightContrastR94Tests` measures the same on the drawn screens.
@@ -47,7 +48,7 @@ enum Pair {
 struct ThemeTokenContrastR94Tests {
     /// Every registered theme, in every appearance it has: each text role reads on the theme's background and surface.
     @Test func everyThemesTextRolesReadOnItsGrounds() {
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             for appearance in [Appearance.light, .dark] where theme.supports.contains(appearance) {
                 let c = theme.tokens(for: appearance).colors
                 let text: [(String, Color)] = [("textPrimary", c.textPrimary), ("textSecondary", c.textSecondary),
@@ -66,7 +67,7 @@ struct ThemeTokenContrastR94Tests {
     /// drawn on (white in light, black in dark), on the theme's own ground, and on a bordered button's tinted fill (the
     /// tint at 15% over the ground, iOS's bordered style).
     @Test func theControlTintReadsWhereControlsAreDrawn() {
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             for appearance in [Appearance.light, .dark] where theme.supports.contains(appearance) {
                 let t = theme.tokens(for: appearance)
                 let system = appearance == .light ? Pair.white : Pair.black
@@ -82,7 +83,7 @@ struct ThemeTokenContrastR94Tests {
 
     /// The fix touches words only: Wayfinder's brand fills are unchanged, and its text variants are separate colours.
     @Test func wayfindersFillsAreUnchangedAndItsWordsHaveTheirOwnColours() {
-        let c = ThemeRegistry.theme("wayfinder").tokens.colors
+        let c = TestThemes.theme("wayfinder").tokens.colors
         #expect(c.accent == Color(hex: "#FF6A00"))
         #expect(c.live == Color(hex: "#1E9E5A"))
         #expect(c.warning == Color(hex: "#B35A00"))
@@ -96,10 +97,10 @@ struct ThemeTokenContrastR94Tests {
 
     /// A theme that sets no text variant gets the role's own colour; High Contrast makes the variants solid.
     @Test func textVariantsDefaultToTheRoleAndGoSolid() {
-        let c = ThemeRegistry.theme("wireframe").tokens.colors
+        let c = TestThemes.theme("wireframe").tokens.colors
         #expect(c.accentText == c.accent && c.liveText == c.live && c.warningText == c.warning)
         let solid = SolidContrast(foreground: .black, background: .white)
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             let s = theme.tokens.resolved(solid).colors
             #expect(s.accentText == .black && s.liveText == .black && s.warningText == .black)
         }

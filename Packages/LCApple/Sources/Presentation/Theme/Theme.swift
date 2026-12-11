@@ -110,7 +110,7 @@ public struct Theme: Identifiable, @unchecked Sendable {
     public let fonts: [ThemeFont]
     /// A cap on the text size at which a TEMPLATE's own renderers may draw this theme (P1b, ADR-032 addendum). A template
     /// can declare a limit above `maxDynamicType` (Line: every size); a theme whose fonts or tokens are not good that large
-    /// sets this, and the effective limit is the lower of the two. nil: no cap (Wayfinder, Wireframe).
+    /// sets this, and the effective limit is the lower of the two. nil: no cap (Wayfinder).
     public let maxDynamicTypeInTemplates: DynamicTypeSize?
     /// The theme's colours are its design (KY, Change 297; JB 22 Oct: "leave as designed"): buttons, the selected tab and marks
     /// are fixed theme colours the Palette's accent never reached, so Palette would only half-recolour it. The theme draws
@@ -132,7 +132,7 @@ public struct Theme: Identifiable, @unchecked Sendable {
         supports.contains(appearance) ? (appearance == .light ? light : dark) : tokens
     }
 
-    /// A theme with one appearance (Wayfinder and Wireframe are light themes), used in both light and dark mode.
+    /// A theme with one appearance, used in both light and dark mode.
     public init(id: ThemeID, tokens: ThemeTokens, skins: BoardSkins, maxDynamicType: DynamicTypeSize, trip: TripSkins? = nil,
                 appearance: Appearance = .light, fonts: [ThemeFont] = [], maxDynamicTypeInTemplates: DynamicTypeSize? = nil,
                 keepsOwnColours: Bool = false) {

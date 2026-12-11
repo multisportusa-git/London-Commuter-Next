@@ -75,7 +75,7 @@ struct ConvoyRolesChange219bTests {
     /// it reads at 4.5:1 or better on the field's surface.
     @Test(arguments: ["wayfinder", "convoy"])
     func theSearchHintReadsOnTheField(_ id: String) {
-        let c = ThemeRegistry.theme(id).tokens.colors
+        let c = TestThemes.theme(id).tokens.colors
         #expect(WCAGContrast.ratio(c.textSecondary, c.surface) >= 4.5, "\(id)")
     }
 
@@ -130,7 +130,7 @@ struct ConvoyVariantsChange219bTests {
     @Test func variantsDrawUnderHighContrast() throws {
         var v = SkinVariants()
         v.stationHeader = .titleOnGround; v.tabs = .capsules; v.chips = .rounded; v.platformChangePill = true; v.strikeCancelledTime = true
-        let convoy = ThemeRegistry.theme("convoy").tokens
+        let convoy = TestThemes.theme("convoy").tokens
         let a = try #require(S.png(B.board, B.theme(convoy), .highContrast)), b = try #require(S.png(B.board, B.theme(convoy, variants: v), .highContrast))
         #expect(a != b)
     }
@@ -144,7 +144,7 @@ struct PillHighContrastChange219bTests {
     @Test func thePillNeverDrawsInkOnItsOwnFill() {
         let solid = SolidContrast(foreground: .black, background: .white)
         for id in ["wayfinder", "convoy"] {
-            let tokens = ThemeRegistry.theme(id).tokens
+            let tokens = TestThemes.theme(id).tokens
             let normal = SkinBoardRow.pill(SlotContext(tokens: tokens, send: { _ in }))
             #expect(normal.fill != nil && normal.fill != normal.ink, "\(id) normal")
             let hc = SkinBoardRow.pill(SlotContext(tokens: tokens.resolved(solid), send: { _ in }))
@@ -161,7 +161,7 @@ struct TabHighContrastChange219bTests {
     @Test func theSelectedCapsuleIsFilledInHighContrast() {
         let solid = SolidContrast(foreground: .black, background: .white)
         for id in ["wayfinder", "convoy"] {
-            let tokens = ThemeRegistry.theme(id).tokens
+            let tokens = TestThemes.theme(id).tokens
             let normal = SkinTabs.selected(SlotContext(tokens: tokens, send: { _ in }))
             #expect(normal.fill != normal.ink, "\(id) normal")
             let hc = SkinTabs.selected(SlotContext(tokens: tokens.resolved(solid), send: { _ in }))
@@ -180,11 +180,11 @@ struct GlyphHighContrastR405Tests {
     @Test(arguments: ["wayfinder", "convoy"])
     func theGlyphIsNotItsOwnGround(_ id: String) {
         let solid = SolidContrast(foreground: .black, background: .white)
-        let hc = SlotContext(tokens: ThemeRegistry.theme(id).tokens.resolved(solid), send: { _ in })
+        let hc = SlotContext(tokens: TestThemes.theme(id).tokens.resolved(solid), send: { _ in })
         #expect(SkinStationPlate.glyphInk(hc) == .black && hc.tokens.colors.background == .white, "\(id) header glyph")
         #expect(SkinStationRow.glyphInk(hc) == .black && hc.plateFill == .white, "\(id) row glyph")
         // Not High Contrast: the glyph is as it always was.
-        let normal = SlotContext(tokens: ThemeRegistry.theme(id).tokens, send: { _ in })
+        let normal = SlotContext(tokens: TestThemes.theme(id).tokens, send: { _ in })
         #expect(SkinStationPlate.glyphInk(normal) == normal.plateFill)
         #expect(SkinStationRow.glyphInk(normal) == normal.plateText)
     }

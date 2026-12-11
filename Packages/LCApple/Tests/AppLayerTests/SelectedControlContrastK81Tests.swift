@@ -5,6 +5,7 @@ import Foundation
 import SwiftUI
 @testable import TokenSkins
 import Testing
+import TestSupport
 
 // K81 (JB, P1, Traveler x Wayfinder build 52): "the button contrast is not acceptable. black on gray does not work. the black font
 // needs to be changed to white on gray." The selected Map | List segment on Stations (Near Me) drew BLACK words on a mid-grey fill
@@ -36,7 +37,7 @@ struct SelectedControlContrastK81Tests {
 
     static func cases() -> [Case] {
         var out: [Case] = []
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for scheme in [ColorScheme.light, .dark] {
                 for solid in [nil, AppearanceChoice.highContrastPair] {
                     for hex in palettes {
@@ -103,7 +104,7 @@ struct SelectedControlContrastK81Tests {
 
     @Test("JB's defect: Wayfinder Day with the Monochrome palette is WHITE on a dark grey, 4.5:1 or better")
     func jbDefectWayfinderMonochromeIsWhiteOnDarkGrey() {
-        let wayfinder = ThemeRegistry.theme("wayfinder")
+        let wayfinder = TestThemes.theme("wayfinder")
         let t = wayfinder.drawnTokens(.light, solid: nil, reduceMotion: false, appearance: AppearanceChoice(accentHex: "#C9C9C1"))
         #expect(Self.isWhite(t.colors.textOnAccent), "the words on the selected Map segment are white")
         #expect(Self.ratio(t.colors.textOnAccent, t.colors.accent) >= 4.5)

@@ -4,20 +4,18 @@ import Domain
 import ThemeConvoy
 import ThemeGrid
 import ThemeWayfinder
-import ThemeWireframe
 
 /// Every built theme, by stable id (ADR-005, ADR-025). This is the ONLY list of themes: the app, Theme Lab and the
 /// tests ask here, and never name a theme's type. Adding a theme is its own `Theme<Name>` target plus one entry in
 /// `entries` (F10): the theme and the templates it is built for. Settings › Look lists it from there with no other
 /// change (Change 217). An unknown, blank or missing id falls back to `defaultTheme`; a `-themeSafeMode` launch boots
-/// Wireframe (AR10).
+/// the default too (AR10).
 public enum ThemeRegistry {
     /// Every built theme with the templates it is built for, in picker order. A pair not listed here is not offered in
     /// Settings › Look, and a stored pair that isn't listed falls back to the default theme (R327). Add a
     /// template to an entry in the PR that builds that pair.
     @MainActor public static let entries: [ThemeEntry] = [
         ThemeEntry(ThemeWayfinder.theme, builtFor: [.line, .traveler]),
-        ThemeEntry(ThemeWireframe.theme, builtFor: [.line], qaOnly: true),
         ThemeEntry(ThemeConvoy.theme, builtFor: [.line, .traveler]),
         ThemeEntry(ThemeGrid.theme, builtFor: [.line, .traveler]),
     ]
@@ -54,7 +52,7 @@ public enum ThemeRegistry {
     /// The theme to start in: `-themeSafeMode`, then `-theme <id>` (DEBUG),
     /// then the default.
     @MainActor public static func launch(_ args: DebugLaunch) -> Theme {
-        if args.bool(.themeSafeMode) { return ThemeWireframe.theme }
+        if args.bool(.themeSafeMode) { return defaultTheme }
         #if DEBUG
         if let id = args.string(.theme) { return theme(id) }
         #endif

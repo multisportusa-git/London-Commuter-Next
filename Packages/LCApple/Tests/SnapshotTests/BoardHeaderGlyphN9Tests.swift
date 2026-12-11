@@ -24,7 +24,7 @@ struct BoardHeaderGlyphSnapshotN9Tests {
     private let red: ChassisLineColour = { _, _ in rgb(0xDC / 255, 0x24 / 255, 0x1F / 255) }
 
     private var pairs: [(template: Template, entry: ThemeEntry)] {
-        ThemeRegistry.entries.flatMap { entry in
+        TestThemes.entries.flatMap { entry in
             entry.builtFor.compactMap { id in TemplateRegistry.all.first { $0.id == id }.map { (template: $0, entry: entry) } }
         }
     }

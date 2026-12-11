@@ -24,9 +24,9 @@ struct FareDisplayRegistryChange228Tests {
             .map { (SourceTree.relative($0), try String(contentsOf: $0, encoding: .utf8)) }
     }
 
-    /// Every registered pair, as `ThemeRegistry.entries` builds them (a template a theme isn't built for is never shown).
+    /// Every registered pair, as `TestThemes.entries` builds them (a template a theme isn't built for is never shown).
     private static var pairs: [(template: String, theme: String)] {
-        ThemeRegistry.entries.flatMap { entry in
+        TestThemes.entries.flatMap { entry in
             TemplateRegistry.all.map(\.id).filter(entry.builtFor.contains).map { ($0.rawValue, entry.theme.id.rawValue) }
         }
     }

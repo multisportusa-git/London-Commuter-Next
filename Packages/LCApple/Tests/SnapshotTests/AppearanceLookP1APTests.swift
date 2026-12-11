@@ -46,7 +46,7 @@ struct AppearanceLookP1APTests {
     let now = GoldenRender.now
 
     private func pairs() -> [(tag: String, theme: Theme, template: Template)] {
-        ThemeRegistry.entries.flatMap { entry in
+        TestThemes.entries.flatMap { entry in
             entry.builtFor.map { id in
                 ("\(id.rawValue) x \(entry.theme.id.rawValue)", entry.theme, TemplateRegistry.all.first { $0.id == id } ?? .skinsOnly)
             }
@@ -116,9 +116,9 @@ struct AppearanceLookP1APTests {
                 #expect(tinted != nil, "\(tag) \(name)")
                 hits += stats(tinted, hex: hex).accent - stats(plain, hex: hex).accent
             }
-            // Wireframe is the internal test skin (qaOnly): its Commuter screens draw no accent fill, so only real themes are held to this.
-            let qaOnly = ThemeRegistry.entries.first { $0.theme.id == theme.id }?.qaOnly ?? false
-            #expect(qaOnly || hits > 0, "\(tag): no pixel of the palette accent on board, find, trip or commute")
+            // Wireframe is the internal test skin (it prints its field names): its Commuter screens draw no accent fill, so only real themes are held to this.
+            let fieldPrinter = theme.tokens.printsFieldNames
+            #expect(fieldPrinter || hits > 0, "\(tag): no pixel of the palette accent on board, find, trip or commute")
         }
     }
 

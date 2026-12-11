@@ -136,7 +136,7 @@ struct ContrastFollowupK81Tests {
     @Test("F9: for every palette x theme x scheme the selected fill keeps the swatch's hue and colour, reads 4.5:1 with its words and 3:1 on the ground")
     func paletteFillStillReadsAsThePalette() {
         var table: [String] = []
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for scheme in [ColorScheme.light, .dark] {
                 for sw in Self.swatches {
                     let choice = AppearanceChoice(accentHex: sw.hex)

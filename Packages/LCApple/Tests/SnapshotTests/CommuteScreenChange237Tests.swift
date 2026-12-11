@@ -39,7 +39,7 @@ struct CommuteScreenChange237Tests {
         let live = CommuteScreenModel.make(C237.liveScreen(now: now), fare: C237.liveScreen(now: now).route?.fare, now: now)
         let setup = CommuteScreenModel.make(C237.setupScreen(now: now), fare: C237.setupScreen(now: now).route?.fare, now: now)
         #expect(live.phase == .trip && !live.departures.isEmpty)
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for id in entry.builtFor {
                 let template = TemplateRegistry.all.first { $0.id == id } ?? .skinsOnly
                 for scheme in [ColorScheme.light, .dark] {

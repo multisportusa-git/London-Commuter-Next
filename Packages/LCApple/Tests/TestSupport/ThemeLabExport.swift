@@ -79,7 +79,7 @@ public enum ThemeLabExport {
     /// `includeStates`: also the 24 screen x state pairs (Change 170). The phone's export asks for them (the Lab button,
     /// `-themeLabExport`); Mac tests leave them out unless they test them (`LC_RENDER_STATES=1`, QAStatesTests).
     @discardableResult
-    public static func run(into folder: URL, themes: [Theme] = ThemeRegistry.all, templates: [Template] = TemplateRegistry.all,
+    public static func run(into folder: URL, themes: [Theme] = TestThemes.all, templates: [Template] = TemplateRegistry.all,
                            now: Date = Date(), build: BuildInfo = .main, includeStates: Bool = false) throws -> Report {
         let fm = FileManager.default
         if fm.fileExists(atPath: folder.path) { try fm.removeItem(at: folder) }

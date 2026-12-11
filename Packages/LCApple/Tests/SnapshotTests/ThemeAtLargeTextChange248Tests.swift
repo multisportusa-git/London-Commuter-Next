@@ -54,7 +54,7 @@ struct ThemeAtLargeTextChange248Tests {
     }
 
     private func pairs() -> [(tag: String, theme: Theme, template: Template)] {
-        ThemeRegistry.entries.flatMap { entry in
+        TestThemes.entries.flatMap { entry in
             entry.builtFor.map { id in
                 ("\(id.rawValue) x \(entry.theme.id.rawValue)", entry.theme, TemplateRegistry.all.first { $0.id == id } ?? .skinsOnly)
             }
@@ -80,7 +80,7 @@ struct ThemeAtLargeTextChange248Tests {
     /// Grid's own Titillium Web; every other token stays the theme's. (The Mac renderer does not scale text styles with
     /// Dynamic Type, so fit is measured with CoreText here and checked on the phone.)
     @Test func gridSwapsMichromaForItsNarrowFaceAboveItsTemplateSize() throws {
-        _ = ThemeRegistry.all  // registers the faces CoreText measures
+        _ = TestThemes.all  // registers the faces CoreText measures
         let grid = ThemeGrid.theme
         #expect(grid.largeTextFrom == .accessibility1)
         func faces(_ size: DynamicTypeSize) -> [String?] {
@@ -114,7 +114,7 @@ struct ThemeAtLargeTextChange248Tests {
     /// column is pushed off the screen). Each arrangement must fit. (The Mac renderer does not scale with Dynamic Type,
     /// so this is the columns' arithmetic, with Apple's point sizes per text size.)
     @Test func theCommuterBoardRowFitsTheNarrowestPhoneAtEverySize() {
-        _ = ThemeRegistry.all  // registers the faces CoreText measures
+        _ = TestThemes.all  // registers the faces CoreText measures
         let row: CGFloat = 375 - 2 * Space.l - 2 * Space.m  // the screen less the slot's and the panel's padding
         let b = SkinBoardColumns.base
         for size in GridType.sizes {
@@ -176,7 +176,7 @@ struct ThemeAtLargeTextChange248Tests {
     /// width is what counts. "DUE, CHECKING" in Wayfinder's SF Mono at accessibility5 is ~359 pt in a 319 pt row: on one
     /// line it runs off the screen, an incomplete status shown as if whole. Each word fits the row or the part wraps.
     @Test func aStackedRowsTimeAndStatusFitTheRowOrWrap() {
-        _ = ThemeRegistry.all  // registers the faces CoreText measures
+        _ = TestThemes.all  // registers the faces CoreText measures
         for size in GridType.sizes where SkinBoardRowArrangement.at(size) == .stacked {
             let arrangement = SkinBoardRowArrangement.at(size)
             for theme in Self.rowThemes {
@@ -202,7 +202,7 @@ struct ThemeAtLargeTextChange248Tests {
     /// So measure the drawn TEXT, not the frame: with the time's column and the widest platform phrase beside it, each
     /// status fits the room left on one line, or the status wraps there and each of its words fits that room.
     @Test func atJBsSizeTheStatusNeverCoversThePlatformOrTheTime() {
-        _ = ThemeRegistry.all  // registers the faces CoreText measures
+        _ = TestThemes.all  // registers the faces CoreText measures
         let b = SkinBoardColumns.base
         for size in GridType.sizes where SkinBoardRowArrangement.at(size) == .destinationBelow {
             let arrangement = SkinBoardRowArrangement.at(size)
@@ -253,13 +253,13 @@ struct ThemeAtLargeTextChange248Tests {
     /// Every theme brings TripSkins: TripScreen falls back to the system-styled TripChassisView for a theme without them
     /// above the limit (where no template renderer draws), which would bring K1 back on the trip.
     @Test func everyThemeHasTripSkins() {
-        for theme in ThemeRegistry.all { #expect(theme.trip != nil, "\(theme.id.rawValue) has no TripSkins") }
+        for theme in TestThemes.all { #expect(theme.trip != nil, "\(theme.id.rawValue) has no TripSkins") }
     }
 
     /// The template's own renderer still draws at JB's size: every theme's limit is at least xxxLarge (the largest
     /// non-accessibility size), so only accessibility sizes switch to the one-column order.
     @Test func everyThemesLimitCoversJBsSize() {
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             #expect(theme.maxDynamicType >= .xxxLarge, "\(theme.id.rawValue): limit \(theme.maxDynamicType)")
             if let cap = theme.maxDynamicTypeInTemplates { #expect(cap >= .xxxLarge, "\(theme.id.rawValue): cap \(cap)") }
         }

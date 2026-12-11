@@ -36,7 +36,7 @@ public final class LookPickerModel: ObservableObject {
     private let glyphStore: GlyphColourStore
     /// The app's live look, reloaded after every save (nil: nothing draws live, as in tests that only read the picker).
     private let live: LiveLook?
-    /// This run is a `-themeSafeMode` boot: the saved look is kept but Wireframe draws.
+    /// This run is a `-themeSafeMode` boot: the saved look is kept but the default look draws.
     public let safeMode: Bool
 
     @Published public private(set) var template: Template
@@ -152,7 +152,7 @@ public final class LookPickerModel: ObservableObject {
 
     // MARK: When the choice applies (Change 295)
 
-    /// The footer's line: a pick applies at once. Nil in a safe-mode run (the pick is saved but this run keeps the plain
+    /// The footer's line: a pick applies at once. Nil in a safe-mode run (the pick is saved but this run keeps the default
     /// look; the safe-mode line says so, so "apply at once" would contradict it).
     public var appliesLine: String? { safeMode ? nil : CopyKey.lookAppliesNow.text() }
 

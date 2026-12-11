@@ -636,7 +636,7 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case lookGlyphFooter = "look.glyph.footer"
     /// The look applies to the new screens. Turn on New Board or New Trip in Labs to see it.  ·  used by the Look page, while New Board and New Trip are both off (Change 217)
     case lookNewScreensOnly = "look.newScreensOnly"
-    /// Safe mode is on, so this run uses the plain look.  ·  used by the Look page, during a -themeSafeMode run (Change 217)
+    /// Safe mode is on, so this run uses the default look.  ·  used by the Look page, during a -themeSafeMode run (Change 217)
     case lookSafeMode = "look.safeMode"
     /// Your saved look isn't available in this version, so {look} is shown.  ·  used by the Look page, saved look unknown or unreadable (R326, R328) (Change 217)
     case lookFallbackSaved = "look.fallback.saved"

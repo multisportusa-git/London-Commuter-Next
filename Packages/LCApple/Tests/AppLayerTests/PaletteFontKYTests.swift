@@ -20,7 +20,7 @@ private let mono = AppearanceChoice(accentHex: "#C9C9C1")
 private let keeping = ["convoy", "grid"]
 
 @MainActor
-private func theme(_ id: String) -> Theme { ThemeRegistry.theme(id) }
+private func theme(_ id: String) -> Theme { TestThemes.theme(id) }
 
 @Suite("KY: a theme that keeps its own colours takes no Palette")
 @MainActor
@@ -50,7 +50,7 @@ struct PaletteKeepsOwnColoursKYTests {
 
     @Test("F2: any registered theme that fixes its action colour (commuter.actionFill) is flagged: a new theme cannot drift")
     func noDrift() {
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             let t = entry.theme
             let fixes = [Appearance.light, .dark].contains { t.tokens(for: $0).colors.extra[ThemeColorKey("commuter.actionFill")] != nil }
             #expect(t.keepsOwnColours == fixes, "\(t.id.rawValue)")

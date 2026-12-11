@@ -83,7 +83,7 @@ struct OpenThemeIDTests {
 
     @Test func rawValuesAreUnchangedSoStoredValuesAndLaunchArgumentsKeepWorking() {
         #expect(ThemeID.wayfinder.rawValue == "wayfinder" && ThemeID.wireframe.rawValue == "wireframe")
-        #expect(ThemeRegistry.theme("wireframe").id == .wireframe && ThemeRegistry.theme(.wireframe).id == .wireframe)
+        #expect(ThemeRegistry.theme("grid").id.rawValue == "grid" && ThemeRegistry.theme(.wayfinder).id == .wayfinder)
     }
 
     /// A theme declared outside the Chassis resolves once it is in the list it is looked up in: the one-line F10 add.
@@ -97,7 +97,7 @@ struct OpenThemeIDTests {
     @Test func theRegistryListsEachThemeOnceAndTheLabPickerReadsIt() {
         let ids = ThemeRegistry.ids
         #expect(ids == ThemeRegistry.all.map(\.id) && Set(ids).count == ids.count && ids.first == .wayfinder)
-        #expect(ids.contains(.wireframe))
+        #expect(!ids.contains(.wireframe), "the tests' theme")
     }
 
     /// Nothing but CommuterThemes lists themes; the Chassis names none; no ThemeID enumeration survives.
@@ -119,8 +119,8 @@ struct OpenThemeIDTests {
 
     /// TemplateLine covers every registered theme (the Line tests iterate the registry, not a hand list).
     @Test func lineDrawsInEveryRegisteredTheme() {
-        #expect(LineProbe.themes.map(\.theme.id) == ThemeRegistry.ids)
-        for theme in ThemeRegistry.all {
+        #expect(LineProbe.themes.map(\.theme.id) == ThemeRegistry.ids + [.wireframe])
+        for theme in TestThemes.all {
             #expect(LineProbe.draw(LineProbe.tripScreen(LineProbe.trip(.onBoard)), theme: theme).png != nil, "\(theme.id)")
         }
     }
@@ -134,11 +134,11 @@ struct AppearanceTokenTests {
     @Test func aOneAppearanceThemeUsesItForBoth() {
         // A registered theme with one appearance (light, or dark like Grid) uses its tokens for both. KD (JB 21 Oct):
         // Wayfinder and Convoy carry a Night form, so they pick by appearance (NightDayFormsKDWiringTests).
-        for theme in ThemeRegistry.all where theme.supports != .both {
+        for theme in TestThemes.all where theme.supports != .both {
             #expect(theme.supports == .light || theme.supports == .dark, "\(theme.id)")
             #expect(theme.tokens(for: .dark) == theme.tokens && theme.tokens(for: .light) == theme.tokens, "\(theme.id)")
         }
-        #expect(ThemeRegistry.all.contains { $0.supports != .both }, "the one-form rule is still exercised")
+        #expect(TestThemes.all.contains { $0.supports != .both }, "the one-form rule is still exercised")
         let nightOnly = Theme(id: .p0bProbe, tokens: P0bProbe.darkTokens, skins: ThemeWireframe.theme.skins,
                               maxDynamicType: .xxLarge, appearance: .dark)
         #expect(nightOnly.supports == .dark && nightOnly.tokens(for: .light) == P0bProbe.darkTokens)
@@ -177,7 +177,7 @@ struct AppearanceTokenTests {
 @MainActor
 struct TokenDefaultTests {
     /// The P0 themes (Convoy, Change 155, declares decoration and fonts on purpose: ConvoyThemeTests).
-    static var p0Themes: [Theme] { ThemeRegistry.all.filter { ["wayfinder", "wireframe"].contains($0.id.rawValue) } }
+    static var p0Themes: [Theme] { TestThemes.all.filter { ["wayfinder", "wireframe"].contains($0.id.rawValue) } }
 
     @Test func registeredThemesDeclareNoneOfTheNewDecoration() {
         #expect(Self.p0Themes.count == 2)
@@ -206,7 +206,7 @@ struct TokenDefaultTests {
 
     /// `role(_:)` with no effect draws exactly what `.font(…).textCase(…)` drew.
     @Test func roleWithoutEffectDrawsTheSamePixels() {
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             for r in [theme.tokens.type.display, theme.tokens.type.caption, theme.tokens.type.board] where r.effect == nil && r.lineHeightEm == nil {  // a role with its own line height (Convoy's Baloo) is covered by K81P3BatchTests
                 let new = GoldenRender.png(Text(verbatim: "Platform 2 · 08:47").role(r))
                 let old = GoldenRender.png(Text(verbatim: "Platform 2 · 08:47").font(r.font).textCase(r.uppercase ? .uppercase : nil))

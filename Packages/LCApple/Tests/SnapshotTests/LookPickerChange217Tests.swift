@@ -32,13 +32,13 @@ private func args(_ a: String...) -> DebugLaunch { DebugLaunch(arguments: ["app"
 @Suite("Look pickers (Change 217)")
 @MainActor
 struct LookPickerChange217Tests {
-    private var all: LookCatalogue { LookCatalogue(includeQA: true) }
+    private var all: LookCatalogue { LookCatalogue() }
     /// R326-R329 run on pairs pinned HERE, so a pair added to the registry changes no test: Line has every theme, Traveler only Wayfinder and Wireframe.
     private static let pinnedEntries = [ThemeEntry(ThemeWayfinder.theme, builtFor: [.line, .traveler]),
-                                        ThemeEntry(ThemeWireframe.theme, builtFor: [.line, .traveler], qaOnly: true),
+                                        ThemeEntry(ThemeWireframe.theme, builtFor: [.line, .traveler]),
                                         ThemeEntry(ThemeConvoy.theme, builtFor: [.line]),
                                         ThemeEntry(ThemeGrid.theme, builtFor: [.line])]
-    private var pinned: LookCatalogue { LookCatalogue(entries: Self.pinnedEntries, includeQA: true) }
+    private var pinned: LookCatalogue { LookCatalogue(entries: Self.pinnedEntries) }
     private func launch(_ d: UserDefaults, _ a: DebugLaunch = args()) -> Look {
         AppLook.make(args: a, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), entries: Self.pinnedEntries)
     }
@@ -54,13 +54,11 @@ struct LookPickerChange217Tests {
     @Test func r330EveryRegisteredTemplateIsInTheTemplatePicker() throws {
         #expect(Set(TemplateRegistry.all.map(\.id)).count == TemplateRegistry.all.count, "duplicate template id")
         #expect(Set(ThemeRegistry.entries.map(\.theme.id)).count == ThemeRegistry.entries.count, "duplicate theme id")
-        for includeQA in [true, false] {
-            let live = LookCatalogue(includeQA: includeQA)
-            let (m, _) = try model(nil, catalogue: live)
-            for t in TemplateRegistry.all {
-                #expect(m.templateOptions.contains { $0.id == t.id }, "registered template \(t.id) missing (QA \(includeQA))")
-                #expect(!live.themes(for: t.id).isEmpty, "registered template \(t.id) has no theme built for it (QA \(includeQA))")
-            }
+        let live = LookCatalogue()
+        let (m, _) = try model(nil, catalogue: live)
+        for t in TemplateRegistry.all {
+            #expect(m.templateOptions.contains { $0.id == t.id }, "registered template \(t.id) missing")
+            #expect(!live.themes(for: t.id).isEmpty, "registered template \(t.id) has no theme built for it")
         }
     }
 
@@ -71,13 +69,11 @@ struct LookPickerChange217Tests {
             #expect(!entry.builtFor.isEmpty, "\(entry.theme.id) is registered for no template")
             #expect(Set(entry.builtFor).isSubset(of: registered), "\(entry.theme.id) names an unregistered template")
         }
-        for includeQA in [true, false] {
-            for t in TemplateRegistry.all {
-                let (m, _) = try model(["template": t.id.rawValue], catalogue: LookCatalogue(includeQA: includeQA))
-                #expect(m.template.id == t.id)
-                let expected = ThemeRegistry.entries.filter { $0.builtFor.contains(t.id) && (includeQA || !$0.qaOnly) }.map(\.theme.id)
-                #expect(m.themeOptions.map(\.id) == expected, "Theme picker under \(t.id) (QA \(includeQA))")
-            }
+        for t in TemplateRegistry.all {
+            let (m, _) = try model(["template": t.id.rawValue], catalogue: LookCatalogue())
+            #expect(m.template.id == t.id)
+            let expected = ThemeRegistry.entries.filter { $0.builtFor.contains(t.id) }.map(\.theme.id)
+            #expect(m.themeOptions.map(\.id) == expected, "Theme picker under \(t.id)")
         }
     }
 
@@ -87,8 +83,7 @@ struct LookPickerChange217Tests {
                                maxDynamicType: .xxLarge, appearance: .dark)
         let probeTemplate = Template(id: TemplateID("p217-probe-template"))
         let catalogue = LookCatalogue(templates: TemplateRegistry.all + [probeTemplate],
-                                      entries: ThemeRegistry.entries + [ThemeEntry(probeTheme, builtFor: [.line, probeTemplate.id])],
-                                      includeQA: true)
+                                      entries: ThemeRegistry.entries + [ThemeEntry(probeTheme, builtFor: [.line, probeTemplate.id])])
         let (m, d) = try model(["template": "line"], catalogue: catalogue)
         #expect(m.themeOptions.last?.id == probeTheme.id && m.themeOptions.last?.name == "P217 Probe")
         #expect(m.themeOptions.last?.appearance == "Dark only")
@@ -97,16 +92,16 @@ struct LookPickerChange217Tests {
         #expect(m.themeOptions.map(\.id) == [probeTheme.id] && m.theme.id == probeTheme.id)
         #expect(d.dictionary(forKey: LabsLook.key) as? [String: String] == ["template": "p217-probe-template", "theme": "p217-probe"])
         // A template no theme is built for is not offered (never an empty Theme picker).
-        let orphan = LookCatalogue(templates: TemplateRegistry.all + [Template(id: TemplateID("orphan"))], includeQA: true)
+        let orphan = LookCatalogue(templates: TemplateRegistry.all + [Template(id: TemplateID("orphan"))])
         #expect(!orphan.templates.contains { $0.id.rawValue == "orphan" })
     }
 
-    @Test func qaSkinOnlyInDebugBuilds() {
-        #expect(!LookCatalogue(includeQA: false).entries.contains { $0.theme.id == .wireframe })
-        #expect(LookCatalogue(includeQA: true).entries.contains { $0.theme.id == .wireframe })
-        // In a release build, a stored Wireframe is not offered: the default theme draws, saying so.
-        let release = LookCatalogue(includeQA: false).resolve(template: "line", theme: "wireframe")
-        #expect(release.theme.id == .convoy && release.fallback == .savedUnavailable)
+    /// Wireframe is the tests' theme (JB, 10 Dec): the app neither registers nor offers it; a stored or typed id falls back.
+    @Test func theReferenceThemeIsNeverInTheApp() {
+        #expect(!ThemeRegistry.ids.contains(.wireframe) && !LookCatalogue().entries.contains { $0.theme.id == .wireframe })
+        let stored = LookCatalogue().resolve(template: "line", theme: "wireframe")
+        #expect(stored.theme.id == .convoy && stored.fallback == .savedUnavailable)
+        #expect(ThemeRegistry.launch(args("-theme", "wireframe")).id == ThemeRegistry.defaultTheme.id)
     }
 
     // MARK: Launch reads the saved theme (it was ignored before Change 217)
@@ -121,9 +116,9 @@ struct LookPickerChange217Tests {
         let qa = launch(d, args("-theme", "grid", "-template", "traveler"))
         #expect(qa.template.id == .traveler && qa.theme.id == .grid)
         #endif
-        // Safe mode: Wireframe on the default template, whatever is saved.
+        // Safe mode: the default look, whatever is saved.
         let safe = launch(d, args("-themeSafeMode"))
-        #expect(safe.template.id == .line && safe.theme.id == .wireframe)
+        #expect(safe.template.id == .line && safe.theme.id == .convoy)
         let (m, _) = try model(["template": "line", "theme": "convoy"], launch: args("-themeSafeMode"))
         #expect(m.safeMode && m.template.id == .line && m.theme.id == .convoy, "the page shows the saved pair and says safe mode is on")
     }
@@ -142,7 +137,7 @@ struct LookPickerChange217Tests {
     }
 
     @Test func r326ThemeRemovedFromTheRegistry() throws {
-        let withoutGrid = LookCatalogue(entries: Self.pinnedEntries.filter { $0.theme.id != .grid }, includeQA: true)
+        let withoutGrid = LookCatalogue(entries: Self.pinnedEntries.filter { $0.theme.id != .grid })
         let (m, d) = try model(["template": "line", "theme": "grid"], catalogue: withoutGrid)
         #expect(m.theme.id == .convoy && m.fallback == .savedUnavailable)
         #expect(!m.themeOptions.contains { $0.id == .grid })
@@ -222,7 +217,7 @@ struct LookPickerChange217Tests {
         #expect(byID[.grid]?.appearance == "Light and dark", "KD-4: Grid's Day form")
         #expect(byID[.grid]?.spoken == "Grid, theme, light and dark")
         #expect(m.templateOptions.first { $0.id == .line }?.spoken == "Line, template")
-        #expect(byID[.wireframe]?.spoken == "Wireframe, test look, theme, light only", "spoken names use the spoken wording")
+        #expect(byID[.wireframe]?.spoken == "Wireframe, theme, light only", "spoken names use the spoken wording")
         #expect(m.templateOptions.filter(\.isSelected).map(\.id) == [.line] && m.themeOptions.filter(\.isSelected).map(\.id) == [.convoy])
     }
 
@@ -273,7 +268,7 @@ struct LookPickerChange217Tests {
             seen.withLock { _ = $0.insert(url.lastPathComponent) }
             return FontRegistry.Registration(ok: true, alreadyRegistered: false)
         }, lookup: { _ in false })
-        _ = LookCatalogue(entries: Self.pinnedEntries, includeQA: true, fonts: registry)
+        _ = LookCatalogue(entries: Self.pinnedEntries, fonts: registry)
         let expected = Set(Self.pinnedEntries.flatMap { $0.theme.fonts.compactMap { $0.url?.lastPathComponent } })
         #expect(!expected.isEmpty && seen.withLock { $0 } == expected)
     }

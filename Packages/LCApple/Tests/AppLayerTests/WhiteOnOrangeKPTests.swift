@@ -7,6 +7,7 @@
 import Foundation
 import SwiftUI
 import Testing
+import TestSupport
 
 // KP (JB 2026-10-21 00:42): "CHANGE BLACK TEXT ON ORANGE TO WHITE TEXT ON ORANGE." Words on Wayfinder's Signal Orange fill (the
 // selected Map/List segment, the map callout, "Open departure board", Line's selected tab / primary action, Commuter's primary
@@ -15,14 +16,14 @@ import Testing
 @MainActor
 struct WhiteOnOrangeKPTests {
     @Test func wayfinderTextOnAccentIsWhite() {
-        let c = ThemeRegistry.theme("wayfinder").tokens.colors
+        let c = TestThemes.theme("wayfinder").tokens.colors
         #expect(c.accent == Color(hex: "#FF6A00"))
         #expect(c.textOnAccent == Color(hex: "#FFFFFF"))
     }
 
     /// Commuter's primary trip action puts `actionText` on `actionFill` (= accent by default): it must follow `textOnAccent`.
     @Test func commuterPrimaryActionTextIsWhiteOnOrange() {
-        let k = SlotContext(tokens: ThemeRegistry.theme("wayfinder").tokens, send: { _ in })
+        let k = SlotContext(tokens: TestThemes.theme("wayfinder").tokens, send: { _ in })
         #expect(k.actionFill == Color(hex: "#FF6A00"))
         #expect(k.actionText == Color(hex: "#FFFFFF"))
     }
@@ -30,7 +31,7 @@ struct WhiteOnOrangeKPTests {
     /// Wherever a theme's text-on-accent sits on the orange fill it is white; other themes' fills are untouched.
     @Test(arguments: ["wayfinder", "wireframe", "convoy", "grid"])
     func noThemeDrawsDarkWordsOnOrange(_ id: String) {
-        let c = ThemeRegistry.theme(id).tokens.colors
+        let c = TestThemes.theme(id).tokens.colors
         guard c.accent == Color(hex: "#FF6A00") else { return }
         #expect(c.textOnAccent == Color(hex: "#FFFFFF"), "\(id)")
     }

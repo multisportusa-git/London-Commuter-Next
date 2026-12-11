@@ -443,7 +443,7 @@ struct LightContrastR94Tests {
     /// text reads (4.5:1) on the ground drawn under it.
     @Test(arguments: C149.Case.all)
     func everyChassisScreenReadsInLightMode(_ c: C149.Case) throws {
-        let theme = ThemeRegistry.theme(c.theme)
+        let theme = TestThemes.theme(c.theme)
         let look = Look(theme: theme, template: TemplateRegistry.template(c.template))
         let typeSize: DynamicTypeSize = c.largest ? .accessibility5 : .large
         let img = try C149.hosted(C149.screen(c.screen, look: look).buttonStyle(.borderless), appearance: .aqua, typeSize: typeSize, name: "r94-\(c.name)-light")
@@ -458,7 +458,7 @@ struct LightContrastR94Tests {
     /// Fixed by Change 351 (PR #597): R94.judge now recognises both passedDim and passedDimRail as graphics.
     @Test(arguments: [TripFixture.onBoard, TripFixture.offline])
     func convoyLineTripOnBoardPassesR94(_ fixture: TripFixture) throws {
-        let theme = ThemeRegistry.theme("convoy")
+        let theme = TestThemes.theme("convoy")
         let look = Look(theme: theme, template: TemplateLine.template)
         let img = try C149.hosted(C149.overlayTrip(fixture, look: look).buttonStyle(.borderless), appearance: .aqua,
                                   name: "r94-convoy-line-\(fixture.rawValue)-light")
@@ -470,7 +470,7 @@ struct LightContrastR94Tests {
     /// The test keeps its shape: if a theme's words-on-accent ever drop under 4.5:1 again, the exception must be seen.
     @Test(arguments: ["wayfinder", "wireframe"])
     func theOnlyPendingPairIsWhiteOnTheAccentFill(_ id: String) throws {
-        let theme = ThemeRegistry.theme(id)
+        let theme = TestThemes.theme(id)
         let pairOK = R94.contrast(R94.rgb(theme.tokens.colors.textOnAccent), R94.rgb(theme.tokens.colors.accent)) >= 4.5
         let img = try C149.hosted(C149.overlayTrip(.onBoard, look: Look(theme: theme, template: TemplateLine.template)).buttonStyle(.borderless),
                                   appearance: .aqua, name: "r94-pending-\(id)")
@@ -485,7 +485,7 @@ struct LightContrastR94Tests {
     /// words in the ring's own colour are still text that fails: beside the node, just under an accent fill whose
     /// anti-aliased last row the harness now treats as the fill's edge, and on a card (now split off as a mark).
     @Test func theHereNodesRingIsAGraphicAndWordsInItsColourStillFail() throws {
-        let t = ThemeRegistry.theme("convoy").tokens
+        let t = TestThemes.theme("convoy").tokens
         let img = try C149.hosted(R94.haloProbe(t), appearance: .aqua, name: "r94-halo-probe-convoy")
         let v = R94.verdict(img, tokens: t)
         // The node's box (px): its frame at 40 pt, 26.1 pt across, the ring's stroke half outside it.
@@ -507,7 +507,7 @@ struct LightContrastR94Tests {
     /// swallow legitimate text in any non-solid theme (convoy, wayfinder, grid).
     @Test func thePassedRailDimIsNotATextColour() {
         for themeId in ["convoy", "wayfinder", "grid"] {
-            let t = ThemeRegistry.theme(themeId).tokens
+            let t = TestThemes.theme(themeId).tokens
             let alpha = t.dim(0.55)
             guard alpha < 1 else { continue }
             let bg = R94.rgb(t.colors.background)

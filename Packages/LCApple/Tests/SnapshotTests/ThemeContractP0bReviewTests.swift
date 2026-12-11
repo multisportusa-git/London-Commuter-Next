@@ -134,7 +134,7 @@ struct ThemeFontContractTests {
     }
 
     @Test func everyRegisteredThemeMeetsTheFontContract() {
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             #expect(P0bFontContract.problems(theme).isEmpty, "\(P0bFontContract.problems(theme))")
         }
     }

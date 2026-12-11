@@ -45,10 +45,10 @@ private func services() -> AppServices {
 @MainActor
 struct LookLiveChange295Tests {
     private static let entries = [ThemeEntry(ThemeWayfinder.theme, builtFor: [.line, .traveler]),
-                                  ThemeEntry(ThemeWireframe.theme, builtFor: [.line, .traveler], qaOnly: true),
+                                  ThemeEntry(ThemeWireframe.theme, builtFor: [.line, .traveler]),
                                   ThemeEntry(ThemeConvoy.theme, builtFor: [.line]),
                                   ThemeEntry(ThemeGrid.theme, builtFor: [.line])]
-    private var catalogue: LookCatalogue { LookCatalogue(entries: Self.entries, includeQA: true) }
+    private var catalogue: LookCatalogue { LookCatalogue(entries: Self.entries) }
     private let convoy = ThemeConvoy.theme.id
     private let grid = ThemeGrid.theme.id
     private let wayfinder = ThemeWayfinder.theme.id
@@ -178,7 +178,7 @@ struct LookLiveChange295Tests {
         let s = try fresh()
         let safe = live(s, args("-themeSafeMode"))
         model(s, safe, args("-themeSafeMode")).choose(template: .traveler)
-        #expect(safe.look.theme.id == ThemeWireframe.theme.id && safe.look.template.id == .line, "safe mode keeps Wireframe")
+        #expect(safe.look.theme.id == convoy && safe.look.template.id == .line, "safe mode keeps the default look")
     }
 
     // MARK: K295-8 — the glyph colour choice applies at once

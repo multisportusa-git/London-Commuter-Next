@@ -65,7 +65,7 @@ enum GoldenRender {
     static let sourceFolder = SourceTree.package("LCApple").appendingPathComponent("Tests/SnapshotTests/Goldens")   // rk: shared locator
     static var bundledFolder: URL? { Bundle.module.url(forResource: "Goldens", withExtension: nil) }
 
-    static func theme(_ id: String) -> Theme { ThemeRegistry.theme(id) }
+    static func theme(_ id: String) -> Theme { TestThemes.theme(id) }
 
     /// The screen a golden draws, from the Theme Lab fixtures at the fixed instant.
     static func screen(_ g: Golden) -> AnyView {

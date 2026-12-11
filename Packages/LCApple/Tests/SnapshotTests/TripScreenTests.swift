@@ -70,8 +70,8 @@ struct EnabledProbe: View {
 struct TripScreenTests {
     static let canonical: [SlotID] = [.tripHeader, .tripNow, .tripVehicle, .tripProgress, .tripNextStop, .tripETA, .tripFooter]
     let all = TripFixtures.all()
-    let wireframe = ThemeRegistry.theme("wireframe")
-    let wayfinder = ThemeRegistry.theme("wayfinder")
+    let wireframe = TestThemes.theme("wireframe")
+    let wayfinder = TestThemes.theme("wayfinder")
 
     @Test func slotsComeInTheDesignOrderForEveryFixture() {
         for (f, m) in all {
@@ -407,7 +407,7 @@ struct TripScreenTests {
 @MainActor
 struct TripSkinRegistryTests {
     @Test func wireframeDrawsEveryTripSlotAndTheDispatchFindsEachSkin() {
-        let w = ThemeRegistry.theme("wireframe")
+        let w = TestThemes.theme("wireframe")
         let trip = Set(SlotID.allCases.filter(\.isTrip))
         #expect(trip.isSubset(of: w.drawn))
         for slot in SlotID.allCases {

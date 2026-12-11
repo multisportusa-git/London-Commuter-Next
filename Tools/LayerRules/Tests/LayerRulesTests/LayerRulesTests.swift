@@ -164,7 +164,7 @@ final class LayerRulesTests: XCTestCase {
         case "Presentation": return ui.union(["Combine", "CoreGraphics", "CoreText", "CoreLocation", "MapKit", "UIKit", "AppKit", "os"])
         case "BrandMark": return ["SwiftUI"]
         case "WatchPresentation": return ui.union(["WidgetKit", "BrandMark"])
-        case "TokenSkins", "TemplateLine", "ThemeWireframe": return ui.union(["Presentation"])
+        case "TokenSkins", "TemplateLine": return ui.union(["Presentation"])
         case "TemplateTraveler": return ui.union(["Presentation", "TokenSkins"])
         case _ where folder.hasPrefix("Theme"): return ui.union(["Presentation", "TokenSkins"])
         case "CommuterThemes": return ui.union(["Presentation"]).union(themeAndTemplateTargets())
@@ -312,7 +312,7 @@ final class LayerRulesTests: XCTestCase {
         // P2's lines, on the lists themselves
         for c in ["Domain", "Application"] { XCTAssertTrue(Self.allowed(for: c)!.isSubset(of: Self.core.union(["Domain"]))) }
         for uiFolder in ["Presentation", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeGrid", "ThemeConvoy",
-                         "ThemeWayfinder", "ThemeWireframe", "CommuterThemes", "LookFeature",
+                         "ThemeWayfinder", "CommuterThemes", "LookFeature",
                          "BrandMark", "WatchPresentation", "AppFeature"] {
             XCTAssertTrue(Self.allowed(for: uiFolder)!.isDisjoint(with: Self.deviceTargets), "\(uiFolder) may import a Device target")
         }

@@ -17,7 +17,7 @@ import Testing
 @Suite("P2-M-1: the Re-centre pill reads in every theme")
 @MainActor
 struct P2M1RecentrePillContrastTests {
-    static var themes: [Theme] { ThemeRegistry.entries.map(\.theme) }
+    static var themes: [Theme] { TestThemes.entries.map(\.theme) }
 
     @Test(arguments: [ColorScheme.light, .dark])
     func theWordsReadOnThePillFillInEveryTheme(scheme: ColorScheme) {

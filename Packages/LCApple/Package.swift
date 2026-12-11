@@ -18,7 +18,6 @@ let package = Package(
         .target(name: "Device", dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore")],
                 resources: [.copy("Resources/rail-track.json"), .copy("Resources/station-gazetteer.json")]),
         .target(name: "Presentation", dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore")]),
-        .target(name: "ThemeWireframe", dependencies: ui),
         // The slot skins Wayfinder, Convoy and Grid share (token-driven); the Traveler template falls back to them.
         .target(name: "TokenSkins", dependencies: ui),
         .target(name: "ThemeWayfinder", dependencies: ui + ["TokenSkins"]),
@@ -34,7 +33,9 @@ let package = Package(
         .target(name: "WatchPresentation", dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore"), "BrandMark"]),
         // The Watch's adapters: WCSession, App Group/defaults, WidgetKit provider and reload, wall clock.
         .target(name: "WatchDevice", dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore")]),
-        .target(name: "CommuterThemes", dependencies: ui + ["ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "TemplateLine", "TemplateTraveler"]),
+        .target(name: "CommuterThemes", dependencies: ui + ["ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "TemplateLine", "TemplateTraveler"]),
+        // The F4 reference theme (every slot boxed and labelled): for testing only, in no product, registry or picker (JB, 10 Dec).
+        .target(name: "ThemeWireframe", dependencies: ui, path: "Tests/ThemeWireframe"),
         .target(name: "TestSupport", dependencies: ui + [.product(name: "SourceTreeSupport", package: "LCTestSupport"), "Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"], path: "Tests/TestSupport"),
         .testTarget(name: "DataTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"]),
         .testTarget(name: "AppLayerTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"]),

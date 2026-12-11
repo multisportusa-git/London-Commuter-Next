@@ -10,7 +10,7 @@ import SwiftUI
 /// differ: `AppLook.make` worked out from the same launch arguments and stores, again after every Settings › Look save
 /// (`reload()`), so a new template, theme or glyph colour choice redraws every new-layer screen at once.
 ///
-/// What stays as it was for the run: the launch arguments (`-themeSafeMode` keeps Wireframe; in DEBUG `-theme` and
+/// What stays as it was for the run: the launch arguments (`-themeSafeMode` keeps the default look; in DEBUG `-theme` and
 /// `-template` still replace their half). Observable: a view that reads
 /// `look` redraws when it changes; a reload that resolves to the same look publishes nothing.
 @MainActor

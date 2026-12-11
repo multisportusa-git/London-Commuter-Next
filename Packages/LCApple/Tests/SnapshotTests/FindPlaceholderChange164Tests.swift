@@ -29,7 +29,7 @@ struct FindPlaceholderChange164Tests {
 
     static func look(_ id: String) -> Look {
         let parts = id.split(separator: "/").map(String.init)
-        return Look(theme: ThemeRegistry.theme(parts[1]), template: TemplateRegistry.template(parts[0]))
+        return Look(theme: TestThemes.theme(parts[1]), template: TemplateRegistry.template(parts[0]))
     }
 
     static func model(query: String) -> FindBoardModel {

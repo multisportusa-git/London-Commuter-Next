@@ -27,7 +27,7 @@ struct GlyphColourChange262Tests {
     private let green: ChassisLineColour = { _, _ in rgb(0x00 / 255, 0x84 / 255, 0x3D / 255) }
 
     private var pairs: [(template: Template, entry: ThemeEntry)] {
-        ThemeRegistry.entries.flatMap { entry in
+        TestThemes.entries.flatMap { entry in
             entry.builtFor.compactMap { id in TemplateRegistry.all.first { $0.id == id }.map { (template: $0, entry: entry) } }
         }
     }
@@ -71,7 +71,7 @@ struct GlyphColourChange262Tests {
     /// F9: the Line template's three glyph sites (the board header chip, the find row, the trip header chip) each follow it.
     @Test func lineGlyphsFollowTheSetting() throws {
         let line = try #require(TemplateRegistry.all.first { $0.id == .line })
-        for entry in ThemeRegistry.entries where entry.builtFor.contains(.line) && entry.theme.tokens.material != .solid {
+        for entry in TestThemes.entries where entry.builtFor.contains(.line) && entry.theme.tokens.material != .solid {
             for (name, screen) in screens {
                 let tag = "line x \(entry.theme.id) \(name)"
                 let theme = try #require(png(screen, line, entry.theme, source: red, glyphs: .theme), "\(tag)")
@@ -83,7 +83,7 @@ struct GlyphColourChange262Tests {
 
     /// F10: the Commuter template's board, find and trip glyphs follow it too (it drew official colours whenever a source existed).
     @Test func commuterGlyphsFollowTheSetting() throws {
-        for entry in ThemeRegistry.entries where entry.theme.tokens.material != .solid {
+        for entry in TestThemes.entries where entry.theme.tokens.material != .solid {
             for (name, screen) in screens {
                 let tag = "commuter x \(entry.theme.id) \(name)"
                 let theme = try #require(png(screen, .skinsOnly, entry.theme, source: red, glyphs: .theme), "\(tag)")

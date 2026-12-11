@@ -20,7 +20,7 @@ import TestSupport
 //  - F6 the app wiring: PlannerView draws in the live look, the sheet and LCStyle take the look's colours (source checks)
 
 @MainActor
-private func lookOf(_ id: String) -> Look { Look(theme: ThemeRegistry.theme(id)) }
+private func lookOf(_ id: String) -> Look { Look(theme: TestThemes.theme(id)) }
 
 private let allModes = AppearanceChoice.Mode.allCases
 private let schemes: [ColorScheme] = [.light, .dark]
@@ -30,7 +30,7 @@ private let schemes: [ColorScheme] = [.light, .dark]
 struct PlannerFollowsLookK81Tests {
     @Test("F1: a dark-only look draws a dark ground and a light-only look a light one, from either system scheme")
     func oneFormLooks() {
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             let look = Look(theme: entry.theme)
             let light = entry.theme.supports.contains(Appearance.light), dark = entry.theme.supports.contains(Appearance.dark)
             guard light != dark else { continue }
@@ -47,7 +47,7 @@ struct PlannerFollowsLookK81Tests {
     /// No registered theme is dark only any more: Grid's Night tokens as a one-form dark theme stand for one.
     @Test("F1: a dark-only look is dark under Day, Night and Auto on a light phone")
     func aDarkOnlyLookIsDark() {
-        let grid = ThemeRegistry.theme("grid")
+        let grid = TestThemes.theme("grid")
         let darkOnly = Theme(id: ThemeID("dark-only"), tokens: grid.tokens(for: .dark), skins: grid.skins, maxDynamicType: grid.maxDynamicType, appearance: .dark)
         let c = Look(theme: darkOnly, template: TemplateRegistry.all[0]).screenColours(choice: AppearanceChoice(mode: .day), scheme: .light)
         #expect(c.isDark)
@@ -82,7 +82,7 @@ struct PlannerFollowsLookK81Tests {
 
     @Test("F4: High Contrast is white on black with a border, in every theme")
     func highContrast() {
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for system in schemes {
                 let c = Look(theme: entry.theme).screenColours(choice: AppearanceChoice(mode: .highContrast), scheme: system)
                 #expect(c.isHighContrast && c.isDark, "\(entry.theme.id.rawValue)")
@@ -94,7 +94,7 @@ struct PlannerFollowsLookK81Tests {
     @Test("F5: broken Appearance values (NaN size, bad accent) still give a readable palette")
     func brokenChoices() {
         let broken = AppearanceChoice(mode: .night, textScale: .nan, accentHex: "not-a-colour")
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             let c = Look(theme: entry.theme).screenColours(choice: broken, scheme: .light)
             #expect(WCAGContrast.ratio(c.ink, c.background) >= 4.5, "\(entry.theme.id.rawValue)")
             #expect(WCAGContrast.ratio(c.muted, c.surface) >= 4.5, "\(entry.theme.id.rawValue)")
