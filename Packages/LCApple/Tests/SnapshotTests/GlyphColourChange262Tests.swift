@@ -85,7 +85,7 @@ struct GlyphColourChange262Tests {
     @Test func skinsOnlyGlyphsFollowTheSetting() throws {
         for entry in TestThemes.entries where entry.theme.tokens.material != .solid {
             for (name, screen) in screens {
-                let tag = "commuter x \(entry.theme.id) \(name)"
+                let tag = "skins-only x \(entry.theme.id) \(name)"
                 let theme = try #require(png(screen, .skinsOnly, entry.theme, source: red, glyphs: .theme), "\(tag)")
                 let standard = try #require(png(screen, .skinsOnly, entry.theme, source: red, glyphs: .standard), "\(tag)")
                 #expect(theme != standard, "\(tag): Standard changed nothing")

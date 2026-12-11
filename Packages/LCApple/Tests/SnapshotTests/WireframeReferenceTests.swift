@@ -51,4 +51,21 @@ struct WireframeReferenceTests {
         #expect(board.required > 0 && board.drawn == board.required, "\(id): board \(board)")
         #expect(trip.required > 0 && trip.drawn == trip.required, "\(id): trip \(trip)")
     }
+
+    /// Line's cases are C149's own (`everyChassisScreenReadsInLightMode` / `...InDarkMode`); Traveler gets the same two
+    /// measures: every piece of text 4.5:1 on the ground drawn under it, and nothing vanishes in system dark.
+    @Test(arguments: C149.Case.screens, [false, true])
+    func travelerReadsInLightAndLosesNothingInDark(_ screen: String, largest: Bool) throws {
+        let theme = ThemeWireframe.theme, name = "wireframe-traveler-\(screen)\(largest ? "-a5" : "")"
+        let look = Look(theme: theme, template: TemplateRegistry.orSkinsOnly("traveler"))
+        let size: DynamicTypeSize = largest ? .accessibility5 : .large
+        let light = try C149.hosted(C149.screen(screen, look: look).buttonStyle(.borderless), appearance: .aqua, typeSize: size, name: "\(name)-light")
+        let v = R94.verdict(light, tokens: theme.tokens)
+        #expect(v.text.count >= 3 && v.failing.isEmpty, "\(name): \(v.text.count) pieces read, under 4.5:1: \(v.failing)")
+        let dark = C149.bands(try C149.hosted(C149.screen(screen, look: look), appearance: .darkAqua, typeSize: size, name: "\(name)-dark"))
+        let lightBands = C149.bands(try C149.hosted(C149.screen(screen, look: look), appearance: .aqua, typeSize: size, name: "\(name)-light2"))
+        #expect(lightBands.count >= 3 && dark.count >= lightBands.count, "\(name): text vanished in dark")
+        let bad = C149.unreadable(dark: dark, light: lightBands)
+        #expect(bad.isEmpty, "\(name): unreadable in dark mode: \(bad)")
+    }
 }

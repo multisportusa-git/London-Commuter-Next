@@ -25,11 +25,11 @@ import Testing
 @MainActor
 struct FindPlaceholderChange164Tests {
     /// "template/theme": Line in every registered theme, and Grid's own skins-only skin (its find field is Grid's).
-    nonisolated static let looks = ["line/wayfinder", "line/wireframe", "line/convoy", "line/grid", "commuter/grid"]
+    nonisolated static let looks = ["line/wayfinder", "line/wireframe", "line/convoy", "line/grid", "skins-only/grid"]
 
     static func look(_ id: String) -> Look {
         let parts = id.split(separator: "/").map(String.init)
-        return Look(theme: TestThemes.theme(parts[1]), template: TemplateRegistry.template(parts[0]))
+        return Look(theme: TestThemes.theme(parts[1]), template: TemplateRegistry.orSkinsOnly(parts[0]))
     }
 
     static func model(query: String) -> FindBoardModel {

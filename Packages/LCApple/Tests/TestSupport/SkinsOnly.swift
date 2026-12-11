@@ -13,8 +13,14 @@ extension Template {
 }
 
 extension TemplateRegistry {
-    /// The registered template with `id`, or the skins alone for "skins-only" (parameterised tests take literal ids).
-    @MainActor public static func orSkinsOnly(_ id: String) -> Template { id == Template.skinsOnly.id.rawValue ? .skinsOnly : template(id) }
+    /// The registered template with `id`, or the skins alone for "skins-only" (parameterised tests take literal ids). An id
+    /// nobody registers stops the test: `template(_:)` would quietly draw the default instead of what the test names.
+    @MainActor public static func orSkinsOnly(_ id: String) -> Template {
+        if id == Template.skinsOnly.id.rawValue { return .skinsOnly }
+        let found = template(id)
+        precondition(found.id.rawValue == id, "no template \(id)")
+        return found
+    }
 }
 
 extension Look {

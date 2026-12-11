@@ -247,14 +247,14 @@ struct GridContrastTests {
         let template: String, screen: String, largest: Bool
         var name: String { "grid-\(template)-\(screen)\(largest ? "-largest" : "")" }
         var testDescription: String { name }
-        static let all: [Case] = ["line", "commuter"].flatMap { t in
+        static let all: [Case] = ["line", "skins-only"].flatMap { t in
             C149.Case.screens.flatMap { s in [false, true].map { Case(template: t, screen: s, largest: $0) } }
         }
     }
 
     @Test(arguments: Case.all)
     func everyBandReadsAtFourPointFiveInBothAppearances(_ c: Case) throws {
-        let look = Look(theme: ThemeGrid.theme, template: TemplateRegistry.template(c.template))
+        let look = Look(theme: ThemeGrid.theme, template: TemplateRegistry.orSkinsOnly(c.template))
         let size: DynamicTypeSize = c.largest ? .accessibility5 : .large
         for (appearance, tag, form) in [(NSAppearance.Name.darkAqua, "dark", Appearance.dark), (.aqua, "light", .light)] {
             // A text field with no style of its own is drawn `.plain`, which is what `.automatic` is on the iPhone (on the Mac
@@ -276,7 +276,7 @@ struct GridContrastTests {
             // Change 248: at the largest size Line gives way (Grid caps it at accessibility1) to Grid's own shared skin renderers in
             // one column, so the skins-only measure applies there too.
             let red = GridTokens.f1Red
-            let commuter = c.template == "commuter" || c.largest
+            let commuter = c.template == "skins-only" || c.largest
             // Day only: each panel sits in a soft neon-blue glow (a blurred offsetShadow of the neon fill at 35%, stacked panels a
             // little more); its fade over the ground is decorative light, not ink, so the glow's colour is a plate up to 50%.
             // The same glow falls on a panel round a button (the "I'm on" plate): panel to neon is an edge too (KD8, 1.12:1 band

@@ -444,7 +444,7 @@ struct LightContrastR94Tests {
     @Test(arguments: C149.Case.all)
     func everyChassisScreenReadsInLightMode(_ c: C149.Case) throws {
         let theme = TestThemes.theme(c.theme)
-        let look = Look(theme: theme, template: TemplateRegistry.template(c.template))
+        let look = Look(theme: theme, template: TemplateRegistry.orSkinsOnly(c.template))
         let typeSize: DynamicTypeSize = c.largest ? .accessibility5 : .large
         let img = try C149.hosted(C149.screen(c.screen, look: look).buttonStyle(.borderless), appearance: .aqua, typeSize: typeSize, name: "r94-\(c.name)-light")
         let v = R94.verdict(img, tokens: theme.tokens)

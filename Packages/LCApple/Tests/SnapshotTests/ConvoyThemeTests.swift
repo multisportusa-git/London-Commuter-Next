@@ -339,10 +339,10 @@ struct ConvoyRenderTests {
     /// the colour most of its pixels have (a white card's fill, not the light-blue screen beside it: C149's
     /// screen-edge ground reads a whole white card as "ink"); its contrast is the median of its strongest 10% of ink.
     @Test(arguments: ["board", "platform", "find", "trip-onBoard", "trip-atStop", "trip-offline"].map { "line/\($0)" }
-        + ["board", "platform", "find", "trip-onBoard", "trip-atStop", "trip-offline"].map { "commuter/\($0)" })
+        + ["board", "platform", "find", "trip-onBoard", "trip-atStop", "trip-offline"].map { "skins-only/\($0)" })
     func everyBandReadsInLight(_ path: String) throws {
         let parts = path.split(separator: "/").map(String.init)
-        let look = Look(theme: ConvoyProbe.theme, template: TemplateRegistry.template(parts[0]))
+        let look = Look(theme: ConvoyProbe.theme, template: TemplateRegistry.orSkinsOnly(parts[0]))
         let img = try C149.hosted(C149.screen(parts[1], look: look), appearance: .aqua, name: "c155-convoy-\(parts[0])-\(parts[1])-light")
         // Change 265: the thin rule between two board rows (a hairline in the separator role) is a divider, not text; only
         // bands tall enough to hold a line of text are read. (A rule's own contrast is the theme's separator, tested with the tokens.)
@@ -368,7 +368,7 @@ struct ConvoyThemeLabTests {
         #expect(root.results["convoy"] != nil && root.tripResults["convoy"] != nil)
         let board = SharedThemeLabExport.totals(root.results["convoy"]), trip = SharedThemeLabExport.totals(root.tripResults["convoy"])
         #expect(board.required > 0 && board.drawn == board.required && trip.required > 0 && trip.drawn == trip.required,
-                "commuter board \(board.drawn)/\(board.required) trip \(trip.drawn)/\(trip.required)")
+                "skins-only board \(board.drawn)/\(board.required) trip \(trip.drawn)/\(trip.required)")
         let r = try #require(root.results["convoy"])
         for variant in ["F05", "F05-F16", "F05-F17-themeMax", "F05-dark"] {
             let f05 = try #require(r[variant], "\(variant)")
