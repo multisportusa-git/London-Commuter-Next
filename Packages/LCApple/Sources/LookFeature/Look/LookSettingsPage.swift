@@ -110,7 +110,7 @@ public struct LookSettingsPage: View {
         Task { await model.buy(product, then: choose, locked: isLocked) }
     }
 
-    /// LC Next Plus: what it opens, the price, and Restore (App Review 3.1.1 asks for it).
+    /// LC Plus: what it opens, the price, and Restore (App Review 3.1.1 asks for it).
     private func plusSection(_ shop: ShopStore) -> some View {
         Section {
             if shop.owned?.contains(shop.access.plusProduct) == true {

@@ -652,15 +652,15 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case lookFallbackSaved = "look.fallback.saved"
     /// {theme} isn't ready for {template} yet, so {chosen} is chosen.  ·  used by the Look page, a pair not built (R327, R329) (Change 217)
     case lookFallbackNotBuilt = "look.fallback.notBuilt"
-    /// LC Next Plus  ·  used by the Look page, the paid tier's header (goal 3)
+    /// LC Plus  ·  used by the Look page, the paid tier's header (goal 3)
     case shopPlus = "shop.plus"
     /// Opens {looks}. One payment, yours to keep.  ·  used by the Look page, what Plus opens (goal 3)
     case shopPlusOpens = "shop.plus.opens"
     /// Buy for {price}  ·  used by the Look page, the buy button (goal 3)
     case shopBuy = "shop.buy"
-    /// Buy LC Next Plus  ·  used by the Look page, the buy button before the App Store gave a price (goal 3)
+    /// Buy LC Plus  ·  used by the Look page, the buy button before the App Store gave a price (goal 3)
     case shopBuyNoPrice = "shop.buy.noPrice"
-    /// You have LC Next Plus.  ·  used by the Look page, once Plus is owned (goal 3)
+    /// You have LC Plus.  ·  used by the Look page, once Plus is owned (goal 3)
     case shopOwned = "shop.owned"
     /// Restore purchases  ·  used by the Look page, the restore button (goal 3)
     case shopRestore = "shop.restore"
