@@ -317,6 +317,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8B28DE54A95679D4F2DC8E36 /* Build configuration list for PBXNativeTarget "LCNext" */;
 			buildPhases = (
+				441550C556E8C8896C5571DB /* Release needs the broker key */,
 				5F8CDA04B74696AC1FCFA153 /* Sources */,
 				B5D76C4E4B301FB58185E55C /* Resources */,
 				C5399EE5988CA96A6C6576F7 /* Frameworks */,
@@ -432,6 +433,29 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		441550C556E8C8896C5571DB /* Release needs the broker key */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Release needs the broker key";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"$CONFIGURATION\" = \"Release\" ] && [ -z \"$BROKER_API_KEY\" ]; then echo \"error: Release build without BROKER_API_KEY: the app would silently show the recorded board\"; exit 1; fi\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		5F8CDA04B74696AC1FCFA153 /* Sources */ = {

@@ -42,6 +42,14 @@ targets:
     configFiles:
       Debug: Config/App.xcconfig
       Release: Config/App.xcconfig
+    # As v2.6 (P7 B8): a Release build without the key would silently ship the recorded board. Checks and probes say
+    # BROKER_API_KEY=ci-dummy on the command line; a build to distribute gets the real one from Config/Secrets.xcconfig.
+    preBuildScripts:
+      - name: Release needs the broker key
+        basedOnDependencyAnalysis: false
+        showEnvVars: false      # the environment holds the key: never in the log
+        script: |
+          if [ "$CONFIGURATION" = "Release" ] && [ -z "$BROKER_API_KEY" ]; then echo "error: Release build without BROKER_API_KEY: the app would silently show the recorded board"; exit 1; fi
     settings:
       base:
         # v4's WeatherKit entitlement, as v4's app target has it; the capability on the LC Next id is JB's (J23).

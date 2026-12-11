@@ -1,6 +1,7 @@
 #!/bin/bash
-# ci.sh <project|layers|suites|snapshot|probes> [out dir]: the one script behind each workflow in .github/workflows; the
+# ci.sh <xcodegen|project|layers|suites|snapshot|probes> [out dir]: the one script behind each workflow in .github/workflows; the
 # same command runs on this Mac. The workflows only check out and call it.
+#   xcodegen  fetch the pinned XcodeGen into <out dir> unless it is already the one on PATH (checked by sha256)
 #   project   generate LCNext.xcodeproj from project.yml; red if the committed project was not equal (then commit the new one)
 #   layers    project, the two builds of record from clean (each holds the Watch app and its
 #             complication), the words table, LayerRules, CORE / UI / DEVICE (checks.sh)
@@ -9,14 +10,27 @@
 #   probes    the checker's probes. With CI_BASE set (a PR), only when the PR touches what they judge: the job itself always
 #             runs, because a required check whose workflow is skipped by a path filter stays pending and blocks the PR
 set -u -o pipefail
-XCODE="Xcode 27.2"; XCODEGEN=2.45.4      # pinned: the versions the committed project and the reviewed lists were made with
+XCODE="Xcode 27.2"; XCODEGEN=2.45.4   # pinned: the versions the committed project and the reviewed lists were made with
+XCODEGEN_SHA=090ec29491aad50aec10631bf6e62253fed733c50f3aab0f5ffc86bc170bdbef   # of the release asset xcodegen.zip
 here=$(cd "$(dirname "$0")/.." && pwd); cd "$here" || exit 1
 what=${1:-}; O=${2:-$(mktemp -d)}; mkdir -p "$O"; O=$(cd "$O" && pwd); t0=$(date +%s)
 die() { echo "CI $what RED: $*"; exit 1; }
 [ "$(xcodebuild -version | head -1)" = "$XCODE" ] || die "needs $XCODE, found $(xcodebuild -version 2>&1 | head -1)"
 
+generator() { local v; v=$(xcodegen --version 2>/dev/null); v=${v#Version: }; echo "${v:-missing}"; }
+fetch_generator() {
+  local now zip="$O/xcodegen.zip" sum; now=$(generator)
+  [ "$now" != "$XCODEGEN" ] || { echo "xcodegen is $now"; return; }
+  echo "xcodegen is $now, needs $XCODEGEN: fetching it"
+  curl -fsSL -o "$zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN/xcodegen.zip" || die "xcodegen $XCODEGEN not fetched"
+  sum=$(shasum -a 256 "$zip" | cut -d' ' -f1); [ "$sum" = "$XCODEGEN_SHA" ] || { rm -f "$zip"; die "xcodegen.zip is $sum, needs $XCODEGEN_SHA"; }
+  unzip -qo "$zip" -d "$O" || die "xcodegen.zip not unpacked"
+  PATH="$O/xcodegen/bin:$PATH"; [ "$(generator)" = "$XCODEGEN" ] || die "the fetched xcodegen is $(generator), needs $XCODEGEN"
+  [ -z "${GITHUB_PATH:-}" ] || echo "$O/xcodegen/bin" >> "$GITHUB_PATH"
+  echo "xcodegen $XCODEGEN is in $O/xcodegen/bin"
+}
 project() {
-  [ "$(xcodegen --version)" = "Version: $XCODEGEN" ] || die "needs xcodegen $XCODEGEN, found $(xcodegen --version 2>&1)"
+  [ "$(generator)" = "$XCODEGEN" ] || die "xcodegen is $(generator), needs $XCODEGEN (Tools/ci.sh xcodegen <dir> fetches it)"
   rm -rf "$O/committed.xcodeproj"; cp -R LCNext.xcodeproj "$O/committed.xcodeproj" || die "no committed project"
   xcodegen generate > "$O/xcodegen.log" 2>&1 || die "xcodegen failed, see $O/xcodegen.log"
   diff -r -x xcuserdata "$O/committed.xcodeproj" LCNext.xcodeproj > "$O/project.diff" \
@@ -31,11 +45,12 @@ build() {  # <name> <scheme> <configuration> <destination> [setting]...: from cl
   [ $rc -eq 0 ] || { grep -E 'error:' "$O/$n.log" | sort -u | head -20; die "build $n failed, see $O/$n.log"; }
 }
 case $what in
+  xcodegen) fetch_generator ;;
   project) project ;;
   layers)
     project
     build ios_debug LCNext Debug 'generic/platform=iOS Simulator' ARCHS=arm64   # the reviewed lists are from arm64
-    build ios_release LCNext Release 'generic/platform=iOS'
+    build ios_release LCNext Release 'generic/platform=iOS' BROKER_API_KEY=ci-dummy   # not a key: Release refuses none
     bash Tools/checks.sh "$O/ios_debug" "$O/ios_release" || die "a layer check is red" ;;
   suites) bash Tools/suites.sh "$O" core apple || die "a suite is red" ;;
   snapshot) bash Tools/suites.sh "$O" snapshot || die "the snapshot suite is red" ;;
@@ -46,6 +61,6 @@ case $what in
       [ -n "$judged" ] || { echo "PROBES NOT NEEDED: nothing they judge changed since $CI_BASE"; exit 0; }
     fi
     python3 -I Tools/layer_check/probes.py "$O" || die "a probe is red" ;;
-  *) echo "usage: ci.sh project|layers|suites|snapshot|probes [out dir]"; exit 2 ;;
+  *) echo "usage: ci.sh xcodegen|project|layers|suites|snapshot|probes [out dir]"; exit 2 ;;
 esac
 echo "CI $what GREEN $(( $(date +%s)-t0 ))s, logs in $O"
