@@ -3,6 +3,7 @@
 @testable import Domain
 @testable import LookFeature
 @testable import Composition
+@testable import CommuterThemes
 @testable import TestSupport
 import Foundation
 import SwiftUI

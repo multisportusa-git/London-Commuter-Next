@@ -14883,17 +14883,6 @@
           }
         }
       }
-    },
-    "settings.labsFooter.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The new Station Board, Trip, Commute and Near me are on by default. Turn one off to go back."
-          }
-        }
-      }
     }
   },
   "version": "1.0"

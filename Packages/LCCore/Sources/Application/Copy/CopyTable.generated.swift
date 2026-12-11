@@ -952,7 +952,6 @@ enum CopyTable {
         "serviceNotice.readMore": "Read full notice",
         "serviceNotice.readMore.short": "Full notice",
         "serviceNotice.readMore.spoken": "Read full notice",
-        "settings.labsFooter.spoken": "The new Station Board, Trip, Commute and Near me are on by default. Turn one off to go back.",
         "state.empty.arrivals": "No arrivals in the next hour",
         "state.empty.arrivals.short": "No arrivals",
         "state.empty.arrivals.spoken": "No arrivals in the next hour",
