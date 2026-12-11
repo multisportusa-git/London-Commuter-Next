@@ -4,26 +4,6 @@
 # listed from Debug). C maths: sincos_stret (sin+cos fused), ldexp (Double scaling); memcmp (inlined byte equality of
 # Data/String); JSONDecoder/Encoder.init() (allocating init inlined; JSONDecoder listed); Data's inline storage fields;
 # CGSize / NSDateFormatter / NSISO8601DateFormatter type metadata (values and formatters already listed).
-(extension in Foundation):Foundation.LocalizedError.failureReason
-(extension in Foundation):Foundation.LocalizedError.helpAnchor
-(extension in Foundation):Foundation.LocalizedError.recoverySuggestion
-(extension in Foundation):Foundation._BridgedStoredNSError.init(_: A.Code, userInfo: [Swift.String : Any])
-(extension in Foundation):Swift.Dictionary._bridgeToObjectiveC()
-(extension in Foundation):Swift.Error.localizedDescription
-(extension in Foundation):Swift.String.Encoding
-(extension in Foundation):Swift.String._bridgeToObjectiveC()
-(extension in Foundation):Swift.String.init(data: Foundation.Data, encoding: (extension in Foundation):Swift.String.Encoding)
-(extension in Foundation):Swift.String.init(format: Swift.String, _: Swift.CVarArg...)
-(extension in Foundation):Swift.String.init<A where A: Swift.Sequence, A.Element == Swift.UInt8>(bytes: A, encoding: (extension in Foundation):Swift.String.Encoding)
-(extension in Foundation):Swift.StringProtocol.caseInsensitiveCompare<A where A1: Swift.StringProtocol>(A1)
-(extension in Foundation):Swift.StringProtocol.compare<A where A1: Swift.StringProtocol>(_: A1, options: __C.NSStringCompareOptions, range: Swift.Range<Swift.String.Index>?, locale: Foundation.Locale?)
-(extension in Foundation):Swift.StringProtocol.components<A where A1: Swift.StringProtocol>(separatedBy: A1)
-(extension in Foundation):Swift.StringProtocol.contains<A where A1: Swift.StringProtocol>(A1)
-(extension in Foundation):Swift.StringProtocol.data(using: (extension in Foundation):Swift.String.Encoding, allowLossyConversion: Swift.Bool)
-(extension in Foundation):Swift.StringProtocol.folding(options: __C.NSStringCompareOptions, locale: Foundation.Locale?)
-(extension in Foundation):Swift.StringProtocol.range<A where A1: Swift.StringProtocol>(of: A1, options: __C.NSStringCompareOptions, range: Swift.Range<Swift.String.Index>?, locale: Foundation.Locale?)
-(extension in Foundation):Swift.StringProtocol.replacingOccurrences<A, B where A1: Swift.StringProtocol, B1: Swift.StringProtocol>(of: A1, with: B1, options: __C.NSStringCompareOptions, range: Swift.Range<Swift.String.Index>?)
-(extension in Foundation):Swift.StringProtocol.trimmingCharacters(in: Foundation.CharacterSet)
 C._CFBooleanGetTypeID
 C._CFGetTypeID
 C._CGRectContainsPoint
@@ -45,110 +25,10 @@ C._objc_msgSend$isValidJSONObject:
 C._objc_msgSend$lock
 C._objc_msgSend$setDateFormat:
 C._objc_msgSend$setFormatOptions:
-C._objc_msgSend$setLocale:
-C._objc_msgSend$setTimeZone:
 C._objc_msgSend$stringFromDate:
 C._objc_msgSend$unlock
 CoreGraphics.CGFloat
 CoreGraphics.CGFloat.isFinite
-Foundation.Calendar
-Foundation.Calendar.Component
-Foundation.Calendar.Component.Type
-Foundation.Calendar.Component.day(Foundation.Calendar.Component.Type)
-Foundation.Calendar.Component.hour(Foundation.Calendar.Component.Type)
-Foundation.Calendar.Component.minute(Foundation.Calendar.Component.Type)
-Foundation.Calendar.Component.month(Foundation.Calendar.Component.Type)
-Foundation.Calendar.Component.second(Foundation.Calendar.Component.Type)
-Foundation.Calendar.Component.year(Foundation.Calendar.Component.Type)
-Foundation.Calendar.Identifier
-Foundation.Calendar.Identifier.Type
-Foundation.Calendar.Identifier.gregorian(Foundation.Calendar.Identifier.Type)
-Foundation.Calendar.MatchingPolicy
-Foundation.Calendar.MatchingPolicy.Type
-Foundation.Calendar.MatchingPolicy.nextTime(Foundation.Calendar.MatchingPolicy.Type)
-Foundation.Calendar.RepeatedTimePolicy
-Foundation.Calendar.RepeatedTimePolicy.Type
-Foundation.Calendar.RepeatedTimePolicy.first(Foundation.Calendar.RepeatedTimePolicy.Type)
-Foundation.Calendar.SearchDirection
-Foundation.Calendar.SearchDirection.Type
-Foundation.Calendar.SearchDirection.forward(Foundation.Calendar.SearchDirection.Type)
-Foundation.Calendar.component(_: Foundation.Calendar.Component, from: Foundation.Date)
-Foundation.Calendar.date(bySettingHour: Swift.Int, minute: Swift.Int, second: Swift.Int, of: Foundation.Date, matchingPolicy: Foundation.Calendar.MatchingPolicy, repeatedTimePolicy: Foundation.Calendar.RepeatedTimePolicy, direction: Foundation.Calendar.SearchDirection)
-Foundation.Calendar.date(from: Foundation.DateComponents)
-Foundation.Calendar.dateComponents(_: Swift.Set<Foundation.Calendar.Component>, from: Foundation.Date)
-Foundation.Calendar.locale
-Foundation.Calendar.timeZone
-Foundation.CharacterSet
-Foundation.CharacterSet.init(charactersIn: Swift.String)
-Foundation.CharacterSet.union(Foundation.CharacterSet)
-Foundation.Data
-Foundation.Data._Representation.append(contentsOf: Swift.UnsafeRawBufferPointer)
-Foundation.Data._bridgeToObjectiveC()
-Foundation.Data.init(base64Encoded: Swift.String, options: __C.NSDataBase64DecodingOptions)
-Foundation.Date
-Foundation.Date._bridgeToObjectiveC()
-Foundation.Date.addingTimeInterval(Swift.Double)
-Foundation.Date.init(timeIntervalSince1970: Swift.Double)
-Foundation.Date.init(timeIntervalSinceReferenceDate: Swift.Double)
-Foundation.Date.timeIntervalSince(Foundation.Date)
-Foundation.Date.timeIntervalSince1970
-Foundation.Date.timeIntervalSinceReferenceDate
-Foundation.DateComponents
-Foundation.DateComponents.day
-Foundation.DateComponents.hour
-Foundation.DateComponents.init(calendar: Foundation.Calendar?, timeZone: Foundation.TimeZone?, era: Swift.Int?, year: Swift.Int?, month: Swift.Int?, day: Swift.Int?, hour: Swift.Int?, minute: Swift.Int?, second: Swift.Int?, nanosecond: Swift.Int?, weekday: Swift.Int?, weekdayOrdinal: Swift.Int?, quarter: Swift.Int?, weekOfMonth: Swift.Int?, weekOfYear: Swift.Int?, yearForWeekOfYear: Swift.Int?)
-Foundation.DateComponents.minute
-Foundation.DateComponents.month
-Foundation.DateComponents.second
-Foundation.DateComponents.year
-Foundation.JSONDecoder
-Foundation.JSONDecoder.DateDecodingStrategy
-Foundation.JSONDecoder.DateDecodingStrategy.Type
-Foundation.JSONDecoder.DateDecodingStrategy.millisecondsSince1970(Foundation.JSONDecoder.DateDecodingStrategy.Type)
-Foundation.JSONDecoder.__allocating_init()
-Foundation.JSONDecoder.dateDecodingStrategy
-Foundation.JSONDecoder.decode<A where A: Swift.Decodable>(_: A.Type, from: Foundation.Data)
-Foundation.JSONDecoder.init()
-Foundation.JSONEncoder
-Foundation.JSONEncoder.DateEncodingStrategy
-Foundation.JSONEncoder.DateEncodingStrategy.Type
-Foundation.JSONEncoder.DateEncodingStrategy.millisecondsSince1970(Foundation.JSONEncoder.DateEncodingStrategy.Type)
-Foundation.JSONEncoder.OutputFormatting
-Foundation.JSONEncoder.__allocating_init()
-Foundation.JSONEncoder.dateEncodingStrategy
-Foundation.JSONEncoder.encode<A where A: Swift.Encodable>(A)
-Foundation.JSONEncoder.init()
-Foundation.JSONEncoder.outputFormatting
-Foundation.Locale
-Foundation.Locale._bridgeToObjectiveC()
-Foundation.Locale.init(identifier: Swift.String)
-Foundation.LocalizedError
-Foundation.LocalizedError.errorDescription
-Foundation.LocalizedError.failureReason
-Foundation.LocalizedError.helpAnchor
-Foundation.LocalizedError.recoverySuggestion
-Foundation.TimeZone
-Foundation.TimeZone._bridgeToObjectiveC()
-Foundation.TimeZone.init(identifier: Swift.String)
-Foundation.TimeZone.init(secondsFromGMT: Swift.Int)
-Foundation.URL
-Foundation.URL.host
-Foundation.URL.init(string: Swift.String)
-Foundation.URL.scheme
-Foundation.URLComponents
-Foundation.URLComponents.init(url: Foundation.URL, resolvingAgainstBaseURL: Swift.Bool)
-Foundation.URLComponents.scheme
-Foundation.URLComponents.url
-Foundation.URLError
-Foundation.URLError.Code
-Foundation.URLError._nsError
-Foundation.UUID
-Foundation.UUID.uuidString
-Foundation._BridgedStoredNSError
-Foundation.__DataStorage._bytes
-Foundation.__DataStorage._length
-Foundation.__DataStorage._offset
-Foundation._convertNSErrorToError(__C.NSError?)
 __C.CGPoint
 __C.CGRect
 __C.CGSize
@@ -168,21 +48,3 @@ objc.NSISO8601DateFormatter
 objc.NSJSONSerialization
 objc.NSLock
 objc.NSNumber
-static (extension in Foundation):Swift.String.Encoding.ascii
-static (extension in Foundation):Swift.String.Encoding.utf8
-static (extension in Foundation):Swift.String._unconditionallyBridgeFromObjectiveC(__C.NSString?)
-static Foundation.CharacterSet.whitespaces
-static Foundation.CharacterSet.whitespacesAndNewlines
-static Foundation.Data.== infix(Foundation.Data, Foundation.Data)
-static Foundation.Data._unconditionallyBridgeFromObjectiveC(__C.NSData?)
-static Foundation.Date.< infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.<= infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.== infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.> infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.>= infix(Foundation.Date, Foundation.Date)
-static Foundation.Date._unconditionallyBridgeFromObjectiveC(__C.NSDate?)
-static Foundation.Date.distantFuture
-static Foundation.Date.distantPast
-static Foundation.JSONEncoder.OutputFormatting.sortedKeys
-static Foundation.URL.== infix(Foundation.URL, Foundation.URL)
-static Foundation.URLError.Code.notConnectedToInternet

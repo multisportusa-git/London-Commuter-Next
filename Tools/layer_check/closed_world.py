@@ -8,8 +8,8 @@ the built object (nm, demangled) and must be admitted; a name nothing admits is 
 a module, and no list of forbidden spellings decides a verdict (finding M1 of the v3.2 review: `ContinuousClock.Instant.now`,
 `dump`, `AsyncImage` and the rider's zone passed because Swift's library and SwiftUI were trusted whole and only listed
 spellings were refused). Four files admit, in this order of width:
-  library_rules.txt            Swift's library (core, ui) and SwiftUI (ui): by declaring type, the plain parts only; see its header.
-  core_members_reviewed.txt,   everything else a class may use: Foundation, UIKit, C and Objective-C names, and single Swift or
+  library_rules.txt            Swift's library and Foundation's values (core, ui) and SwiftUI (ui): by declaring type, the plain parts only.
+  core_members_reviewed.txt,   everything else a class may use: UIKit, C and Objective-C names, and single Swift, Foundation or
   ui_members_reviewed.txt      SwiftUI members no rule covers. Member level, generated from the builds of record, reviewed.
   scoped_exceptions.txt        one name in ONE object, with its reason: the only way to a device-work name.
   runtime_c_reviewed.txt       C names the compiler emits for our build (retain, metadata, async...): never a name code calls.
@@ -18,7 +18,9 @@ excluded_names.txt is a guard on those files, not a verdict: a device-work name 
 Classes (targets.txt, the one table):
   placement  every object belongs to a listed target; no test target; each shell is one source object (v2.6 E43/E44)
   core       Domain, Application
-  ui         Presentation, AppFeature, the look group, BrandMark, WatchPresentation
+  ui         Presentation, AppFeature, the look group, BrandMark, WatchPresentation: no name of the Device layer and no port
+             (the protocols of Application marked `port` in targets.txt). Composition, AppScene and the shells are judged
+             here too, with both allowed: they wire
   device     Device, AppDevice, WatchDevice: may reach the device, never UI. A name is UI by where the SDK DEFINES it, not by
              its prefix (v3.2 m5): declared or exported by a UI framework, declared in a header that imports one, or a
              class whose superclass chain reaches one (MKUserTrackingBarButtonItem is a UIBarButtonItem), read in the SDK. device_ui_names_reviewed.txt holds
@@ -38,40 +40,47 @@ HERE = pathlib.Path(os.environ.get("LAYER_CHECK_DIR") or pathlib.Path(__file__).
 def rows(f): return [l.split(" #", 1)[0].strip() for l in (HERE / f).read_text().splitlines() if l.strip() and not l.startswith("#")]
 def rel(f): return set(rows(f))
 
-TARGETS = {l.split()[0]: (l.split() + l.split()[:1])[1:3] for l in (x.split("#")[0] for x in rows("targets.txt")) if l.split()}
+TABLE = {l.split()[0]: (l.split() + l.split()[:1])[1:3] for l in (x.split("#")[0] for x in rows("targets.txt")) if l.split()}
+TARGETS = {t: c for t, c in TABLE.items() if "." not in t}                  # the dotted names are Application's protocols
+PORT = re.compile(r"\b(%s)\b" % "|".join(re.escape(t) for t, (c, _) in TABLE.items() if c == "port"))
 CLASSES = {"core": {"Domain": [t for t, (c, _) in TARGETS.items() if c == "core"]}, "ui": {}, "device": {}}
 for t, (c, g) in TARGETS.items():
     if c in ("ui", "device"): CLASSES[c].setdefault(g, []).append(t)
+    if c in ("root", "shell"): CLASSES["ui"].setdefault("Root", []).append(t)   # it wires: no view's rule is too narrow for it
 OURS = set(TARGETS)
 LISTS = {"core": "core_members_reviewed.txt", "ui": "ui_members_reviewed.txt", "device": "device_ui_names_reviewed.txt"}
 EXCLUDED = [(m[1] or "all", re.compile(m[2])) for m in (re.match(r"(?:(core|ui): )?(.*)", l) for l in rows("excluded_names.txt"))]
-def excluded(n, k): return any(p.search(n) for c, p in EXCLUDED if c in ("all", k))
+def excluded(n, k): return k != "device" and (bool(PORT.fullmatch(n)) or any(p.search(n) for c, p in EXCLUDED if c in ("all", k)))
 SCOPED = {}   # "<Target>/<object>" -> the names that object alone may use; "X*" admits every name that starts with X
 for l in rows("scoped_exceptions.txt"): SCOPED.setdefault(l.split(None, 1)[0], set()).update(l.split(None, 1)[1].split(" ; "))
 def covers(line, n): return n.startswith(line[:-1]) if line.endswith("*") else n == line
 
 # --- the rules for Swift's library, SwiftUI and Symbols ---------------------------------------------------------------------------
-FAMILY = dict.fromkeys(["Swift", "_Concurrency", "_StringProcessing", "Observation", "Synchronization"], "Swift") | dict.fromkeys(["SwiftUI", "SwiftUICore"], "SwiftUI") | {"Symbols": "Symbols"}
+FAMILY = dict.fromkeys(["Swift", "_Concurrency", "_StringProcessing", "Observation", "Synchronization"], "Swift") | dict.fromkeys(["SwiftUI", "SwiftUICore"], "SwiftUI") | {"Symbols": "Symbols", "Foundation": "Foundation"}
 RULES, PLAIN = {k: {f: set() for f in sorted(set(FAMILY.values()))} for k in CLASSES}, set()
 for l in rows("library_rules.txt"):
     if l == "[plain]": sect = None
     elif l.startswith("["):
-        m = re.match(r"\[(Swift|SwiftUI|Symbols)(?: ([\w.]+))?: ([\w ]+)\]$", l); sect = (m[1], m[2] or "", m[3].split())
+        m = re.match(r"\[(Swift|SwiftUI|Symbols|Foundation)(?: ([\w.]+))?: ([\w ]+)\]$", l); sect = (m[1], m[2] or "", m[3].split())
     elif sect is None: PLAIN |= set(l.split())
     else:
         for k in sect[2]: RULES[k][sect[0]] |= {sect[1] + w for w in (l.split() if "!" not in l else re.findall(r"!\w+\([\w:]*\)", l))}
 
 def ruled(n, klass):
     """Does a rule of library_rules.txt admit this library name? `n` is a canonical name: Swift.Array.append(_:)"""
-    fam, _, path = n.partition(".")
+    static = n.startswith("static "); fam, _, path = n.removeprefix("static ").partition(".")
     words = RULES[klass].get(fam)
     if not words or path.endswith("}"): return False                       # {..}: a type in its signature that is not plain
     ids = re.match(r"\w*(?:\.\w+)*", path)[0].split("."); args = path[path.index("("):] if "(" in path else ""
     if ids == [""]: return True                                             # a free operator (===, ??): no type of its own, values only
     if "!" + ids[-1] + args in words: return False
-    if "=" + ".".join(ids) in words: return True
+    if fam == "Foundation" and excluded(n, klass): return False            # its types hold device state too: now, current, contentsOf
+    if "=" + ".".join(ids) in words or ".".join(ids) + args in words: return True
     for i in range(len(ids), 0, -1):
-        if ".".join(ids[:i]) in words: return fam == "Swift" or not any(x[:1].isupper() or x[:2].strip("_")[:1].isupper() for x in ids[i:] if x != "Type")
+        word, rest = ".".join(ids[:i]), ids[i:]
+        if word not in words and "+" + word not in words: continue
+        if fam == "Foundation" and word in words and rest and (static or rest[0] in ("init", "__allocating_init")) and rest[0][0] != "_": return False
+        return fam == "Swift" or not any(x[:1].isupper() or x[:2].strip("_")[:1].isupper() for x in rest if x != "Type")
     return False
 
 # --- names read from a demangled symbol ----------------------------------------------------------------------------------
@@ -108,13 +117,14 @@ def members(d):
         i = path_end
     return out
 def canonical(raw, result=""):
-    """A Swift or SwiftUI name without its types: `SwiftUI.View.frame(width:height:alignment:)`. A foreign type in a SwiftUI
+    """A Swift, SwiftUI or Foundation name without its types: `SwiftUI.View.frame(width:height:alignment:)`. A foreign type in a SwiftUI
     member's arguments, result or property type stays, in braces: a gesture's `time` is a wall-clock Date. Every other
     module's name is kept whole."""
     s = raw.removeprefix("static "); ext = re.match(r"\(extension in (\w+)\):", s); s = s[ext.end():] if ext else s
     fam = FAMILY.get(s.split(".", 1)[0])
     if not fam or (ext and ext[1] not in FAMILY): return raw
     fam = FAMILY[ext[1]] if ext else fam                                  # what SwiftUI adds to an array is SwiftUI's
+    static = "static " if fam == "Foundation" and raw.startswith("static ") else ""   # Date's own timeIntervalSinceReferenceDate is now, a date's is its value
     path, args, i = "", None, 0                                          # type arguments are left out: they are names of their own
     while i < len(s):
         if s[i] == "<" and (s[i - 1].isalnum() or s[i - 1] == "_"): i = balanced(s, i); continue
@@ -129,16 +139,18 @@ def canonical(raw, result=""):
         elif args[j] in "(<[": j = balanced(args, j); continue
         j += 1
     foreign = sorted({m[1] + "." + m[2] for m in re.finditer(r"(?<![\w.])([A-Za-z_]\w*)\.([A-Z_]\w*)", result)
-                      if fam == "SwiftUI" and is_module(m[1]) and m[1] not in FAMILY and m[1] not in OURS and m[1] != "Builtin" and m[2] not in PLAIN})
-    return path + ("" if args is None else "(" + "".join(l + ":" for l in labels) + ")") + (" {" + ", ".join(foreign) + "}" if foreign else "")
+                      if fam == "SwiftUI" and is_module(m[1]) and (m[1] == "Foundation" or m[1] not in FAMILY) and m[1] not in OURS and m[1] != "Builtin" and m[2] not in PLAIN})
+    return static + path + ("" if args is None else "(" + "".join(l + ":" for l in labels) + ")") + (" {" + ", ".join(foreign) + "}" if foreign else "")
 
 MATHS = {f"C._{n}" for n in "sin cos tan asin acos atan atan2 sinh cosh tanh exp exp2 log log2 log10 pow sqrt cbrt hypot floor ceil round rint trunc fmod remainder fabs".split()}
 RUNTIME_OK = rel("runtime_c_reviewed.txt")
-def names(o, klass):
-    """Every outside name of one object. Own layer: the class's own targets in core; our targets in ui and device (which of
-    them may be imported is LayerRules' and the packages' job)."""
-    syms, dem = _READ[o]; own = {"Builtin"} | (OURS if klass != "core" else set(CLASSES["core"]["Domain"]))
-    out = {n for d in dem for mod, n in members(d) if mod not in own}
+def names(o, klass, target):
+    """Every outside name of one object. Own layer: the class's own targets in core; in ui all of ours but the Device layer;
+    in device and the root all of ours. A view's object also gives up each port it names, alone or in a signature: asking the outside
+    world is a store's job (LayerRules refuses the word in a view's source, which holds where a call leaves no name)."""
+    syms, dem = _READ[o]; c = TARGETS[target][0]
+    own = {"Builtin"} | (set(CLASSES["core"]["Domain"]) if c == "core" else OURS - {t for t in TARGETS if c == "ui" and TARGETS[t][0] == "device"})
+    out = {n for d in dem for mod, n in members(d) if mod not in own} | ({p for d in dem for p in PORT.findall(d)} if c == "ui" else set())
     for s in syms:
         if s.startswith("_$s"): continue
         if s.startswith(("_OBJC_CLASS_$_", "_OBJC_METACLASS_$_")): out.add("objc." + s.split("$_", 1)[1])
@@ -229,14 +241,14 @@ def check(build, klass):
         if klass != "device" and excluded(n, klass): print(f"CHECK_ERROR {klass} list: excluded name on the whole-class list: {n} (use scoped_exceptions.txt)"); bad += 1
     for fam, words in RULES[klass].items():
         for w in sorted(words):
-            if w[0] not in "!=" and excluded(f"{fam}.{w}", klass): print(f"CHECK_ERROR {klass} rule: excluded name in library_rules.txt: {fam}.{w}"); bad += 1
+            if w[0] not in "!=" and excluded(f"{fam}.{w.strip('+')}", klass): print(f"CHECK_ERROR {klass} rule: excluded name in library_rules.txt: {fam}.{w}"); bad += 1
     for group, targets in CLASSES[klass].items():
         mine = {t: objects(build).get(t, []) for t in targets}; objs = [(t, o) for t, v in mine.items() for o in v]; n_bad, seen = 0, set()
         if not objs: print(f"CHECK_ERROR {klass}/{group}: no objects in this build"); bad += 1; continue
         if klass == "core" and any(o.stem == "resource_bundle_accessor" for _, o in objs): print("NOT ALLOWED in CORE: a resource bundle (resource_bundle_accessor): CORE ships no resources"); bad += 1
         read_all([o for _, o in objs])
         for t, o in objs:
-            ns = names(o, klass); seen |= ns
+            ns = names(o, klass, t); seen |= ns
             for n in sorted(ns):
                 if not verdict(klass, f"{t}/{o.stem}", n, listed, sdk_of(o)): print(f"NOT ALLOWED in {klass.upper()} {t}/{o.stem}: {n}"); n_bad += 1
         bad += n_bad; report.append(f"{klass.upper()} {group}: {len(objs)} objects, {len(seen)} outside names, {n_bad} not allowed (missing targets: {[t for t, v in mine.items() if not v] or 'none'})")
@@ -248,7 +260,7 @@ def used_names(builds):
     for b in builds:
         for k in CLASSES:
             objs = [(t, o) for ts in CLASSES[k].values() for t in ts for o in objects(b).get(t, [])]; read_all([o for _, o in objs])
-            out[k] |= {(f"{t}/{o.stem}", n, sdk_of(o)) for t, o in objs for n in names(o, k)}
+            out[k] |= {(f"{t}/{o.stem}", n, sdk_of(o)) for t, o in objs for n in names(o, k, t)}
     return out
 def stale(used):
     here = {}

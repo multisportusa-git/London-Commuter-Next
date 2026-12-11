@@ -13,6 +13,8 @@
 ^(static )?Foundation\.Date\.now\b
 ^static Foundation\.Date\.timeIntervalSinceReferenceDate\b
 ^Foundation\.Date\.timeIntervalSinceNow\b
+^Foundation\.Calendar\.isDateIn(Today|Yesterday|Tomorrow)\b|^Foundation\.DateComponents\.date$|^Foundation\.DateInterval\.init\(\)$
+^Foundation\.Locale\.calendar\b
 ^C\._objc_msgSend\$date$
 ^(static )?Foundation\.(TimeZone|Locale|Calendar)\.(current|autoupdatingCurrent)\b
 ^(static )?Foundation\.Locale\.preferredLanguages\b
@@ -34,6 +36,28 @@ NSTimer|NSRunLoop|NotificationCenter|^C\._objc_msgSend\$(mainRunLoop|currentRunL
 ^Swift\.(readLine|CommandLine|dump|SuspendingClock|Mirror|_typeByName|withUnsafeCurrentTask)\b
 # a formatter or calendar made here starts with the phone's zone and locale
 objc\.NSDateFormatter$|^Foundation\.Calendar\.init\(identifier:
+# and goes back to them when it is given nil, which is what a mistyped zone name makes
+^C\._objc_msgSend\$set(TimeZone|Locale|Calendar):$
+# the rider's position
+CLLocationManager|CLGeocoder|CLMonitor|CLBeacon|CLLocationUpdate|[uU]serLocation|UserAnnotation|[uU]serTracking|locationServicesEnabled
+# the network: connections, reachability, web pages
+^Network\.|NWPathMonitor|NWConnection|NSURLConnection|URLRequest|SCNetworkReachability|^C\._(CFSocket\w*|CFNetwork\w*|CFHTTP\w*|socket|connect|getaddrinfo)$
+WKWebView|SFSafariViewController|^Foundation\.URL\.(lines|resourceBytes)\b|AsyncBytes
+# the app, the phone, its screen and pasteboard
+UIApplication|UIDevice|UIPasteboard|UIScreen|WKInterfaceDevice|WKApplication|WKExtension|^C\._objc_msgSend\$(sharedApplication|currentDevice|mainScreen|generalPasteboard|openURL:.*)$
+# a process, a thread that sleeps, a timer
+^C\._(sleep|usleep|nanosleep|pthread_create|fork|system|posix_spawn|CACurrentMediaTime|clock|clock_gettime_nsec_np)$|^C\._objc_msgSend\$(sleepForTimeInterval:|sleepUntilDate:|performSelector:.*)$
+# notifications, to the rider and inside the app
+UNUserNotification|^UserNotifications\.|CFNotificationCenter|^C\._objc_msgSend\$addObserverForName:
+# more of files and databases
+^C\._(openat|close|stat|lstat|access|unlink|rename|mkdir|opendir)$|NSFileCoordinator|NSFileWrapper|NSPipe|^Foundation\.URL\.(checkResourceIs|checkPromised|setResource|bookmarkData|resolv\w*Symlinks|startAccessing)|NSManagedObject|NSPersistent|^(CoreData|SwiftData|CloudKit)\.|CKContainer|NSUbiquitous
+# secrets and who the rider is
+^C\._k?Sec[A-Z]|^Security\.|LAContext|ASAuthorization|AppTracking|ASIdentifier
+# sound, camera, pictures, people, diary, motion, health, radio, haptics, shop and Apple's services
+^(AVFoundation|AVFAudio|AVKit|Photos|PhotosUI|Contacts|EventKit|CoreMotion|HealthKit|CoreBluetooth|CoreNFC|CoreHaptics|StoreKit|WeatherKit|MetricKit|WatchConnectivity|ActivityKit|BackgroundTasks|Speech)\.
+objc\.(AV[A-Z]|PH[A-Z]|CN[A-Z]|EK[A-Z]|CM[A-Z]|HK[A-Z]|CB[A-Z]|NFC|CH[A-Z]|SK[A-Z]|MX[A-Z]|WCSession|BGTask|SFSpeech|MP[A-Z]|UIImagePicker|UI\w*FeedbackGenerator|MF[A-Z])|^C\._AudioServices
+# a thing reached by its name or a key: nothing it does shows
+NSClassFromString|objc_getClass|objc_lookUpClass|sel_registerName|^C\._(dlopen|dlsym)$|^C\._objc_msgSend\$(valueForKey:|valueForKeyPath:)$
 # entropy
 # an init sent to whatever class a value has (type(of: date as NSDate).init() is the wall clock) names no class: this is all it shows
 core: ^C\._objc_msgSend\$init$
