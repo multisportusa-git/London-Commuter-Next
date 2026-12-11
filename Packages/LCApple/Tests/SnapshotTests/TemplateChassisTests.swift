@@ -30,7 +30,7 @@ enum Probe {
         return PixelScan.count(p.rgba) { r, g, b, _ in r > 240 && g < 15 && b < 15 }
     }
 
-    static func render(_ v: some View, theme: Theme = ThemeWayfinder.theme, template: Template = .commuter,
+    static func render(_ v: some View, theme: Theme = ThemeWayfinder.theme, template: Template = .skinsOnly,
                        locked: Bool = false, solid: Bool = false) -> Data? {
         GoldenRender.png(v.look(Look(theme: theme, template: template))
             .appLock(AppLockState(isLocked: locked))
@@ -45,19 +45,19 @@ final class ContextBox {
     var sent: [Intent] = []
 }
 
-@Suite("Templates: Commuter takes the old path")
+@Suite("Templates: with no renderer the Chassis draws the theme's skins")
 @MainActor
 struct TemplateStructureTests {
-    @Test func commuterHasNoRendererAndDrawsTheGoldens() {
-        let c = Template.commuter
+    @Test func theSkinsAloneDrawTheGoldens() {
+        let c = Template.skinsOnly
         #expect(c.board.screen == nil && c.board.ground == nil && c.platform.screen == nil && c.platform.ground == nil)
         #expect(c.find.screen == nil && c.find.ground == nil && c.trip.screen == nil && c.trip.ground == nil)
-        #expect(EnvironmentValues().template.id == .commuter, "no template set: Commuter")
-        // Through the one modifier, with Commuter: byte for byte the golden (the old path).
+        #expect(EnvironmentValues().template?.id == nil, "no template set: the Chassis's own column")
+        // Through the one modifier, with no renderer: byte for byte the golden (the old path).
         for g in Golden.all {
             let theme = GoldenRender.theme(g.theme)
-            GoldenRender.expectMatches(GoldenRender.png(GoldenRender.screen(g).look(Look(theme: theme, template: .commuter)), scheme: GoldenRender.scheme(for: theme)),
-                                       golden: g, "under .look(Commuter)")
+            GoldenRender.expectMatches(GoldenRender.png(GoldenRender.screen(g).look(Look(theme: theme, template: .skinsOnly)), scheme: GoldenRender.scheme(for: theme)),
+                                       golden: g, "under .look(skins only)")
         }
     }
 
@@ -74,7 +74,7 @@ struct TemplateStructureTests {
             GoldenRender.png(BoardScreen(model: Probe.board, send: { _ in }, refresh: {}).look(Look(theme: ThemeWayfinder.theme, template: t))
                 .environment(\.dynamicTypeSize, .accessibility5))
         }
-        #expect(big(.commuter) == big(flipped))
+        #expect(big(.skinsOnly) == big(flipped))
     }
 
     @Test func slotViewsAreNilWhenHidden() {
@@ -145,7 +145,7 @@ struct TemplateGroundTests {
         for (name, view, theme) in screens {
             let normal = try #require(Probe.render(view, theme: theme, template: Self.red))
             let solid = try #require(Probe.render(view, theme: theme, template: Self.red, solid: true))
-            let plainSolid = try #require(Probe.render(view, theme: theme, template: .commuter, solid: true))
+            let plainSolid = try #require(Probe.render(view, theme: theme, template: .skinsOnly, solid: true))
             #expect(Probe.redPixels(normal) > 1000, "\(name): the ground is drawn")
             #expect(Probe.redPixels(solid) == 0, "\(name): no ground under High Contrast / Reduce Transparency")
             #expect(solid == plainSolid, "\(name): exactly the solid background, as with no ground")

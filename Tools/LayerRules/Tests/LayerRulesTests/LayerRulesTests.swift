@@ -164,9 +164,9 @@ final class LayerRulesTests: XCTestCase {
         case "Presentation": return ui.union(["Combine", "CoreGraphics", "CoreText", "CoreLocation", "MapKit", "UIKit", "AppKit", "os"])
         case "BrandMark": return ["SwiftUI"]
         case "WatchPresentation": return ui.union(["WidgetKit", "BrandMark"])
-        case "TemplateCommuter", "TemplateLine", "ThemeWireframe": return ui.union(["Presentation"])
-        case "TemplateTraveler": return ui.union(["Presentation", "TemplateCommuter"])
-        case _ where folder.hasPrefix("Theme"): return ui.union(["Presentation", "TemplateCommuter"])
+        case "TokenSkins", "TemplateLine": return ui.union(["Presentation"])
+        case "TemplateTraveler": return ui.union(["Presentation", "TokenSkins"])
+        case _ where folder.hasPrefix("Theme"): return ui.union(["Presentation", "TokenSkins"])
         case "CommuterThemes": return ui.union(["Presentation"]).union(themeAndTemplateTargets())
         case "LookFeature": return ui.union(["Presentation", "CommuterThemes"])
         case "AppFeature": return ui.union(["Presentation", "CommuterThemes", "LookFeature", "BrandMark", "Combine", "CoreLocation",
@@ -311,8 +311,8 @@ final class LayerRulesTests: XCTestCase {
         XCTAssertEqual(Self.importBreaches(folder: "Payments", rel: "x", source: ""), ["x: folder Payments has no layer rule"])
         // P2's lines, on the lists themselves
         for c in ["Domain", "Application"] { XCTAssertTrue(Self.allowed(for: c)!.isSubset(of: Self.core.union(["Domain"]))) }
-        for uiFolder in ["Presentation", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeGrid", "ThemeConvoy",
-                         "ThemeWayfinder", "ThemeObsidian", "ThemeHallows", "ThemeWireframe", "CommuterThemes", "LookFeature",
+        for uiFolder in ["Presentation", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeGrid", "ThemeConvoy",
+                         "ThemeWayfinder", "CommuterThemes", "LookFeature",
                          "BrandMark", "WatchPresentation", "AppFeature"] {
             XCTAssertTrue(Self.allowed(for: uiFolder)!.isDisjoint(with: Self.deviceTargets), "\(uiFolder) may import a Device target")
         }

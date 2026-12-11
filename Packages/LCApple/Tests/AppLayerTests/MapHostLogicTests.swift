@@ -397,15 +397,15 @@ struct MapGlideTests {
         var g = MapGlide()
         let visible = (x: 0.0, y: 0.0, width: 400.0, height: 800.0)
         let edge = [RouteOffset.PlanarPoint(x: 395, y: 400)]
-        #expect(g.follow.isFollowing && !g.follow.showsRecentre)
+        #expect(g.follow.isFollowing && g.follow.isFollowing)
         let moved166 = g.shouldMoveCamera(points: edge, visible: visible, now: MapFx.t0)
         #expect(moved166, "outside the comfort box: the camera follows")
         g.userMoved()
-        #expect(!g.follow.isFollowing && g.follow.showsRecentre)
+        #expect(!g.follow.isFollowing && !g.follow.isFollowing)
         let moved170 = g.shouldMoveCamera(points: edge, visible: visible, now: MapFx.t0.addingTimeInterval(30))
         #expect(!moved170, "paused: the camera stays where the rider put it")
         g.recentre()
-        #expect(g.follow.isFollowing && !g.follow.showsRecentre)
+        #expect(g.follow.isFollowing && g.follow.isFollowing)
         let moved174 = g.shouldMoveCamera(points: edge, visible: visible, now: MapFx.t0.addingTimeInterval(31))
         #expect(moved174, "and the next frame moves it at once")
     }

@@ -61,7 +61,7 @@ struct MapPhase3MTests {
     func theGlyphReadsOnItsPlateInEveryOfficialColour(_ name: String) throws {
         let colour = try #require(officialColours.first { $0.name == name }).colour
         let style = scene(MapFx.model(), official: colour).style
-        let r = CommuterContrast.ratio(style.plateInk, style.plateFill)
+        let r = WCAGContrast.ratio(style.plateInk, style.plateFill)
         #expect(r >= 4.5, "\(name): the glyph on its plate is \(String(format: "%.2f", r)):1")
     }
 
@@ -70,8 +70,8 @@ struct MapPhase3MTests {
         for (tokens, label) in [(light, "light"), (dark, "dark")] {
             for (name, colour) in officialColours {
                 let style = scene(MapFx.model(), tokens: tokens, official: colour).style
-                let lineOnGround = CommuterContrast.ratio(style.line, style.ground)
-                let casingOnGround = CommuterContrast.ratio(style.casing, style.ground)
+                let lineOnGround = WCAGContrast.ratio(style.line, style.ground)
+                let casingOnGround = WCAGContrast.ratio(style.casing, style.ground)
                 #expect(lineOnGround >= 3 || casingOnGround >= 3,
                         "\(name) on \(label) tiles: line \(String(format: "%.2f", lineOnGround)):1, casing \(String(format: "%.2f", casingOnGround)):1")
             }

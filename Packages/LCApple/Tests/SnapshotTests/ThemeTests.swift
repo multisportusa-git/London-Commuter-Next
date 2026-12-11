@@ -82,12 +82,12 @@ struct FindBoardStoreTests {
 @Suite("Themes")
 @MainActor
 struct ThemeContractTests {
-    @Test func registryFallsBackAndSafeModeBootsWireframe() {
-        #expect(ThemeRegistry.theme("wireframe").id == .wireframe)
-        #expect(ThemeRegistry.theme("nonsense").id == .wayfinder)
-        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app"])).id == .wayfinder)
-        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-themeSafeMode"])).id == .wireframe)
-        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "wireframe"])).id == .wireframe)
+    @Test func registryFallsBackAndSafeModeBootsTheDefault() {
+        #expect(ThemeRegistry.theme("wireframe").id == ThemeRegistry.defaultTheme.id, "the tests' theme is not the app's")
+        #expect(ThemeRegistry.theme("nonsense").id == ThemeRegistry.defaultTheme.id)
+        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app"])).id == ThemeRegistry.defaultTheme.id)
+        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-themeSafeMode"])).id == ThemeRegistry.defaultTheme.id)
+        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "grid"])).id.rawValue == "grid")
     }
 
     // Wireframe draws every slot (it is the F4 reference); Wayfinder draws
@@ -95,12 +95,12 @@ struct ThemeContractTests {
     // has boardFilters, callingPoints, boardMessages).
     @Test func everyRequiredSlotIsDrawn() {
         let required = Set(SlotID.allCases.filter { !$0.isOptional && !$0.isTrip })
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             #expect(required.isSubset(of: theme.drawn), "\(theme.id) misses \(required.subtracting(theme.drawn))")
         }
         let boardSlots = Set(SlotID.allCases.filter { !$0.isTrip })
-        #expect(ThemeRegistry.theme("wireframe").drawn.intersection(boardSlots) == boardSlots)
-        #expect(ThemeRegistry.theme("wayfinder").drawn.intersection(boardSlots) == boardSlots)
+        #expect(TestThemes.theme("wireframe").drawn.intersection(boardSlots) == boardSlots)
+        #expect(TestThemes.theme("wayfinder").drawn.intersection(boardSlots) == boardSlots)
     }
 
     // Cycle 1 trip contract: the trip screen's slots are required in every theme. Wireframe has its TripSkins (PR-B),
@@ -109,7 +109,7 @@ struct ThemeContractTests {
     @Test func everyThemeDrawsTheTripSlots() {
         let trip = Set(SlotID.allCases.filter(\.isTrip))
         #expect(trip.count == 7)
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             if theme.trip != nil {
                 #expect(trip.isSubset(of: theme.drawn), "\(theme.id) misses \(trip.subtracting(theme.drawn))")
             } else {
@@ -118,12 +118,12 @@ struct ThemeContractTests {
                 }
             }
         }
-        #expect(ThemeRegistry.theme("wireframe").trip != nil && ThemeRegistry.theme("wayfinder").trip != nil)
+        #expect(TestThemes.theme("wireframe").trip != nil && TestThemes.theme("wayfinder").trip != nil)
     }
 
     @Test func highContrastMakesEveryColourSolid() {
         let solid = SolidContrast(foreground: .black, background: .white)
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             let c = theme.tokens.resolved(solid).colors
             let all: [Color] = [c.background, c.surface, c.surfaceRaised, c.textPrimary, c.textSecondary, c.textOnAccent,
                                 c.accent, c.live, c.warning, c.danger, c.info, c.separator,
@@ -145,7 +145,7 @@ struct ThemeContractTests {
                                        favourites: [Station(id: "LBG", name: "London Bridge", modes: ["national-rail"])],
                                        nearby: [Station(id: "CTN", name: "Charlton", modes: ["national-rail"], distanceM: 320)],
                                        favouriteIDs: ["LBG"], now: Date())
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             for s in states {
                 for tab in [BoardTab.departures, .platforms] {
                     let m = model(s, tab: tab)

@@ -37,6 +37,8 @@ public enum SourceTree {
                 roots.append(sources.appendingPathComponent(t))
             }
         }
+        // Wireframe, the tests' reference theme (JB, 10 Dec), lives beside the tests; the scans that covered it still do.
+        roots.append(packages.appendingPathComponent("LCApple/Tests/ThemeWireframe"))
         roots.append(root.appendingPathComponent("App"))
         // R-INT: the Watch app's and complication's one-file shells (v4 LondonCommuterWatch / LondonCommuterComplications)
         for shell in ["Watch", "Complications"] where fm.fileExists(atPath: root.appendingPathComponent(shell).path) {
@@ -138,7 +140,7 @@ public enum SourceTree {
     /// Path from the package's `Sources/` (`TemplateLine/LineBoardScreen.swift`), as v4's kit-relative paths read.
     public static func targetRelative(_ url: URL) -> String {
         let p = url.standardizedFileURL.path
-        guard let r = p.range(of: "/Sources/", options: .backwards) else { return relative(url) }
+        guard let r = p.range(of: "/Sources/", options: .backwards) ?? p.range(of: "/LCApple/Tests/") else { return relative(url) }
         return String(p[r.upperBound...])
     }
 

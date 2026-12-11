@@ -9,7 +9,7 @@ import Observation
 //
 // Concurrency: main actor. A poll in flight carries the session's generation; if the trip ends or is replaced while
 // it waits, its answers are dropped. No trip, no polling: the loop exists only while a trip runs.
-// Built only when Labs `newTrip` is on (`AppServices.trip`); with it off nothing here is created, read or started.
+// Built once, on first use (`AppServices.trip`).
 
 @MainActor
 @Observable
@@ -263,7 +263,7 @@ public final class TripSession: TripSessionProviding {
     }
 
     /// Ends the trip for every surface: no model (the pill and the trip screen go), no snapshot, no polling, no
-    /// location. Called when the rider closes the trip and when Labs `newTrip` is switched off. A poll in flight is
+    /// location. Called when the rider closes the trip. A poll in flight is
     /// dropped (generation).
     public func end() {
         generation += 1

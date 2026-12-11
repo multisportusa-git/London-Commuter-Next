@@ -54,17 +54,3 @@ public struct NoWeather: WeatherSource {
     public func lastSaved() -> SavedWeather? { nil }
     public func save(_ saved: SavedWeather) {}
 }
-
-/// T6 (v4 CountdownView / LeaveByBoardView called Apple Maps directions themselves): walking time and path, asked of
-/// Device (Apple Maps). nil or a thrown error: no answer (the screens fall back to the straight line, as v4).
-public protocol WalkRouting: Sendable {
-    /// From the phone's current location (v4: `MKMapItem.forCurrentLocation()`).
-    func etaFromHere(to place: Coordinate) async throws -> (seconds: Int, metres: Int)
-    func route(from: Coordinate, to: Coordinate) async -> (seconds: Double, metres: Double, path: [Coordinate])?
-}
-
-public struct NoWalkRouting: WalkRouting {
-    public init() {}
-    public func etaFromHere(to place: Coordinate) async throws -> (seconds: Int, metres: Int) { throw URLError(.notConnectedToInternet) }
-    public func route(from: Coordinate, to: Coordinate) async -> (seconds: Double, metres: Double, path: [Coordinate])? { nil }
-}

@@ -1,8 +1,8 @@
 import Application
 import SwiftUI
 
-// R338 (JB, 20 Oct 21:2x): the map a column template places in its trip (Line, Commuter). Traveler makes the map the
-// screen's ground; Line and Commuter keep the list as the screen and give the map one band, after what to do now and
+// R338 (JB, 20 Oct 21:2x): the map a column template places in its trip (Line; the Chassis's own column). Traveler makes the map the
+// screen's ground; they keep the list as the screen and give the map one band, after what to do now and
 // before the stops, on a live trip only. The band is the Chassis's own map (`ChassisMap`: the host, the glide, follow,
 // Re-centre, the lock), framed in the theme's tokens: its medium radius and its plate outline (Convoy's sticker edge),
 // else a hairline in the separator role (the solid foreground under High Contrast). With no model (no GPS fix, a National
@@ -31,7 +31,7 @@ public struct TripMapBand: View {
     /// Whether the band has something to draw: a feed with a model now.
     @MainActor public static func shows(_ feed: (any ChassisMapFeed)?) -> Bool { feed?.map != nil }
 
-    /// The trip slot the band follows in a template that lays out the slots in the model's order (Commuter): the vehicle
+    /// The trip slot the band follows in a template that lays out the slots in the model's order (the Chassis's column): the vehicle
     /// when there is one, else what to do now. nil (no band) on a trip with neither: an ended or closed trip, no trip.
     public static func anchor(in slots: [SlotID]) -> SlotID? {
         [SlotID.tripVehicle, .tripNow].first { slots.contains($0) }

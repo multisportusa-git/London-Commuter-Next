@@ -3,8 +3,7 @@ import Domain
 import SwiftUI
 
 // FLOW-3 (flow audit, 27 Oct 2026): the themed pre-board preview the Commute tab's "Track" opens, in the chosen Look,
-// in place of the legacy un-themed `LineTimelineView` (now reached only with Labs `newTrip` off, through
-// `onTrackUnavailable`). It draws the same `TripScreen` the running trip uses, so the rider sees one visual language
+// on every departure row. It draws the same `TripScreen` the running trip uses, so the rider sees one visual language
 // across the whole boarding — not two unrelated screens. It starts nothing (T1 / #536): the trip's polls, GPS and
 // ride recording begin only when the rider taps "I'm on this", which the host hands to `TripBridge.imOnThis`.
 //

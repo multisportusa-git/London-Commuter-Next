@@ -171,23 +171,6 @@ struct BoardModelTests {
     }
 }
 
-@Suite("Labs flags")
-@MainActor
-struct LabsFlagsTests {
-    @Test func launchArgumentTurnsOnWithoutSaving() throws {
-        let defaults = try #require(UserDefaults(suiteName: "labs-test-\(UUID())"))
-        let flags = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: ["app", "-labs", "newBoard,newTrip"]))
-        #expect(flags.isOn(.newBoard) && flags.isOn(.newTrip) && !flags.isOn(.newPlanner))
-        #expect(defaults.stringArray(forKey: "labs.flags") == nil)
-        let plain = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: ["app"]))
-        #expect(plain.isOn(.newBoard) && plain.isOn(.newTrip), "Change 222: New Board and New Trip are on by default")
-        plain.set(.newBoard, on: true)
-        #expect(plain.isOn(.newBoard) && defaults.stringArray(forKey: "labs.flags") == ["newBoard"])
-        plain.set(.newBoard, on: false)
-        #expect(!plain.isOn(.newBoard))
-    }
-}
-
 @Suite("Board store")
 @MainActor
 struct BoardStoreTests {

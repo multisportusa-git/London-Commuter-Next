@@ -7,23 +7,20 @@ import SwiftUI
 
 /// Settings › How it looks › Look (Change 217): a preview card, the Template picker and the Theme picker, every option
 /// from `LookPickerModel` (the registries). Template, theme and glyph colours apply at once (Change 295: every pick
-/// reloads `LiveLook.shared`); going into or out of Classic waits for the next launch, and the footer says so. While the app is locked (the legacy lock passed
+/// reloads `LiveLook.shared`). While the app is locked (the legacy lock passed
 /// in, or the trip lock in `\.appLock`) the options are inert and a pick is a no-op (the lock rule: only scrolling and
-/// the lock respond); the list still scrolls. Change 222: the Template picker ends with Classic (the original screens);
-/// while it is chosen the preview and the Theme picker are hidden, and the footer says which screens use the look.
+/// the lock respond); the list still scrolls.
 public struct LookSettingsPage: View {
     @StateObject private var model: LookPickerModel
     @Environment(\.appLock) private var appLock
     private let legacyLocked: Bool
-    private let flags: LabsFlags
     /// The sample board and the instant it is drawn at (fixed, so its countdowns don't tick inside Settings).
     private let sampleNow = Date()
     private let sample: BoardModel?
 
-    public init(isLocked: Bool, flags: LabsFlags, model: @autoclosure @escaping () -> LookPickerModel) {
+    public init(isLocked: Bool, model: @autoclosure @escaping () -> LookPickerModel) {
         _model = StateObject(wrappedValue: model())
         self.legacyLocked = isLocked
-        self.flags = flags
         self.sample = LookPreviewSample.model(now: sampleNow)
     }
 
@@ -31,7 +28,7 @@ public struct LookSettingsPage: View {
 
     public var body: some View {
         Form {
-            if let sample, !model.isClassic {
+            if let sample {
                 Section {
                     LookPreviewCard(model: sample, now: sampleNow, look: model.look,
                                     spoken: CopyKey.lookPreviewSpoken.text(.spoken, ["look": model.spokenSummary]))
@@ -45,7 +42,7 @@ public struct LookSettingsPage: View {
             Section {
                 ForEach(model.templateOptions) { option in
                     Button { model.choose(template: option.id, locked: isLocked) } label: {
-                        LookOptionRow(name: Text(option.name), detail: option.detail, isSelected: option.isSelected, swatch: nil)
+                        LookOptionRow(name: Text(option.name), detail: nil, isSelected: option.isSelected, swatch: nil)
                     }
                     .accessibilityLabel(option.spoken)
                     .accessibilityAddTraits(option.isSelected ? [.isButton, .isSelected] : .isButton)
@@ -56,50 +53,45 @@ public struct LookSettingsPage: View {
                 Text(CopyKey.lookTemplateHeader.text())
             }
 
-            if !model.isClassic {
-                Section {
-                    ForEach(model.themeOptions) { option in
-                        Button { model.choose(theme: option.id, locked: isLocked) } label: {
-                            LookOptionRow(name: Text(option.name).font(option.theme.tokens.type.title.font),
-                                          detail: option.appearance, isSelected: option.isSelected, swatch: option.theme.tokens)
-                        }
-                        .accessibilityLabel(option.spoken)
-                        .accessibilityAddTraits(option.isSelected ? [.isButton, .isSelected] : .isButton)
-                        .a11yID(A11yID.lookTheme(option.id.rawValue.lowercased()))
+            Section {
+                ForEach(model.themeOptions) { option in
+                    Button { model.choose(theme: option.id, locked: isLocked) } label: {
+                        LookOptionRow(name: Text(option.name).font(option.theme.tokens.type.title.font),
+                                      detail: option.appearance, isSelected: option.isSelected, swatch: option.theme.tokens)
                     }
-                    .lookInert(isLocked)
-                } header: {
-                    Text(CopyKey.lookThemeHeader.text())
-                } footer: {
-                    if let line = model.fallbackLine { Text(line) }
+                    .accessibilityLabel(option.spoken)
+                    .accessibilityAddTraits(option.isSelected ? [.isButton, .isSelected] : .isButton)
+                    .a11yID(A11yID.lookTheme(option.id.rawValue.lowercased()))
                 }
+                .lookInert(isLocked)
+            } header: {
+                Text(CopyKey.lookThemeHeader.text())
+            } footer: {
+                if let line = model.fallbackLine { Text(line) }
             }
 
-            if !model.isClassic {
-                // Change 262 (K15): Standard (the default; red bus, et al) or Theme.
-                Section {
-                    ForEach(model.glyphOptions) { option in
-                        Button { model.choose(glyphColours: option.id, locked: isLocked) } label: {
-                            LookOptionRow(name: Text(option.name), detail: option.detail, isSelected: option.isSelected, swatch: nil)
-                        }
-                        .accessibilityLabel(option.spoken)
-                        .accessibilityAddTraits(option.isSelected ? [.isButton, .isSelected] : .isButton)
-                        .a11yID(A11yID.lookGlyphs(option.id.rawValue.lowercased()))
+            // Change 262 (K15): Standard (the default; red bus, et al) or Theme.
+            Section {
+                ForEach(model.glyphOptions) { option in
+                    Button { model.choose(glyphColours: option.id, locked: isLocked) } label: {
+                        LookOptionRow(name: Text(option.name), detail: option.detail, isSelected: option.isSelected, swatch: nil)
                     }
-                    .lookInert(isLocked)
-                } header: {
-                    Text(CopyKey.lookGlyphHeader.text())
-                } footer: {
-                    Text(CopyKey.lookGlyphFooter.text())
+                    .accessibilityLabel(option.spoken)
+                    .accessibilityAddTraits(option.isSelected ? [.isButton, .isSelected] : .isButton)
+                    .a11yID(A11yID.lookGlyphs(option.id.rawValue.lowercased()))
                 }
+                .lookInert(isLocked)
+            } header: {
+                Text(CopyKey.lookGlyphHeader.text())
+            } footer: {
+                Text(CopyKey.lookGlyphFooter.text())
             }
 
             Section {
                 EmptyView()
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
-                    if let line = model.appliesLine(flags: flags) { Text(line) }
-                    Text(model.screensLine(flags: flags))
+                    if let line = model.appliesLine { Text(line) }
                     if model.safeMode { Text(CopyKey.lookSafeMode.text()) }
                 }
             }

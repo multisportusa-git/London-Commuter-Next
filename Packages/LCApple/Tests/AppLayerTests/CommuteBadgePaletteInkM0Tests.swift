@@ -4,6 +4,7 @@
 import Foundation
 import SwiftUI
 import Testing
+import TestSupport
 
 // M0-P1-badge-1 (P1): on Line x Wayfinder, Day, Monochrome palette the Commute screen's operator pill ("Southeastern") and bus
 // badge ("380") drew black words on Wayfinder's near-black Night Plate. With no official colour the words are chosen from the
@@ -15,7 +16,7 @@ import Testing
 @Suite("M0-P1-badge-1: Commute badge words under every palette")
 @MainActor
 struct CommuteBadgePaletteInkM0Tests {
-    nonisolated static let themes = ["wayfinder", "convoy", "grid", "wireframe", "obsidian", "hallows"]
+    nonisolated static let themes = ["wayfinder", "convoy", "grid", "wireframe"]
     /// Classic (nil), Heritage, Thames, Verdigris, Monochrome.
     nonisolated static let palettes: [String?] = [nil, "#E2667A", "#C9A227", "#39B36E", "#C9C9C1"]
 
@@ -28,13 +29,13 @@ struct CommuteBadgePaletteInkM0Tests {
     func plainBadgeWordsReadUnderEveryPalette(_ k: Case) {
         let (id, scheme, hex) = (k.theme, k.dark ? ColorScheme.dark : .light, k.hex)
         let choice = hex.map { AppearanceChoice(accentHex: $0) } ?? .system
-        let c = ThemeRegistry.theme(id).drawnTokens(scheme, solid: nil, reduceMotion: false, appearance: choice).colors
+        let c = TestThemes.theme(id).drawnTokens(scheme, solid: nil, reduceMotion: false, appearance: choice).colors
         let ink = CommuteParts.plainBadgeInk(c)
-        #expect(CommuterContrast.ratio(ink, c.surfaceRaised) >= 4.5, "\(id) \(scheme) \(hex ?? "classic")")
+        #expect(WCAGContrast.ratio(ink, c.surfaceRaised) >= 4.5, "\(id) \(scheme) \(hex ?? "classic")")
     }
 
     @Test("F3: black words on a white plate read at 4.5:1 or more")
     func framedBadgeReads() {
-        #expect(CommuterContrast.ratio(.black, .white) >= 4.5)
+        #expect(WCAGContrast.ratio(.black, .white) >= 4.5)
     }
 }

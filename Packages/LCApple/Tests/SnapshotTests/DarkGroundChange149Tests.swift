@@ -186,7 +186,7 @@ enum C149 {
     /// The trip screen in the overlay: `TripScreenHost` (its ground painted outside the look) with the wired factory.
     static func overlayTrip(_ fixture: TripFixture, look: Look) -> some View {
         let session = ScriptedTripSession(TripFixtures.make(fixture, now: now))
-        let root = TripRoot(session: { session }, isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, now: { Date() })
         // R-INT: fx (port defect 3) hands the overlay its trip screen explicitly; the environment route is gone.
         return TripScreenHost(root: root, locked: false, screen: TripRoot.tripScreenFactory(look: look))
     }
@@ -210,7 +210,7 @@ enum C149 {
     /// The themes with one form (dark mode changes nothing) and with a Day and a Night form (KD-1, KD-2, KD-4). Literal, so
     /// `@Test(arguments:)` can read them outside the main actor; `theRegisteredThemesAndTemplatesAreTheOnesCovered`
     /// checks them against the registry.
-    nonisolated static let oneFormThemes = ["wireframe", "obsidian", "hallows"]
+    nonisolated static let oneFormThemes = ["wireframe"]
     nonisolated static let dayAndNightThemes = ["wayfinder", "convoy", "grid"]
 
     struct Case: CustomTestStringConvertible, Sendable {
@@ -221,7 +221,7 @@ enum C149 {
         static let screens = ["trip-atStop", "trip-onBoard", "trip-offline", "board", "platform", "find"]
         /// Every registered theme x template x screen, normal and largest text.
         static let all: [Case] = ["wayfinder", "wireframe", "convoy"].flatMap { t in
-            ["commuter", "line"].flatMap { tp in
+            ["skins-only", "line"].flatMap { tp in
                 screens.flatMap { s in [false, true].map { Case(theme: t, template: tp, screen: s, largest: $0) } }
             }
         }
@@ -233,12 +233,12 @@ enum C149 {
 struct DarkGroundChange149Tests {
     @Test func theRegisteredThemesAndTemplatesAreTheOnesCovered() {
         // Grid (P3, Change 156) is covered by GridContrastTests: each form (Day, Night since KD-4) strict 4.5:1 in its system appearance.
-        #expect(Set(ThemeRegistry.all.map(\.id.rawValue)) == ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"])
-        #expect(Set(TemplateRegistry.all.map(\.id.rawValue)) == ["commuter", "line", "traveler"])
+        #expect(Set(TestThemes.all.map(\.id.rawValue)) == ["wayfinder", "wireframe", "convoy", "grid"])
+        #expect(Set(TemplateRegistry.all.map(\.id.rawValue)) == ["line", "traveler"])
         // The parameterised tests below take literal ids (the registry is main-actor and `@Test(arguments:)` is not):
         // they must still be the registry's one-form and Day-and-Night themes.
-        #expect(Set(ThemeRegistry.all.filter { $0.supports != .both }.map(\.id.rawValue)) == Set(C149.oneFormThemes))
-        #expect(Set(ThemeRegistry.all.filter { $0.supports == .both }.map(\.id.rawValue)) == Set(C149.dayAndNightThemes))
+        #expect(Set(TestThemes.all.filter { $0.supports != .both }.map(\.id.rawValue)) == Set(C149.oneFormThemes))
+        #expect(Set(TestThemes.all.filter { $0.supports == .both }.map(\.id.rawValue)) == Set(C149.dayAndNightThemes))
     }
 
     /// Every screen in every theme and template, normal and largest text, in a dark system appearance: every band of
@@ -247,14 +247,14 @@ struct DarkGroundChange149Tests {
     /// screen is cut into pieces of text (`R94.leaves`) and every piece must read on the Night form (4.5:1).
     @Test(arguments: C149.Case.all)
     func everyChassisScreenReadsInDarkMode(_ c: C149.Case) throws {
-        let look = Look(theme: ThemeRegistry.theme(c.theme), template: TemplateRegistry.template(c.template))
+        let look = Look(theme: TestThemes.theme(c.theme), template: TemplateRegistry.orSkinsOnly(c.template))
         let typeSize: DynamicTypeSize = c.largest ? .accessibility5 : .large
         let darkImage = try C149.hosted(C149.screen(c.screen, look: look), appearance: .darkAqua, typeSize: typeSize, name: "\(c.name)-dark")
         let dark = C149.bands(darkImage)
         let light = C149.bands(try C149.hosted(C149.screen(c.screen, look: look), appearance: .aqua, typeSize: typeSize, name: "\(c.name)-light"))
         #expect(light.count >= 3, "\(c.name): light mode drew only \(light.count) bands")
         #expect(dark.count >= light.count, "\(c.name): dark drew \(dark.count) bands, light \(light.count) (text vanished)")
-        let theme = ThemeRegistry.theme(c.theme)
+        let theme = TestThemes.theme(c.theme)
         if theme.supports == .both {
             let v = R94.verdict(darkImage, tokens: theme.tokens(for: .dark))
             #expect(v.failing.isEmpty, "\(c.name): under 4.5:1 on the Night form: \(v.failing)")
@@ -264,7 +264,7 @@ struct DarkGroundChange149Tests {
         }
     }
 
-    /// The exact phone failure: Wayfinder (light only), Commuter template, the trip in the overlay, system dark, drawn by
+    /// The exact phone failure: Wayfinder (light only), skins-only template, the trip in the overlay, system dark, drawn by
     /// the Chassis default layout. Wayfinder has its own trip skins since P4 (Change 210), so the same case is Wayfinder's
     /// board with no trip skins (Grid still draws it this way until P6); `wayfindersOwnTripIsNotBlankInDarkMode` checks
     /// the skins.
@@ -297,7 +297,7 @@ struct DarkGroundChange149Tests {
     /// form since KD-1 / KD-2: `aDayAndNightThemesTripScreenDrawsItsNightFormInDarkMode`.)
     @Test(arguments: C149.oneFormThemes)
     func aOneAppearanceThemesTripScreenIsTheSameInEitherMode(_ id: String) throws {
-        let look = Look(theme: ThemeRegistry.theme(id))
+        let look = Look(theme: TestThemes.theme(id))
         let dark = try C149.hosted(C149.overlayTrip(.onBoard, look: look), appearance: .darkAqua, name: "same-\(id)-dark")
         let light = try C149.hosted(C149.overlayTrip(.onBoard, look: look), appearance: .aqua, name: "same-\(id)-light")
         #expect(dark.w == light.w && dark.h == light.h)
@@ -309,7 +309,7 @@ struct DarkGroundChange149Tests {
     /// every piece of the trip reads on it.
     @Test(arguments: C149.dayAndNightThemes)
     func aDayAndNightThemesTripScreenDrawsItsNightFormInDarkMode(_ id: String) throws {
-        let theme = ThemeRegistry.theme(id), look = Look(theme: theme)
+        let theme = TestThemes.theme(id), look = Look(theme: theme)
         let dark = try C149.hosted(C149.overlayTrip(.onBoard, look: look).buttonStyle(.borderless), appearance: .darkAqua, name: "night-\(id)-dark")
         let light = try C149.hosted(C149.overlayTrip(.onBoard, look: look).buttonStyle(.borderless), appearance: .aqua, name: "night-\(id)-light")
         #expect(PixelScan.differingRGB(dark.px, light.px) > 0, "\(id): dark mode drew the Day form")
@@ -321,7 +321,7 @@ struct DarkGroundChange149Tests {
     @Test(arguments: [TripFixture.onBoard, .offline])
     func theOnBoardPillReadsInDarkMode(_ fixture: TripFixture) throws {
         let session = ScriptedTripSession(TripFixtures.make(fixture, now: C149.now))
-        let root = TripRoot(session: { session }, isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, now: { Date() })
         let pill = try #require(OnBoardPillPresentation.make(session.current, at: C149.now))
         let view = OnBoardPillView(root: root, pill: pill).padding(12).frame(maxHeight: .infinity, alignment: .top)
         let img = try C149.hosted(view, appearance: .darkAqua, name: "pill-\(fixture.rawValue)-dark")

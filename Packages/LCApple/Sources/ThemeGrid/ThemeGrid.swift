@@ -1,13 +1,13 @@
 import Presentation
 import Application
 import SwiftUI
-import TemplateCommuter
+import TokenSkins
 
 // ThemeGrid (spec 10.2 J, Volume 3 p.12, presentation briefs P3 and P6, Changes 156 and 220): the F1 pit-wall look. A
 // charcoal panel wall with light seams, Michroma's wide neon-outline headings and numerals, Titillium Web body, rounded
-// buttons in F1 red. Dark only. Line draws its screens from the tokens (TemplateLine); in the Commuter template Grid is
-// its tokens and role colours over the shared renderers (`CommuterRenderers`, target TemplateCommuter), plus one
-// per-slot override (`GridCommuter`): no renderer of its own. Presentation only: every word comes from the model's
+// buttons in F1 red. Dark only. Line draws its screens from the tokens (TemplateLine); elsewhere (Traveler) Grid is
+// its tokens and role colours over the shared skins (`TokenSkins`, target TokenSkins), plus one
+// per-slot override (`GridSkins`): no renderer of its own. Presentation only: every word comes from the model's
 // phrases (F2, F3).
 
 extension ThemeID {
@@ -24,8 +24,8 @@ public enum ThemeGrid {
     /// each tab its own capsule (the selected one F1 Red), a cancelled row's time struck through and its reason in the alert
     /// colour. No platform-change pill: the shared pill draws the primary action's white label on `boardStatus`, which is
     /// amber here (1.8:1), so a changed platform stays the accent-pink word (4.86:1) of the shared renderer.
-    static let variants: CommuterVariants = {
-        var v = CommuterVariants()
+    static let variants: SkinVariants = {
+        var v = SkinVariants()
         v.stationHeader = .titleOnGround
         v.tabs = .capsules
         v.strikeCancelledTime = true
@@ -36,17 +36,17 @@ public enum ThemeGrid {
     /// Day and Night (KD-4, JB 21 Oct: Grid on Auto): Night is the original Grid and stays its own form (previews, the Look
     /// swatch and goldens); Day is the daylight neon (KD-3b).
     @MainActor public static let theme = Theme(
-        id: .grid, light: GridTokens.day, dark: GridTokens.tokens, skins: CommuterRenderers.board(variants: variants),
-        maxDynamicType: .xxxLarge, trip: GridCommuter.trip, fonts: fonts,
+        id: .grid, light: GridTokens.day, dark: GridTokens.tokens, skins: TokenSkins.board(variants: variants),
+        maxDynamicType: .xxxLarge, trip: GridSkins.trip, fonts: fonts,
         maxDynamicTypeInTemplates: GridTokens.maxDynamicTypeInTemplates, primary: .dark, keepsOwnColours: true)
 }
 
-/// The one thing Grid's tokens cannot say in the Commuter template (group-a/commuter-grid.md 2, items 3 and 13): Michroma
+/// The one thing Grid's tokens cannot say in the shared skins (group-a/commuter-grid.md 2, items 3 and 13): Michroma
 /// is for short, known lines (the screen's name, a time, the next stop's name), and the trip's instructions and the
 /// destination the vehicle shows are sentences or names that change with the data, so those two slots are drawn with the
 /// `title` role in Titillium Web Bold at the same size (a per-slot override that wraps the shared skin, as the template
 /// documents; no view of its own).
-enum GridCommuter {
+enum GridSkins {
     /// A sentence: Titillium Web bold at Michroma `title`'s own size (subheadline).
     static let sentence = TypeRole(.custom(GridTokens.titilliumBold, fallback: .default), .bold, .subheadline)
 
@@ -60,7 +60,7 @@ enum GridCommuter {
     }
 
     @MainActor static var trip: TripSkins {
-        var skins = CommuterRenderers.trip(variants: ThemeGrid.variants)
+        var skins = TokenSkins.trip(variants: ThemeGrid.variants)
         skins.tripNow = sentences(skins.tripNow)
         skins.tripVehicle = sentences(skins.tripVehicle)
         return skins

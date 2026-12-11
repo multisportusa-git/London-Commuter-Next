@@ -154,8 +154,8 @@ struct K81AuditU4Tests {
         let red = Self.red
         for scheme in [ColorScheme.light, .dark] {
             let colors = ThemeConvoy.theme.drawnTokens(scheme, solid: nil, reduceMotion: false, appearance: .system).colors
-            #expect(CommuterBadgeStyle.resolve(official: red, ground: colors.surfaceRaised, solid: false) != .plain, "\(scheme)")
-            #expect(CommuterBadgeStyle.resolve(official: red, ground: colors.surfaceRaised, solid: false, words: true) != .plain, "\(scheme)")
+            #expect(OfficialBadgeStyle.resolve(official: red, ground: colors.surfaceRaised, solid: false) != .plain, "\(scheme)")
+            #expect(OfficialBadgeStyle.resolve(official: red, ground: colors.surfaceRaised, solid: false, words: true) != .plain, "\(scheme)")
         }
     }
 
@@ -188,7 +188,7 @@ struct K81AuditU5Tests {
     @Test("F2: a legacy page's ground is the look's background at Convoy, day and night")
     func legacyGroundIsTheLooks() {
         for scheme in [ColorScheme.light, .dark] {
-            let look = Look(theme: ThemeConvoy.theme, template: .commuter, glyphColours: .standard)
+            let look = Look(theme: ThemeConvoy.theme, template: .skinsOnly, glyphColours: .standard)
             let page = look.screenColours(choice: .system, scheme: scheme)
             let tokens = ThemeConvoy.theme.drawnTokens(scheme, solid: nil, reduceMotion: false, appearance: .system).colors
             #expect(page.background == tokens.background, "\(scheme)")
@@ -199,7 +199,7 @@ struct K81AuditU5Tests {
 
 // MARK: - U-6
 
-/// F1 a QA launch with `-template` / `-theme` / `-labs` / `-now` / `-replay` and no `-qaTab` opened on the landing page (it
+/// F1 a QA launch with `-template` / `-theme` / `-now` / `-replay` and no `-qaTab` opened on the landing page (it
 /// only hid for a `-qa` prefix), covering where the QA run meant to be  F2 a launch from the home screen still opens on it
 /// (JB's Q4: once per cold launch)  F3 a QA run can still ask for it  F4 any `-qa<anything>` argument is a QA session, so its
 /// writes go to the scratch.
@@ -212,7 +212,7 @@ struct K81AuditU6Tests {
     }
 
     @Test("F1: every QA launch goes straight to the tabs", arguments: [
-        ["-template", "line", "-theme", "wayfinder"], ["-theme", "convoy"], ["-labs", "newTrip"], ["-now", "2026-10-25T01:30:00Z"],
+        ["-template", "line", "-theme", "wayfinder"], ["-theme", "convoy"], ["-now", "2026-10-25T01:30:00Z"],
         ["-replay", "/x"], ["-themeLab"], ["-qaTab", "commute"], ["-qaSomethingNew", "1"], ["-qaTripPhase", "onBoard"],
     ])
     func qaLaunch(_ a: [String]) {
@@ -222,7 +222,7 @@ struct K81AuditU6Tests {
     @Test("F3: -qaLanding asks for it, with or without other arguments")
     func asked() {
         #expect(LandingRules.showsOnLaunch(args("-qaLanding")))
-        #expect(LandingRules.showsOnLaunch(args("-template", "line", "-theme", "obsidian", "-qaLanding")))
+        #expect(LandingRules.showsOnLaunch(args("-template", "line", "-theme", "grid", "-qaLanding")))
         #expect(!LandingRules.showsOnLaunch(args("-qaLanding", "NO", "-template", "line")))
     }
 
@@ -281,8 +281,8 @@ struct K81AuditPref3Tests {
 
 // MARK: - PREF-4
 
-/// F1 a QA launch's non-commute prefs (glyph colour, the saved Look, the Labs flags, the notice choices) were written to the
-/// rider's own prefs: a QA toggle left glyph colour 'theme' and the Labs flags off on JB's phone  F2 a scratch that cannot
+/// F1 a QA launch's non-commute prefs (glyph colour, the saved Look, the notice choices) were written to the
+/// rider's own prefs: a QA toggle left glyph colour 'theme' on JB's phone  F2 a scratch that cannot
 /// open fell back to the rider's own store  F3 the stores take the QA-safe prefs by default  F4 no app source writes the
 /// route or commute keys through the standard defaults.
 @Suite("K81Audit PREF-4: a QA launch never writes the rider's prefs")
@@ -294,16 +294,13 @@ struct K81AuditPref4Tests {
         let scratchName = "k81-scratch-\(UUID().uuidString)"
         defer { UserDefaults.standard.removePersistentDomain(forName: scratchName) }
         real.set("standard", forKey: GlyphColourStore.key)
-        real.set(["newBoard"], forKey: LabsFlags.offKey)
         let qa = AppDefaults.resolve(launch: args("-template", "line", "-theme", "wayfinder"), defaults: real, domain: realName,
                                      scratchSuite: scratchName)
         #expect(qa.string(forKey: GlyphColourStore.key) == "standard", "seeded from the rider's values")
         GlyphColourStore(defaults: qa).write(.theme)
-        qa.set(["newBoard", "newCommute", "newNearMe", "newTrip"], forKey: LabsFlags.offKey)
         NoticeChoices(defaults: qa).save(Data("x".utf8))
         LabsLook(defaults: qa).write(.init(template: "line", theme: "convoy"))
         #expect(real.string(forKey: GlyphColourStore.key) == "standard")
-        #expect(real.stringArray(forKey: LabsFlags.offKey) == ["newBoard"])
         #expect(real.data(forKey: NoticeChoices.key) == nil)
         #expect(real.object(forKey: LabsLook.key) == nil)
     }
@@ -350,16 +347,15 @@ struct K81AuditPref4Tests {
         // one for the app is the composition root (or Device's shared instance), and each passes the QA-safe store.
         for (file, needle) in [("GlyphColourStore.swift", "public init(defaults: any KeyValueStore)"),
                                ("LabsLook.swift", "public init(defaults: any KeyValueStore)"),
-                               ("LabsFlags.swift", "public init(defaults: any KeyValueStore, launch: DebugLaunch)"),
                                ("NoticeChoices.swift", "public init(defaults: any KeyValueStore)")] {
             #expect(try Source.read(file).contains(needle), "\(file): no default store")
         }
         let scene = try Source.read("LondonCommuterScene.swift"), shared = try Source.read("Shared.swift"), services = try Source.read("AppServices.swift")
         #expect(scene.contains("LabsLook(defaults: AppDefaults.current)") && scene.contains("GlyphColourStore(defaults: AppDefaults.current)"))
-        #expect(shared.contains("LabsFlags(defaults: AppDefaults.current, launch: .current)") && shared.contains("NoticeChoices(defaults: AppDefaults.current)"))
+        #expect(shared.contains("NoticeChoices(defaults: AppDefaults.current)"))
         #expect(services.contains("store: LabsLook(defaults: AppDefaults.current)") && services.contains("glyphStore: GlyphColourStore(defaults: AppDefaults.current)"))
         for (file, line) in try Source.lines(under: "Sources") + Source.lines(under: "../LondonCommuter")
-            where ["GlyphColourStore(defaults:", "LabsLook(defaults:", "LabsFlags(defaults:", "NoticeChoices(defaults:"].contains(where: line.contains) {
+            where ["GlyphColourStore(defaults:", "LabsLook(defaults:", "NoticeChoices(defaults:"].contains(where: line.contains) {
             let t = line.trimmingCharacters(in: .whitespaces)
             if t.hasPrefix("//") || t.hasPrefix("///") || t.contains("defaults: defaults") { continue }   // a store passing its own on
             #expect(t.contains("AppDefaults.current"), "\(file) builds a store on another store: \(t)")
@@ -368,9 +364,9 @@ struct K81AuditPref4Tests {
 
     @Test("F4: only these app files use the standard defaults, and none of them touches a route or commute key")
     func standardDefaultsLedger() throws {
-        let allowed: Set<String> = ["RideRecorder.swift", "LandingPage.swift", "CommuteRoutes.swift", "NearbyView.swift",
+        let allowed: Set<String> = ["RideRecorder.swift", "LandingPage.swift", "CommuteRoutes.swift", 
                                     "PhoneConnectivityManager.swift", "SavedPrefs.swift", "RecentStations.swift", "NearbyCacheStore.swift",
-                                    "NoticeChoices.swift", "LabsLook.swift", "LabsFlags.swift", "GlyphColourStore.swift", "AppDefaults.swift",
+                                    "NoticeChoices.swift", "LabsLook.swift", "GlyphColourStore.swift", "AppDefaults.swift",
                                     "AppSettings.swift", "Commute.swift",
                                     // R-INT (10 Dec): LC Next files that name the standard defaults. The composition root
                                     // picks it once for the app (AppAmbient.standard; screens read that), Device's stores

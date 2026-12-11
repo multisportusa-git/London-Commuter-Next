@@ -15,7 +15,7 @@ import Testing
 // drawn in is reported by the renderer (`role(_:reporting:)`), since a PNG can't prove a weight. The comparison is with
 // the destination as drawn, not the theme's raw title role: a theme may draw its cards' titles in another role (Grid's
 // sentence role), and the stop letter follows it.
-// Wireframe x Commuter is the QA field printer (every field in one style, field names printed): not a rider's screen.
+// Wireframe x skins-only is the QA field printer (every field in one style, field names printed): not a rider's screen.
 
 @Suite("Change 266: the stop letter is as prominent as the destination, in every template and theme")
 @MainActor
@@ -28,7 +28,7 @@ struct TripStopLetterProminenceTests {
         return (roles.roles, slots.slots)
     }
 
-    static func isFieldPrinter(_ entry: ThemeEntry, _ id: TemplateID) -> Bool { entry.qaOnly && id == .commuter }
+    static func isFieldPrinter(_ entry: ThemeEntry, _ id: TemplateID) -> Bool { entry.theme.tokens.printsFieldNames && id != .line }
 
     @Test(arguments: [TripFixture.planned, .atStop, .boarding, .didYouBoard])
     func theStopLetterIsDrawnInTheDestinationsRole(_ f: TripFixture) throws {
@@ -36,7 +36,7 @@ struct TripStopLetterProminenceTests {
         let v = try #require(m.vehicle, "\(f.rawValue): the fixture has a vehicle")
         #expect(v.place?.text() == "Stop M" || v.point?.value == "M", "\(f.rawValue): the fixture boards at Stop M")
         var checked = 0
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for id in entry.builtFor where !Self.isFieldPrinter(entry, id) {
                 let template = try #require(TemplateRegistry.all.first { $0.id == id })
                 let tag = "\(f.rawValue) \(id.rawValue) x \(entry.theme.id.rawValue)"

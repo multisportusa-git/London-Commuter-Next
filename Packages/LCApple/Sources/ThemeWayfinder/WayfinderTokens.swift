@@ -1,7 +1,7 @@
 import Application
 import Presentation
 import SwiftUI
-import TemplateCommuter
+import TokenSkins
 
 // Wayfinder (spec 10.2 A; r2 p.14, r3 s7): Signal Orange, Night Plate,
 // Paper, Ink, LED Amber. Paper and plates; the board is an amber LED panel.
@@ -29,7 +29,7 @@ enum WayfinderTokens {
             accent: signalOrange, live: Color(hex: "#1E9E5A"), warning: Color(hex: "#B35A00"), danger: Color(hex: "#C62D1F"),
             info: Color(hex: "#2F6FC8"), separator: Color(hex: "#E2DDD3"),
             boardBackground: ledPanel, boardText: ledAmber, boardAlert: ledRed,
-            // The words on a Night Plate (the Commuter renderers' `plateText` / `plateSecondary`): white 17.0:1, grey 9.0:1.
+            // The words on a Night Plate (the shared skins' `plateText` / `plateSecondary`): white 17.0:1, grey 9.0:1.
             // Under High Contrast the plate is the solid ground, so both become the solid ink.
             extra: [.plateText: ExtraColor(plateText, solidRole: .ink), .plateSecondary: ExtraColor(plateSecondary, solidRole: .ink)],
             accentText: Color(hex: "#A34400"), liveText: Color(hex: "#147040"), warningText: Color(hex: "#9A4A00")),

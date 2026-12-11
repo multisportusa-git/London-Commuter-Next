@@ -12,17 +12,16 @@ import Testing
 // intent arriving while locked) never unlocks, and with no root it goes nowhere.
 
 @MainActor
-private func root(locked: Bool = false, newTrip: Bool = false) -> TripRoot {
-    TripRoot(session: { nil }, lock: AppLock(locked: locked), isEnabled: { newTrip }, now: { Date() })
+private func root(locked: Bool = false) -> TripRoot {
+    TripRoot(session: { nil }, lock: AppLock(locked: locked), now: { Date() })
 }
 
 @Suite("KU: the lock on Stations and Settings")
 @MainActor
 struct LockEverywhereKUTests {
-    /// Stations: the control's tap reaches the root and locks it, Labs newTrip off or on.
-    @Test(arguments: [false, true])
-    func theStationsControlLocksTheApp(newTrip: Bool) {
-        let r = root(newTrip: newTrip)
+    /// Stations: the control's tap reaches the root and locks it.
+    @Test func theStationsControlLocksTheApp() {
+        let r = root()
         let tapped = ChassisLockControl.tap(lock: r.environmentLock) { intent in
             #expect(intent == .toggleLock)
             _ = NearMeSheet.routeLock(root: r)
@@ -44,9 +43,8 @@ struct LockEverywhereKUTests {
     }
 
     /// Settings: the same.
-    @Test(arguments: [false, true])
-    func theSettingsControlLocksTheApp(newTrip: Bool) {
-        let r = root(newTrip: newTrip)
+    @Test func theSettingsControlLocksTheApp() {
+        let r = root()
         let tapped = ChassisLockControl.tap(lock: r.environmentLock) { _ = SettingsLockControl.route($0, root: r) }
         #expect(tapped && r.lock.state.isLocked && r.environmentLock.isLocked)
     }

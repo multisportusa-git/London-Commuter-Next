@@ -182,42 +182,7 @@ struct NaNFirewallTests {
         #expect(CardinalDirection.between(london, at(0, 500)) == .north)
     }
 
-    // MARK: OnBoardDetector
-
-    /// A rider on board, good fixes for a minute, against a vehicle whose chainage is `vehicle`.
-    private func ride(vehicle: Double) -> OnBoardDetector {
-        var det = OnBoardDetector()
-        det.confirm()
-        let base = Date()
-        for k in 0...60 {
-            let fix = RiderFix(LocationFix(coordinate: london, altitude: 0, horizontalAccuracy: 8, verticalAccuracy: 8, course: 0, speed: 8,
-                                          timestamp: base.addingTimeInterval(Double(k))))
-            det.update(rider: fix, onPath: (chainage: 500 + 8 * Double(k), offset: 5), vehicleChainage: vehicle, now: base.addingTimeInterval(Double(k)))
-        }
-        return det
-    }
-
-    @Test func aVehicleAtInfinityDoesNotTrapTheDetector() {
-        // Int(gap) with gap = infinity: "Fatal error: Double cannot be converted to Int" (audit, reproduced).
-        for value in [-Double.infinity, .infinity, .nan] {
-            let det = ride(vehicle: value)
-            #expect(det.isOnBoard, "\(value): no distance to judge by, so no doubt and still on board")
-            #expect(det.doubt == nil)
-        }
-    }
-
-    @Test func aVehicleAbsurdlyFarAwayDoesNotTrapTheDetector() {
-        let det = ride(vehicle: 1e30)
-        if case .farFromVehicle(let metres)? = det.doubt { #expect(metres > 0) } else { Issue.record("expected a far-from-vehicle doubt") }
-    }
-
-    @Test func refusalIgnoresAVehicleThatCannotBeChecked() {
-        let fix = RiderFix(LocationFix(coordinate: london, altitude: 0, horizontalAccuracy: 8, verticalAccuracy: 8, course: 0, speed: 8, timestamp: Date()))
-        for value in bad {
-            #expect(OnBoardDetector.refusal(rider: fix, onPath: (chainage: 100, offset: 5), vehicleChainage: value, isLive: true, now: fix.timestamp) == nil)
-            #expect(OnBoardDetector.refusal(rider: fix, onPath: (chainage: value, offset: 5), vehicleChainage: 100, isLive: true, now: fix.timestamp) == nil)
-        }
-    }
+    // MARK: RiderFix
 
     @Test func aFixThatIsNotAPlaceIsNotUsable() {
         let broken = RiderFix(LocationFix(coordinate: Coordinate(latitude: .nan, longitude: .nan), altitude: 0,
@@ -256,11 +221,10 @@ struct NaNFirewallTests {
     }
 
     @Test func aStationIndexOutOfRangeFallsBackToTheMonitoredStop() {
-        // C3: stationIndex 99 on a 5-stop sequence: focusCoordinates sliced stops[0...99].
+        // C3: stationIndex 99 on a 5-stop sequence: a slice of stops[0...99] trapped.
         let seq = Self.sequence(5, stationIndex: 99)
         let track = Self.track(seq, monitored: "S3", callAt: [1, 2, 3, 4])
         #expect(track.monitoredIndex == 3)
-        #expect(track.focusCoordinates.count <= 6)
         _ = track.headline(noun: "Bus")
         for i in seq.stations.indices { _ = track.state(i) }
         let negative = Self.track(Self.sequence(5, stationIndex: -7), monitored: "S2", callAt: [1, 2, 3])

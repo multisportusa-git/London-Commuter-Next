@@ -242,11 +242,9 @@ struct TripBackgroundAlertsTests {
     }
 
     @Test func setActiveReachesABuiltTripAndNeverBuildsOne() {
-        let defaults = UserDefaults(suiteName: "c236-\(UUID().uuidString)") ?? .standard
-        let labs = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: ["-labs", "newTrip"]))
         var built = 0
         let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
-        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t"), labs: labs) { _ in
+        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
             built += 1
             return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
         }
@@ -254,9 +252,9 @@ struct TripBackgroundAlertsTests {
         #expect(built == 0, "the scene phase never builds a trip")
         let trip = s.trip
         s.setActive(false)
-        #expect(trip?.isForeground == false)
+        #expect(trip.isForeground == false)
         s.setActive(true)
-        #expect(trip?.isForeground == true)
+        #expect(trip.isForeground == true)
     }
 
     // MARK: Change 240 (review of 236: M1-M4)

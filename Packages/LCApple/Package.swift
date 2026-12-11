@@ -18,15 +18,13 @@ let package = Package(
         .target(name: "Device", dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore")],
                 resources: [.copy("Resources/rail-track.json"), .copy("Resources/station-gazetteer.json")]),
         .target(name: "Presentation", dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore")]),
-        .target(name: "ThemeWireframe", dependencies: ui),
-        .target(name: "TemplateCommuter", dependencies: ui),
-        .target(name: "ThemeWayfinder", dependencies: ui + ["TemplateCommuter"]),
-        .target(name: "ThemeConvoy", dependencies: ui + ["TemplateCommuter"], resources: [.copy("Fonts")]),
-        .target(name: "ThemeGrid", dependencies: ui + ["TemplateCommuter"], resources: [.copy("Fonts")]),
-        .target(name: "ThemeObsidian", dependencies: ui + ["TemplateCommuter"], resources: [.copy("Fonts")]),
-        .target(name: "ThemeHallows", dependencies: ui + ["TemplateCommuter"], resources: [.copy("Fonts")]),
+        // The slot skins Wayfinder, Convoy and Grid share (token-driven); the Traveler template falls back to them.
+        .target(name: "TokenSkins", dependencies: ui),
+        .target(name: "ThemeWayfinder", dependencies: ui + ["TokenSkins"]),
+        .target(name: "ThemeConvoy", dependencies: ui + ["TokenSkins"], resources: [.copy("Fonts")]),
+        .target(name: "ThemeGrid", dependencies: ui + ["TokenSkins"], resources: [.copy("Fonts")]),
         .target(name: "TemplateLine", dependencies: ui),
-        .target(name: "TemplateTraveler", dependencies: ui + ["TemplateCommuter"]),
+        .target(name: "TemplateTraveler", dependencies: ui + ["TokenSkins"]),
         .target(name: "LookFeature", dependencies: ui + ["CommuterThemes"]),
         .target(name: "Composition", dependencies: ui + ["Device", "CommuterThemes", "LookFeature"]),
         // Watch rehearsal (10 Dec). BrandMark: the mark shared by phone, Watch and complication (SwiftUI only).
@@ -35,15 +33,17 @@ let package = Package(
         .target(name: "WatchPresentation", dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore"), "BrandMark"]),
         // The Watch's adapters: WCSession, App Group/defaults, WidgetKit provider and reload, wall clock.
         .target(name: "WatchDevice", dependencies: [.product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore")]),
-        .target(name: "CommuterThemes", dependencies: ui + ["ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows", "TemplateLine", "TemplateTraveler"]),
-        .target(name: "TestSupport", dependencies: ui + [.product(name: "SourceTreeSupport", package: "LCTestSupport"), "Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows"], path: "Tests/TestSupport"),
-        .testTarget(name: "DataTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows"] + ["TestSupport"]),
-        .testTarget(name: "AppLayerTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows"] + ["TestSupport"]),
+        .target(name: "CommuterThemes", dependencies: ui + ["ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "TemplateLine", "TemplateTraveler"]),
+        // The F4 reference theme (every slot boxed and labelled): for testing only, in no product, registry or picker (JB, 10 Dec).
+        .target(name: "ThemeWireframe", dependencies: ui, path: "Tests/ThemeWireframe"),
+        .target(name: "TestSupport", dependencies: ui + [.product(name: "SourceTreeSupport", package: "LCTestSupport"), "Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"], path: "Tests/TestSupport"),
+        .testTarget(name: "DataTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"]),
+        .testTarget(name: "AppLayerTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"]),
         // R-INT (10 Dec): v4 CommuterCoreTests' device-side tests, on the Device layer (were parked in LCCore/Device_moved).
         .testTarget(name: "DeviceTests", dependencies: ["Device", .product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore"), "TestSupport"]),
         // R-INT: v4's snapshot suite (rehearsal E)
-        .testTarget(name: "SnapshotTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows"] + ["TestSupport"],
+        .testTarget(name: "SnapshotTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"],
                     resources: [.copy("Goldens")]),
-        .testTarget(name: "ReplayTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TemplateCommuter", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid", "ThemeObsidian", "ThemeHallows"] + ["TestSupport"]),
+        .testTarget(name: "ReplayTests", dependencies: ui + ["Device", "LookFeature", "Composition", "CommuterThemes", "TokenSkins", "TemplateLine", "TemplateTraveler", "ThemeWireframe", "ThemeWayfinder", "ThemeConvoy", "ThemeGrid"] + ["TestSupport"]),
     ]
 )

@@ -96,27 +96,14 @@ struct UnavailableModesR208Tests {
         #expect(UnavailableModes.notice([]) == nil)
     }
 
-    /// The legacy screens are in the app target, which `swift test` does not compile: their wiring is checked in the
-    /// source (the app build compiles it).
-    @Test func theLegacyBoardsSayWhatIsMissing() throws {
-        func source(_ file: String) throws -> String { try SourceTree.read(file) }
-        let client = try source("BrokerClient.swift")
+    /// The Watch never gets a list missing a mode as if whole: its own fetch says what is missing (its last board stays,
+    /// with its age). The app target is not compiled by `swift test`, so the wiring is checked in the source.
+    @Test func theWatchSaysWhatIsMissing() throws {
+        let client = try SourceTree.read("BrokerClient.swift")
         #expect(client.contains("UnavailableModes.header"), "the client reads the header")
         #expect(client.contains("func fetchArrivalsReport("))
-        let stations = try source("ContentView.swift")
-        #expect(stations.contains("fetchArrivalsReport(for: station.id"), "Stations reads which modes are missing")
-        #expect(stations.contains("unavailableNotice"), "and shows it")
-        let nearby = try source("NearbyView.swift")
-        #expect(nearby.contains("fetchArrivalsReport(for: station.id"), "Nearby reads which modes are missing")
-        #expect(nearby.contains("unavailableNotice"), "and shows it")
-        // Review: the Watch never gets a list missing a mode as if whole: the phone does not push it, and the Watch's
-        // own fetch says what is missing (its last board stays, with its age).
-        #expect(stations.contains("if report.unavailableNotice == nil"), "Stations does not push a partial board to the Watch")
-        let watch = try source("PhoneConnectivityManager.swift")
+        let watch = try SourceTree.read("PhoneConnectivityManager.swift")
         #expect(watch.contains("fetchArrivalsReport(for: stationID"), "the Watch fetch reads which modes are missing")
         #expect(watch.contains("throw WatchRelay.Failure(notice)"), "and says so")
-        let leaveBy = try source("LeaveByBoardView.swift")
-        #expect(leaveBy.contains("fetchArrivalsReport(for: (boarding ?? station).id"), "Leave-by reads which modes are missing")
-        #expect(leaveBy.contains("if let notice = model.unavailableNotice"), "and shows it")
     }
 }

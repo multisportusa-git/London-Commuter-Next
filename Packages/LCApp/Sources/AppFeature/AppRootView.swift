@@ -34,7 +34,7 @@ public struct AppRootView: View {
         self.weather = weather; self.tripRoot = tripRoot; self.onLaunch = onLaunch
     }
 
-    /// Once, before the first screen: the Commuter renderers draw a mode's or line's glyph in its official colour (JB,
+    /// Once, before the first screen: the skins and Line draw a mode's or line's glyph in its official colour (JB,
     /// 17 Oct); the one palette is `TransitPalette`.
     @MainActor public static func configure() {
         ChassisLineColourSource.current = { line, mode in
@@ -50,8 +50,7 @@ public struct AppRootView: View {
     }
 
     private var windowPin: ColorScheme? {
-        AppAmbient.labs.isClassicRun ? settings.appearanceChoice.requestedScheme
-                                      : AppAmbient.liveLook.look.pinnedScheme(choice: settings.appearanceChoice)
+        AppAmbient.liveLook.look.pinnedScheme(choice: settings.appearanceChoice)
     }
 
     private var qaScheme: ColorScheme? {
@@ -108,8 +107,7 @@ public struct AppRootView: View {
         .onChange(of: settings.palette) { _, _ in syncAppearance() }
         .onChange(of: settings.font) { _, _ in syncAppearance() }
         // M0-P1-landing-1: the window takes the look's colour scheme, so the landing page's sheets (Favourites, Find a
-        // Station) and every other presentation draw their chrome in it, not the phone's. Classic has no look: the
-        // Appearance choice alone decides; Auto follows the system. KS item 6: DEBUG `-qaColorScheme light|dark` wins
+        // Station) and every other presentation draw their chrome in it, not the phone's. KS item 6: DEBUG `-qaColorScheme light|dark` wins
         // over the pin (a nil override never clears it).
         .preferredColorScheme(Look.windowScheme(pinned: windowPin, qaOverride: qaScheme))
         .onAppear {

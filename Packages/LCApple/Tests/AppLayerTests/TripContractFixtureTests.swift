@@ -39,7 +39,7 @@ struct TripContractFixtureTests {
     }
 
     /// Change 154: a "Ride to … · N stops" line counts the same stops as the progress it sits over (the on-board
-    /// fixture said 4 while its strip and "stops left" said 5, so the Commuter trip goldens showed both).
+    /// fixture said 4 while its strip and "stops left" said 5, so the skins-only trip goldens showed both).
     @Test func rideToCountMatchesTheProgress() {
         for (f, m) in all where m.instruction.kind == .rideTo {
             // TripNowBuilder says "Ride to" only over a stop list; without one it says "Ride … towards …".

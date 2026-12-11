@@ -3,8 +3,9 @@
 @testable import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
+import TestSupport
 
 // K81 (JB, P1, Traveler x Wayfinder build 52): "the button contrast is not acceptable. black on gray does not work. the black font
 // needs to be changed to white on gray." The selected Map | List segment on Stations (Near Me) drew BLACK words on a mid-grey fill
@@ -12,8 +13,8 @@ import Testing
 // because it was the better of the two by ratio, about 6:1). Rule (one, in the token layer, `ThemeTokens.applying`): the words on a
 // selected fill derive from the fill by contrast and are never black on a mid-tone: white on a fill darkened until it reads 4.5:1,
 // or black only on a light fill (7:1). This matrix covers every theme x scheme x High Contrast x palette; each selected control of
-// every template reads its words from `textOnAccent` on `accent` (Near Me toggle and chips, Line tabs and primary actions, Commuter's
-// primary action) or `selectedText` on `selectedFill` (Commuter's segmented tabs and capsules).
+// every template reads its words from `textOnAccent` on `accent` (Near Me toggle and chips, Line tabs and primary actions, skins-only's
+// primary action) or `selectedText` on `selectedFill` (skins-only's segmented tabs and capsules).
 //
 // Failure modes, each with its test:
 //  F1 black on a mid-tone palette fill (the defect)             -> noBlackOnMidTone, jbDefectWayfinderMonochromeIsWhiteOnDarkGrey
@@ -36,7 +37,7 @@ struct SelectedControlContrastK81Tests {
 
     static func cases() -> [Case] {
         var out: [Case] = []
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for scheme in [ColorScheme.light, .dark] {
                 for solid in [nil, AppearanceChoice.highContrastPair] {
                     for hex in palettes {
@@ -52,7 +53,7 @@ struct SelectedControlContrastK81Tests {
         return out
     }
 
-    static func ratio(_ a: Color, _ b: Color) -> Double { CommuterContrast.ratio(a, b) }
+    static func ratio(_ a: Color, _ b: Color) -> Double { WCAGContrast.ratio(a, b) }
     static func isWhite(_ c: Color) -> Bool { ratio(c, .white) < 1.02 }
     static func isBlack(_ c: Color) -> Bool { ratio(c, .black) < 1.2 }
 
@@ -103,7 +104,7 @@ struct SelectedControlContrastK81Tests {
 
     @Test("JB's defect: Wayfinder Day with the Monochrome palette is WHITE on a dark grey, 4.5:1 or better")
     func jbDefectWayfinderMonochromeIsWhiteOnDarkGrey() {
-        let wayfinder = ThemeRegistry.theme("wayfinder")
+        let wayfinder = TestThemes.theme("wayfinder")
         let t = wayfinder.drawnTokens(.light, solid: nil, reduceMotion: false, appearance: AppearanceChoice(accentHex: "#C9C9C1"))
         #expect(Self.isWhite(t.colors.textOnAccent), "the words on the selected Map segment are white")
         #expect(Self.ratio(t.colors.textOnAccent, t.colors.accent) >= 4.5)

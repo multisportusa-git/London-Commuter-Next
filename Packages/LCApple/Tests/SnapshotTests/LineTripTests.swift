@@ -27,8 +27,8 @@ struct LineTripEmptyTests {
         #expect(d.slots == [.tripNow], "slots \(d.slots)")
         #expect(d.fields.contains(.instruction))
         #expect(!LineProbe.isBlank(d.png), "never a blank screen")
-        // The same screen with no template word for it differs from Commuter's: Line really drew it.
-        let commuter = LineProbe.draw(LineProbe.tripScreen(nil), theme: theme, template: .commuter)
+        // The same screen with no template word for it differs from skins-only's: Line really drew it.
+        let commuter = LineProbe.draw(LineProbe.tripScreen(nil), theme: theme, template: .skinsOnly)
         #expect(d.png != commuter.png)
     }
 
@@ -267,21 +267,21 @@ struct LineTextFitTests {
         #expect(d.size?.w == 780)
     }
 
-    @Test func aboveTheThemesLimitCommuterDrawsTheThemesSkinsInOneColumnAndLineDrawsItself() throws {
-        // F17 (P1b): Commuter has no renderer, so above the theme's limit the one-column layout draws it in the theme's skins
+    @Test func aboveTheThemesLimitSkinsOnlyDrawsTheThemesSkinsInOneColumnAndLineDrawsItself() throws {
+        // F17 (P1b): skins-only has no renderer, so above the theme's limit the one-column layout draws it in the theme's skins
         // (Change 248; the stored golden). Line declares the largest size as its limit and draws itself there.
         for g in Golden.variants where g.variant == .largestText {
             let view = GoldenRender.screen(g)
             let theme = GoldenRender.theme(g.theme)
-            let commuter = GoldenRender.png(view.look(Look(theme: theme, template: .commuter)), variant: .largestText)
+            let commuter = GoldenRender.png(view.look(Look(theme: theme, template: .skinsOnly)), variant: .largestText)
             // Grid (Change 220) is dark only and lowers Line's limit below the largest size, so Line falls back to the Chassis
-            // accessible layout there too, and the look-wrapped Commuter layout is drawn in Grid's dark colours, not the plain
+            // accessible layout there too, and the look-wrapped skins-only layout is drawn in Grid's dark colours, not the plain
             // light render its F17 golden records: it only has to draw.
             if theme.maxDynamicTypeInTemplates != nil {
-                #expect(commuter != nil, "\(g.name): Commuter above the theme's limit drew nothing")
+                #expect(commuter != nil, "\(g.name): skins-only above the theme's limit drew nothing")
                 continue
             }
-            GoldenRender.expectMatches(commuter, golden: g, "Commuter above the theme's limit")
+            GoldenRender.expectMatches(commuter, golden: g, "skins-only above the theme's limit")
             let line = LineProbe.draw(view, theme: theme, variant: .largestText)
             #expect(line.png != nil && line.png != commuter, "\(g.name): Line must not fall back to the Chassis accessible layout")
             #expect(!line.slots.isEmpty, "\(g.name): Line reported no slot, so it did not draw")

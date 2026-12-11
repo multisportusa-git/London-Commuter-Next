@@ -48,20 +48,4 @@ struct PointLabelTests {
         #expect(WireMode.riverBus.boardingPointKind == .pier)
         for mode in [WireMode.walking, .cableCar, .unknown] { #expect(mode.boardingPointKind == .unknown) }
     }
-
-    /// Change 131: the legacy boards' column heading said "PLAT" over a bus stop's letters (seen at Nadine Street,
-    /// Change 124 check). It now follows the rows' own modes, and a hub with both says so.
-    @Test func theColumnHeadingFollowsTheRowsModes() throws {
-        let bus = try departure(mode: "bus", platform: "M"), tram = try departure(mode: "tram", platform: "2")
-        let tube = try departure(mode: "tube", platform: "3"), rail = try departure(mode: "national-rail", platform: "1")
-        let odd = try departure(mode: "hovercraft", platform: "1"), boat = try departure(mode: "river-bus", platform: "Greenwich")
-        #expect([bus, tram].pointColumnHeading == PointColumnHeading(text: "STOP", spoken: "Stop"))
-        #expect([boat].pointColumnHeading.text == "STOP")
-        #expect([tube, rail].pointColumnHeading == PointColumnHeading(text: "PLAT", spoken: "Platform"))
-        #expect([bus, tube].pointColumnHeading == PointColumnHeading(text: "PL/ST", spoken: "Platform or stop"))
-        // Unknown kinds don't count; nothing at all reads as before.
-        #expect([bus, odd].pointColumnHeading.text == "STOP")
-        #expect([odd].pointColumnHeading.text == "PLAT")
-        #expect([Departure]().pointColumnHeading.text == "PLAT")
-    }
 }

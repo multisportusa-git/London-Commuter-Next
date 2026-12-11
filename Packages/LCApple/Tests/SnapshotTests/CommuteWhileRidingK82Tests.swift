@@ -35,17 +35,17 @@ struct CommuteWhileRidingK82Tests {
 
     @Test("wiring: the store asks the root whether the rider is riding")
     func wiring() throws {
-        let src = try SourceTree.read("AppFeature/CommuteView.swift")   // rk: shared locator
+        let src = try SourceTree.read("AppFeature/CommuteTab.swift")   // rk: shared locator
         #expect(src.contains("isRiding: { root?.isRiding == true }"))
     }
 }
 
-@Suite("K82A (b): Landing, Station board and the rest of the legacy screens take the live look")
+@Suite("K82A (b): Landing, Station board and the app's own screens take the live look")
 struct LegacyScreensLiveK82Tests {
-    @Test("no legacy screen draws with ThemeManager.tokens")
+    @Test("no screen draws with ThemeManager.tokens")
     func noLegacyTokens() throws {
         let dir = try SourceTree.layer("AppFeature")   // rk: shared locator
-        for f in ["LandingPage.swift", "StationSearchView.swift", "PlatformBoardView.swift", "CountdownView.swift", "RouteSetupView.swift", "ContentView.swift"] {
+        for f in ["LandingPage.swift", "StationSearchView.swift", "ContentView.swift"] {
             let src = try String(contentsOf: dir.appendingPathComponent(f), encoding: .utf8)
             #expect(!src.contains("ThemeManager.tokens("), "\(f)")
         }

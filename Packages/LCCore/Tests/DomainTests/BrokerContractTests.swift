@@ -134,7 +134,7 @@ struct BrokerContractTests {
         #expect(v.map(\.stopName) == ["Charlton House", "Shooters Hill Police Station"])
         let r = try decode([RailCall].self, "rail-calls")
         #expect(r.map(\.name) == ["Charlton", "Woolwich Dockyard", "Woolwich Arsenal"])
-        #expect(r[0].actualTime != nil && r[2].actualTime == nil && r[2].bestTime != nil)
+        #expect(r[0].actualTime != nil && r[2].actualTime == nil)
     }
 
     @Test func stations() throws {

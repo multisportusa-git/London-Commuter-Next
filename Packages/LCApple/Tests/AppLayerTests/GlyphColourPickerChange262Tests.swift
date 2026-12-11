@@ -7,6 +7,7 @@
 @testable import CommuterThemes
 import Foundation
 import SwiftUI
+import TestSupport
 import Testing
 
 // Change 262 (K15): Settings › Look carries the glyph colour choice (Standard, the default: red bus, et al, or Theme). It is
@@ -35,7 +36,7 @@ struct GlyphColourPickerChange262Tests {
         let d = try fresh()
         #expect(model(d).glyphColours == .standard)
         #expect(AppLook.make(args: noArgs(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d)).glyphColours == .standard)
-        #expect(Look(theme: ThemeRegistry.fallback).glyphColours == .standard)
+        #expect(Look(theme: ThemeRegistry.defaultTheme).glyphColours == .standard)
         #expect(model(d).look.glyphColours == .standard)
     }
 

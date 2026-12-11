@@ -110,7 +110,7 @@ enum N252b {
                     markers: [NearMeMarker]? = nil) -> Data? {
         let view = NearMeScreen(model: model(mode, markers: markers), find: find(), walkPills: walkPills, send: { _ in })
             .chassisLineColour(official)
-            .environment(\.theme, ThemeRegistry.theme(themeID))
+            .environment(\.theme, TestThemes.theme(themeID))
             .environment(\.dynamicTypeSize, size.type)
         return GoldenRender.png(view, variant: .normal, scheme: scheme)
     }

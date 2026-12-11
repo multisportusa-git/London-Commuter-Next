@@ -89,14 +89,14 @@ struct QAStatesTests {
                     }
 
                     guard render else { continue }
-                    let d = LineProbe.draw(QAPairView(fixture: fx), theme: theme, template: .commuter)
+                    let d = LineProbe.draw(QAPairView(fixture: fx), theme: theme, template: .skinsOnly)
                     #expect(!LineProbe.isBlank(d.png), "\(tag): blank")
                     if screen == .board || screen == .platform {
                         #expect(d.slots.contains(.states) == (state != .locked), "\(tag): states slot \(d.slots)")
                     }
                     if state == .locked {
                         // The lock badge: the same content drawn without the lock is a different picture.
-                        let bare = LineProbe.draw(QAContentView(content: fx.content), theme: theme, template: .commuter)
+                        let bare = LineProbe.draw(QAContentView(content: fx.content), theme: theme, template: .skinsOnly)
                         #expect(bare.png != d.png, "\(tag): no lock badge")
                     }
                     pngs.append(try #require(d.png))
@@ -111,9 +111,9 @@ struct QAStatesTests {
     func theExportCoversAllTwentyFourPairs() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("QAStates-\(UUID())")
         defer { try? FileManager.default.removeItem(at: folder) }
-        let report = try ThemeLabExport.run(into: folder, templates: [.commuter], now: Self.now, includeStates: true)
+        let report = try ThemeLabExport.run(into: folder, templates: [.skinsOnly], now: Self.now, includeStates: true)
         // Every registered theme (Convoy joined with #219), not a fixed list.
-        #expect(Set(report.stateResults.keys) == Set(ThemeRegistry.all.map(\.id.rawValue)))
+        #expect(Set(report.stateResults.keys) == Set(TestThemes.all.map(\.id.rawValue)))
         for (theme, rows) in report.stateResults {
             #expect(rows.count == 24, "\(theme)")
             for pair in QACatalogue.allPairs {
@@ -123,7 +123,7 @@ struct QAStatesTests {
                 #expect(FileManager.default.fileExists(atPath: png.path), "\(theme) \(key): no PNG")
             }
         }
-        let expected = ThemeRegistry.all.count * 24
+        let expected = TestThemes.all.count * 24
         #expect(report.stateRequired == expected && report.stateDrawn == expected && report.stateComplete && report.statePercent == 100)
         // The board and trip totals keep their meaning.
         #expect(report.complete && report.tripComplete)
@@ -137,9 +137,9 @@ struct QAStatesTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         var required = 0, drawn = 0
         var presence: [String: [String: [String: [String]]]] = [:]
-        let results = try ThemeLabExport.runStates(into: folder, themes: ThemeRegistry.all, template: TemplateLine.template, now: Self.now,
+        let results = try ThemeLabExport.runStates(into: folder, themes: TestThemes.all, template: TemplateLine.template, now: Self.now,
                                                    required: &required, drawn: &drawn, presence: &presence)
-        #expect(required == ThemeRegistry.all.count * 24 && drawn == required, "Line \(drawn)/\(required): \(results)")
+        #expect(required == TestThemes.all.count * 24 && drawn == required, "Line \(drawn)/\(required): \(results)")
     }
 
     // MARK: Robustness: garbage launch values never crash and never open a state

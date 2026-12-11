@@ -13,7 +13,7 @@ import Testing
 struct OverlayTripScreenT6Tests {
     @Test func theOverlayDrawsTheScreenItIsGiven() async {
         let fixture = FixtureTripSession(TripFixture(qaPhase: .onBoard), now: Date(timeIntervalSince1970: 1_761_350_400))
-        let root = TripRoot(session: { fixture }, isEnabled: { true }, opensAtLaunch: true, now: { Date(timeIntervalSince1970: 1_761_350_400) })
+        let root = TripRoot(session: { fixture }, opensAtLaunch: true, now: { Date(timeIntervalSince1970: 1_761_350_400) })
         // R-INT (10 Dec, first run of this test): the screen opens at launch only once the hook's `.task` has resumed the
         // trip (`TripRoot.resumeOnce`); the test hosts the overlay alone, so it resumes the trip itself, as the hook does.
         await root.resumeOnce()

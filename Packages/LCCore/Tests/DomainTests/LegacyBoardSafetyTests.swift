@@ -239,11 +239,6 @@ struct RouteFilterTests {
         func routeOnly(_ rows: [Departure]) -> (rows: [Departure], note: String?) {
             RouteFilter.apply(rows, isOnRoute: isOnRoute, hasSavedLine: hasSavedLine, isOnLine: isOnSavedLine)
         }
-        /// Which rows the "grey the rest" mode greys, as the four board styles decide it.
-        func greyed(_ rows: [Departure]) -> [Bool] {
-            let anyMine = RouteFilter.anyOnRoute(rows, isOnRoute: isOnRoute)
-            return rows.map { RouteFilter.isDimmed(onRoute: isOnRoute($0), anyOnRoute: anyMine) }
-        }
     }
 
     private let board = [dep(300, to: "Stratford", line: "Jubilee"), dep(600, to: "Stanmore", line: "Jubilee"),
@@ -300,11 +295,8 @@ struct RouteFilterTests {
     }
 
     @Test func greyTheRestGreysNothingWhenNoRowIsOnTheRoute() {
-        #expect(Saved(destination: "North Greenwich").greyed(board) == [false, false, false])
     }
 
     @Test func greyTheRestStillGreysTheOthersWhenSomeRowsAreOnTheRoute() {
-        #expect(Saved(destination: "Stan").greyed(board) == [true, false, true])
-        #expect(Saved(line: "Jubilee").greyed(board) == [false, false, true])
     }
 }

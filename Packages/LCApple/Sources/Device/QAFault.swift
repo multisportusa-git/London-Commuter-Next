@@ -9,7 +9,7 @@ import Foundation
 // TfL or Darwin to misbehave. The same edits drive the TripSession tests through `ReplayTransport`, so a test and a
 // QA run see the same broken answer.
 //
-// Only the trip's own provider is wrapped (AppServices builds it only when Labs `newTrip` is on); the board, search,
+// Only the trip's own provider is wrapped (AppServices builds it); the board, search,
 // nearby and the legacy client never see a fault.
 
 /// A named fault on the trip calls (`-qaFault <rawValue>`).

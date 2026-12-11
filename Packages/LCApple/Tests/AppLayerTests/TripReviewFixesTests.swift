@@ -128,29 +128,7 @@ struct TripReviewFixesTests {
         #expect(rail.phase == .boarding)
     }
 
-    // MARK: 2. Labs newTrip off mid-trip
-
-    @Test func switchingNewTripOffEndsTheTrip() async throws {
-        let defaults = try #require(UserDefaults(suiteName: "pra3-\(UUID().uuidString)"))
-        let labs = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: []))
-        labs.set(.newTrip, on: true)
-        let loc = FakeLocation(status: .denied)
-        let store = MemoryStore()
-        let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
-        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t"), labs: labs) { _ in
-            TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: loc, store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
-        }
-        let session = try #require(s.trip)
-        session.start(TripStartRequest(plan: T.plan([T.busLeg()]), alreadyOnBoard: true))
-        #expect(session.current != nil && store.contents != nil && loc.starts == 1)
-        labs.set(.newTrip, on: false)
-        for _ in 0..<20 where session.current != nil { await Task.yield() }
-        #expect(session.current == nil, "the pill and screen go")
-        #expect(store.contents == nil && loc.stops == 1 && !session.isPolling)
-        #expect(s.trip == nil)
-        labs.set(.newTrip, on: true)
-        #expect(s.trip !== session, "a fresh session after it comes back on")
-    }
+    // MARK: 2. Ending
 
     @Test func endingTheSessionClearsEverything() {
         let rig = BusTrip(walk: nil, location: FakeLocation(status: .denied), alreadyOnBoard: true).rig

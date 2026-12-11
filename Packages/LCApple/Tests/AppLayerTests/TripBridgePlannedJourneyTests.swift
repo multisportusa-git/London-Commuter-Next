@@ -14,7 +14,7 @@ import Testing
 @Suite("TripBridge.imOnThisPlannedJourney failure modes")
 struct TripBridgePlannedJourneyTests {
     private func root(_ session: ScriptedTripSession) -> TripRoot {
-        TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
     }
 
     private func walkOnlyRoute() -> JourneyRoute {

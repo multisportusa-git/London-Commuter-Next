@@ -1,31 +1,27 @@
 import Domain
 import Foundation
 
-// Cycle 1, PR-C: the Labs `newTrip` bridge. The legacy "Track" (LeaveByBoardView) and "I'm on this"
-// (LineTimelineView) actions hand their board row to this instead of the legacy tracker. It builds a one-leg
-// `PlannedTrip` and starts the new trip session (docs/handover/briefs/CYCLE1_CONTRACT.md, PR-C). With Labs
-// `newTrip` off, or no session wired, `isAvailable` is false and the legacy actions run exactly as today.
+// Cycle 1, PR-C: the app's one door to a trip. A "Track" or "I'm on this" on a screen hands its board row to this, which
+// builds a `PlannedTrip` and starts the trip session (docs/handover/briefs/CYCLE1_CONTRACT.md, PR-C).
 
 public enum TripBridgeOutcome: Sendable, Equatable {
-    /// Bridge off (flag off, or no session wired): the caller runs its legacy code.
+    /// No session wired (a preview, a test): nothing happened.
     case unavailable
-    /// The new session started and the trip screen is opening: the caller must not also run the legacy tracker.
+    /// The new session started and the trip screen is opening.
     case started
-    /// A trip is already running: the rider is being asked "End this trip?" first. The caller must not run the
-    /// legacy tracker (it is replaced either way).
+    /// A trip is already running: the rider is being asked "End this trip?" first.
     case awaitingReplacementConfirm
-    /// The app is locked: nothing happens (the legacy action is a no-op while locked too). The caller must not run
-    /// the legacy tracker either.
+    /// The app is locked: nothing happens.
     case ignoredWhileLocked
     /// L2 (25 Oct): the request has nothing to track (no legs). Nothing opens and the rider is told so (`TripRoot.startFailed`);
-    /// a tap is never silent. The caller must not run the legacy tracker (the rider has been answered).
+    /// a tap is never silent.
     case couldNotStart
 
-    /// The legacy tracker must not run (its polls, GPS and ride recording stay off: never double tracking).
-    public var replacesLegacy: Bool { self != .unavailable }
+    /// The bridge answered the rider (a trip started, a question or a message is up, or the app is locked).
+    public var isAnswered: Bool { self != .unavailable }
 
-    /// The legacy screen that asked should close (a trip started, or the question is up). Not when nothing happened.
-    public var closesLegacyScreen: Bool { self == .started || self == .awaitingReplacementConfirm }
+    /// The screen that asked should close (a trip started, or the question is up). Not when nothing happened.
+    public var closesAskingScreen: Bool { self == .started || self == .awaitingReplacementConfirm }
 }
 
 @MainActor
@@ -39,7 +35,7 @@ public final class TripBridge {
         self.makeID = makeID
     }
 
-    /// Labs `newTrip` is on and a session is wired.
+    /// A session is wired.
     public var isAvailable: Bool { root?.isBridgeAvailable ?? false }
 
     /// "Track this bus" / "Track this train": starts a trip from the board row, not yet on board.

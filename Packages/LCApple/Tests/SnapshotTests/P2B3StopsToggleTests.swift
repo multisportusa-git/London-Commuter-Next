@@ -8,28 +8,28 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 import ThemeWayfinder
 
-// P2-B-3 (J12 phone check, row B05, 2026-10-21): on the Commuter board (Commuter x Wayfinder) tapping a row's Stops toggle
+// P2-B-3 (J12 phone check, row B05, 2026-10-21): on the skins-only board (skins-only x Wayfinder) tapping a row's Stops toggle
 // flips the chevron but nothing appears at that row. Instead a "CALLING AT ..." ticker and a CALLING POINTS card are drawn
 // under the whole sign (off-screen on an 8-row board). At first open the ticker ("CALLING AT WOOLWICH ARSENAL") and the card
 // (Blackheath ... Cannon Street) belong to DIFFERENT services.
 //
-// Cause, from the source: `CommuterBoardRow` draws the row and the Stops control and nothing for `expandedRowID`; the
-// `callingPoints` slot skin draws a card for the expanded row, and `CommuterBoardPanel` draws a ticker that is always the
+// Cause, from the source: `SkinBoardRow` draws the row and the Stops control and nothing for `expandedRowID`; the
+// `callingPoints` slot skin draws a card for the expanded row, and `SkinBoardPanel` draws a ticker that is always the
 // FIRST row's calling points (`m.rows.first`), whichever row is expanded.
 //
 // The rule the fix must meet: (1) a row's calling points are drawn directly under that row when its toggle is on, so the
 // sign grows by them; (2) nothing for other rows: whichever row is expanded, no other row's calling points are drawn
 // anywhere on the sign, so a ticker, if drawn, is the expanded service's own.
 //
-// Measured on the real `CommuterBoardPanel` (the `board` slot) in Wayfinder's tokens, by the height the sign draws at. The
+// Measured on the real `SkinBoardPanel` (the `board` slot) in Wayfinder's tokens, by the height the sign draws at. The
 // two tests are built so that nothing else changes the height: every row has a Stops control in both boards compared (a
 // control draws for any row with calling points, live or not), so only the calling points themselves can.
 
-@Suite("P2-B-3: the Stops toggle shows that row's calling points under that row (Commuter x Wayfinder board)")
+@Suite("P2-B-3: the Stops toggle shows that row's calling points under that row (skins-only x Wayfinder board)")
 @MainActor
 struct P2B3StopsToggleTests {
     private static let width: CGFloat = 358
@@ -68,9 +68,9 @@ struct P2B3StopsToggleTests {
                         tab: .departures, filter: .all, expandedRowID: expanded)
     }
 
-    /// The height the Commuter board sign (the `board` slot's panel) draws at.
+    /// The height the skins-only board sign (the `board` slot's panel) draws at.
     private static func height(_ m: BoardModel) throws -> CGFloat {
-        let view = CommuterBoardPanel(m: m, c: SlotContext(tokens: tokens(), send: { _ in }))
+        let view = SkinBoardPanel(m: m, c: SlotContext(tokens: tokens(), send: { _ in }))
             .frame(width: width)
             .environment(\.chassisClock, .fixed(GoldenRender.now))
             .environment(\.chassisStaticLayout, true)

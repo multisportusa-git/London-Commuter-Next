@@ -17,7 +17,7 @@ import Testing
 @Suite("KS L-1: the Appearance preview caption reads on the page's ground")
 @MainActor
 struct AppearanceCaptionKSTests {
-    private let look = Look(theme: ThemeRegistry.theme("wayfinder"), template: TemplateRegistry.all[0])
+    private let look = Look(theme: TestThemes.theme("wayfinder"), template: TemplateRegistry.all[0])
 
     /// Pixels of the caption band: the bottom 12 pt of a card + caption drawn over `ground`, in the SYSTEM scheme `scheme`.
     /// Pixels in the band brighter than `above` (a caption drawn in a colour that reads on a black page).

@@ -291,8 +291,6 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case tripRideTo = "trip.rideTo"
     /// Get off next stop · {stop}  ·  used by tripNow (cycle 1 trip contract)
     case tripGetOffNext = "trip.getOffNext"
-    /// You got off at {stop}  ·  used by the legacy tracker's alighting banner (Change 163, R124)
-    case tripGotOffAt = "trip.gotOffAt"
     /// Location is off, so tracking pauses while your phone is locked  ·  used by the trip screen's Back bar (Change 236, R96)
     case tripTrackingPausesLocked = "trip.trackingPausesLocked"
     /// Tracking stopped: location was turned off  ·  used by the trip screen's Back bar (Change 240)
@@ -368,8 +366,6 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case tripStartFailedOK = "trip.startFailedOK"
     /// I'm on  ·  used by tripFooter (cycle 1 trip contract)
     case tripActionImOn = "trip.action.imOn"
-    /// I'm still on  ·  used by the legacy tracker's alighting banner: undoes "You got off" (Change 163, R124)
-    case tripActionStillOn = "trip.action.stillOn"
     /// I made it  ·  used by tripNow (proposal) (cycle 1 trip contract)
     case tripActionMadeIt = "trip.action.madeIt"
     /// Undo  ·  used by tripFooter (cycle 1 trip contract)
@@ -584,8 +580,6 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case lookTemplateHeader = "look.template.header"
     /// Theme  ·  used by the Look page, theme picker header (Change 217)
     case lookThemeHeader = "look.theme.header"
-    /// Commuter  ·  used by the template picker, the default template (Change 217)
-    case lookTemplateCommuter = "look.template.commuter"
     /// Line  ·  used by the template picker, the line diagram template (Change 217)
     case lookTemplateLine = "look.template.line"
     /// Traveler  ·  used by the template picker, the map-first template (offered once registered) (Change 217)
@@ -616,10 +610,6 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case lookSpokenTheme = "look.voice.theme"
     /// Changes to template, theme and glyph colours apply at once.  ·  used by the Look page footer (Change 295)
     case lookAppliesNow = "look.appliesNow"
-    /// Classic starts next time you open the app.  ·  used by the Look page footer, Classic chosen in a new-screens run (Change 295)
-    case lookAppliesClassicNext = "look.applies.classicNext"
-    /// The new screens come back next time you open the app.  ·  used by the Look page footer, a template chosen in a Classic run (Change 295)
-    case lookAppliesLeaveClassicNext = "look.applies.leaveClassicNext"
     /// Glyph colours  ·  used by the Look page, glyph colour section header (Change 262)
     case lookGlyphHeader = "look.glyph.header"
     /// Theme  ·  used by the Look page, the default glyph colour option (Change 262)
@@ -634,44 +624,12 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case lookGlyphSpoken = "look.glyph.voice"
     /// High Contrast always uses the theme's own colours.  ·  used by the Look page, under the glyph colour options (Change 262, 295)
     case lookGlyphFooter = "look.glyph.footer"
-    /// The look applies to the new screens. Turn on New Board or New Trip in Labs to see it.  ·  used by the Look page, while New Board and New Trip are both off (Change 217)
-    case lookNewScreensOnly = "look.newScreensOnly"
-    /// Safe mode is on, so this run uses the plain look.  ·  used by the Look page, during a -themeSafeMode run (Change 217)
+    /// Safe mode is on, so this run uses the default look.  ·  used by the Look page, during a -themeSafeMode run (Change 217)
     case lookSafeMode = "look.safeMode"
     /// Your saved look isn't available in this version, so {look} is shown.  ·  used by the Look page, saved look unknown or unreadable (R326, R328) (Change 217)
     case lookFallbackSaved = "look.fallback.saved"
     /// {theme} isn't ready for {template} yet, so {chosen} is chosen.  ·  used by the Look page, a pair not built (R327, R329) (Change 217)
     case lookFallbackNotBuilt = "look.fallback.notBuilt"
-    /// Classic  ·  used by the template picker, the original screens, listed last (Change 222)
-    case lookTemplateClassic = "look.template.classic"
-    /// The original screens  ·  used by the template picker, under Classic (Change 222)
-    case lookClassicDetail = "look.classic.detail"
-    /// Classic, template, the original screens  ·  used by VoiceOver label of the Classic option (Change 222)
-    case lookSpokenClassic = "look.voice.classic"
-    /// Classic uses the original look.  ·  used by the Look page footer while Classic is chosen (the theme list is hidden) (Change 222)
-    case lookClassicNote = "look.classic.note"
-    /// Classic uses the original look, except {screens}, turned on in Labs.  ·  used by the Look page footer, Classic chosen with a new screen turned on in Labs (Change 222)
-    case lookClassicExcept = "look.classic.except"
-    /// Uses this look: {themed}. Not themed yet: {rest}.  ·  used by the Look page footer, which screens the look reaches and which are not themed yet (Change 222)
-    case lookScreensThemed = "look.screens.themed"
-    /// Uses this look: {themed}.  ·  used by the Look page footer, once every screen is themed (Change 222)
-    case lookScreensAllThemed = "look.screens.allThemed"
-    /// {first} and {last}  ·  used by the Look page footer, joining screen names (Change 222)
-    case lookListAnd = "look.list.and"
-    /// Board  ·  used by the Look page footer, the Board screens (Change 222)
-    case lookScreenNewBoard = "look.screen.newBoard"
-    /// Navigation  ·  used by the Look page footer, the tab bar and navigation (Change 222)
-    case lookScreenNewNavigation = "look.screen.newNavigation"
-    /// Trip  ·  used by the Look page footer, the trip screens (Change 222)
-    case lookScreenNewTrip = "look.screen.newTrip"
-    /// Near Me  ·  used by the Look page footer, Near Me (Change 222)
-    case lookScreenNewNearMe = "look.screen.newNearMe"
-    /// Planner  ·  used by the Look page footer, the Planner (Change 222)
-    case lookScreenNewPlanner = "look.screen.newPlanner"
-    /// Commute  ·  used by the Look page footer, the Commute tab (Change 222)
-    case lookScreenNewCommute = "look.screen.newCommute"
-    /// Settings  ·  used by the Look page footer, Settings (Change 222)
-    case lookScreenNewSettings = "look.screen.newSettings"
     /// TO WORK  ·  used by the Commute header chip, going to work (Change 166)
     case journeyChipToWork = "journey.chip.toWork"
     /// HOME  ·  used by the Commute header chip, going home (Change 166)
@@ -960,8 +918,6 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case nearMeFilterEmpty = "nearMe.filter.empty"
     /// No {modes} stops match this search  ·  used by the empty state of the Stations filter (search results)
     case nearMeFilterEmptySearch = "nearMe.filter.emptySearch"
-    /// The new Station Board, Trip, Commute and Near me are on by default. Turn one off to go back.  ·  used by the Settings Labs section footer (JB, 20 Oct, decision 7)
-    case settingsLabsFooter = "settings.labsFooter"
     /// Choose this journey  ·  used by journey preview primary action (J13)
     case journeyChooseThis = "journey.choose.this"
     /// I'm on board, start trip  ·  used by journey preview start action (J1)

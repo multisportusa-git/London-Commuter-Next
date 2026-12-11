@@ -74,7 +74,7 @@ struct RenderedNoticeCardChange261Tests {
     @Test(arguments: ["board", "trip"])
     func theCardIsThemesSurfaceWithItsTextDrawnOnIt(screenName: String) {
         for template in TemplateRegistry.all {
-            for theme in ThemeRegistry.all {
+            for theme in TestThemes.all {
                 for requested in [ColorScheme.light, .dark] {
                     let scheme = theme.scheme(for: requested)
                     // A theme without a dark appearance draws light for both: once is enough.

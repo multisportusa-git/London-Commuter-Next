@@ -24,7 +24,7 @@ struct LockControlG4RenderTests {
     private func drawn(_ view: AnyView, theme: String, template: Template, size: DynamicTypeSize, locked: Bool = false) -> Set<LockControlScreen> {
         let rec = LockControlRecorder()
         let content = view
-            .look(Look(theme: ThemeRegistry.theme(theme), template: template))
+            .look(Look(theme: TestThemes.theme(theme), template: template))
             .appLock(AppLockState(isLocked: locked))
             .environment(\.dynamicTypeSize, size)
             .recordingLockControls(into: rec)
@@ -60,7 +60,7 @@ struct LockControlG4RenderTests {
         let trip = TripFixtures.make(.onBoard, now: now)
         for template in TemplateRegistry.all {
             for theme in Self.themes {
-                let look = Look(theme: ThemeRegistry.theme(theme), template: template)
+                let look = Look(theme: TestThemes.theme(theme), template: template)
                 let view = AnyView(TripRoot.tripScreenView(trip, look: look, send: { _ in }, close: {}))
                 #expect(drawn(view, theme: theme, template: template, size: size) == [.trip], "\(template.id) x \(theme) \(size)")
             }

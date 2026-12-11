@@ -9,8 +9,7 @@ import UIKit.UIGestureRecognizerSubclass
 // Cycle 1, PR-C: the pass-through UIWindow above the app. The lock cover and the On board pill must sit above sheets
 // and full-screen covers (which live inside the app's own window), so they live in a second window one level above
 // the app's. That window is transparent to touches except where `OverlayHitPolicy` says otherwise. R136 (Change 165):
-// the window and its lock parts are installed for EVERY rider; only the pill and the trip screen are behind Labs
-// `newTrip` (RootOverlayContent draws them only with it on).
+// the window and its lock parts are installed for EVERY rider.
 //
 // THE LOCK (JB, 15 Oct: "only two actions available to the user: 1. scroll up or down (not on the map, only up and
 // down on the page). 2. unlock"). On lock the controller, for every app window of the scene:
@@ -176,7 +175,6 @@ final class OverlayWindowController {
 
     init(root: TripRoot, screen: TripScreenFactory?) { self.root = root; self.screen = screen }
 
-    /// Whatever Labs `newTrip` says (R136).
     private var isLockedNow: Bool { root.showsLockCover }
 
     func install(in scene: UIWindowScene, appWindow host: UIWindow?) {
@@ -267,7 +265,7 @@ final class OverlayWindowController {
     // that hosts the app root gets an additional TOP safe-area inset on its root controller equal to the pill's bottom
     // edge (plus spacing) less the safe area that window already clears. Every screen below (tab bar controller,
     // navigation controllers, SwiftUI content) inherits it, so legacy screens need no change: their navigation bars
-    // are laid out under the pill. Zero (nothing touched) with no pill, no trip or Labs `newTrip` off. The lock does
+    // are laid out under the pill. Zero (nothing touched) with no pill or no trip. The lock does
     // not change it. The pill's frame is in this overlay window's coordinates, which are the screen's, the same as
     // the host window's (both full screen). The host window's own `safeAreaInsets.top` is the system's (the island /
     // status bar); the root controller's additional inset applies to its view, not to the window, so it is not in it.
@@ -338,7 +336,7 @@ final class OverlayWindowController {
         }
     }
 
-    /// Everything back as it was (the hook leaves the tree: Labs `newTrip` off).
+    /// Everything back as it was (the hook leaves the tree).
     private func releaseInset() {
         settledRaw = 0
         updateInsetSweep()
@@ -530,9 +528,8 @@ struct OverlayWindowInstaller: UIViewRepresentable {
 // MARK: The hook ContentView carries
 
 /// The only thing the legacy view tree holds for the trip root. R136: present for EVERY rider (the ContentView
-/// `.overlay`), it installs the overlay window (the lock cover, badge and shields for everyone; the pill and trip screen
-/// only with Labs `newTrip` on) and keeps the legacy lock and the root lock as one. With `newTrip` on it resumes the
-/// trip once at launch; when the flag goes off it ends the trip that was built (the lock stays: only the hold unlocks).
+/// `.overlay`), it installs the overlay window (the lock cover, badge and shields, the pill and the trip screen)
+/// and keeps the settings lock and the root lock as one. It resumes the trip once at launch.
 public struct TripRootHook: View {
     let root: TripRoot
     @Binding var legacyLocked: Bool
@@ -559,14 +556,8 @@ public struct TripRootHook: View {
             .onChange(of: root.lock.state.isLocked) { _, locked in
                 if legacyLocked != locked { legacyLocked = locked }
             }
-            // Nothing resumes unless newTrip is on (`resumeOnce` checks); once per session, and again when the flag
-            // comes back on (a fresh session).
-            .task(id: root.isOn) { await root.resumeOnce() }
-            // Flag turned off: the trip that was built ends. A no-op while the flag is on.
-            .onChange(of: root.isOn) { _, on in
-                if !on { root.flagTurnedOff() }
-            }
-            .onDisappear { root.flagTurnedOff() }
+            // Once per session (`resumeOnce`).
+            .task { await root.resumeOnce() }
     }
 
     @ViewBuilder

@@ -2,7 +2,7 @@ import Domain
 import Foundation
 import Observation
 
-// Change 237: the Commute tab on the new layers (Labs `newCommute`). The application's rules are CommuterCore's
+// Change 237: the Commute tab on the new layers. The application's rules are CommuterCore's
 // `CommuteModel` (Change 169: which way and why, which route, the Leave-by rows and hero, how fresh); this store only
 // feeds it. Each cycle it reads what the app has saved (read only: Home, Work and the routes are never written here),
 // the direction fix and the clock, evaluates the model, fetches what `needs` asks for (the plan once per trip and route,
@@ -70,9 +70,7 @@ public final class CommuteTabStore {
     @ObservationIgnored public var onChooseJourney: (@MainActor (JourneyContext) -> Void)?
     @ObservationIgnored public var onEditPlaces: (@MainActor () -> Void)?
     @ObservationIgnored public var onGoElsewhere: (@MainActor () -> Void)?
-    /// Track was pressed but the new trip is not available (Labs `newTrip` off): the app opens its own tracker.
-    @ObservationIgnored public var onTrackUnavailable: (@MainActor (Station, Departure) -> Void)?
-    /// Departure row tapped with the new trip available: open the themed pre-board preview (`TripPreviewScreen`),
+    /// Departure row tapped: open the themed pre-board preview (`TripPreviewScreen`),
     /// which never starts the trip directly (T1 / #536). FLOW-3: the target carries the whole route and the journey
     /// context, so the trip "I'm on this" then starts is the same multi-leg, commute-labelled trip the direct start
     /// built before #536 (a board pick tied to no route stays a one-off: R99/R103).
@@ -439,28 +437,24 @@ public final class CommuteTabStore {
     /// Track: open the preview screen for this row, or start the trip directly when auto-start is on (A134).
     /// Default (auto-start off): the preview calls "I'm on this" to start the trip (T1 fix: previewing a departure
     /// must never start the session directly without the rider's explicit step). Auto-start on: starts at once.
-    /// FLOW-3: when the new trip is available the preview is the themed pre-board screen (`onOpenRow` with the row's
-    /// whole route and context); with it off, the app's legacy tracker (`onTrackUnavailable`).
+    /// FLOW-3: the preview is the themed pre-board screen (`onOpenRow` with the row's whole route and context).
     @discardableResult
     func track(rowID: String) -> TripBridgeOutcome {
         guard let row = screen.departures.first(where: { $0.id == rowID }), !row.isCancelled, !row.timing.hasLeft,
               let stop = screen.needs.board else { return .unavailable }
         let departure = row.departure
-        if let b = bridge(), b.isAvailable {
-            let alight = row.route.flatMap { TripBridge.alight(AlightCandidate.legs(of: $0), station: stop, departure: departure) }
-            let lineID = inputs.lineID(departure) ?? (departure.wireMode == .bus ? departure.line.lowercased() : nil)
-            // A134: auto-start on → start the trip directly (same facts the preview's "I'm on this" would send).
-            if inputs.tripAutoStart() {
-                return b.track(station: stop, departure: departure, lineID: lineID, alight: alight,
-                               route: row.route, context: row.route == nil ? nil : screen.context)
-            }
-            // A row tied to no planned route (an unmatched board, listed as information only) is a one-off pick, never
-            // labelled as the commute (R99/R103).
-            onOpenRow?(TripPreviewTarget(station: stop, departure: departure, lineID: lineID, alight: alight,
-                                         route: row.route, context: row.route == nil ? nil : screen.context))
-        } else {
-            onTrackUnavailable?(stop, departure)
+        guard let b = bridge(), b.isAvailable else { return .unavailable }
+        let alight = row.route.flatMap { TripBridge.alight(AlightCandidate.legs(of: $0), station: stop, departure: departure) }
+        let lineID = inputs.lineID(departure) ?? (departure.wireMode == .bus ? departure.line.lowercased() : nil)
+        // A134: auto-start on → start the trip directly (same facts the preview's "I'm on this" would send).
+        if inputs.tripAutoStart() {
+            return b.track(station: stop, departure: departure, lineID: lineID, alight: alight,
+                           route: row.route, context: row.route == nil ? nil : screen.context)
         }
+        // A row tied to no planned route (an unmatched board, listed as information only) is a one-off pick, never
+        // labelled as the commute (R99/R103).
+        onOpenRow?(TripPreviewTarget(station: stop, departure: departure, lineID: lineID, alight: alight,
+                                     route: row.route, context: row.route == nil ? nil : screen.context))
         return .unavailable
     }
 

@@ -42,13 +42,12 @@ public struct TripScreen: View {
 
     @ViewBuilder private func content(_ m: TripScreenModel) -> some View {
         // A theme draws the trip when it has TripSkins, or (P1) when the template has a trip renderer of its own: Line
-        // draws every trip slot itself, so a theme with no TripSkins (Wayfinder) still gets Line's trip. Commuter has
-        // no renderer, so for it nothing changes: no TripSkins still means the Chassis layout.
+        // draws every trip slot itself, so a theme with no TripSkins still gets Line's trip.
         // Change 248: the theme's tokens and TripSkins at every size; above the limit only the template's renderer (and
         // its ground) gives way to the skins in the model's order. With neither skins nor a renderer that may draw, the
         // Chassis default layout.
-        let arranged = theme.map { typeSize <= template.textLimit(template.trip, theme: $0) } ?? false
-        if let theme, theme.trip != nil || (arranged && template.trip.screen != nil) {
+        let arranged = theme.flatMap { t in template.map { typeSize <= $0.textLimit($0.trip, theme: t) } } ?? false
+        if let theme, theme.trip != nil || (arranged && template?.trip.screen != nil) {
             // The trip's actions are already disabled while locked (TripActionButton); the context's send is gated too,
             // as on every Chassis screen (ADR-032), so a template renderer's controls can't act either.
             let ctx = ChassisLockGate.context(tokens: theme.drawnTokens(scheme, solid: solid, reduceMotion: reduceMotion, typeSize: typeSize, appearance: appearance), send: send, lock: lock)
@@ -62,17 +61,17 @@ public struct TripScreen: View {
                             .padding(.top, Space.s)
                             .chassisLockGated(lock)
                     }
-                    if arranged, let screen = template.trip.screen {
+                    if arranged, let screen = template?.trip.screen {
                         // The theme's slot views, or none when it has no TripSkins (the renderer draws the slots itself).
                         // Inside the lock gate like board, platform and find (the actions already gate themselves; this also
                         // disables anything else a renderer draws as a control, and adds the inert hint).
                         screen(m, ctx, (theme.trip.map { Self.slotViews(m, skins: $0, ctx: ctx) } ?? TripSlotViews(ordered: [])).placing(map: map(ctx)))
                             .chassisLockGated(lock)
                     } else if let skins = theme.trip {
-                        // R338: a template that places the map (Commuter, Traveler above its text limit) gets it as a band
+                        // R338: a template that places the map (Traveler above its text limit) gets it as a band
                         // on a live trip only; no feed, no band, nothing moves. B-3 tile 1: the tile sits directly under the
                         // route header (I'm on under it) and the caption lines close the page, under the live line.
-                        let band = template.placesMap && m.isActive ? map(ctx) : nil
+                        let band = template?.placesMap == true && m.isActive ? map(ctx) : nil
                         let drawn = m.slots.filter { skins.skin(for: $0) != nil }
                         let anchor = band == nil ? nil : TripMapBand.topAnchor(in: drawn)
                         let last = band == nil ? nil : drawn.last
@@ -100,7 +99,7 @@ public struct TripScreen: View {
                     }
                 }
             }
-            .background(ChassisGround(ground: arranged ? template.trip.ground : nil, ctx: ctx, solid: solid).ignoresSafeArea())
+            .background(ChassisGround(ground: arranged ? template?.trip.ground : nil, ctx: ctx, solid: solid).ignoresSafeArea())
             .refreshable { if TripActionGate.isEnabled(lock) { send(.trip(.refresh)) } }
             .chassisA11yOverride()
             .chassisAnimation(.default, value: m.phase)

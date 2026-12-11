@@ -187,144 +187,6 @@ public enum TrackSource: String, Sendable {
 
 // MARK: - On-board detection
 
-/// Decides when the rider is on the tracked vehicle: automatically, when
-/// their GPS moves along the route with the vehicle for a while, or by the
-/// rider's own confirmation, which always wins (JB, 2026-10-10: "user should
-/// also have the option of manual confirmation").
-public struct OnBoardDetector: Equatable, Sendable {
-    public enum Mode: Equatable, Sendable { case notOnBoard, auto, confirmed, declined }
-    /// Why the tracker thinks you are not on this vehicle after all (Change
-    /// 95, F2). Field test 2026-10-13: JB was "on" a 486 3 km away, a 486
-    /// going the other way, and a westbound Jubilee while riding east.
-    public enum Doubt: Equatable, Sendable { case farFromVehicle(metres: Int), goingTheOtherWay }
-    public private(set) var mode: Mode = .notOnBoard
-    public private(set) var doubt: Doubt?
-    private var streakStart: Date?
-    private var streakStartChainage: Double?
-    private var farSince: Date?
-    /// The furthest along the route the rider has been while on board, and
-    /// when: falling well back from it means travelling the other way.
-    private var furthest: Double?
-    /// When the rider first fell 100 m back from `furthest`, and how many
-    /// fixes have agreed since: one jittery fix is not a direction.
-    private var behindSince: Date?
-    private var behindFixes = 0
-    private var lastReversed: Bool?
-    private var doubtQuietUntil: Date?
-
-    public var isOnBoard: Bool { mode == .auto || mode == .confirmed }
-
-    /// Within this of the vehicle you can say you are on it; TfL's
-    /// estimated (not live) positions get more room.
-    public static func confirmLimit(isLive: Bool) -> Double { isLive ? 300 : 700 }
-    /// Apart for 45 s by more than this while on board: not this vehicle.
-    public static func doubtLimit(isLive: Bool) -> Double { isLive ? 400 : 900 }
-
-    /// How far the vehicle is from you when you tap "I'm on this", if that
-    /// is too far to be true. nil when it is close, or can't be checked.
-    /// Off the route altogether (more than `offRoute` from its line) you
-    /// can't be on it either: found on the phone 2026-10-13, 320 m from the
-    /// 486's road, the first version let that through. Rail lines are drawn
-    /// from station chords, so they get more room (`offRoute` 400).
-    /// A vehicle due at your stop within two minutes is accepted wherever
-    /// it is (it may be round the corner); an old fix (underground) is no
-    /// evidence at all (review, Change 96).
-    public static func refusal(rider: RiderFix?, onPath: (chainage: Double, offset: Double)?, vehicleChainage: Double?,
-                               isLive: Bool, offRoute: Double = 250, dueIn: TimeInterval? = nil, now: Date) -> Double? {
-        if let dueIn, dueIn <= 120 { return nil }
-        guard let rider, rider.accuracy > 0, rider.accuracy <= 100, now.timeIntervalSince(rider.timestamp) < 30,
-              let onPath, onPath.chainage.isFinite, onPath.offset.isFinite,
-              let vehicleChainage, vehicleChainage.isFinite else { return nil }
-        let offLine = onPath.offset > offRoute
-        let gap = abs(vehicleChainage - onPath.chainage) + (offLine ? onPath.offset : 0)
-        return gap > confirmLimit(isLive: isLive) || offLine ? gap : nil
-    }
-
-    public init() {}
-
-    public mutating func confirm() { mode = .confirmed; clearDoubt() }
-    public mutating func decline() { mode = .declined; streakStart = nil; clearDoubt() }
-    /// "I am on it": no doubts for ten minutes.
-    public mutating func dismissDoubt(now: Date) { clearDoubt(); doubtQuietUntil = now.addingTimeInterval(600) }
-
-    private mutating func clearDoubt() { doubt = nil; farSince = nil; furthest = nil; behindSince = nil; behindFixes = 0 }
-
-    /// Feed every rider fix. `vehicleChainage` is the TfL-based estimate.
-    /// `offRouteLimit`: how far off the drawn line ends an automatic on-board
-    /// guess. A rail line is drawn through its stations, often 100-300 m off
-    /// the track, so rail passes 400 (review, Change 100).
-    public mutating func update(rider: RiderFix, onPath: (chainage: Double, offset: Double)?, vehicleChainage: Double?,
-                                vehicleIsLive: Bool = true, reversed: Bool = false, offRouteLimit: Double = 120, now: Date) {
-        // A place or a vehicle that is not a number can't be judged by, so it is no evidence at all (R16: a
-        // chainage of -infinity here trapped the app in `Int(gap)`).
-        let onPath = onPath.flatMap { $0.chainage.isFinite && $0.offset.isFinite ? $0 : nil }
-        let vehicleChainage = vehicleChainage?.finiteOrNil
-        // Rail flips which end chainage is measured from: start again.
-        if let was = lastReversed, was != reversed { furthest = nil; behindSince = nil; behindFixes = 0; farSince = nil }
-        lastReversed = reversed
-        guard mode == .notOnBoard else {
-            // Auto on-board ends if the rider clearly leaves the route.
-            // Only a good fix can end it: a vague one in a tunnel says nothing.
-            if mode == .auto, rider.isUsable(at: now), let onPath, onPath.offset > offRouteLimit {
-                mode = .notOnBoard; streakStart = nil; clearDoubt(); return
-            }
-            if isOnBoard { checkDoubt(rider: rider, onPath: onPath, vehicleChainage: vehicleChainage, isLive: vehicleIsLive, now: now) }
-            // A guess that turns out wrong is simply dropped.
-            if mode == .auto, doubt != nil { mode = .notOnBoard; streakStart = nil; clearDoubt() }
-            return
-        }
-        guard rider.isUsable(at: now), let onPath, onPath.offset <= 35, rider.speed >= 3 else {
-            streakStart = nil; streakStartChainage = nil
-            return
-        }
-        if let vehicleChainage, abs(onPath.chainage - vehicleChainage) > 400 {
-            // Moving along the road, but nowhere near this vehicle: a
-            // different bus, or a car, or a bike.
-            streakStart = nil; streakStartChainage = nil
-            return
-        }
-        if streakStart == nil { streakStart = rider.timestamp; streakStartChainage = onPath.chainage; return }
-        if let start = streakStart, let startCh = streakStartChainage,
-           rider.timestamp.timeIntervalSince(start) >= 15, onPath.chainage - startCh >= 60 {
-            mode = .auto
-        }
-    }
-
-    private mutating func checkDoubt(rider: RiderFix, onPath: (chainage: Double, offset: Double)?, vehicleChainage: Double?,
-                                     isLive: Bool, now: Date) {
-        guard rider.isUsable(at: now), let onPath, onPath.offset <= 150 else { return }
-        if let quiet = doubtQuietUntil, rider.timestamp < quiet { return }
-        // Moving the other way along the route: at least 100 m back from
-        // the furthest point, on 3 fixes or more over 15 s (not one jittery
-        // fix after a dwell). Back near the furthest point, the doubt goes.
-        let top = max(furthest ?? onPath.chainage, onPath.chainage)
-        furthest = top
-        if top - onPath.chainage >= 100 {
-            if behindSince == nil { behindSince = rider.timestamp; behindFixes = 0 }
-            behindFixes += 1
-            if let since = behindSince, rider.timestamp.timeIntervalSince(since) >= 15, behindFixes >= 3 {
-                doubt = .goingTheOtherWay
-                return
-            }
-        } else if top - onPath.chainage < 30 {
-            behindSince = nil; behindFixes = 0
-            if doubt == .goingTheOtherWay { doubt = nil }
-        }
-        if doubt == .goingTheOtherWay { return }
-        // An estimate (no live vehicle) drifts too far on a slow ride to
-        // prove anything by distance (review, Change 96).
-        guard isLive, let vehicleChainage else { return }
-        let gap = abs(vehicleChainage - onPath.chainage)
-        if gap > OnBoardDetector.doubtLimit(isLive: isLive) {
-            if farSince == nil { farSince = rider.timestamp }
-            if let since = farSince, rider.timestamp.timeIntervalSince(since) >= 45 { doubt = .farFromVehicle(metres: Int(safe: gap)) }
-        } else {
-            farSince = nil
-            if case .farFromVehicle = doubt { doubt = nil }
-        }
-    }
-}
-
 // MARK: - Route track
 
 /// Where one bus or train is along its route, stop by stop.
@@ -655,15 +517,6 @@ public struct RouteTrack: Sendable {
     public static let alightHoldMetres = 80.0
     public static let alightWalkSpeed = 2.5
 
-    /// The worked-out bound for this ride: from the boarding stop to where the rider gets off when known, else to the
-    /// end of the line (R128: a U-shaped route's end points the other way from the rider's stop).
-    public var workedOutBound: CardinalDirection? {
-        let from = stops.indices.contains(monitoredIndex) ? stops[monitoredIndex] : stops.first
-        let to = alightIndex.flatMap { stops.indices.contains($0) ? stops[$0] : nil } ?? stops.last
-        guard let a = from?.coordinate, let b = to?.coordinate, a.isUsablePlace, b.isUsablePlace else { return nil }
-        return CardinalDirection.between(a, b)
-    }
-
     /// Fills stops without a chainage by spacing them between neighbours.
     private static func fillGaps(_ values: [Double?]) -> [Double] {
         guard values.contains(where: { $0 != nil }) else { return [] }
@@ -709,15 +562,6 @@ public struct RouteTrack: Sendable {
     /// your stop.
     public var focusIndex: Int? { dwelling ? reached : (reached ?? upcoming) }
 
-    public var focusCoordinates: [Coordinate] {
-        guard let from = focusIndex else { return [] }
-        let to = monitoredIndex >= 0 ? monitoredIndex : from
-        let range = min(from, to)...max(from, to)
-        var points = stops[range].compactMap(\.coordinate)
-        if let vehicle = vehicleCoordinate { points.append(vehicle) }
-        return points
-    }
-
     /// Moving, calling at a stop on the way, or at your stop (where you
     /// board: departing) / the end of the line (arriving).
     public var phase: VehiclePhase? {
@@ -753,13 +597,6 @@ public struct RouteTrack: Sendable {
     public var passedPath: [Coordinate] {
         guard let s = vehicleChainage, let start = chainage.first, s > start else { return [] }
         return path.slice(from: start, to: s)
-    }
-
-    /// The road from the first stop to the last.
-    public var routeLine: [Coordinate] {
-        guard let start = chainage.first, let end = chainage.last, end > start else { return stops.compactMap(\.coordinate) }
-        let line = path.slice(from: start, to: end)
-        return line.count > 1 ? line : stops.compactMap(\.coordinate)
     }
 
     /// Where the drawn position comes from, said plainly (Change 160, R120: "position from your GPS" only when it is).

@@ -20,18 +20,18 @@ struct ThemeLabTemplateTests {
         AnyView(VStack { s.boardHeader; s.boardFooter })
     }))
 
-    @Test func commuterNumbersAreUnchangedAndEachTemplateHasItsOwnReport() throws {
+    @Test func theSkinsNumbersAreUnchangedAndEachTemplateHasItsOwnReport() throws {
         let fm = FileManager.default
         let both = fm.temporaryDirectory.appendingPathComponent("ThemeLabT2-\(UUID())")
         defer { try? fm.removeItem(at: both) }
         let now = GoldenRender.now
-        // `a`: Commuter's report from the shared export (Commuter + Line + Traveler, same clock). `b` is run here, with the
-        // probe as its other template, so the comparison below is two real Commuter renders with different companions.
-        let a = try SharedThemeLabExport.commuterLineAndTraveler().root
-        let b = try ThemeLabExport.run(into: both, templates: [.commuter, Self.dropsBoard], now: now)
+        // `a`: skins-only's report from the shared export (skins-only + Line + Traveler, same clock). `b` is run here, with the
+        // probe as its other template, so the comparison below is two real skins-only renders with different companions.
+        let a = try SharedThemeLabExport.skinsLineAndTraveler().root
+        let b = try ThemeLabExport.run(into: both, templates: [.skinsOnly, Self.dropsBoard], now: now)
 
-        // Commuter's report (the root completeness.json) is the same whichever other templates are exported.
-        #expect(a.template == "commuter" && b.template == "commuter")
+        // skins-only's report (the root completeness.json) is the same whichever other templates are exported.
+        #expect(a.template == "skins-only" && b.template == "skins-only")
         #expect(a.required == b.required && a.drawn == b.drawn && a.percent == 100 && a.complete)
         #expect(a.tripRequired == b.tripRequired && a.tripDrawn == b.tripDrawn && a.tripComplete)
         #expect(a.results == b.results && a.tripResults == b.tripResults)
@@ -43,7 +43,7 @@ struct ThemeLabTemplateTests {
         #expect(a.slotsPresent["wayfinder"]?["F05"]?["screen-find"]?.contains("slot:stationList") == true)
 
         // The probe template: its own folder and report; the dropped slot is a missing screen.
-        #expect(b.templates == ["commuter": "completeness.json", "probe": "template-probe/completeness.json"])
+        #expect(b.templates == ["skins-only": "completeness.json", "probe": "template-probe/completeness.json"])
         let probeURL = both.appendingPathComponent("template-probe/completeness.json")
         let probe = try JSONDecoder().decode(ThemeLabExport.Report.self, from: Data(contentsOf: probeURL))
         #expect(probe.template == "probe")
@@ -52,7 +52,7 @@ struct ThemeLabTemplateTests {
         #expect(probe.results["wayfinder"]?["F05"]?["screen-find"] == "drawn", "a screen with no renderer is the default arrangement")
         #expect(!probe.complete && probe.drawn < probe.required)
         #expect(fm.fileExists(atPath: both.appendingPathComponent("template-probe/wayfinder/F05/screen-board.png").path))
-        // Commuter keeps today's layout at the root (the phone pull and its readers are unchanged).
+        // skins-only keeps today's layout at the root (the phone pull and its readers are unchanged).
         #expect(fm.fileExists(atPath: both.appendingPathComponent("wayfinder/F05/screen-board.png").path))
     }
 }

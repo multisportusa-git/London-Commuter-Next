@@ -60,7 +60,7 @@ struct BoundSlantRenderX2Tests {
         #expect(r.slanted - r.plain > 1.5, "X2-1: Titillium Web slanted \(r.slanted) vs upright \(r.plain)")
     }
 
-    /// K32 review finding 1: the call-site shapes the Commuter board and the Commute screen really use: another role above, the text
+    /// K32 review finding 1: the call-site shapes the skins-only board and the Commute screen really use: another role above, the text
     /// then set in a role's font by hand (`.font(caption.font)`), with no `.role` on the text itself.
     @Test func theBoundLeansWhenTheTextIsSetInARolesFontUnderAnotherRole() throws {
         for (name, theme) in [("Convoy", ThemeConvoy.theme), ("Grid", ThemeGrid.theme)] {

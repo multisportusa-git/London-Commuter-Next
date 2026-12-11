@@ -13,8 +13,8 @@ import Testing
 struct ThemeLabTests {
     // F4 on the Mac: the same export the phone runs must report 100%.
     @Test func exportDrawsEveryRequiredSlot() throws {
-        // Commuter's own export (the P0 numbers), read from the shared export's root; Line's is checked in LineThemeLabTests.
-        let shared = try SharedThemeLabExport.commuterLineAndTraveler()
+        // skins-only's own export (the P0 numbers), read from the shared export's root; Line's is checked in LineThemeLabTests.
+        let shared = try SharedThemeLabExport.skinsLineAndTraveler()
         let folder = shared.dir, report = shared.root
         let missing = report.results.flatMap { theme, fixtures in
             fixtures.flatMap { fixture, slots in slots.filter { $0.value == "missing" }.map { "\(theme)/\(fixture)/\($0.key)" } }
@@ -33,7 +33,7 @@ struct ThemeLabTests {
         // What must be drawn is fixed here, not decided by the code under
         // test: a slot that vanishes from a fixture fails, it does not turn
         // into "not shown".
-        for theme in ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"] {
+        for theme in ["wayfinder", "wireframe", "convoy", "grid"] {
             let r = try #require(report.results[theme])
             for variant in ["F05", "F05-F16", "F05-F17-themeMax"] {
                 let f05 = try #require(r[variant])
@@ -52,9 +52,9 @@ struct ThemeLabTests {
             // Every key has a status: no slot is silently absent.
             for (_, slots) in r { #expect(!slots.values.contains("")) }
         }
-        #expect(Set(report.results.keys) == ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"])
+        #expect(Set(report.results.keys) == ["wayfinder", "wireframe", "convoy", "grid"])
         #expect(report.results["wayfinder"]?.keys.count == LabFixture.allCases.count * LabVariant.allCases.count)
-        // Commuter's PNGs only: the other templates' are in template-<id>/ folders of the shared export.
+        // skins-only's PNGs only: the other templates' are in template-<id>/ folders of the shared export.
         let pngs = FileManager.default.enumerator(atPath: folder.path)?.compactMap { $0 as? String }
             .filter { $0.hasSuffix(".png") && !$0.hasPrefix("template-") } ?? []
         // Trip rows (PR-B) are in `tripResults`; their PNGs are in the same folder.
@@ -70,15 +70,15 @@ struct ThemeLabTests {
 struct ThemeLabTripTests {
     // The trip screen's rows: every TripFixture (and no trip) x variant x theme, slot by slot and the whole screen.
     @Test func exportCoversTheTripScreen() throws {
-        // Commuter's trip rows, from the shared export's root: the same `runTrips` call (every theme, Commuter, this clock) once.
+        // skins-only's trip rows, from the shared export's root: the same `runTrips` call (every theme, skins-only, this clock) once.
         let now = TripFixtures.referenceNow
         #expect(now == GoldenRender.now, "the shared export is drawn at this test's clock")
-        let root = try SharedThemeLabExport.commuterLineAndTraveler().root
+        let root = try SharedThemeLabExport.skinsLineAndTraveler().root
         let required = root.tripRequired, drawn = root.tripDrawn
         let tripResults = root.tripResults
         let rows = (1 + TripFixture.allCases.count) * LabVariant.allCases.count
-        #expect(Set(tripResults.keys) == ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"])
-        for theme in ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"] { #expect(tripResults[theme]?.count == rows, "\(theme)") }
+        #expect(Set(tripResults.keys) == ["wayfinder", "wireframe", "convoy", "grid"])
+        for theme in ["wayfinder", "wireframe", "convoy", "grid"] { #expect(tripResults[theme]?.count == rows, "\(theme)") }
 
         let wireframe = try #require(tripResults["wireframe"])
         for fixture in [nil] + TripFixture.allCases.map({ Optional($0) }) {
@@ -99,7 +99,7 @@ struct ThemeLabTripTests {
         #expect(wayfinder["trip-onBoard"]?["tripNow"] == "drawn")
         #expect(wayfinder["trip-onBoard"]?["screen-trip"] == "drawn")
         #expect(wayfinder["trip-onBoard-F17"]?["screen-trip"] == "drawn (one-column layout)")
-        // Convoy draws the trip with the shared Commuter renderers since P5 (Change 219); Grid (until P6) has none.
+        // Convoy draws the trip with the shared shared skin renderers since P5 (Change 219); Grid (until P6) has none.
         let convoy = try #require(tripResults["convoy"])
         #expect(convoy["trip-onBoard"]?["tripNow"] == "drawn")
         #expect(convoy["trip-onBoard"]?["screen-trip"] == "drawn")

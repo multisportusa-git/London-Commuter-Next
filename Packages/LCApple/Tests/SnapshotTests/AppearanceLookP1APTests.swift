@@ -8,7 +8,7 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 
 // P1-AP-1, P1-AP-2 (L1 click-through, 21 Oct): Settings › Appearance changed only Settings. JB 21 Oct 02:18: Palette is the
@@ -46,9 +46,9 @@ struct AppearanceLookP1APTests {
     let now = GoldenRender.now
 
     private func pairs() -> [(tag: String, theme: Theme, template: Template)] {
-        ThemeRegistry.entries.flatMap { entry in
+        TestThemes.entries.flatMap { entry in
             entry.builtFor.map { id in
-                ("\(id.rawValue) x \(entry.theme.id.rawValue)", entry.theme, TemplateRegistry.all.first { $0.id == id } ?? .commuter)
+                ("\(id.rawValue) x \(entry.theme.id.rawValue)", entry.theme, TemplateRegistry.all.first { $0.id == id } ?? .skinsOnly)
             }
         }
     }
@@ -116,9 +116,9 @@ struct AppearanceLookP1APTests {
                 #expect(tinted != nil, "\(tag) \(name)")
                 hits += stats(tinted, hex: hex).accent - stats(plain, hex: hex).accent
             }
-            // Wireframe is the internal test skin (qaOnly): its Commuter screens draw no accent fill, so only real themes are held to this.
-            let qaOnly = ThemeRegistry.entries.first { $0.theme.id == theme.id }?.qaOnly ?? false
-            #expect(qaOnly || hits > 0, "\(tag): no pixel of the palette accent on board, find, trip or commute")
+            // Wireframe is the internal test skin (it prints its field names): its skins-only screens draw no accent fill, so only real themes are held to this.
+            let fieldPrinter = theme.tokens.printsFieldNames
+            #expect(fieldPrinter || hits > 0, "\(tag): no pixel of the palette accent on board, find, trip or commute")
         }
     }
 
@@ -135,7 +135,7 @@ struct AppearanceLookP1APTests {
 
     @Test("Text size is applied once, however many looks are nested; High Contrast sets the dark pair")
     func environmentOnce() {
-        let theme = ThemeRegistry.fallback
+        let theme = ThemeRegistry.defaultTheme
         func probe(_ choice: AppearanceChoice, nested: Bool) -> EnvBox {
             let box = EnvBox()
             let inner = EnvProbe(box: box).look(Look(theme: theme), appearance: choice)
@@ -155,7 +155,7 @@ struct AppearanceLookP1APTests {
     func hostsSeeTheChoice() {
         let box = EnvBox()
         let choice = AppearanceChoice(mode: .night, accentHex: "#39B36E")
-        _ = GoldenRender.png(EnvProbe(box: box).look(Look(theme: ThemeRegistry.fallback), appearance: choice))
+        _ = GoldenRender.png(EnvProbe(box: box).look(Look(theme: ThemeRegistry.defaultTheme), appearance: choice))
         #expect(box.choice == choice)
         let outside = EnvBox()
         _ = GoldenRender.png(EnvProbe(box: outside))

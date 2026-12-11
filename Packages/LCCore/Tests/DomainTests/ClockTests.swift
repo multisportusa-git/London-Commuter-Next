@@ -32,12 +32,6 @@ struct RepeatedHourTests {
         #expect(Clock.date(minuteOfDay: 90, on: utc("2026-10-25T12:00:00Z")) == utc("2026-10-25T00:30:00Z"))
     }
 
-    @Test func windowMatchesBothPasses() {
-        #expect(Clock.isWithin(window: 60, 119, at: utc("2026-10-25T00:15:00Z")))
-        #expect(Clock.isWithin(window: 60, 119, at: utc("2026-10-25T01:45:00Z")))
-        #expect(!Clock.isWithin(window: 60, 119, at: utc("2026-10-25T02:00:00Z")))   // 02:00 GMT
-    }
-
     @Test func leaveByCrossesTheFallBack() {
         // The 01:10 GMT train, a 10-minute walk: leave by 01:59 BST (00:59 UTC),
         // i.e. after the "01:10" on the board's face, an hour of real time earlier.
@@ -55,13 +49,6 @@ struct RepeatedHourTests {
             Issue.record("expected too tight after the fall back"); return
         }
     }
-
-    @Test func plannedWindowDayStringIsLondonDate() {
-        // 23:30 UTC on the 24th is 00:30 BST on the 25th.
-        #expect(Clock.dayString(utc("2026-10-24T23:30:00Z")) == "20261025")
-        let w = Clock.plannedWindow(now: utc("2026-10-25T01:30:00Z"), start: 60, end: 119)
-        #expect(w.isToday && w.startMinute == 90)
-    }
 }
 
 @Suite("Clock: skipped hour, Sun 28 Mar 2027")
@@ -74,13 +61,6 @@ struct SkippedHourTests {
     @Test func missingWallClockTimeMovesForward() {
         // 01:30 does not exist: the next time that does, keeping the minutes (02:30 BST).
         #expect(Clock.date(minuteOfDay: 90, on: utc("2027-03-28T12:00:00Z")) == utc("2027-03-28T01:30:00Z"))
-    }
-
-    @Test func windowInsideTheGapMatchesNothing() {
-        for minute in stride(from: 0, through: 120, by: 5) {
-            let instant = utc("2027-03-28T00:00:00Z").addingTimeInterval(Double(minute) * 60)
-            #expect(!Clock.isWithin(window: 60, 119, at: instant))
-        }
     }
 
     @Test func leaveByAcrossTheSpringForward() {
@@ -109,15 +89,7 @@ struct ClockTests {
         let fixed = utc("2026-10-11T13:45:00Z")   // 14:45 BST
         #expect(Clock(fixed: fixed).now() == fixed)
         let moved = Clock(fixed: fixed, hourOverride: 18).now()
-        #expect(Clock.hour(of: moved) == 18 && Clock.dayString(moved) == "20261011")
+        #expect(Clock.hour(of: moved) == 18)
         #expect(abs(Clock(source: { Date() }).now().timeIntervalSinceNow) < 5)
-    }
-
-    @Test func plannedWindowRollsToTomorrow() {
-        let evening = utc("2026-10-11T19:00:00Z")   // 20:00 BST, after a 07:45-09:45 window
-        let w = Clock.plannedWindow(now: evening, start: 465, end: 585)
-        #expect(!w.isToday && w.startMinute == 465 && Clock.dayString(w.day) == "20261012")
-        let before = Clock.plannedWindow(now: utc("2026-10-11T05:00:00Z"), start: 465, end: 585)
-        #expect(before.isToday && before.startMinute == 465)
     }
 }

@@ -233,56 +233,6 @@ extension Departure {
     }
 }
 
-/// The legacy hero's two text lines (K2, Change 249). The official sign ("Eastbound") is said once, in full, on the
-/// detail line; the destination carries no abbreviation of it, because "· EB" beside the name reads as the app's own
-/// worked-out bound and doubles the sign (CLAUDE.md: signage alone).
-public struct HeroDepartureText: Equatable, Sendable {
-    /// "20:30 to West Ham".
-    public let title: String
-    /// "Jubilee · Eastbound · Platform 4".
-    public let detail: String
-    /// "Eastbound, as signed"; nil with no sign.
-    public let spokenDirection: String?
-    /// The detail line as VoiceOver reads it: "Jubilee, Eastbound, as signed, Platform 4".
-    public let spokenDetail: String
-}
-
-extension Departure {
-    public func heroText(clock: String, platform: String) -> HeroDepartureText {
-        let sign = direction.trimmingCharacters(in: .whitespaces)
-        let detail = [line, sign, platform.isEmpty ? "" : pointLabel(platform)].filter { !$0.isEmpty }.joined(separator: " · ")
-        let spoken = sign.isEmpty ? nil : DirectionLabel(sign: sign).signArgument?.text(.spoken)
-        let spokenDetail = [line, spoken ?? sign, platform.isEmpty ? "" : pointLabel(platform, .spoken)].filter { !$0.isEmpty }.joined(separator: ", ")
-        return HeroDepartureText(title: "\(clock) to \(StationSearchCleanup.displayName(destination))", detail: detail, spokenDirection: spoken,
-                                 spokenDetail: spokenDetail)
-    }
-}
-
-/// The legacy boards' point column heading (Change 131, safety patch): what the rows' own modes board at.
-public struct PointColumnHeading: Equatable, Sendable {
-    /// "PLAT", "STOP" or, on a hub with both, "PL/ST".
-    public let text: String
-    /// "Platform", "Stop", "Platform or stop".
-    public let spoken: String
-
-    public init(text: String, spoken: String) {
-        self.text = text
-        self.spoken = spoken
-    }
-}
-
-extension Sequence where Element == Departure {
-    /// "PLAT" at a station, "STOP" at a bus or tram stop or a pier (a bus boarding point is never a platform), "PL/ST"
-    /// on a hub that has both. Rows of no known kind don't count; none at all reads "PLAT", as the column always has.
-    public var pointColumnHeading: PointColumnHeading {
-        let kinds = map(\.wireMode.boardingPointKind).filter { $0 != .unknown }
-        let stops = kinds.filter { $0 == .stopLetter || $0 == .stand || $0 == .pier }.count
-        let key: CopyKey = stops == 0 ? .boardColumnPlatform : (stops == kinds.count ? .boardColumnStop : .boardColumnPlatformOrStop)
-        let variant: CopyVariant = key == .boardColumnPlatformOrStop ? .short : .full
-        return PointColumnHeading(text: key.text(variant).uppercased(), spoken: key.text(.spoken))
-    }
-}
-
 extension StopRef {
     /// "Stop M" / "Platform 3"; nil when no point is known.
     public var placeArgument: CopyArgument? {

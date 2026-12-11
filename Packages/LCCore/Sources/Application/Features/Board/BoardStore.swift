@@ -187,7 +187,7 @@ public final class BoardStore {
             recentBoards = []
             departureChanged = false
             rawState = .loading
-            // Only a running board resubscribes (Labs off: the store is stopped).
+            // Only a running board resubscribes (a stopped store stays stopped).
             if subscription != nil { resubscribe() }
         }
         rebuild()

@@ -11,16 +11,13 @@ import Testing
 
 // Change 264 (K9 tooling): `-qaTripPhase <phase>` (DEBUG) puts the composition root on a fixture trip in that phase and
 // opens the trip screen at launch, without building, resuming or polling the real trip session (JB's own trip and its
-// snapshot are never touched). Labs `newTrip` still gates it: off, nothing happens. An invalid value is ignored.
+// snapshot are never touched). An invalid value is ignored.
 
 @MainActor
-private func services(newTrip: Bool) throws -> (AppServices, () -> Int) {
-    let defaults = try #require(UserDefaults(suiteName: "qa-trip-phase-\(UUID().uuidString)"))
-    let labs = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: []))
-    labs.set(.newTrip, on: newTrip)
+private func services() -> (AppServices, () -> Int) {
     var built = 0
     let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
-    let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t"), labs: labs) { _ in
+    let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
         built += 1
         return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(status: .denied), store: MemoryStore(),
                            autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
@@ -29,8 +26,8 @@ private func services(newTrip: Bool) throws -> (AppServices, () -> Int) {
 }
 
 @MainActor
-private func wired(_ args: [String], newTrip: Bool = true) throws -> (TripRoot, AppServices, () -> Int) {
-    let (s, built) = try services(newTrip: newTrip)
+private func wired(_ args: [String]) throws -> (TripRoot, AppServices, () -> Int) {
+    let (s, built) = services()
     let r = TripRoot.wired(services: s, look: Look(theme: ThemeWireframe.theme), launch: DebugLaunch(arguments: ["app"] + args))
     return (r.root, s, built)
 }
@@ -80,13 +77,6 @@ struct QATripPhaseLaunchTests {
         #expect(session === s.trip && built() == 1, "the app's own session, as without the option")
         await r.resumeOnce()
         #expect(!r.showsTripScreen, "no trip: nothing opens")
-    }
-
-    @Test func withNewTripOffNothingHappens() async throws {
-        let (r, _, built) = try wired(["-qaTripPhase", "atStop"], newTrip: false)
-        #expect(r.session == nil)
-        await r.resumeOnce()
-        #expect(!r.showsTripScreen && built() == 0)
     }
 }
 

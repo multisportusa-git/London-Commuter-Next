@@ -8,7 +8,7 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 import ThemeConvoy
 @testable import ThemeGrid
@@ -54,9 +54,9 @@ struct ThemeAtLargeTextChange248Tests {
     }
 
     private func pairs() -> [(tag: String, theme: Theme, template: Template)] {
-        ThemeRegistry.entries.flatMap { entry in
+        TestThemes.entries.flatMap { entry in
             entry.builtFor.map { id in
-                ("\(id.rawValue) x \(entry.theme.id.rawValue)", entry.theme, TemplateRegistry.all.first { $0.id == id } ?? .commuter)
+                ("\(id.rawValue) x \(entry.theme.id.rawValue)", entry.theme, TemplateRegistry.all.first { $0.id == id } ?? .skinsOnly)
             }
         }
     }
@@ -76,11 +76,11 @@ struct ThemeAtLargeTextChange248Tests {
     }
 
     /// Grid's Michroma is too wide for a long name at the accessibility sizes (measured: "Southeastern" overflows the
-    /// Commuter header from accessibility4). Above the largest size a template draws Grid at, its Michroma roles take
+    /// skins-only header from accessibility4). Above the largest size a template draws Grid at, its Michroma roles take
     /// Grid's own Titillium Web; every other token stays the theme's. (The Mac renderer does not scale text styles with
     /// Dynamic Type, so fit is measured with CoreText here and checked on the phone.)
     @Test func gridSwapsMichromaForItsNarrowFaceAboveItsTemplateSize() throws {
-        _ = ThemeRegistry.all  // registers the faces CoreText measures
+        _ = TestThemes.all  // registers the faces CoreText measures
         let grid = ThemeGrid.theme
         #expect(grid.largeTextFrom == .accessibility1)
         func faces(_ size: DynamicTypeSize) -> [String?] {
@@ -94,7 +94,7 @@ struct ThemeAtLargeTextChange248Tests {
             #expect(faces(size).allSatisfy { $0 == GridTokens.titilliumSemiBold }, "\(size): Grid's narrow face")
             let drawn = grid.drawnTokens(.dark, solid: nil, reduceMotion: false, typeSize: size)
             #expect(drawn.colors == grid.drawnTokens(.dark, solid: nil, reduceMotion: false).colors, "\(size): the colours are Grid's")
-            // The Commuter header: the name beside the mode glyph and the 44 pt search button, inside a padded panel.
+            // The skins-only header: the name beside the mode glyph and the 44 pt search button, inside a padded panel.
             let role = drawn.type.title
             let room = GridFitTests.screenWidth - 2 * Space.l - 2 * Space.m - GridType.points(.body, size) * 1.3 - 44 - 2 * Space.m
             for word in GridFitTests.longWords {
@@ -108,22 +108,22 @@ struct ThemeAtLargeTextChange248Tests {
                 == w.drawnTokens(.light, solid: nil, reduceMotion: false))
     }
 
-    /// The Commuter board row fits the narrowest phone (375 pt) at every size: its time, platform and status columns
+    /// The skins-only board row fits the narrowest phone (375 pt) at every size: its time, platform and status columns
     /// scale with the footnote style, so from some size the four columns in one line leave the destination no room
     /// (review of #341: ~82 pt at xxxLarge, JB's size, ~34 pt at accessibility1, and from accessibility2 the status
     /// column is pushed off the screen). Each arrangement must fit. (The Mac renderer does not scale with Dynamic Type,
     /// so this is the columns' arithmetic, with Apple's point sizes per text size.)
-    @Test func theCommuterBoardRowFitsTheNarrowestPhoneAtEverySize() {
-        _ = ThemeRegistry.all  // registers the faces CoreText measures
+    @Test func theSkinsOnlyBoardRowFitsTheNarrowestPhoneAtEverySize() {
+        _ = TestThemes.all  // registers the faces CoreText measures
         let row: CGFloat = 375 - 2 * Space.l - 2 * Space.m  // the screen less the slot's and the panel's padding
-        let b = CommuterBoardColumns.base
+        let b = SkinBoardColumns.base
         for size in GridType.sizes {
             let f = GridType.points(.footnote, size) / 13
             let columns = (b.time + b.platform + b.expected) * f
-            switch CommuterBoardRowArrangement.at(size) {
+            switch SkinBoardRowArrangement.at(size) {
             case .columns:
                 let room = row - columns - 3 * Space.s
-                #expect(room >= CommuterBoardColumns.minDestination, "\(size): the destination has \(room) pt beside the columns")
+                #expect(room >= SkinBoardColumns.minDestination, "\(size): the destination has \(room) pt beside the columns")
             case .destinationBelow:
                 #expect(columns + 2 * Space.s <= row, "\(size): time, platform and status need \(columns) pt of \(row) pt")
                 // The platform is its phrase here ("Plat 4", "Stop K"; review r2 B3), at its own width beside the status column.
@@ -139,12 +139,12 @@ struct ThemeAtLargeTextChange248Tests {
             }
         }
         // JB's size keeps the board's look as far as it fits: the time, platform and status still share a line.
-        #expect(CommuterBoardRowArrangement.at(.xxxLarge) != .stacked)
+        #expect(SkinBoardRowArrangement.at(.xxxLarge) != .stacked)
         // The accessibility sizes stack every part, as the accessible layout does (AR3, spec 4).
-        #expect(DynamicTypeSize.allCases.filter(\.isAccessibilitySize).allSatisfy { CommuterBoardRowArrangement.at($0) == .stacked })
+        #expect(DynamicTypeSize.allCases.filter(\.isAccessibilitySize).allSatisfy { SkinBoardRowArrangement.at($0) == .stacked })
     }
 
-    /// The themes that draw the Commuter board row (Wireframe draws its own board skin).
+    /// The themes that draw the skins-only board row (Wireframe draws its own board skin).
     static let rowThemes: [Theme] = [ThemeWayfinder.theme, ThemeConvoy.theme, ThemeGrid.theme]
     /// The row inside the board panel on the narrowest phone (375 pt): the screen less the slot's and the panel's padding.
     static let boardRow: CGFloat = 375 - 2 * Space.l - 2 * Space.m
@@ -176,9 +176,9 @@ struct ThemeAtLargeTextChange248Tests {
     /// width is what counts. "DUE, CHECKING" in Wayfinder's SF Mono at accessibility5 is ~359 pt in a 319 pt row: on one
     /// line it runs off the screen, an incomplete status shown as if whole. Each word fits the row or the part wraps.
     @Test func aStackedRowsTimeAndStatusFitTheRowOrWrap() {
-        _ = ThemeRegistry.all  // registers the faces CoreText measures
-        for size in GridType.sizes where CommuterBoardRowArrangement.at(size) == .stacked {
-            let arrangement = CommuterBoardRowArrangement.at(size)
+        _ = TestThemes.all  // registers the faces CoreText measures
+        for size in GridType.sizes where SkinBoardRowArrangement.at(size) == .stacked {
+            let arrangement = SkinBoardRowArrangement.at(size)
             for theme in Self.rowThemes {
                 let role = theme.drawnTokens(.dark, solid: nil, reduceMotion: false, typeSize: size).type.board
                 for text in Self.statuses {
@@ -202,10 +202,10 @@ struct ThemeAtLargeTextChange248Tests {
     /// So measure the drawn TEXT, not the frame: with the time's column and the widest platform phrase beside it, each
     /// status fits the room left on one line, or the status wraps there and each of its words fits that room.
     @Test func atJBsSizeTheStatusNeverCoversThePlatformOrTheTime() {
-        _ = ThemeRegistry.all  // registers the faces CoreText measures
-        let b = CommuterBoardColumns.base
-        for size in GridType.sizes where CommuterBoardRowArrangement.at(size) == .destinationBelow {
-            let arrangement = CommuterBoardRowArrangement.at(size)
+        _ = TestThemes.all  // registers the faces CoreText measures
+        let b = SkinBoardColumns.base
+        for size in GridType.sizes where SkinBoardRowArrangement.at(size) == .destinationBelow {
+            let arrangement = SkinBoardRowArrangement.at(size)
             let f = GridType.points(.footnote, size) / 13
             for theme in Self.rowThemes {
                 let role = theme.drawnTokens(.dark, solid: nil, reduceMotion: false, typeSize: size).type.board
@@ -227,8 +227,8 @@ struct ThemeAtLargeTextChange248Tests {
         }
         // KB2 (Change 296): the default sizes' columns wrap the status inside its column too (it used to stay on one line and
         // run left over the platform, the older overflow of r3 N2); the time is one token at every arrangement.
-        #expect(CommuterBoardRowArrangement.columns.timeAndStatusWrap)
-        #expect(CommuterBoardRowArrangement.stacked.timeAndStatusWrap)
+        #expect(SkinBoardRowArrangement.columns.timeAndStatusWrap)
+        #expect(SkinBoardRowArrangement.stacked.timeAndStatusWrap)
     }
 
     /// Review r2 of #341, B3: from xxLarge the column headings are gone ("Plat"/"Stop" headed the number), so a row read
@@ -239,8 +239,8 @@ struct ThemeAtLargeTextChange248Tests {
         let bus = try #require(try busBoard(nadine486).rows.first)
         let number = try #require(train.platform?.value), letter = try #require(bus.platform?.value)
         for size in [DynamicTypeSize.large, .xxLarge, .xxxLarge, .accessibility1, .accessibility5] {
-            let a = CommuterBoardRowArrangement.at(size)
-            let t = CommuterBoardRow.platformText(train, a), b = CommuterBoardRow.platformText(bus, a)
+            let a = SkinBoardRowArrangement.at(size)
+            let t = SkinBoardRow.platformText(train, a), b = SkinBoardRow.platformText(bus, a)
             if a == .columns {
                 #expect(t == number && b == letter, "\(size): under its heading the column shows the number alone")
             } else {
@@ -253,13 +253,13 @@ struct ThemeAtLargeTextChange248Tests {
     /// Every theme brings TripSkins: TripScreen falls back to the system-styled TripChassisView for a theme without them
     /// above the limit (where no template renderer draws), which would bring K1 back on the trip.
     @Test func everyThemeHasTripSkins() {
-        for theme in ThemeRegistry.all { #expect(theme.trip != nil, "\(theme.id.rawValue) has no TripSkins") }
+        for theme in TestThemes.all { #expect(theme.trip != nil, "\(theme.id.rawValue) has no TripSkins") }
     }
 
     /// The template's own renderer still draws at JB's size: every theme's limit is at least xxxLarge (the largest
     /// non-accessibility size), so only accessibility sizes switch to the one-column order.
     @Test func everyThemesLimitCoversJBsSize() {
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             #expect(theme.maxDynamicType >= .xxxLarge, "\(theme.id.rawValue): limit \(theme.maxDynamicType)")
             if let cap = theme.maxDynamicTypeInTemplates { #expect(cap >= .xxxLarge, "\(theme.id.rawValue): cap \(cap)") }
         }

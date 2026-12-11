@@ -1,7 +1,7 @@
 import Application
 import Presentation
 import SwiftUI
-import TemplateCommuter
+import TokenSkins
 
 // Grid (spec 10.2 J, Volume 3 p.12; Change 156): the F1 pit wall. Dark only. A charcoal panel wall with light seams;
 // Michroma, wide, with a neon outline on the display type and numerals; Titillium Web for everything you read;
@@ -86,7 +86,7 @@ enum GridTokens {
             extra: [
                 .f1Red: ExtraColor(f1Red, solidRole: .fill), .neonFill: ExtraColor(neonFill, solidRole: .fill),
                 .neonEdge: ExtraColor(neonEdge, solidRole: .ink), .lightSeam: ExtraColor(lightSeam, solidRole: .ink),
-                // The Commuter renderers' role colours (TemplateCommuter, Change 220; docs/design/group-a/commuter-grid.md 1): the
+                // The shared skins' role colours (TokenSkins, Change 220; docs/design/group-a/commuter-grid.md 1): the
                 // raised panel with light words, neon-blue marks on plates (info, 5.54:1 on the raised panel; the board's own marks, a changed platform and the Stops link, stay the accent pink, spec item 7), the F1 Red primary action
                 // and selected tab with white words (4.97:1), the search prompt in the quiet ink. Fills are `.fill`, ink and
                 // marks `.ink`, so High Contrast resolves them solid.
@@ -111,7 +111,7 @@ enum GridTokens {
             numerals: TypeRole(.custom(michroma, fallback: .default), .regular, .footnote, effect: neon(glow: 2), minimumScale: 0.7,
                                largeTextFamily: narrow),
             board: TypeRole(.custom(titilliumSemiBold, fallback: .default), .semibold, .footnote, uppercase: true)),
-        // The 1 pt seam round every panel (the Commuter renderers draw it from the shape tokens; Line draws its own seams).
+        // The 1 pt seam round every panel (the shared skins draw it from the shape tokens; Line draws its own seams).
         shape: ThemeShape(radiusS: 8, radiusM: 14, radiusL: 20, stroke: 1, outline: ShapeOutline(width: 1, color: seam)),
         material: .slab,
         motion: ThemeMotion(glowAllowed: true))

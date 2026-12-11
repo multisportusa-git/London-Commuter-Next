@@ -8,16 +8,14 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 import ThemeConvoy
-import ThemeHallows
-import ThemeObsidian
 import ThemeWayfinder
 
-// KB2 (Change 296, J26 defect D2, JB 22 Oct): on the Commuter board (Hallows, Convoy, Obsidian, Wayfinder x Serif / System)
+// KB2 (Change 296, J26 defect D2, JB 22 Oct): on the skins-only board (Convoy, Wayfinder x Serif / System)
 // the STOP column heading wraps mid-word ("STO" over "P") and a first row's "Due, checking" runs left over the stop letter.
-// Cause: fixed scaled columns (`CommuterBoardColumns.base` 30 / 74 pt): the heading has no line limit, and the status is
+// Cause: fixed scaled columns (`SkinBoardColumns.base` 30 / 74 pt): the heading has no line limit, and the status is
 // one line at its own width in a 74 pt frame.
 //
 // The Mac renderer does not scale system text and draws text styles at Mac sizes, so (as P2B2BusBoardTimeWrapTests) the board
@@ -28,14 +26,14 @@ import ThemeWayfinder
 //  2. a status never leaves its column: nothing is drawn in the 8 pt gap that separates the platform cell from the status
 //     column (pre-fix, "DUE, CHECKING" and "CANCELLED" run left through it, over the platform).
 
-@Suite("KB2: the Commuter board's stop/platform heading is one line and the status stays in its column")
+@Suite("KB2: the skins-only board's stop/platform heading is one line and the status stays in its column")
 @MainActor
 struct BoardStopColumnKB2Tests {
     private static let panelWidth: CGFloat = 375 - 2 * Space.l  // the narrowest phone, less the slot's padding
     private static let rowWidth: CGFloat = panelWidth - 2 * Space.m
     private static let lead: CGFloat = 28
 
-    private static let themes: [Theme] = [ThemeWayfinder.theme, ThemeConvoy.theme, ThemeObsidian.theme, ThemeHallows.theme]
+    private static let themes: [Theme] = [ThemeWayfinder.theme, ThemeConvoy.theme]
     private static let faces: [(label: String, name: String)] = [
         ("System", "HelveticaNeue-Bold"), ("Serif", "Georgia-Bold"), ("Rounded", "ArialRoundedMTBold"), ("Terminal Mono", "Menlo-Bold"),
     ]
@@ -112,7 +110,7 @@ struct BoardStopColumnKB2Tests {
     /// the status column. The model has no row, so the header is all the panel draws. Only that column is read: the other
     /// headings are centred on the line and, beside a wrapped one, fill the space between its two lines into one band.
     private static func bands(_ m: BoardModel, _ c: SlotContext, _ size: DynamicTypeSize) -> Int? {
-        guard let img = draw(CommuterBoardPanel(m: m, c: c), size, width: panelWidth), let column = expectedColumn(size, c) else { return nil }
+        guard let img = draw(SkinBoardPanel(m: m, c: c), size, width: panelWidth), let column = expectedColumn(size, c) else { return nil }
         let right = rightEdge(of: panelWidth) - Space.m - column - Space.s
         let x0 = Int((right - 40) * img.scale), x1 = Int(right * img.scale)
         var count = 0, run = 0
@@ -151,10 +149,10 @@ struct BoardStopColumnKB2Tests {
     /// The status column as the board lays it out: the scaled column, floored at the longest status word (header and rows).
     private struct ColumnProbe: View {
         let c: SlotContext
-        private let cols = CommuterBoardColumns()
+        private let cols = SkinBoardColumns()
         var body: some View {
-            CommuterColumnFloor(minWidth: cols.expected) {
-                CommuterStatusWords(c: c)
+            SkinColumnFloor(minWidth: cols.expected) {
+                SkinStatusWords(c: c)
                 Color.black.frame(height: 6)
             }
         }
@@ -174,7 +172,7 @@ struct BoardStopColumnKB2Tests {
                 for s in Self.sizes {
                     let c = SlotContext(tokens: Self.tokens(theme, face.name, s.board, s.heading, s.size), send: { _ in })
                     let column = try #require(Self.expectedColumn(s.size, c), "no probe")
-                    let r = CommuterBoardRow(r: row, m: m, c: c, showsDetail: false)
+                    let r = SkinBoardRow(r: row, m: m, c: c, showsDetail: false)
                     let img = try #require(Self.draw(r, s.size, width: Self.rowWidth, clock: clock), "nothing drawn")
                     // The 8 pt gap between the platform cell and the status column, 0.5 pt clear of the column and of the cell.
                     let right = Self.rightEdge(of: Self.rowWidth)
@@ -208,7 +206,7 @@ struct BoardStopColumnKB2Tests {
 
     /// Height in points of the ink of a row drawn at `size` (first to last inked pixel row).
     private static func inkHeight(_ row: BoardRowModel, _ m: BoardModel, _ size: DynamicTypeSize, _ c: SlotContext) -> Double? {
-        guard let img = draw(CommuterBoardRow(r: row, m: m, c: c, showsDetail: false), size, width: rowWidth) else { return nil }
+        guard let img = draw(SkinBoardRow(r: row, m: m, c: c, showsDetail: false), size, width: rowWidth) else { return nil }
         let ys = (0..<img.h).filter { y in (0..<img.w).contains { img.isInk($0, y) } }
         guard let first = ys.first, let last = ys.last else { return nil }
         return Double(last - first + 1) / img.scale
@@ -223,7 +221,7 @@ struct BoardStopColumnKB2Tests {
             let longRow = try #require(long.rows.first)
             let a = try #require(Self.inkHeight(shortRow, short, s.size, c), "nothing drawn")
             let b = try #require(Self.inkHeight(longRow, long, s.size, c), "nothing drawn")
-            #expect(CommuterBoardRowArrangement.at(s.size) == .columns)
+            #expect(SkinBoardRowArrangement.at(s.size) == .columns)
             #expect(b > a + 5, "\(s.size): 'Bexleyheath, Town Centre' is as tall as 'Bexley' (\(b) vs \(a) pt): it is cut to one line, not wrapped")
         }
     }

@@ -54,18 +54,18 @@ public struct MapStyle: Equatable, Sendable {
 
     /// White or near-black, whichever has the higher contrast on `fill`.
     static func ink(on fill: Color) -> Color {
-        CommuterContrast.ratio(.white, fill) >= CommuterContrast.ratio(darkInk, fill) ? .white : darkInk
+        WCAGContrast.ratio(.white, fill) >= WCAGContrast.ratio(darkInk, fill) ? .white : darkInk
     }
 
     /// The words that must reach 4.5:1 on `fill`: white or pure black, whichever is higher. One of them always reaches 4.58:1
     /// (the near-black of `ink(on:)` gives only about 4:1 on a fill of luminance 0.18 to 0.21).
     static func readableInk(on fill: Color) -> Color {
-        CommuterContrast.ratio(.white, fill) >= CommuterContrast.ratio(.black, fill) ? .white : .black
+        WCAGContrast.ratio(.white, fill) >= WCAGContrast.ratio(.black, fill) ? .white : .black
     }
 
     static func casingColour(line: Color?, ground: Color) -> Color {
-        guard let line, CommuterContrast.ratio(line, ground) < 3 else { return ground }
-        return CommuterContrast.ratio(.white, ground) >= CommuterContrast.ratio(darkInk, ground) ? .white : darkInk
+        guard let line, WCAGContrast.ratio(line, ground) < 3 else { return ground }
+        return WCAGContrast.ratio(.white, ground) >= WCAGContrast.ratio(darkInk, ground) ? .white : darkInk
     }
 
     /// The colour and width a layer of the line is stroked with (one place, both drawers).
@@ -111,14 +111,14 @@ public struct MapStyle: Equatable, Sendable {
         plateFrameWidth = 3
         amber = AmberLeg.colour
         // White casing on a light ground; on a dark one the casing is what it is today.
-        amberCasing = CommuterContrast.ratio(Self.darkInk, c.background) > CommuterContrast.ratio(.white, c.background) ? .white : casing
+        amberCasing = WCAGContrast.ratio(Self.darkInk, c.background) > WCAGContrast.ratio(.white, c.background) ? .white : casing
         amberCasingWidth = CGFloat(RouteOffset.casingWidth)
         rider = c.info
         buttonFill = c.surfaceRaised
         // P2-M-1: the Re-centre words on the pill fill read at 4.5:1 in every theme. The theme's own text roles first, the
         // primary text and then the words it puts on an accent; Wayfinder's raised surface is its dark night plate, which its
         // dark primary text does not read on, so there the pair falls to white / near-black, whichever reads better.
-        buttonInk = [c.textPrimary, c.textOnAccent].first { CommuterContrast.ratio($0, c.surfaceRaised) >= 4.5 }
+        buttonInk = [c.textPrimary, c.textOnAccent].first { WCAGContrast.ratio($0, c.surfaceRaised) >= 4.5 }
             ?? Self.readableInk(on: c.surfaceRaised)
         buttonRadius = max(8, t.shape.radiusM)
         caption = c.textSecondary

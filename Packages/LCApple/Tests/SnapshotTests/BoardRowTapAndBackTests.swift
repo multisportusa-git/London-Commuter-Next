@@ -15,7 +15,7 @@ import Testing
 
 @MainActor
 private func lockedRoot(_ session: ScriptedTripSession, locked: Bool = false) -> TripRoot {
-    TripRoot(session: { session }, lock: AppLock(locked: locked), isEnabled: { true }, now: { Date() })
+    TripRoot(session: { session }, lock: AppLock(locked: locked), now: { Date() })
 }
 
 private let nadine = Station(id: "490010146N", name: "Nadine Street", lat: 51.4846, lon: 0.0390)
@@ -71,7 +71,7 @@ struct BoardRowTapTests {
         let sources = SourceTree.package("LCApple").appendingPathComponent("Sources")   // rk: shared locator
         // The list is found, not written out, so a new theme or template cannot slip past (Change 156: Grid's skin
         // was missed by a fixed list). A file draws departure rows if it loops over `m.rows` or sends a row intent.
-        let known = ["Presentation/Board/BoardChassisView.swift", "TemplateCommuter/CommuterBoardSkins.swift",
+        let known = ["Presentation/Board/BoardChassisView.swift", "TokenSkins/SkinBoard.swift",
                      "ThemeWireframe/ThemeWireframe.swift", "TemplateLine/LineBoardScreen.swift"]
         let dirs = try FileManager.default.contentsOfDirectory(atPath: sources.path)
             .filter { $0.hasPrefix("Theme") || $0.hasPrefix("Template") }
@@ -120,7 +120,7 @@ struct BoardTripBackAndLockTests {
         #expect(root.isTripOpen && session.current?.phase == .atStop)
         root.closeTripScreen()
         #expect(session.endCalls == 1 && session.current == nil, "nothing left following the vehicle")
-        #expect(!root.isTripOpen && root.pillPresentation == nil && !root.suppressesLegacyTracking)
+        #expect(!root.isTripOpen && root.pillPresentation == nil && !root.isTripRunning)
     }
 
     @Test func leavingWithoutBackEndsItToo() {

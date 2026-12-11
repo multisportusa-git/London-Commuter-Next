@@ -12,14 +12,12 @@ import SwiftUI
 import Testing
 
 // Cycle 1, PR-C: the composition root. The lock gate and the one router, the hold-to-unlock rule, the On board pill
-// (open, close with confirm, auto-close at the leg's end, handover, the last leg), the Labs `newTrip` bridge
-// (the plan it builds per mode, the question before a running trip is replaced) and "newTrip off = today's app".
+// (open, close with confirm, auto-close at the leg's end, handover, the last leg), the trip bridge
+// (the plan it builds per mode, the question before a running trip is replaced).
 
 @MainActor
-private func makeRoot(_ session: (any TripSessionProviding)?, on: Bool = true, locked: Bool = false) -> (TripRoot, FlagBox) {
-    let flag = FlagBox(on)
-    let root = TripRoot(session: { session }, lock: AppLock(locked: locked), isEnabled: { flag.on }, now: { Date() })
-    return (root, flag)
+private func makeRoot(_ session: (any TripSessionProviding)?, locked: Bool = false) -> TripRoot {
+    TripRoot(session: { session }, lock: AppLock(locked: locked), now: { Date() })
 }
 
 private func dep(line: String, mode: String, platform: String = "", direction: String = "", destination: String,
@@ -45,7 +43,7 @@ struct AppLockTests {
 
     @Test func lockedRouterDeliversNoIntentAtAll() {
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, _) = makeRoot(session, locked: true)
+        let root = makeRoot(session, locked: true)
         let boardIntents: [Intent] = [.selectTab(.departures), .setFilter(.all), .refresh, .retry, .selectRow(id: "x"),
                                       .openService(serviceId: "s"), .openRoute(line: "486", vehicleId: nil), .search,
                                       .toggleFavourite, .toggleLock, .openPlatform("1"), .closePlatform, .setQuery("a"),
@@ -63,7 +61,7 @@ struct AppLockTests {
 
     @Test func unlockedRouterActsOnTripAndLockIntents() {
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         #expect(root.send(.trip(.requestClose)))
         #expect(session.sent == [.requestClose])
         #expect(root.send(.trip(.openTrip)) && root.isTripOpen)
@@ -120,17 +118,17 @@ struct AppLockTests {
     @Test func lockedRouterDeliversNoReplan() {
         let route = JourneyRoute(durationMinutes: 5, departureTime: "", arrivalTime: "", legs: [], transferNote: "")
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, _) = makeRoot(session, locked: true)
+        let root = makeRoot(session, locked: true)
         #expect(!root.replan(with: route) && session.replans.isEmpty, "locked: nothing is delivered")
         root.lock.unlock()
         #expect(root.replan(with: route) && session.replans.count == 1, "unlocked: delivered")
-        let (off, _) = makeRoot(session, on: false)
-        #expect(!off.replan(with: route) && session.replans.count == 1, "newTrip off: never")
+        let none = TripRoot(session: { nil }, lock: AppLock(locked: false), now: { Date() })
+        #expect(!none.replan(with: route) && session.replans.count == 1, "no session wired: never")
     }
 
     @Test func lockSurvivesTripChangesAndIsNotPersisted() {
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         root.lock.lock()
         session.current = TripFixtures.make(.interchange)
         session.current = nil
@@ -199,7 +197,7 @@ struct AppLockTests {
 struct OnBoardPillTests {
     @Test func opensTheTripScreenAndComesBackWhenItCloses() {
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         let pill = root.pillPresentation
         #expect(pill?.title == "On board · 486 to North Greenwich · NB")
         #expect(pill?.hint == "Opens your trip" && pill?.closeLabel == "Close trip")
@@ -212,7 +210,7 @@ struct OnBoardPillTests {
 
     @Test func closeAsksThenEnds() {
         let session = FixtureTripSession(.onBoard)
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         root.send(.trip(.requestClose))
         let confirm = root.pillPresentation?.confirm
         #expect(confirm?.prompt == "End this trip?" && confirm?.endLabel == "End trip" && confirm?.keepLabel == "Keep tracking")
@@ -226,7 +224,7 @@ struct OnBoardPillTests {
 
     @Test func closesItselfWhenTheLegEnds() {
         let session = ScriptedTripSession(TripFixtures.make(.approaching))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         #expect(root.pillPresentation != nil)
         session.current = TripFixtures.make(.arrived)
         #expect(root.pillPresentation == nil)
@@ -238,7 +236,7 @@ struct OnBoardPillTests {
 
     @Test func handsOverToTheNextLegsPill() {
         let session = ScriptedTripSession(TripFixtures.make(.handover))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         let ending = root.pillPresentation
         #expect(ending?.title == "On board · 486 to North Greenwich · NB")
         #expect(ending?.handoverTitle == "Next: Jubilee from North Greenwich")
@@ -259,7 +257,7 @@ struct OnBoardPillTests {
 
     @Test func theLastLegClosesItselfWithNothingToHandOverTo() {
         let session = ScriptedTripSession(TripFixtures.make(.alightUnknown))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         let only = root.pillPresentation
         #expect(only?.legCount == 1 && only?.handoverTitle == nil)
         #expect(only?.title == "On board · 486 towards North Greenwich · NB")
@@ -293,7 +291,7 @@ struct OnBoardPillTests {
 
     @Test func inertWhileLocked() {
         let session = FixtureTripSession(.onBoard)
-        let (root, _) = makeRoot(session, locked: true)
+        let root = makeRoot(session, locked: true)
         #expect(root.pillPresentation != nil, "still drawn under the cover")
         for t: TripIntent in [.openTrip, .requestClose, .confirmClose, .cancelClose] { #expect(root.send(.trip(t)) == false) }
         #expect(session.sent.isEmpty && session.current?.phase == .onBoard && !root.isTripOpen)
@@ -383,9 +381,9 @@ struct TripBridgeTests {
 
     @Test func trackStartsNotYetOnBoardAndOpensTheTripScreen() {
         let session = ScriptedTripSession()
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         let outcome = root.bridge.track(station: station, departure: dep(line: "486", mode: "bus", destination: "North Greenwich", vehicleId: "YX61DPF"), lineID: "486")
-        #expect(outcome == .started && outcome.replacesLegacy)
+        #expect(outcome == .started && outcome.isAnswered)
         let request = session.started.first
         #expect(session.started.count == 1 && request?.alreadyOnBoard == false && request?.plan.origin == .legacyTrack)
         #expect(request?.plan.legs.count == 1, "a single-leg legacy start")
@@ -394,7 +392,7 @@ struct TripBridgeTests {
 
     @Test func imOnThisStartsAlreadyOnBoard() {
         let session = ScriptedTripSession()
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         let outcome = root.bridge.imOnThis(station: station, departure: dep(line: "486", mode: "bus", destination: "North Greenwich", vehicleId: "YX61DPF"), lineID: "486")
         #expect(outcome == .started)
         #expect(session.started.first?.alreadyOnBoard == true && session.started.first?.plan.origin == .legacyImOnThis)
@@ -405,10 +403,10 @@ struct TripBridgeTests {
 
     @Test func aRunningTripIsNotReplacedWithoutAsking() {
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         let d = dep(line: "Jubilee", mode: "tube", destination: "Stratford", vehicleId: "361")
         let outcome = root.bridge.imOnThis(station: station, departure: d, lineID: "jubilee")
-        #expect(outcome == .awaitingReplacementConfirm && outcome.replacesLegacy)
+        #expect(outcome == .awaitingReplacementConfirm && outcome.isAnswered)
         #expect(session.started.isEmpty && root.pendingStart != nil && !root.isTripOpen)
 
         root.keepCurrentTrip()
@@ -421,80 +419,49 @@ struct TripBridgeTests {
 
     @Test func trackAndImOnThisDoNothingWhileLocked() {
         let session = ScriptedTripSession()
-        let (root, _) = makeRoot(session, locked: true)
+        let root = makeRoot(session, locked: true)
         let d = dep(line: "486", mode: "bus", destination: "X", vehicleId: "A")
         let track = root.bridge.track(station: station, departure: d)
         let onBoard = root.bridge.imOnThis(station: station, departure: d)
         #expect(track == .ignoredWhileLocked && onBoard == .ignoredWhileLocked)
-        #expect(track.replacesLegacy && !track.closesLegacyScreen, "the legacy tracker doesn't run and its screen stays")
+        #expect(track.isAnswered && !track.closesAskingScreen, "the screen that asked stays")
         #expect(session.started.isEmpty && !root.isTripOpen && root.pendingStart == nil)
         root.lock.unlock()
         #expect(root.bridge.track(station: station, departure: d) == .started)
-        #expect(TripBridgeOutcome.started.closesLegacyScreen && TripBridgeOutcome.awaitingReplacementConfirm.closesLegacyScreen)
-        #expect(!TripBridgeOutcome.unavailable.closesLegacyScreen)
+        #expect(TripBridgeOutcome.started.closesAskingScreen && TripBridgeOutcome.awaitingReplacementConfirm.closesAskingScreen)
+        #expect(!TripBridgeOutcome.unavailable.closesAskingScreen)
     }
 
     @Test func theQuestionIsDeadWhileLocked() {
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         _ = root.bridge.track(station: station, departure: dep(line: "486", mode: "bus", destination: "X", vehicleId: "A"))
         root.lock.lock()
         root.confirmReplacement()
         #expect(session.started.isEmpty && root.pendingStart != nil)
     }
 
-    @Test func newTripOffMeansTheBridgeIsNotUsed() async {
-        let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, flag) = makeRoot(session, on: false, locked: true)
-        let d = dep(line: "486", mode: "bus", destination: "X", vehicleId: "A")
-        #expect(!root.bridge.isAvailable && !root.isOn && !root.isBridgeAvailable)
-        #expect(root.bridge.track(station: station, departure: d) == .unavailable)
-        #expect(root.bridge.imOnThis(station: station, departure: d) == .unavailable)
-        #expect(!TripBridgeOutcome.unavailable.replacesLegacy, "the legacy tracker runs as today")
-        #expect(session.started.isEmpty && root.pendingStart == nil && !root.isTripOpen)
-        // The trip overlay is inert: no pill, no trip routing. R136: the lock is every rider's, so the screens below
-        // read it locked even with the flag off.
-        #expect(root.pillPresentation == nil)
-        #expect(root.send(.trip(.openTrip)) == false && root.send(.toggleLock) == false, "locked: nothing is routed")
-        #expect(session.sent.isEmpty)
-        #expect(root.environmentLock.isLocked && root.showsLockCover)
-        root.closeTripScreen()
-        // Turning it on makes the same objects live.
-        flag.on = true
-        #expect(root.bridge.isAvailable && root.pillPresentation != nil && root.environmentLock.isLocked)
-    }
-
-    @Test func noSessionMeansNoBridgeEvenWithTheFlagOn() {
-        // Release before PR-A3: `TripRoot.unwired(now: { Date() })` has no session, so the legacy tracker keeps running.
-        let (root, _) = makeRoot(nil)
-        #expect(root.isOn && !root.isBridgeAvailable && !root.bridge.isAvailable)
+    @Test func noSessionMeansNoBridge() {
+        let root = makeRoot(nil)
+        #expect(!root.isBridgeAvailable && !root.bridge.isAvailable)
         #expect(root.bridge.track(station: station, departure: dep(line: "486", mode: "bus", destination: "X")) == .unavailable)
         #expect(root.pillPresentation == nil)
     }
-
-    @Test func f2RefusalStillStopsAFarVehicleBeforeAnyStart() {
-        // The refusal runs in the legacy button, before the bridge: a vehicle 5 km away is refused.
-        let fix = RiderFix(LocationFix(coordinate: Coordinate(latitude: 51.4846, longitude: 0.039), altitude: 0,
-                                     horizontalAccuracy: 10, verticalAccuracy: -1, course: 0, speed: 0, timestamp: Date()))
-        let gap = OnBoardDetector.refusal(rider: fix, onPath: (chainage: 1_000, offset: 5), vehicleChainage: 6_000, isLive: true, now: Date())
-        #expect(gap != nil && (gap ?? 0) >= 4_000)
-        #expect(OnBoardDetector.refusal(rider: fix, onPath: (chainage: 1_000, offset: 5), vehicleChainage: 1_100, isLive: true, now: Date()) == nil)
-    }
 }
 
-// MARK: One lock, and newTrip off
+// MARK: One lock
 
-@Suite("PR-C: legacy lock and newTrip off")
+@Suite("PR-C: the settings' lock and the root's are one")
 @MainActor
 struct LegacyLockMappingTests {
     @Test func aLegacyLockPressLocksTheRoot() {
-        let (root, _) = makeRoot(ScriptedTripSession())
+        let root = makeRoot(ScriptedTripSession())
         #expect(root.legacyLockChanged(to: true) == true && root.lock.state.isLocked)
         #expect(root.environmentLock.isLocked, "screens below read the same lock")
     }
 
     @Test func theLegacyFlagCannotUnlockTheRoot() {
-        let (root, _) = makeRoot(ScriptedTripSession(), locked: true)
+        let root = makeRoot(ScriptedTripSession(), locked: true)
         root.isCoverInstalled = true    // R136: with no cover installed the fail-safe lets the tap unlock
         #expect(root.legacyLockChanged(to: false) == true, "put back to locked: only the hold unlocks")
         #expect(root.lock.state.isLocked)
@@ -504,7 +471,7 @@ struct LegacyLockMappingTests {
 
     @Test func theHoldUnlocksBothBecauseTheHookMirrorsTheRoot() {
         // The hook sets the legacy flag from `lock.state.isLocked`; this is the round trip it performs.
-        let (root, _) = makeRoot(ScriptedTripSession())
+        let root = makeRoot(ScriptedTripSession())
         var legacy = false
         legacy = root.legacyLockChanged(to: true)
         root.lock.holdBegan()
@@ -513,43 +480,16 @@ struct LegacyLockMappingTests {
         #expect(legacy == false && root.legacyLockChanged(to: legacy) == false)
     }
 
-    @Test func offMeansEverythingIsAsToday() async {
-        let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, _) = makeRoot(session, on: false)
-        #expect(root.environmentLock == AppLockState(isLocked: false))
-        #expect(root.pillPresentation == nil && root.send(.trip(.requestClose)) == false)
-        // R136: the lock is the one thing that is not behind the flag.
-        root.lock.lock()
-        #expect(root.environmentLock == AppLockState(isLocked: true) && root.showsLockCover)
-        #expect(session.sent.isEmpty && session.started.isEmpty && session.resumeCalls == 0)
-    }
-
-    @Test func withNewTripOffNoSessionIsEverBuilt() {
+    @Test func theSessionIsBuiltOnceOnFirstUse() {
         var built = 0
-        let flag = FlagBox(false)
-        let root = TripRoot(session: { built += 1; return ScriptedTripSession(TripFixtures.make(.onBoard)) }, isEnabled: { flag.on }, now: { Date() })
-        _ = root.session
-        _ = root.isBridgeAvailable
-        _ = root.pillPresentation
+        let root = TripRoot(session: { built += 1; return ScriptedTripSession(TripFixtures.make(.onBoard)) }, now: { Date() })
         _ = root.environmentLock
-        _ = root.send(.trip(.openTrip))
-        _ = root.bridge.track(station: Station(id: "s", name: "n"), departure: dep(line: "486", mode: "bus", destination: "X", vehicleId: "A"))
-        root.confirmReplacement()
-        root.closeTripScreen()
-        #expect(built == 0, "newTrip off: the session is never built")
-        flag.on = true
+        _ = root.showsLockCover
+        root.lockButtonTapped()
+        root.lock.unlock()
+        #expect(built == 0, "the lock never builds the session")
         #expect(root.session != nil && built == 1)
         _ = root.session
         #expect(built == 1, "built once")
-    }
-
-    @Test func unwiredRootHasNoSessionInRelease() {
-        let root = TripRoot.unwired(isEnabled: { true }, now: { Date() })
-        #if DEBUG
-        #expect(root.session is FixtureTripSession)
-        #else
-        #expect(root.session == nil)
-        #endif
-        #expect(root.lock.state.isLocked == false)
     }
 }

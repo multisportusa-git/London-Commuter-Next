@@ -9,10 +9,9 @@ import Application
 
 @Suite("Engine: the running process (Device)")
 struct EngineRunningProcessTests {
-
     @Test func runningProcess() {
-        #expect(DebugLaunch.string(.qaBoardId) == nil && !DebugLaunch.has(.qaJourney))
-        #expect(DebugLaunch.int(.qaStage) == nil && DebugLaunch.double(.qaBoardLon) == nil && !DebugLaunch.bool(.qaPlanned))
+        #expect(DebugLaunch.string(.qaBoardId) == nil && !DebugLaunch.has(.qaSettings))
+        #expect(DebugLaunch.int(.qaHour) == nil && DebugLaunch.double(.qaBoardLon) == nil && !DebugLaunch.bool(.qaLanding))
         #expect(DebugLaunch.storeOverride("commute.work") == nil && DebugLaunch.processNow == nil)  // R-INT: the port names the static `processNow`
         #expect(abs(Clock.live.now().timeIntervalSinceNow) < 5)
     }

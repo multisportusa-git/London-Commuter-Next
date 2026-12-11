@@ -9,10 +9,10 @@ import CommuterThemes
 import Foundation
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 @testable import ThemeWayfinder
 
-// P4 Commuter × Wayfinder (presentation brief section 5): Wayfinder's own `TripSkins` for the Commuter trip screen,
+// P4 skins-only × Wayfinder (presentation brief section 5): Wayfinder's own `TripSkins` for the skins-only trip screen,
 // drawn from the round 2/3 Wayfinder decks' "On board" and "Route tracker" (night plates with LED amber numerals over
 // paper cards). Presentation only: the skins read `TripScreenModel` and draw its words. These tests ran first against
 // a stub whose skins drew `EmptyView` and whose parts were empty (the failing run is quoted in the PR).
@@ -75,7 +75,7 @@ enum WayfinderTripSupport {
     }
 }
 
-@Suite("P4: Commuter × Wayfinder trip skins")
+@Suite("P4: skins-only × Wayfinder trip skins")
 @MainActor
 struct WayfinderTripTests {
     typealias S = WayfinderTripSupport
@@ -91,7 +91,7 @@ struct WayfinderTripTests {
     func everyCarriedWordIsDrawn(_ f: TripFixture) {
         let m = S.model(f)
         for slot in m.slots {
-            let drawn = CommuterTripParts.words(slot, m, now: S.now)
+            let drawn = SkinTripParts.words(slot, m, now: S.now)
             for word in S.carried(slot, m) where !word.trimmingCharacters(in: .whitespaces).isEmpty {
                 #expect(drawn.contains { $0.contains(word) }, "\(f.rawValue) \(slot.rawValue): \"\(word)\" not drawn (drew \(drawn))")
             }
@@ -102,7 +102,7 @@ struct WayfinderTripTests {
     @Test func noTripDrawsTheEmptyStateWords() throws {
         let m = TripScreenModel.make(nil)
         let empty = try #require(m.now.emptyState).text()
-        #expect(CommuterTripParts.words(.tripNow, m, now: S.now) == [empty])
+        #expect(SkinTripParts.words(.tripNow, m, now: S.now) == [empty])
         #expect(S.png(TripScreen(model: m, send: { _ in })).map { !$0.isEmpty } == true)
         let skin = try #require(S.theme.trip?.tripNow)
         let img = try #require(S.png(skin(m, S.ctx())))
@@ -137,7 +137,7 @@ struct WayfinderTripTests {
             let m = TripScreenModel.make(nm)
             for (slot, d) in [(SlotID.tripHeader, m.header?.direction), (.tripVehicle, m.vehicle?.direction)] {
                 guard let d else { continue }
-                let words = CommuterTripParts.words(slot, m, now: S.now)
+                let words = SkinTripParts.words(slot, m, now: S.now)
                 if let sign = d.sign {
                     seen.sign += 1
                     #expect(words.contains(sign.text()), "\(f.rawValue) \(slot.rawValue): sign not drawn")
@@ -165,45 +165,45 @@ struct WayfinderTripTests {
         let shapes: [String: [TripProgressRowModel]] = ["one": [S.row("a", "Charlton", .next, minutes: 2)], "loop": loop, "long": long]
         for (name, rows) in shapes {
             let m = S.with(base, progress: rows)
-            let drawn = CommuterTripParts.rows(m)
+            let drawn = SkinTripParts.rows(m)
             #expect(drawn.count == rows.count, "\(name): \(drawn.count) of \(rows.count) rows")
             #expect(Set(drawn.map(\.id)).count == rows.count, "\(name): row ids repeat")
         }
         let skin = try #require(S.theme.trip?.tripProgress)
         #expect(try tripRender(skin(S.with(base, progress: long), S.ctx()), theme: S.theme))
-        #expect(CommuterTripParts.rows(S.with(base, progress: [])).isEmpty)
+        #expect(SkinTripParts.rows(S.with(base, progress: [])).isEmpty)
     }
 
     /// The highlighted row is where the rider is: the `current` stop, else the first `next` one; none without either
     /// (never a guessed position). Skipped stops are named as not calling; a blank name never draws a blank row label.
     @Test func theFocusRowAndStopStates() {
         let base = S.model(.onBoard)
-        func focus(_ rows: [TripProgressRowModel]) -> [Int] { CommuterTripParts.rows(S.with(base, progress: rows)).filter(\.isFocus).map(\.index) }
+        func focus(_ rows: [TripProgressRowModel]) -> [Int] { SkinTripParts.rows(S.with(base, progress: rows)).filter(\.isFocus).map(\.index) }
         #expect(focus([S.row("a", "A", .passed), S.row("b", "B", .current), S.row("c", "C", .next)]) == [1])
         #expect(focus([S.row("a", "A", .passed), S.row("b", "B", .next), S.row("c", "C", .next)]) == [1])
         #expect(focus([S.row("a", "A", .passed), S.row("b", "B", .passed)]).isEmpty)
         #expect(focus([S.row("a", "A", .unknown), S.row("b", "B", .upcoming)]).isEmpty)
-        let rows = CommuterTripParts.rows(S.with(base, progress: [S.row("a", "Woolwich", .skipped), S.row("b", "  ", .upcoming, minutes: 3)]))
+        let rows = SkinTripParts.rows(S.with(base, progress: [S.row("a", "Woolwich", .skipped), S.row("b", "  ", .upcoming, minutes: 3)]))
         #expect(rows.first?.station == S.row("a", "Woolwich", .skipped).statusLine?.text())
         #expect(rows.last?.station == nil && rows.last?.time != nil, "a blank name is not drawn; its time is")
     }
 
     /// How loudly `tripNow` speaks: the bar beside the instruction.
     @Test func theEmphasisBar() {
-        #expect(CommuterTripParts.bar(.calm) == .none)
-        #expect(CommuterTripParts.bar(.now) == .now)
-        #expect(CommuterTripParts.bar(.alert) == .alert)
+        #expect(SkinTripParts.bar(.calm) == .none)
+        #expect(SkinTripParts.bar(.now) == .now)
+        #expect(SkinTripParts.bar(.alert) == .alert)
     }
 
     /// The one filled button is the rider's first step on offer (I'm on, I made it, take it, keep tracking); ending a
     /// trip, declining and undoing are outlined, so a stray tap is never on the loudest control.
     @Test func whichActionIsFilled() {
-        #expect(TripAction.allCases.filter(CommuterTripParts.isPrimary) == [.imOn, .madeIt, .accept, .keep])
+        #expect(TripAction.allCases.filter(SkinTripParts.isPrimary) == [.imOn, .madeIt, .accept, .keep])
         // Two answers compete (I made it / Take it): neither is filled, the rider reads both (review 1).
-        #expect(CommuterTripParts.filled(S.model(.missedConnection).now.actions) == nil)
-        #expect(CommuterTripParts.filled(S.model(.boarding).now.actions) == .imOn)
-        #expect(CommuterTripParts.filled(S.model(.closeConfirm).now.actions) == .keep)
-        #expect(CommuterTripParts.filled(S.model(.onBoard).now.actions) == nil)
+        #expect(SkinTripParts.filled(S.model(.missedConnection).now.actions) == nil)
+        #expect(SkinTripParts.filled(S.model(.boarding).now.actions) == .imOn)
+        #expect(SkinTripParts.filled(S.model(.closeConfirm).now.actions) == .keep)
+        #expect(SkinTripParts.filled(S.model(.onBoard).now.actions) == nil)
     }
 
     /// Review 1 MUST 1: the only "towards …" on the trip screen is a stop flag's, as the direction's sign (Change 124:
@@ -216,7 +216,7 @@ struct WayfinderTripTests {
             let made = Phrase(.boardTowards, text: ["place": towards]).text()
             for slot in [SlotID.tripHeader, .tripVehicle] {
                 let sign = (slot == .tripHeader ? h.direction : m.vehicle?.direction)?.sign?.text()
-                let words = CommuterTripParts.words(slot, m, now: S.now).filter { $0 != sign }
+                let words = SkinTripParts.words(slot, m, now: S.now).filter { $0 != sign }
                 #expect(!words.contains { $0.contains(made) }, "\(f.rawValue) \(slot.rawValue): \"\(made)\" drawn: \(words)")
                 checked += 1
             }
@@ -231,20 +231,20 @@ struct WayfinderTripTests {
             TripHeaderModel(from: Sourced(from, source: .liveTfL, asOf: S.now), to: to.map { Sourced($0, source: .liveTfL, asOf: S.now) },
                             towards: nil, mode: h.mode, lineID: h.lineID, line: h.line, direction: h.direction, legIndex: 0, legCount: 1)
         }
-        #expect(CommuterTripParts.header(header(from: "Charlton", to: "Woolwich")).showsArrow)
-        #expect(!CommuterTripParts.header(header(from: " ", to: "Woolwich")).showsArrow)
-        #expect(!CommuterTripParts.header(header(from: "Charlton", to: nil)).showsArrow)
+        #expect(SkinTripParts.header(header(from: "Charlton", to: "Woolwich")).showsArrow)
+        #expect(!SkinTripParts.header(header(from: " ", to: "Woolwich")).showsArrow)
+        #expect(!SkinTripParts.header(header(from: "Charlton", to: nil)).showsArrow)
     }
 
     /// Lock (CLAUDE.md): nothing on Wayfinder's trip screen is tappable but `TripActionButton`, which is disabled while
     /// locked; no gesture of its own (only ScrollView pans pass the shield). Read from the source.
     @Test func theOnlyControlsAreTripActionButtons() throws {
-        let source = try SourceTree.read("TemplateCommuter/CommuterTripSkins.swift")   // rk: shared locator
+        let source = try SourceTree.read("TokenSkins/SkinTrip.swift")   // rk: shared locator
         let code = source.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
         #expect(code.contains("TripActionButton("))
         let stripped = code.replacingOccurrences(of: "TripActionButton(", with: "")
         for banned in ["Button(", "Button {", "onTapGesture", "onLongPressGesture", ".gesture(", "highPriorityGesture", "simultaneousGesture", "Toggle(", "Link("] {
-            #expect(!stripped.contains(banned), "CommuterTripSkins.swift has \(banned)")
+            #expect(!stripped.contains(banned), "SkinTrip.swift has \(banned)")
         }
     }
 
@@ -260,7 +260,7 @@ struct WayfinderTripTests {
     }
 }
 
-/// The fixtures the contrast and golden checks draw in Commuter × Wayfinder (the C149 cases already cover atStop,
+/// The fixtures the contrast and golden checks draw in skins-only × Wayfinder (the C149 cases already cover atStop,
 /// onBoard and offline).
 enum WayfinderTripCase: String, CaseIterable, CustomTestStringConvertible, Sendable {
     case boarding, approaching, closeConfirm, skipsYourStop, platformChange, cancelled, missedConnection, stale, refused, didYouBoard, arrived, ended
@@ -268,7 +268,7 @@ enum WayfinderTripCase: String, CaseIterable, CustomTestStringConvertible, Senda
     var testDescription: String { rawValue }
 }
 
-@Suite("P4: Commuter × Wayfinder trip reads (4.5:1) and matches its goldens")
+@Suite("P4: skins-only × Wayfinder trip reads (4.5:1) and matches its goldens")
 @MainActor
 struct WayfinderTripContrastTests {
     typealias S = WayfinderTripSupport
@@ -303,6 +303,6 @@ struct WayfinderTripContrastTests {
     func matchesItsGolden(_ c: WayfinderTripCase) {
         let g = Golden(theme: "wayfinder", screen: "trip-\(c.rawValue)")
         let view = TripScreen(model: S.model(c.fixture), send: { _ in }).environment(\.theme, S.theme)
-        GoldenRender.expectMatches(GoldenRender.png(view), golden: g, "Commuter × Wayfinder")
+        GoldenRender.expectMatches(GoldenRender.png(view), golden: g, "skins-only × Wayfinder")
     }
 }

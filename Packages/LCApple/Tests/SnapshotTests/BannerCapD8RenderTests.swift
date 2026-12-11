@@ -41,7 +41,7 @@ struct BannerCapD8RenderTests {
     /// Renders a `ServiceNoticeSlot` with `notices` at 375 pt wide (@2x) and returns its pixel height
     /// (the number of rows that are not entirely white), or nil when the render fails.
     private static func slotHeight(_ notices: [ShownNotice]) -> Int? {
-        let tokens = ThemeRegistry.theme("wayfinder").tokens
+        let tokens = TestThemes.theme("wayfinder").tokens
         let view = ServiceNoticeSlot(notices, tokens: tokens)
             .frame(width: 375)
             .padding(8)
@@ -66,7 +66,7 @@ struct BannerCapD8RenderTests {
     // (NoticeFullSheet.bodyText) rather than pixels.
     @Test func fullSheetShowsRestNotFullDetail() {
         let notice = Self.longNotice
-        let tokens = ThemeRegistry.theme("wayfinder").tokens
+        let tokens = TestThemes.theme("wayfinder").tokens
         let sheet = NoticeFullSheet(notice: notice, tokens: tokens, colours: ServiceNoticeColours(tokens))
         let body = sheet.bodyText
         let full = notice.detail ?? notice.headline
@@ -95,7 +95,7 @@ struct BannerCapD8RenderTests {
     // so the control is in the view tree regardless of how many layout passes the renderer settles; the short notice
     // cannot overflow, so it must show no such row. a11y id: A11yID.noticeReadMore ("notice.readmore.<noticeID>").
     @Test func overflowPathShowsReadMoreControl() {
-        let tokens = ThemeRegistry.theme("wayfinder").tokens
+        let tokens = TestThemes.theme("wayfinder").tokens
         let withButton = ServiceNoticeSlot([Self.longNotice], tokens: tokens, overflowIDs: ["d8:long"])
             .frame(width: 375).padding(8).background(Color.white)
         let noButton = ServiceNoticeSlot([Self.noOverflowNotice], tokens: tokens)

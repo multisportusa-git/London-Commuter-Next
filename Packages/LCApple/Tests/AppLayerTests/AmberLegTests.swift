@@ -300,7 +300,7 @@ struct AmberLegLookTests {
         let s = MapStyle(tokens: tokens, officialLine: red)
         #expect(s.plateFill == .white && s.plateFrame == red && s.plateFrameWidth == 3 && s.plateRadius == 7)
         #expect(s.plateInk == MapStyle.darkInk, "#14171C")
-        #expect(CommuterContrast.ratio(s.plateInk, s.plateFill) >= 4.5)
+        #expect(WCAGContrast.ratio(s.plateInk, s.plateFill) >= 4.5)
         let own = MapStyle(tokens: tokens, officialLine: nil)
         #expect(own.plateFill == .white && own.plateFrame == tokens.colors.accent, "no official colour: the theme's accent is the frame")
         for officialColour in [Color.black, Color(.sRGB, red: 1, green: 0xD3 / 255, blue: 0), Color(.sRGB, red: 0xB3 / 255, green: 0x63 / 255, blue: 5 / 255)] {

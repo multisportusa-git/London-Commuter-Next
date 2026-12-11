@@ -9,19 +9,17 @@ import SwiftUI
 //
 // The Chassis keeps behaviour: the scroll container and pull to refresh, the accessibility override, the accessible
 // layout above the effective text-size limit (`Template.textLimit`), ticking (`ChassisTick`) and the lock gate. A renderer only arranges: it
-// keeps no state, starts no timer and reads no scroll position. Commuter has no renderer at all, so with Commuter
-// selected the hosts run exactly the code path they ran before templates existed (proved by the P0 goldens).
+// keeps no state, starts no timer and reads no scroll position. With no renderer for a screen, above a template's
+// text limit or with no template at all, the Chassis draws the theme's skins in one column (proved by the P0 goldens).
 
 /// A template's stable id: open, so a template target declares its own (`extension TemplateID { static let x = … }`)
-/// without editing the Chassis (ADR-025 style). Unknown ids fall back to Commuter in the registry.
+/// without editing the Chassis (ADR-025 style). Unknown ids fall back to the registry's default template.
 public struct TemplateID: RawRepresentable, Hashable, Sendable, CustomStringConvertible {
     public let rawValue: String
 
     public init(rawValue: String) { self.rawValue = rawValue }
     public init(_ rawValue: String) { self.rawValue = rawValue }
 
-    /// The default: today's Chassis arrangements (hero board, slots in order).
-    public static let commuter = TemplateID("commuter")
     /// The journey as a line diagram in time (ADR-030; built in P1).
     public static let line = TemplateID("line")
     /// Map first (ADR-023; built in P7, needs the map model).
@@ -48,9 +46,6 @@ public struct ScreenTemplate<Models, Slots> {
         self.screen = screen
         self.ground = ground
     }
-
-    /// Neither renderer: the Chassis default arrangement and background.
-    public var isDefault: Bool { screen == nil && ground == nil }
 }
 
 /// The Station Board's slot views as the Chassis built them, in the theme's skins.
@@ -131,15 +126,15 @@ public struct Template: Identifiable, @unchecked Sendable {
     public let platform: ScreenTemplate<PlatformScreenModels, PlatformSlotViews>
     public let find: ScreenTemplate<FindBoardModel, FindSlotViews>
     public let trip: ScreenTemplate<TripScreenModel, TripSlotViews>
-    /// Change 237: the Commute tab (Labs `newCommute`). No template has a renderer yet: the Chassis arranges the parts it
+    /// Change 237: the Commute tab . No template has a renderer yet: the Chassis arranges the parts it
     /// builds in the theme's tokens, so every template x theme draws it with no per-theme code.
     public let commute: ScreenTemplate<CommuteScreenModel, CommuteSlotViews>
     /// The largest text size at which this template's screen renderers draw (P1b). nil: the theme's own
-    /// `maxDynamicType` applies (Commuter, and any template that has not said otherwise). A template that lays itself out
+    /// `maxDynamicType` applies (Traveler, and any template that has not said otherwise). A template that lays itself out
     /// for every size (Line is one vertical list) declares the largest, so it keeps drawing itself where the Chassis
     /// accessible layout would otherwise take over. It applies only to a screen the template has a renderer for.
     public let maxDynamicType: DynamicTypeSize?
-    /// Whether this template's renderers place the map (ADR-033; Traveler, P7; Commuter and Line, R338). The composition root supplies a map feed
+    /// Whether this template's renderers place the map (ADR-033; Traveler, P7; Line, R338). The composition root supplies a map feed
     /// only then, so a template that never draws the map never asks the trip session to work one out (F9, battery).
     public let placesMap: Bool
 
@@ -165,19 +160,11 @@ public struct Template: Identifiable, @unchecked Sendable {
 
     /// The largest text size at which the template's renderer for `screen` draws; above it the Chassis accessible layout
     /// does (AR3). The template's own limit when it has a renderer for that screen and declares one, lowered to the theme's
-    /// `maxDynamicTypeInTemplates` when the theme caps it; the theme's own limit otherwise, so a screen with no renderer
-    /// (and every screen under Commuter) is decided exactly as before templates.
+    /// `maxDynamicTypeInTemplates` when the theme caps it; the theme's own limit otherwise.
     public func textLimit<Models, Slots>(_ screen: ScreenTemplate<Models, Slots>, theme: Theme) -> DynamicTypeSize {
         guard screen.screen != nil, let own = maxDynamicType else { return theme.maxDynamicType }
         return min(own, theme.maxDynamicTypeInTemplates ?? own)
     }
-
-    /// Commuter: no renderer anywhere, so every host takes its pre-template path.
-    /// R338: Commuter places the map as a band in its trip (`TripMapBand`), so the composition root supplies the feed.
-    public static let commuter = Template(id: .commuter, placesMap: true)
-
-    /// True when no screen has a renderer (the hosts' old path everywhere).
-    public var isDefault: Bool { board.isDefault && platform.isDefault && find.isDefault && trip.isDefault && commute.isDefault }
 }
 
 /// What the app shows: a theme AND a template, always set together (one injection point, brief item 4), so the
@@ -189,7 +176,7 @@ public struct Look: @unchecked Sendable {
     public let glyphColours: GlyphColourMode
 
     /// Registers the theme's font files (once per file, ADR-026), so every injection site has them before drawing.
-    public init(theme: Theme, template: Template = .commuter, glyphColours: GlyphColourMode = .standard) {
+    public init(theme: Theme, template: Template, glyphColours: GlyphColourMode = .standard) {
         self.theme = theme
         self.template = template
         self.glyphColours = glyphColours
@@ -198,12 +185,12 @@ public struct Look: @unchecked Sendable {
 }
 
 private struct TemplateKey: EnvironmentKey {
-    static let defaultValue = Template.commuter
+    static let defaultValue: Template? = nil
 }
 
 extension EnvironmentValues {
-    /// The active template (Commuter unless the composition root says otherwise). Set it with `.look(_:)`.
-    public var template: Template {
+    /// The active template (nil: none was injected, so the Chassis's own one-column order). Set it with `.look(_:)`.
+    public var template: Template? {
         get { self[TemplateKey.self] }
         set { self[TemplateKey.self] = newValue }
     }

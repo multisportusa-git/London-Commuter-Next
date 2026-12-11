@@ -349,8 +349,8 @@ struct BoardOpenDepartureTests {
 // MARK: The bridge entry
 
 @MainActor
-private func makeRoot(_ session: (any TripSessionProviding)?, on: Bool = true, locked: Bool = false) -> TripRoot {
-    TripRoot(session: { session }, lock: AppLock(locked: locked), isEnabled: { on }, now: { Date() })
+private func makeRoot(_ session: (any TripSessionProviding)?, locked: Bool = false) -> TripRoot {
+    TripRoot(session: { session }, lock: AppLock(locked: locked), now: { Date() })
 }
 
 @MainActor
@@ -369,7 +369,7 @@ struct BoardTripBridgeTests {
         let session = ScriptedTripSession()
         let root = makeRoot(session)
         let outcome = root.bridge.trackFromBoard(station: station, departure: boardDeparture(), lineID: "486")
-        #expect(outcome == .started && outcome.replacesLegacy)
+        #expect(outcome == .started && outcome.isAnswered)
         let request = session.started.first
         #expect(session.started.count == 1 && request?.alreadyOnBoard == false && request?.plan.origin == .newBoard)
         #expect(request?.plan.legs.first?.line == LineRef(id: "486", name: "486") && request?.plan.legs.first?.board.id == "490010146N")
@@ -383,10 +383,7 @@ struct BoardTripBridgeTests {
         #expect(session.started.first?.plan.origin == .legacyTrack)
     }
 
-    @Test func unavailableWhenTheBridgeIsOffOrUnwired() {
-        let off = ScriptedTripSession()
-        #expect(makeRoot(off, on: false).bridge.trackFromBoard(station: station, departure: boardDeparture()) == .unavailable)
-        #expect(off.started.isEmpty)
+    @Test func unavailableWhenTheBridgeIsUnwired() {
         #expect(makeRoot(nil).bridge.trackFromBoard(station: station, departure: boardDeparture()) == .unavailable)
     }
 
@@ -413,7 +410,7 @@ struct BoardHeldTripTests {
         let d = dlrRow.departure
         #expect(d.vehicleId == nil && d.serviceId == nil)
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let west = Station(id: "940GZZDLWHM", name: "West Ham", lat: 51.5284, lon: 0.0055)
         #expect(root.bridge.trackFromBoard(station: west, departure: d, lineID: nil) == .started)
         let leg = try #require(session.started.first?.plan.legs.first)
@@ -427,7 +424,7 @@ struct BoardHeldTripTests {
         let d = tubeRow.departure
         #expect(d.vehicleId == nil, "000 is no train number (R127)")
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let nwh = Station(id: "940GZZLUNWH", name: "Northwood Hills", lat: 51.600572, lon: -0.409464)
         #expect(root.bridge.trackFromBoard(station: nwh, departure: d, lineID: "metropolitan") == .started)
         let leg = try #require(session.started.first?.plan.legs.first)

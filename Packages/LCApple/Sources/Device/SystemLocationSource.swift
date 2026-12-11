@@ -54,8 +54,8 @@ public final class SystemLocationManager: LocationManaging {
 }
 
 
-/// The phone's GPS (Core Location), for the app. Built only inside a TripSession, which exists only when Labs `newTrip`
-/// is on, and started only while a trip runs. Change 236 (R96): while it runs, updates continue with the phone locked
+/// The phone's GPS (Core Location), for the app. Built only inside a TripSession,
+/// and started only while a trip runs. Change 236 (R96): while it runs, updates continue with the phone locked
 /// (the location background mode, the blue indicator, and on iOS 17 a `CLBackgroundActivitySession`), so the trip keeps
 /// polling; with "While Using" permission only, never "Always" (never asked for). Stopped, nothing runs in the background.
 @MainActor

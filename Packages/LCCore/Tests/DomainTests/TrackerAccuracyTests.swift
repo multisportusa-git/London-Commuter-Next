@@ -101,24 +101,4 @@ struct TrackerAccuracyTests {
         let t = estimate(at: R.t0, rider: still, onBoard: true)
         #expect(abs((t.vehicleChainage ?? 0) - c) < 30, "measured standing still at the last fix: stays there")
     }
-
-    @Test func autoOnBoardSurvivesAVagueFixAndRailChords() {
-        let a = R.track(R.t0)
-        var det = OnBoardDetector()
-        let base = R.ch("Charlton House") - 2_000
-        for k in 0..<8 {
-            let f = R.fix(at: base + Double(k) * 18, speed: 6, accuracy: 10, after: Double(k) * 3, now: Date())
-            det.update(rider: f, onPath: a.path.project(f.coordinate), vehicleChainage: base + Double(k) * 18, offRouteLimit: 400, now: Date())
-        }
-        #expect(det.mode == .auto)
-        let tunnel = R.fix(at: base + 200, speed: 0, accuracy: 2_000, after: 30, now: Date())
-        det.update(rider: tunnel, onPath: (chainage: base + 900, offset: 1_400), vehicleChainage: base + 300, offRouteLimit: 400, now: Date())
-        #expect(det.mode == .auto, "a 2 km fix in a tunnel says nothing")
-        det.update(rider: R.fix(at: base + 300, speed: 6, accuracy: 10, after: 36, now: Date()), onPath: (chainage: base + 300, offset: 250),
-                   vehicleChainage: base + 320, offRouteLimit: 400, now: Date())
-        #expect(det.mode == .auto, "250 m off a rail line drawn through the stations")
-        det.update(rider: R.fix(at: base + 300, speed: 6, accuracy: 10, after: 40, now: Date()), onPath: (chainage: base + 300, offset: 450),
-                   vehicleChainage: base + 320, offRouteLimit: 400, now: Date())
-        #expect(det.mode == .notOnBoard)
-    }
 }

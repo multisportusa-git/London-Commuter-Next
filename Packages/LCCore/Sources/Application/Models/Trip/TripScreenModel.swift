@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 
-// Cycle 1 trip contract: the Commuter template trip screen's model (design S5_S4_SCREEN_DESIGNS section 1 as
+// Cycle 1 trip contract: the trip screen's model (design S5_S4_SCREEN_DESIGNS section 1 as
 // amended by plan decision 4; slots tripHeader, tripNow, tripVehicle, tripProgress, tripNextStop, tripETA,
 // tripFooter/states). Mirrors BoardModel: value types only; every field a theme draws is `Sourced`, a `Phrase`
 // or a `TripLine` (words from CommuterCopy via `line.text(variant)`), never a bare string a theme could reword.

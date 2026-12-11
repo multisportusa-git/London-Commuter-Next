@@ -16,7 +16,7 @@ import Testing
 @Suite struct TripStartNeverSilentL2Tests {
     @Test func aPlanWithNoLegsIsNeverReportedStartedAndIsNeverSilent() async throws {
         let r = Rig()
-        let root = TripRoot(session: { r.session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { r.session }, lock: AppLock(locked: false), now: { Date() })
         let empty = PlannedTrip(id: "board-empty", legs: [], origin: .newBoard, createdAt: T.t0)
         let outcome = root.start(TripStartRequest(plan: empty))
         #expect(outcome != .started, "an empty plan was reported started (the screen opened with nothing on it)")
@@ -33,7 +33,7 @@ import Testing
     @Test func anEmptyPlanNeverAsksToReplaceTheRunningTrip() async throws {
         let r = Rig()
         r.session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)]), alreadyOnBoard: true))
-        let root = TripRoot(session: { r.session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { r.session }, lock: AppLock(locked: false), now: { Date() })
         #expect(r.session.isActive, "precondition")
         let outcome = root.start(TripStartRequest(plan: PlannedTrip(id: "board-empty", legs: [], origin: .newBoard, createdAt: T.t0)))
         #expect(outcome == .couldNotStart)
@@ -45,7 +45,7 @@ import Testing
     /// A real start clears an earlier couldn't-start message.
     @Test func aGoodStartClearsTheMessage() async throws {
         let r = Rig()
-        let root = TripRoot(session: { r.session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { r.session }, lock: AppLock(locked: false), now: { Date() })
         _ = root.start(TripStartRequest(plan: PlannedTrip(id: "e", legs: [], origin: .newBoard, createdAt: T.t0)))
         #expect(root.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)]))) == .started)
         #expect(!root.startFailed)

@@ -262,7 +262,7 @@ public struct OffsetShadow: Sendable, Equatable {
 
 public struct ThemeShape: Sendable, Equatable {
     public var radiusS: CGFloat, radiusM: CGFloat, radiusL: CGFloat, stroke: CGFloat
-    /// Chamfer size (spec 10.1 cutCorner; Obsidian 14 pt). 0: none.
+    /// Chamfer size (spec 10.1 cutCorner). 0: none.
     public var cutCorner: CGFloat
     /// Top arch radius (spec 10.1 arch; Concord). 0: none.
     public var arch: CGFloat

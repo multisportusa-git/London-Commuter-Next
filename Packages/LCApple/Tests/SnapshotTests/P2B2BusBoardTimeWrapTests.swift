@@ -8,24 +8,24 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 import ThemeWayfinder
 
-// P2-B-2 (J11 phone check, 2026-10-21; J12 saw the same on the rail board): on Commuter x Wayfinder at JB's text size
+// P2-B-2 (J11 phone check, 2026-10-21; J12 saw the same on the rail board): on skins-only x Wayfinder at JB's text size
 // (xxxLarge) the departure time in a board sign row wraps in the middle of the number: "03:3" over "6" on the bus board
 // (Charlton Park Road), "08:1" over "9" on the rail board (Charlton, Departures). Line x Wayfinder, same boards, is fine.
 //
 // At xxxLarge the row is `.destinationBelow`: the time sits in a frame `cols.time` wide (52 pt at Large) and, there,
 // `boardLine(wraps: true)` lets it wrap at that width, so a time wider than the frame splits its digits. The Mac renderer
 // does not scale system text with Dynamic Type (see RenderedFixesChange261Tests), so the real footnote size cannot be
-// shown here. This test draws the REAL row (`CommuterBoardRow`, Wayfinder's tokens) with the board role's face replaced
+// shown here. This test draws the REAL row (`SkinBoardRow`, Wayfinder's tokens) with the board role's face replaced
 // by Menlo at the title3 size, 20 pt, which is what the board role (SF Mono semibold footnote, 19 pt at xxxLarge) draws
 // on the phone: five digits of it are ~60 pt, wider than the 52 pt column. The rule the fix must meet, at any size: the
 // time is one line, whole, never split. Ink is read from the render: the first line's leftmost run of ink (the time, then
 // a gap before the platform and status) must be as wide as five characters, not four.
 
-@Suite("P2-B-2: the board sign row's time never wraps mid-number (bus and rail, Commuter x Wayfinder, JB's size)")
+@Suite("P2-B-2: the board sign row's time never wraps mid-number (bus and rail, skins-only x Wayfinder, JB's size)")
 @MainActor
 struct P2B2BusBoardTimeWrapTests {
     /// The board role's face at JB's size: 20 pt monospaced (Menlo; its digits are 0.602 em).
@@ -71,14 +71,14 @@ struct P2B2BusBoardTimeWrapTests {
     }
 
     private func row(_ r: BoardRowModel, _ m: BoardModel) -> some View {
-        CommuterBoardRow(r: r, m: m, c: SlotContext(tokens: Self.tokens(), send: { _ in }))
+        SkinBoardRow(r: r, m: m, c: SlotContext(tokens: Self.tokens(), send: { _ in }))
             .environment(\.chassisClock, .fixed(GoldenRender.now))
             .environment(\.chassisStaticLayout, true)
     }
 
     private func check(_ label: String, _ m: BoardModel) throws {
         try #require(!m.rows.isEmpty, "\(label): no rows")
-        #expect(CommuterBoardRowArrangement.at(.xxxLarge) == .destinationBelow, "JB's size draws the destination below the time")
+        #expect(SkinBoardRowArrangement.at(.xxxLarge) == .destinationBelow, "JB's size draws the destination below the time")
         for r in m.rows.prefix(3) {
             let clock = BoardFormat.clock(r.scheduled.value)
             // The control: the same time, unframed, in the same face, is five characters wide. If it is not, the test is

@@ -21,15 +21,8 @@ import AppKit
 // (additionalSafeAreaInsets) is device-only to verify.
 
 @MainActor
-private final class PillFlag {
-    var on: Bool
-    init(_ on: Bool) { self.on = on }
-}
-
-@MainActor
-private func makeRoot(_ session: ScriptedTripSession?, on: Bool = true, locked: Bool = false) -> (TripRoot, PillFlag) {
-    let flag = PillFlag(on)
-    return (TripRoot(session: { session }, lock: AppLock(locked: locked), isEnabled: { flag.on }, now: { Date() }), flag)
+private func makeRoot(_ session: ScriptedTripSession?, locked: Bool = false) -> TripRoot {
+    TripRoot(session: { session }, lock: AppLock(locked: locked), now: { Date() })
 }
 
 /// iPhone 13 Pro portrait: 390 wide, status bar / notch safe area 47 pt.
@@ -57,7 +50,7 @@ private func navBarControls(extraInset: CGFloat) -> [String: CGRect] {
 struct PillInsetTests {
     // (1) Pill shown: the inset equals the pill's height plus spacing, and no nav-bar control meets the pill.
     @Test func pillShownInsetEqualsItsHeightPlusSpacingAndNoControlIsCovered() {
-        let (root, _) = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
+        let root = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
         let pill = pillFrame(height: 52)
         root.pillMeasured(pill)
         let inset = root.reservedTopInset(safeAreaTop: safeTop)
@@ -73,32 +66,23 @@ struct PillInsetTests {
         #expect(covered.keys.sorted() == ["back", "lock", "title"], "today's bug: all three sit under the pill")
     }
 
-    // (2) No pill, flag off, no trip, not yet on board: exactly zero (layout identical to today).
+    // (2) No pill, no trip, not yet on board: exactly zero (layout identical to today).
     @Test func noPillMeansNoInset() {
         let measured = pillFrame(height: 52)
-        let (noTrip, _) = makeRoot(ScriptedTripSession(nil))
+        let noTrip = makeRoot(ScriptedTripSession(nil))
         noTrip.pillMeasured(measured)
         #expect(noTrip.reservedTopInset(safeAreaTop: safeTop) == 0)
 
-        let (atStop, _) = makeRoot(ScriptedTripSession(TripFixtures.make(.atStop)))
+        let atStop = makeRoot(ScriptedTripSession(TripFixtures.make(.atStop)))
         atStop.pillMeasured(measured)
         #expect(atStop.pillPresentation == nil && atStop.reservedTopInset(safeAreaTop: safeTop) == 0, "no pill before boarding")
 
-        let (unmeasured, _) = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
+        let unmeasured = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
         #expect(unmeasured.reservedTopInset(safeAreaTop: safeTop) == 0, "not measured yet: nothing reserved")
     }
 
-    @Test func flagOffMeansExactlyZeroEvenWithAStaleFrame() {
-        let (root, flag) = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
-        root.pillMeasured(pillFrame(height: 52))
-        #expect(root.reservedTopInset(safeAreaTop: safeTop) > 0)
-        flag.on = false
-        #expect(root.reservedTopInset(safeAreaTop: safeTop) == 0)
-        #expect(navBarControls(extraInset: 0)["back"]?.minY == safeTop, "the bar is exactly where it is today")
-    }
-
     @Test func theTripScreenShowingMeansNoPillAndNoInset() {
-        let (root, _) = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
+        let root = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
         root.pillMeasured(pillFrame(height: 52))
         _ = root.send(.trip(.openTrip))
         #expect(root.showsTripScreen && root.reservedTopInset(safeAreaTop: safeTop) == 0)
@@ -107,7 +91,7 @@ struct PillInsetTests {
     // (3) The pill appears and disappears while a screen is up: the inset follows, with no loop.
     @Test func theInsetFollowsThePillAsItComesAndGoes() {
         let session = ScriptedTripSession(TripFixtures.make(.atStop))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         #expect(root.reservedTopInset(safeAreaTop: safeTop) == 0)
         session.current = TripFixtures.make(.onBoard)           // boarded: the pill appears
         root.pillMeasured(pillFrame(height: 52))
@@ -124,7 +108,7 @@ struct PillInsetTests {
     }
 
     @Test func theConfirmPillIsTallerAndTheInsetGrowsWithIt() {
-        let (root, _) = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
+        let root = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
         root.pillMeasured(pillFrame(height: 52))
         let normal = root.reservedTopInset(safeAreaTop: safeTop)
         root.pillMeasured(pillFrame(height: 76))
@@ -163,7 +147,7 @@ struct PillInsetTests {
     // (4) Largest accessibility text size: the pill is much taller; the bar still clears it.
     @Test func atTheLargestAccessibilityTextSizeTheBarStillClearsThePill() {
         for height in [44, 72, 130, 220, 320] as [CGFloat] {
-            let (root, _) = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
+            let root = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
             let pill = pillFrame(height: height)
             root.pillMeasured(pill)
             let inset = root.reservedTopInset(safeAreaTop: safeTop)
@@ -180,7 +164,7 @@ struct PillInsetTests {
     /// really measures.
     @Test func theRealPillsMeasuredHeightIsWhatIsReserved() throws {
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         let pill = try #require(root.pillPresentation)
         let host = NSHostingController(rootView: OnBoardPillView(root: root, pill: pill)
             .frame(width: screenWidth - 24).fixedSize(horizontal: false, vertical: true))
@@ -198,7 +182,7 @@ struct PillInsetTests {
     // (5) Locked: the pill is inert (nothing routes), but it is still there, so the inset is unchanged.
     @Test func lockedThePillIsInertAndTheInsetDoesNotMove() {
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (root, _) = makeRoot(session)
+        let root = makeRoot(session)
         root.pillMeasured(pillFrame(height: 52))
         let before = root.reservedTopInset(safeAreaTop: safeTop)
         #expect(before > 0)
@@ -219,7 +203,7 @@ struct PillInsetTests {
         // The pill is in the overlay window, above the app window; with the bar pushed below it the two frames share
         // no point, so a tap lands on exactly one of them.
         let pill = pillFrame(height: 52)
-        let (root, _) = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
+        let root = makeRoot(ScriptedTripSession(TripFixtures.make(.onBoard)))
         root.pillMeasured(pill)
         let bar = navBarControls(extraInset: root.reservedTopInset(safeAreaTop: safeTop))
         for frame in bar.values {

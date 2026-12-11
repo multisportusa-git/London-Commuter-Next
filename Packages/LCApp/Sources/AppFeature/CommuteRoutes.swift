@@ -107,7 +107,7 @@ struct JourneyChooserView: View {
 
     @ViewBuilder
     private func showingDestination(_ route: JourneyRoute) -> some View {
-        JourneyView(trip: trip, route: route, departure: nil, plan: TripPlan(routes: [route]),
+        JourneyView(trip: trip, route: route,
                     onCommit: {
                         beforeUse()
                         commute.pin(CommuteRoute(journey: route, trip: trip), for: trip,
@@ -120,10 +120,10 @@ struct JourneyChooserView: View {
     @ViewBuilder
     private func pendingDestination(_ route: JourneyRoute) -> some View {
         let r = route, b = tripBridge
-        JourneyView(trip: trip, route: r, departure: nil, plan: TripPlan(routes: [r]),
+        JourneyView(trip: trip, route: r,
                     onCommit: {
                         beforeUse()
-                        if b?.imOnThisPlannedJourney(r).replacesLegacy != true {
+                        if b?.imOnThisPlannedJourney(r).isAnswered != true {
                             commute.pin(CommuteRoute(journey: r, trip: trip), for: trip,
                                         startAt: DepartureFormatting.date(fromISO8601: r.departureTime, near: AppAmbient.now()))
                         }
@@ -840,7 +840,7 @@ struct PlannerView: View {
                 StationSearchView { station in
                     if field == .origin { origin = station; originEdited = true } else { destination = station }
                 }
-                .liveLookUnlessClassic()
+                .liveLook(AppAmbient.liveLook)
             }
         }
         .onChange(of: location.location) { _, _ in Task { await fillOriginFromLocation() } }

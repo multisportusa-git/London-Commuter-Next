@@ -3,7 +3,7 @@
 public enum SlotID: String, CaseIterable, Sendable {
     case boardHeader, boardTabs, boardFilters, board, callingPoints, boardMessages, boardFooter, states
     case platformHero, screenTitle, search, stationList
-    // The Commuter template trip screen (S5 design section 1 + plan decision 4: tripNow, tripVehicle). tripFooter
+    // The trip screen (S5 design section 1 + plan decision 4: tripNow, tripVehicle). tripFooter
     // carries the trip's states line.
     case tripHeader, tripNow, tripVehicle, tripProgress, tripNextStop, tripETA, tripFooter
 

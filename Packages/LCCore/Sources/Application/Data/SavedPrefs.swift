@@ -15,7 +15,6 @@ import Foundation
 /// - The build-10 migration runs once, and only on a phone that never saved
 ///   a Home or Work.
 public enum SavedPrefs {
-
     static let build10MigrationKey = "commute.build10Migrated"
     public enum Read<T> {
         case absent
@@ -73,7 +72,6 @@ public enum SavedPrefs {
         return true
     }
 
-
     /// True once, on a phone where neither `commute.home` nor `commute.work`
     /// was ever written; every later call is false. A Home or Work that is
     /// stored but unreadable counts as saved: the migration never runs over
@@ -114,34 +112,6 @@ public enum SavedPrefs {
             if !items.isEmpty { return items }
         }
         return nil
-    }
-
-    /// Coordinates for a saved station that has none, from search results:
-    /// only from the same station (same id). A station elsewhere with the same
-    /// name ("Rainham" in Essex for "Rainham" in Kent) never moves it. The
-    /// saved name and id are kept.
-    public static func coordinateMatch(for station: Station, in found: [Station]) -> Station? {
-        guard let match = found.first(where: { $0.id == station.id && $0.lat != nil && $0.lon != nil }) else {
-            return nil
-        }
-        var fixed = station
-        fixed.modes = station.modes ?? match.modes
-        fixed.lat = match.lat
-        fixed.lon = match.lon
-        return fixed
-    }
-
-    /// R283 (Change 201): what to save after a coordinate lookup that awaited the broker. Only the same station as is saved
-    /// NOW (the rider may have changed or cleared Home meanwhile), and only while it still has no coordinates; only the
-    /// coordinates (and missing modes) are added to what is saved now. nil: change nothing.
-    public static func applyingCoordinates(_ fixed: Station?, to current: Station?) -> Station? {
-        guard let fixed, let current, current.id == fixed.id, current.coordinate == nil,
-              let lat = fixed.lat, let lon = fixed.lon else { return nil }
-        var out = current
-        out.lat = lat
-        out.lon = lon
-        out.modes = current.modes ?? fixed.modes
-        return out
     }
 
     private struct Lossy<T: Decodable>: Decodable {

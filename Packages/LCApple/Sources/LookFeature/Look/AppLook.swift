@@ -8,7 +8,7 @@ import CommuterThemes
 /// `LiveLook` works it out again after every save, and the app's window and the overlay window both draw through that
 /// one live value, so they can never differ and a pick applies at once.
 ///
-/// Order: `-themeSafeMode` → Wireframe on Commuter (AR10); the saved pair, resolved; then, in DEBUG, `-theme <id>` and
+/// Order: `-themeSafeMode` → the default look, whatever is stored (AR10); the saved pair, resolved; then, in DEBUG, `-theme <id>` and
 /// `-template <id>` each replace their half as given (QA may draw a pair that isn't built yet; unknown → the
 /// registries' fallbacks). Unknown, unreadable or unbuilt saved values fall back, never trap.
 @MainActor
@@ -20,7 +20,7 @@ public enum AppLook {
         if args.bool(.themeSafeMode) {
             return Look(theme: ThemeRegistry.launch(args), template: TemplateRegistry.launch(args, stored: nil, available: templates))
         }
-        // Change 262: the glyph colour choice (Theme unless the rider picked Standard) rides on the look; safe mode is the plain look.
+        // Change 262: the glyph colour choice (Theme unless the rider picked Standard) rides on the look; safe mode is the default look.
         let glyphColours = glyphStore.read()
         let saved = resolve(store.read(), in: LookCatalogue(templates: templates, entries: entries))
         var theme = saved.theme

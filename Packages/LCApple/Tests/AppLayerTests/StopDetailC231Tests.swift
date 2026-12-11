@@ -153,7 +153,7 @@ struct StopExpansionScreenC231Tests {
         func text(_ p: String) throws -> String { try SourceTree.read((p as NSString).lastPathComponent) }
         #expect(try text("CommuterChassis/Trip/TripChassisView.swift").contains("ExpandableStopRow("), "Chassis default")
         #expect(try text("ThemeWireframe/WireframeTrip.swift").contains("ExpandableStopRow("), "Wireframe")
-        #expect(try text("TemplateCommuter/CommuterTripSkins.swift").contains("ExpandableStopRow("), "Commuter")
+        #expect(try text("TokenSkins/SkinTrip.swift").contains("ExpandableStopRow("), "Commuter")
         #expect(try text("TemplateLine/LineTripScreen.swift").contains(".expandsStop("), "Line")
         #expect(try text("CommuterChassis/Trip/TripScreen.swift").contains(".environment(\\.stopExpansion"), "the screen supplies it")
     }

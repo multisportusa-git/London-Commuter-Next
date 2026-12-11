@@ -6,7 +6,7 @@ import AppKit
 @testable import Device
 @testable import LookFeature
 @testable import Composition
-import TemplateCommuter
+import TokenSkins
 import CommuterThemes
 import CryptoKit
 import Foundation
@@ -21,7 +21,7 @@ import TemplateLine
 
 @MainActor
 enum ConvoyProbe {
-    static var theme: Theme { ThemeRegistry.theme("convoy") }
+    static var theme: Theme { TestThemes.theme("convoy") }
     static let now = GoldenRender.now
 
     /// The faces Convoy's roles name, by PostScript name (named instances of the two variable files).
@@ -44,7 +44,7 @@ enum ConvoyProbe {
     }
 
     /// Every text colour Convoy declares, with every ground it is drawn on (by the Line template, the Chassis default
-    /// layouts and the shared Commuter renderers). Fixed here: a pair that drops under 4.5:1 fails.
+    /// layouts and the shared shared skin renderers). Fixed here: a pair that drops under 4.5:1 fails.
     static func textPairs(_ t: ThemeTokens) -> [(String, Color, Color)] {
         let c = t.colors
         let ink = c.extra(ConvoyKeys.actionInk, or: .clear), action = c.extra(ConvoyKeys.action, or: .clear)
@@ -63,7 +63,7 @@ enum ConvoyProbe {
             ("boardAlert on boardBackground", c.boardAlert, c.boardBackground),
             ("actionInk on action", ink, action),
         ]
-        // The Commuter renderers' roles (Change 219): every pair they draw on Convoy's navy plates and board.
+        // The shared skin renderers' roles (Change 219): every pair they draw on Convoy's navy plates and board.
         let k = SlotContext(tokens: t, send: { _ in })
         pairs += [
             ("plateText on plateFill", k.plateText, k.plateFill), ("plateSecondary on plateFill", k.plateSecondary, k.plateFill),
@@ -151,30 +151,30 @@ enum ConvoyKeys {
 struct ConvoyRegistryTests {
     @Test func convoyIsRegisteredAfterTheP0ThemesAndWayfinderStaysTheFallback() {
         // Grid (P3, Change 156) follows Convoy; this test pins only what comes first.
-        #expect(Array(ThemeRegistry.ids.map(\.rawValue).prefix(3)) == ["wayfinder", "wireframe", "convoy"])
-        #expect(ThemeRegistry.theme("convoy").id.rawValue == "convoy")
-        #expect(ThemeRegistry.fallback.id.rawValue == "wayfinder")
-        #expect(ThemeRegistry.theme("Convoy").id.rawValue == "wayfinder", "ids are exact")
+        #expect(Array(ThemeRegistry.ids.map(\.rawValue).prefix(2)) == ["wayfinder", "convoy"])
+        #expect(TestThemes.theme("convoy").id.rawValue == "convoy")
+        #expect(ThemeRegistry.defaultTheme.id.rawValue == "wayfinder")
+        #expect(ThemeRegistry.theme("Grid").id == ThemeRegistry.defaultTheme.id, "ids are exact")
     }
 
     /// `-theme convoy` (DEBUG) starts in Convoy; `-themeSafeMode` still wins.
     @Test func theLaunchArgumentSelectsConvoy() {
         #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "convoy"])).id.rawValue == "convoy")
-        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "convoy", "-themeSafeMode"])).id.rawValue == "wireframe")
+        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "grid", "-themeSafeMode"])).id == ThemeRegistry.defaultTheme.id)
     }
 
     /// A rider who never passes `-theme` gets the saved pair, resolved to a built one (Change 217 added the reader of
-    /// `labs.look.v1`'s `theme`): nothing or a template alone → Wayfinder; Line × Convoy (built) → Convoy; Convoy with
-    /// no template is checked against Commuter, where it isn't built (R327) → Wayfinder. The entries are pinned here
-    /// so building Commuter × Convoy (P5) doesn't change this test.
+    /// `labs.look.v1`'s `theme`): nothing, or Line alone → the default theme, Convoy (JB, 10 Dec); Line × Wayfinder → Wayfinder;
+    /// Convoy on Traveler, where it isn't built here (R327) → Traveler's first theme. The entries are pinned here.
     @Test func ridersWithoutTheLaunchArgumentGetTheSavedBuiltPair() throws {
         let suite = "convoy-155-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let entries = [ThemeEntry(ThemeRegistry.theme("wayfinder"), builtFor: [.commuter, .line]),
+        let entries = [ThemeEntry(TestThemes.theme("wayfinder"), builtFor: [.line, .traveler]),
                        ThemeEntry(ConvoyProbe.theme, builtFor: [.line])]
-        let cases: [([String: String]?, String)] = [(nil, "wayfinder"), (["template": "line"], "wayfinder"),
-                                                     (["template": "line", "theme": "convoy"], "convoy"), (["theme": "convoy"], "wayfinder")]
+        let cases: [([String: String]?, String)] = [(nil, "convoy"), (["template": "line"], "convoy"), (["template": "line", "theme": "wayfinder"], "wayfinder"),
+                                                     (["template": "line", "theme": "convoy"], "convoy"), (["theme": "convoy"], "convoy"),
+                                                     (["template": "traveler", "theme": "convoy"], "wayfinder")]
         for (stored, expected) in cases {
             if let stored { defaults.set(stored, forKey: LabsLook.key) } else { defaults.removeObject(forKey: LabsLook.key) }
             let look = AppLook.make(args: DebugLaunch(arguments: ["app"]), store: LabsLook(defaults: defaults), glyphStore: GlyphColourStore(defaults: defaults), entries: entries)
@@ -186,7 +186,7 @@ struct ConvoyRegistryTests {
         let t = ConvoyProbe.theme
         // KD-2 (JB 21 Oct): Convoy has a Night form; Day stays its own (previews, the Look swatch).
         #expect(t.supports == .both && t.primary == .light && t.tokens(for: .light) == t.tokens && t.tokens(for: .dark) != t.tokens)
-        #expect(t.tokens != ThemeRegistry.theme("wayfinder").tokens)
+        #expect(t.tokens != TestThemes.theme("wayfinder").tokens)
         #expect(t.maxDynamicType == .xxxLarge, "Change 248: JB's text size")
     }
 }
@@ -227,7 +227,7 @@ struct ConvoyContrastTests {
         #expect(hc.shape.outline == ShapeOutline(width: 2.5, color: .black))
         for key in ConvoyKeys.doors + [ConvoyKeys.action, ConvoyKeys.route] { #expect(hc.colors.extra[key]?.color == .white, "\(key.rawValue)") }
         #expect(hc.colors.extra[ConvoyKeys.actionInk]?.color == .black)
-        // The Commuter roles (Change 219): fills become the solid background, ink and marks the solid foreground.
+        // The skins-only roles (Change 219): fills become the solid background, ink and marks the solid foreground.
         for key in [ThemeColorKey.plateFill, .actionFill, .selectedFill] { #expect(hc.colors.extra[key]?.color == .white, "\(key.rawValue) is a fill") }
         for key in [ThemeColorKey.boardRule, .heroFill, .markFill] { #expect(hc.colors.extra[key]?.color == .white, "\(key.rawValue) is a fill") }
         for key in [ThemeColorKey.boardSecondary, .boardStatus, .noticeMark, .heroText, .heroAlert] {
@@ -297,7 +297,7 @@ struct ConvoyFontTests {
         }
         let gone = Theme(id: base.id, tokens: tokens, skins: base.skins, maxDynamicType: base.maxDynamicType,
                          fonts: ConvoyProbe.faces.map { ThemeFont("C155Missing-\($0)", url: nil) })
-        for template in [Template.commuter, TemplateLine.template] {
+        for template in [Template.skinsOnly, TemplateLine.template] {
             for (name, view) in ConvoyProbe.screens() {
                 let d = LineProbe.draw(view, theme: gone, template: template)
                 #expect(ConvoyProbe.ink(d.png) > 5_000, "\(template.id) \(name)")
@@ -306,22 +306,22 @@ struct ConvoyFontTests {
     }
 }
 
-@Suite("Change 155: Line and Commuter screens draw in Convoy (normal, F16 High Contrast, F17 largest text)")
+@Suite("Change 155: Line and skins-only screens draw in Convoy (normal, F16 High Contrast, F17 largest text)")
 @MainActor
 struct ConvoyRenderTests {
     struct Case: CustomTestStringConvertible, Sendable {
         let template: String, variant: GoldenVariant
         var testDescription: String { "\(template)-\(variant == .normal ? "normal" : variant.rawValue)" }
-        static let all: [Case] = ["line", "commuter"].flatMap { t in GoldenVariant.allCases.map { Case(template: t, variant: $0) } }
+        static let all: [Case] = ["line", "skins-only"].flatMap { t in GoldenVariant.allCases.map { Case(template: t, variant: $0) } }
     }
 
     @Test(arguments: Case.all)
     func everyScreenDrawsWithItsSlots(_ c: Case) {
-        let template = TemplateRegistry.template(c.template)
+        let template = TemplateRegistry.orSkinsOnly(c.template)
         for (name, view) in ConvoyProbe.screens() {
             let d = LineProbe.draw(view, theme: ConvoyProbe.theme, template: template, variant: c.variant)
             #expect(ConvoyProbe.ink(d.png) > 5_000, "\(c.testDescription) \(name): \(ConvoyProbe.ink(d.png)) ink pixels")
-            // The Chassis accessible layout (Commuter at F17) builds no slots; everything else reports what it drew.
+            // The Chassis accessible layout (skins-only at F17) builds no slots; everything else reports what it drew.
             if c.template == "line" || c.variant != .largestText {
                 #expect(!d.slots.isEmpty, "\(c.testDescription) \(name) reported no slots")
             }
@@ -331,18 +331,18 @@ struct ConvoyRenderTests {
     /// Convoy is not Wayfinder recoloured: a Line board in Convoy differs from the same board in Wayfinder.
     @Test func convoyDrawsDifferentlyFromWayfinder() {
         let board = LineProbe.boardScreen(LabData.model(.f05, now: ConvoyProbe.now))
-        #expect(LineProbe.draw(board, theme: ConvoyProbe.theme).png != LineProbe.draw(board, theme: ThemeRegistry.theme("wayfinder")).png)
+        #expect(LineProbe.draw(board, theme: ConvoyProbe.theme).png != LineProbe.draw(board, theme: TestThemes.theme("wayfinder")).png)
     }
 
     /// In light mode (Convoy's only appearance, and what it draws in dark mode too) every band of text in the Line and
-    /// Commuter screens, as the phone hosts them, reads at 4.5:1 or better on the ground under it. A band's ground is
+    /// skins-only screens, as the phone hosts them, reads at 4.5:1 or better on the ground under it. A band's ground is
     /// the colour most of its pixels have (a white card's fill, not the light-blue screen beside it: C149's
     /// screen-edge ground reads a whole white card as "ink"); its contrast is the median of its strongest 10% of ink.
     @Test(arguments: ["board", "platform", "find", "trip-onBoard", "trip-atStop", "trip-offline"].map { "line/\($0)" }
-        + ["board", "platform", "find", "trip-onBoard", "trip-atStop", "trip-offline"].map { "commuter/\($0)" })
+        + ["board", "platform", "find", "trip-onBoard", "trip-atStop", "trip-offline"].map { "skins-only/\($0)" })
     func everyBandReadsInLight(_ path: String) throws {
         let parts = path.split(separator: "/").map(String.init)
-        let look = Look(theme: ConvoyProbe.theme, template: TemplateRegistry.template(parts[0]))
+        let look = Look(theme: ConvoyProbe.theme, template: TemplateRegistry.orSkinsOnly(parts[0]))
         let img = try C149.hosted(C149.screen(parts[1], look: look), appearance: .aqua, name: "c155-convoy-\(parts[0])-\(parts[1])-light")
         // Change 265: the thin rule between two board rows (a hairline in the separator role) is a divider, not text; only
         // bands tall enough to hold a line of text are read. (A rule's own contrast is the theme's separator, tested with the tokens.)
@@ -356,19 +356,19 @@ struct ConvoyRenderTests {
     }
 }
 
-@Suite("Change 155: Theme Lab completeness is 100% for Convoy (F4), in Commuter and in Line")
+@Suite("Change 155: Theme Lab completeness is 100% for Convoy (F4), in skins-only and in Line")
 @MainActor
 struct ConvoyThemeLabTests {
     @Test func convoyIsCompleteInEveryTemplate() throws {
         // Convoy's slice of the shared all-themes export (same clock as ConvoyProbe.now; each theme renders on its own, so the
         // slice is what a Convoy-only export held). Complete = every counted slot and screen drew, none missing.
         #expect(ConvoyProbe.now == GoldenRender.now)
-        let shared = try SharedThemeLabExport.commuterLineAndTraveler()
+        let shared = try SharedThemeLabExport.skinsLineAndTraveler()
         let dir = shared.dir, root = shared.root
         #expect(root.results["convoy"] != nil && root.tripResults["convoy"] != nil)
         let board = SharedThemeLabExport.totals(root.results["convoy"]), trip = SharedThemeLabExport.totals(root.tripResults["convoy"])
         #expect(board.required > 0 && board.drawn == board.required && trip.required > 0 && trip.drawn == trip.required,
-                "commuter board \(board.drawn)/\(board.required) trip \(trip.drawn)/\(trip.required)")
+                "skins-only board \(board.drawn)/\(board.required) trip \(trip.drawn)/\(trip.required)")
         let r = try #require(root.results["convoy"])
         for variant in ["F05", "F05-F16", "F05-F17-themeMax", "F05-dark"] {
             let f05 = try #require(r[variant], "\(variant)")
@@ -409,7 +409,7 @@ enum ThemeConvoyBundle {
     }
 }
 
-/// Renders of Line x Convoy (and Commuter x Convoy) for JB to look at. Written only when the folder exists
+/// Renders of Line x Convoy (and skins-only x Convoy) for JB to look at. Written only when the folder exists
 /// (`CONVOY_RENDER_DIR`, else /tmp/claude-503/p2-renders), so an ordinary `swift test` writes nothing.
 @Suite("Change 155: renders for review")
 @MainActor
@@ -429,7 +429,7 @@ struct ConvoyRenderExportTests {
             ("trip-end-prompt", LineProbe.tripScreen(LineProbe.trip(.closeConfirm))),
         ]
         if let p = LineProbe.platformScreen(platforms) { shots.append(("platform-f05", p)) }
-        for template in [TemplateLine.template, Template.commuter] {
+        for template in [TemplateLine.template, Template.skinsOnly] {
             for (suffix, variant) in [("", GoldenVariant.normal), ("-F16", .highContrast), ("-F17", .largestText)] {
                 for (name, view) in shots {
                     let png = try #require(LineProbe.draw(view, theme: ConvoyProbe.theme, template: template, variant: variant).png, "\(name)")

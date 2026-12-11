@@ -98,18 +98,6 @@ struct AlightStopTests {
 
     // MARK: The list marks it (R124)
 
-    @Test func theStopListMarksTheAlightingStop() {
-        let t = J.track(R.t0.addingTimeInterval(30), alight: [J.oneOff])
-        let a = try! #require(t.alightIndex)
-        #expect(t.stops[a].name == "Wyndcliff Road")
-        #expect(AlightWatch.note(t.state(a), isBoarding: false, isAlight: true, onBoard: false) == .getOffHere)
-        #expect(AlightWatch.note(t.state(37), isBoarding: true, isAlight: false, onBoard: false) == .yourStop)
-        #expect(AlightWatch.note(.ahead, isBoarding: false, isAlight: false, onBoard: true) == nil)
-        #expect(AlightWatch.note(.next, isBoarding: false, isAlight: true, onBoard: true) == .nextGetOff)
-        #expect(AlightWatch.note(.next, isBoarding: false, isAlight: true, onBoard: false) == .nextOnItsWay)
-        #expect(AlightWatch.note(.here, isBoarding: false, isAlight: true, onBoard: true) == .vehicleHereGetOff)
-    }
-
     // MARK: One stop before
 
     @Test func theApproachStateComesOneStopBefore() {
@@ -117,12 +105,9 @@ struct AlightStopTests {
         let fix = J.fix(at: R.ch("Charlton Road / Victoria Way") + 100, speed: 6, time: R.t0.addingTimeInterval(60))
         let t = J.track(R.t0.addingTimeInterval(60), alight: [J.oneOff], rider: fix, onBoard: true)
         #expect(t.state(40) == .next)
-        #expect(AlightWatch.status(t, onBoard: true) == .approaching)
-        #expect(AlightWatch.status(t, onBoard: false) == .none, "only for a rider on board")
         // Two stops before: nothing yet.
         let early = J.track(R.t0.addingTimeInterval(60), alight: [J.oneOff],
                             rider: J.fix(at: R.ch("Charlton House") + 60, speed: 6, time: R.t0.addingTimeInterval(60)), onBoard: true)
-        #expect(AlightWatch.status(early, onBoard: true) == .none)
     }
 
     // MARK: At the stop, never past it while there (R124, the 54 at Charlton Park Road)
@@ -133,7 +118,6 @@ struct AlightStopTests {
         let t = J.track(R.t0.addingTimeInterval(200), alight: [J.oneOff], rider: J.fix(at: at + 40, speed: 1.2, time: R.t0.addingTimeInterval(200)), onBoard: true)
         #expect(t.state(40) == .here, "\(t.state(40))")
         #expect(t.state(41) == .ahead)
-        #expect(AlightWatch.status(t, onBoard: true) == .atStop)
         // Another stop than the rider's is passed as before.
         let vw = R.ch("Charlton Road / Victoria Way")
         let other = J.track(R.t0.addingTimeInterval(60), alight: [J.oneOff], rider: J.fix(at: vw + 40, speed: 1.2, time: R.t0.addingTimeInterval(60)), onBoard: true)
@@ -167,166 +151,9 @@ struct AlightStopTests {
 
     // MARK: Got off, on evidence only
 
-    @Test func gpsLeavingTheRoadAtTheStopEndsTheRide() {
-        let at = R.ch("Wyndcliff Road")
-        let t0 = Date()
-        var watch = AlightWatch()
-        func step(_ s: Double, offset: Double, speed: Double, _ dt: Double) {
-            let time = t0.addingTimeInterval(dt)
-            let fix = J.fix(at: s, offset: offset, speed: speed, time: time)
-            let shown = J.track(R.t0.addingTimeInterval(200), alight: [J.oneOff], rider: fix, onBoard: true)
-            watch.update(shown: shown, tfl: nil, rider: fix, onBoard: true, isBus: true, now: time, uptime: dt)
-        }
-        step(at, offset: 0, speed: 0.3, 0)
-        #expect(!watch.gotOff)
-        // One stray fix off the road is not getting off.
-        step(at + 20, offset: 70, speed: 1.3, 5)
-        step(at + 25, offset: 0, speed: 1.3, 10)
-        #expect(!watch.gotOff)
-        // Off the road for 20 s by the stop: got off.
-        step(at + 30, offset: 70, speed: 1.3, 15)
-        step(at + 35, offset: 80, speed: 1.3, 25)
-        #expect(!watch.gotOff, "not before 20 s")
-        step(at + 40, offset: 90, speed: 1.3, 36)
-        #expect(watch.gotOff)
-        let shown = J.track(R.t0.addingTimeInterval(200), alight: [J.oneOff])
-        #expect(watch.status(shown, onBoard: true) == .gotOff)
-    }
-
-    @Test func theBusLeavingWhileTheRiderStaysEndsTheRide() {
-        let at = R.ch("Wyndcliff Road")
-        // TfL has the bus on past Blackheath (Wyndcliff Road no longer predicted).
-        let later = R.calls(from: "Kirkside Road", at: R.t0.addingTimeInterval(300), spacing: [0, 60, 60])
-        let tfl = J.track(R.t0.addingTimeInterval(300), alight: [J.oneOff], calls: later)
-        #expect(tfl.vehicleChainage! > at + AlightWatch.vehicleGoneMetres)
-        let t0 = Date()
-        var watch = AlightWatch()
-        for dt in stride(from: 0.0, through: 25, by: 5) {
-            let time = t0.addingTimeInterval(dt)
-            let fix = J.fix(at: at + 10, speed: 0, time: time)
-            let shown = J.track(R.t0.addingTimeInterval(300), alight: [J.oneOff], calls: later, rider: fix, onBoard: true)
-            watch.update(shown: shown, tfl: tfl, rider: fix, onBoard: true, isBus: true, now: time, uptime: dt)
-        }
-        #expect(watch.gotOff)
-    }
-
-    @Test func noEvidenceNoClaim() {
-        let at = R.ch("Wyndcliff Road")
-        let t0 = Date()
-        var watch = AlightWatch()
-        for dt in stride(from: 0.0, through: 120, by: 5) {
-            let time = t0.addingTimeInterval(dt)
-            // Sitting at the stop with the bus (TfL still predicts Wyndcliff Road): no claim.
-            let fix = J.fix(at: at, speed: 0, time: time)
-            let shown = J.track(R.t0.addingTimeInterval(200), alight: [J.oneOff], rider: fix, onBoard: true)
-            let tfl = J.track(R.t0.addingTimeInterval(200), alight: [J.oneOff])
-            watch.update(shown: shown, tfl: tfl, rider: fix, onBoard: true, isBus: true, now: time, uptime: dt)
-            // No fix at all, a vague one, an old one: nothing either.
-            watch.update(shown: shown, tfl: tfl, rider: nil, onBoard: true, isBus: true, now: time, uptime: dt)
-            watch.update(shown: shown, tfl: tfl, rider: J.fix(at: at, offset: 200, speed: 1, accuracy: 300, time: time), onBoard: true,
-                         isBus: true, now: time, uptime: dt)
-        }
-        #expect(!watch.gotOff)
-        // Not on board: never.
-        var off = AlightWatch()
-        for dt in stride(from: 0.0, through: 60, by: 5) {
-            let time = t0.addingTimeInterval(dt)
-            let fix = J.fix(at: at + 20, offset: 90, speed: 1, time: time)
-            off.update(shown: J.track(R.t0, alight: [J.oneOff]), tfl: nil, rider: fix, onBoard: false, isBus: true, now: time, uptime: dt)
-        }
-        #expect(!off.gotOff)
-    }
-
     // MARK: Got off: never on a moving vehicle, a drawn rail line, an unknown speed or a clock jump (review, Change 163)
 
-    /// Feeds `fixes` (seconds, chainage, offset, speed) to a fresh watch; true when it claims the rider got off.
-    static func claims(isBus: Bool = true, tfl: RouteTrack? = nil, _ fixes: [(t: Double, s: Double, offset: Double, speed: Double)],
-                       wallJump: Double = 0) -> Bool {
-        let t0 = Date()
-        var watch = AlightWatch()
-        for (i, f) in fixes.enumerated() {
-            // A clock change moves the wall clock (and the fixes' timestamps with it) but never the uptime.
-            let time = t0.addingTimeInterval(f.t + (i > 0 ? wallJump : 0))
-            let fix = J.fix(at: f.s, offset: f.offset, speed: f.speed, time: time)
-            let shown = J.track(R.t0.addingTimeInterval(200), alight: [J.oneOff], rider: fix, onBoard: true, isBus: isBus)
-            watch.update(shown: shown, tfl: tfl, rider: fix, onBoard: true, isBus: isBus, now: time, uptime: f.t)
-        }
-        return watch.gotOff
-    }
-
-    @Test func aBusAtSpeedOffTheDrawnRoadPastTheStopIsNoClaim() {
-        // GPS 50-70 m off the drawn road (a road that bends away from the drawing), the bus carrying on at 8 m/s.
-        let at = R.ch("Wyndcliff Road")
-        for offset in [50.0, 70.0] {
-            let fixes = stride(from: 0.0, through: 30, by: 5).map { (t: $0, s: at + 20 + $0 * 8, offset: offset, speed: 8.0) }
-            #expect(!Self.claims(fixes), "\(offset) m off at bus speed: still on board")
-        }
-    }
-
-    @Test func aRailRiderOffTheDrawnLineIsNoClaim() {
-        // A rail line is drawn through its stations, 100-300 m off the real track: off the drawing is not off the train,
-        // even slowing into the station.
-        let at = R.ch("Wyndcliff Road")
-        for speed in [1.0, 12.0] {
-            let fixes = stride(from: 0.0, through: 60, by: 5).map { (t: $0, s: at + 10, offset: 150.0, speed: speed) }
-            #expect(!Self.claims(isBus: false, fixes), "rail, \(speed) m/s, 150 m off the drawn line")
-        }
-    }
-
-    @Test func anUnknownSpeedIsNoEvidence() {
-        // iOS reports -1 with no speed: read as 0 it looked like walking pace.
-        let at = R.ch("Wyndcliff Road")
-        let fixes = stride(from: 0.0, through: 60, by: 5).map { (t: $0, s: at + 20, offset: 90.0, speed: -1.0) }
-        #expect(!Self.claims(fixes))
-    }
-
-    @Test func aClockJumpCannotConfirm() {
-        // Two fixes one second apart by the phone's uptime, with the wall clock put forward an hour between them.
-        let at = R.ch("Wyndcliff Road")
-        let fixes = [(t: 0.0, s: at + 20, offset: 90.0, speed: 1.2), (t: 1.0, s: at + 22, offset: 90.0, speed: 1.2)]
-        #expect(!Self.claims(fixes, wallJump: 3600))
-    }
-
-    @Test func imStillOnUndoesTheClaimAndItStaysUndone() {
-        let at = R.ch("Wyndcliff Road")
-        let t0 = Date()
-        var watch = AlightWatch()
-        func step(_ dt: Double) {
-            let time = t0.addingTimeInterval(dt)
-            let fix = J.fix(at: at + 30, offset: 90, speed: 1.2, time: time)
-            let shown = J.track(R.t0.addingTimeInterval(200), alight: [J.oneOff], rider: fix, onBoard: true)
-            watch.update(shown: shown, tfl: nil, rider: fix, onBoard: true, isBus: true, now: time, uptime: dt)
-        }
-        for dt in stride(from: 0.0, through: 30, by: 5) { step(dt) }
-        #expect(watch.gotOff)
-        watch.stillOn()
-        #expect(!watch.gotOff)
-        let shown = J.track(R.t0.addingTimeInterval(200), alight: [J.oneOff])
-        #expect(watch.status(shown, onBoard: true) != .gotOff)
-        // The same reading again is not new evidence: the rider has said they are on.
-        for dt in stride(from: 35.0, through: 120, by: 5) { step(dt) }
-        #expect(!watch.gotOff)
-    }
-
     // MARK: Direction (R128)
-
-    @Test func theWorkedOutBoundGoesToTheRidersStop() {
-        // A U-shaped route: east to the rider's stop, then north and back west to the end of the line.
-        let pts: [(Double, Double)] = [(51.48, 0.00), (51.48, 0.01), (51.48, 0.02), (51.49, 0.02), (51.50, 0.01), (51.51, -0.01)]
-        let seq = LineSequence(lineId: "u1", lineName: "U1", direction: "outbound",
-                               stations: pts.enumerated().map { LineStation(id: "U\($0.offset)", name: "Stop \($0.offset)", lat: $0.element.0, lon: $0.element.1) },
-                               stationIndex: 0)
-        let dep = Departure(line: "U1", mode: "bus", platform: "", direction: "", destination: "Stop 5",
-                            expectedAt: R.iso.string(from: R.t0), scheduledAt: R.iso.string(from: R.t0), secondsToArrive: 0,
-                            operatorName: nil, status: nil)
-        func t(_ alight: [AlightCandidate]) -> RouteTrack {
-            RouteTrack(sequence: seq, calls: nil, lastPredicted: [:], departure: dep, monitoredId: "U0", monitoredName: "Stop 0",
-                       isBus: true, now: R.t0, alight: alight)
-        }
-        #expect(t([]).workedOutBound == .north, "no stop known: the end of the line")
-        let leg = AlightCandidate(source: .commuteLeg, line: "U1", from: Station(id: "U0", name: "Stop 0"), to: Station(id: "", name: "Stop 2"))
-        #expect(t([leg]).workedOutBound == .east)
-    }
 
     // MARK: Robustness
 
