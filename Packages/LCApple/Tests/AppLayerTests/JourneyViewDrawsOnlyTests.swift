@@ -11,7 +11,7 @@ struct JourneyViewDrawsOnlyTests {
         let map = try SourceTree.read("JourneyTrackerMap.swift")
         #expect(view.contains("ambient.stores.journeyTracking("), "made once by ScreenStores")
         for decision in ["MotionDriver(", "stores.tracks", "recorder.log", "railEstimate", "qaTrainOffset", "RouteGeometry.build",
-                         "RailTrack.isChords", "callChainage", ".distance(from:", "< 500"] {
+                         "RailTrack.isChords", "callChainage", ".distance(from:", "< 500", ".recorder"] {
             #expect(!view.contains(decision), "the view decides: \(decision)")
         }
         #expect(!map.contains("JourneyMotion") && !map.contains("clockOffset"), "the map steps the store's motion")

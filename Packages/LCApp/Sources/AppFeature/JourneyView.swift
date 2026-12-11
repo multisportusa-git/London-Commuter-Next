@@ -37,7 +37,7 @@ struct JourneyView: View {
          commitLabel: String = CopyKey.journeyChooseThis.text(.full), isOnBoardFlow: Bool = false) {
         self.trip = trip; self.route = route; self.onCommit = onCommit; self.commitLabel = commitLabel
         self.isOnBoardFlow = isOnBoardFlow
-        _tracking = State(initialValue: ambient.stores.journeyTracking(route, recorder: ambient.recorder, verify: { print($0) }))
+        _tracking = State(initialValue: ambient.stores.journeyTracking(route, verify: { print($0) }))
     }
 
     private var transitLegs: [JourneyLeg] { route.legs.filter { !$0.isWalking } }
