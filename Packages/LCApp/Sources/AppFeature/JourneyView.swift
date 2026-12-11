@@ -26,14 +26,19 @@ struct JourneyView: View {
     @Environment(RiderLocation.self) var location
     @Environment(\.colorScheme) private var scheme
     @State private var mapRegion: MKCoordinateRegion?
-    /// A TfL line's own track for a leg on it, by leg index (Change 57).
-    @State private var trackLines: [Int: [Coordinate]] = [:]
-    /// Smooth motion between the screen's ticks, stepped by the map every
-    /// frame (Change 57, the route tracker's engine).
-    @StateObject private var motion = JourneyMotion()
+    /// The journey's tracker: the line each leg is drawn on, the motion the
+    /// map steps every frame, the ride recorder's estimates (Change 57, 100).
+    @State private var tracking: JourneyTrackingStore
     /// Fixed start for the 1-second tick, so a redraw doesn't restart it.
     @State private var tickStart = ambient.now()
     @State private var showProximityAlert = false
+
+    init(trip: Trip, route: JourneyRoute, onCommit: (() -> Void)? = nil,
+         commitLabel: String = CopyKey.journeyChooseThis.text(.full), isOnBoardFlow: Bool = false) {
+        self.trip = trip; self.route = route; self.onCommit = onCommit; self.commitLabel = commitLabel
+        self.isOnBoardFlow = isOnBoardFlow
+        _tracking = State(initialValue: ambient.stores.journeyTracking(route, recorder: ambient.recorder, verify: { print($0) }))
+    }
 
     private var transitLegs: [JourneyLeg] { route.legs.filter { !$0.isWalking } }
     private var boardLegIndex: Int? { route.legs.firstIndex { !$0.isWalking } }
@@ -45,10 +50,10 @@ struct JourneyView: View {
     var body: some View {
         let style = LCStyle(settings: settings, scheme: scheme)
         TimelineView(.periodic(from: tickStart, by: 1)) { _ in
-            // The real clock, not the timeline entry's date: a redraw between
+            // The store's clock, not the timeline entry's date: a redraw between
             // ticks (a map pan, new live data) would otherwise step the
             // motion's clock backwards (review, Change 57).
-            let progress = tick(at: Self.trackingNow(ambient.now()))
+            let progress = tracking.tick()
             VStack(spacing: 0) {
                 header(style)
                 journeyMap(style, progress)
@@ -80,191 +85,17 @@ struct JourneyView: View {
         .tripInProgressInset()
         .background(style.tokens.background.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
-        .task { await loadTrackLines() }
+        .task { await tracking.loadTracks() }
         .alert(CopyKey.journeyStartPrompt.text(.full), isPresented: $showProximityAlert) {
             Button(CopyKey.journeyStartPromptConfirm.text(.full)) { onCommit?() }
             Button(CopyKey.journeyStartPromptNotNow.text(.full), role: .cancel) {}
         } message: {}
     }
 
+    /// J1: asked once, in the on-board flow, when the store says the rider is at the station.
     private func checkProximity() {
-        guard isOnBoardFlow, !showProximityAlert,
-              let leg = route.legs.first(where: { !$0.isWalking }),
-              let lat = leg.fromLat, let lon = leg.fromLon,
-              let fix = location.directionFix(now: ambient.now()) else { return }
-        let dist = CLLocation(latitude: fix.coordinate.latitude, longitude: fix.coordinate.longitude)
-            .distance(from: CLLocation(latitude: lat, longitude: lon))
-        if dist < 500 { showProximityAlert = true }
-    }
-
-    /// DEBUG: `-qaTrainOffset 600` views the journey as if it were 600s
-    /// later, so in-transit tracking can be verified without waiting.
-    private static func trackingNow(_ date: Date) -> Date {
-        #if DEBUG
-        if let offset = ambient.launch.double(.qaTrainOffset) {
-            return date.addingTimeInterval(offset)
-        }
-        #endif
-        return date
-    }
-
-    // MARK: Timed calls
-
-    private func stopCoordinate(_ leg: JourneyLeg, _ index: Int) -> Coordinate? {
-        guard let coords = leg.stopCoords, coords.indices.contains(index), coords[index].count == 2,
-              coords[index][0] != 0 || coords[index][1] != 0 else { return nil }
-        return Coordinate(latitude: coords[index][0], longitude: coords[index][1])
-    }
-
-    /// The stations of a leg, boarding to alighting, and where each is.
-    private func stations(_ leg: JourneyLeg) -> (names: [String], points: [Coordinate?]) {
-        let stops = leg.stops ?? []
-        let names = [leg.from ?? ""] + (stops.isEmpty ? [leg.to ?? ""] : stops)
-        var points: [Coordinate?] = [self.start(of: leg)]
-        points += stops.isEmpty ? [self.end(of: leg)] : stops.indices.map { stopCoordinate(leg, $0) }
-        if points[points.count - 1] == nil { points[points.count - 1] = self.end(of: leg) }
-        return (names, points)
-    }
-
-    /// A transit leg's line and its stations' places on it (Change 57): a
-    /// TfL line's own track when it has arrived, else the planner's path,
-    /// with National Rail's station-to-station chords rounded into curves.
-    /// Built once per input and kept on `motion`.
-    private func geometry(_ index: Int, _ leg: JourneyLeg) -> RouteGeometry {
-        let points = stations(leg).points
-        // The planner's own path is the track when it is denser than the
-        // calls (DLR London City Airport-Woolwich Arsenal: 92 points for 2
-        // stops); TfL's line shape is only the stations, so it is used only
-        // when the planner sent no more than chords (Change 100).
-        // Rail: London's track, shipped with the app, when it covers every
-        // stretch of the leg (Change 101); else the planner's own path when
-        // it is track, else the track fetched for it (Change 100).
-        let network = ambient.stores.tracks.shipped(leg, points: points)
-        let detailed = network != nil || !RailTrack.isChords(leg.coordinates, stops: points.count)
-        let track = network ?? (detailed ? nil : trackLines[index])
-        let line = track ?? leg.coordinates
-        var h = Hasher()
-        h.combine(TrackerRouteOverlay.signature(line.map(\.cl)))
-        h.combine(track != nil || detailed)
-        h.combine(points.count)
-        let signature = h.finalize()
-        if let cached = motion.geometries[index], cached.signature == signature { return cached.geometry }
-        let built = RouteGeometry.build(line: line, stops: points, trackShape: track != nil || detailed)
-        motion.geometries[index] = (signature, built)
-        motion.paths[index] = built.path
-        #if DEBUG
-        print("[LC-VERIFY] journey leg \(index) line source=\(built.source.rawValue) planner=\(leg.coordinates.count) drawn=\(built.path.coordinates.count) stations=\(points.count) length=\(Int(built.path.length))m")
-        #endif
-        return built
-    }
-
-    /// Every transit leg as an ordered list of calls, each with a time and a
-    /// place on the leg's line. Boarding and alighting times are TfL's; calls
-    /// in between are spaced evenly and shown as estimates.
-    private var timedLegs: [TrainProgress.Leg] {
-        var result: [TrainProgress.Leg] = []
-        var cursor = DepartureFormatting.date(fromISO8601: route.departureTime)
-        for (index, leg) in route.legs.enumerated() {
-            let minutes = Double(leg.durationMinutes ?? 0)
-            let start = leg.departureTime.flatMap(DepartureFormatting.date(fromISO8601:)) ?? cursor
-            let end = leg.arrivalTime.flatMap(DepartureFormatting.date(fromISO8601:))
-                ?? start?.addingTimeInterval(minutes * 60)
-            cursor = end
-            guard !leg.isWalking, let start, let end, end > start else { continue }
-
-            let (names, points) = stations(leg)
-            let geo = geometry(index, leg)
-            let chainage = TrainProgress.callChainage(geo)
-            let count = names.count
-
-            let step = end.timeIntervalSince(start) / Double(max(1, count - 1))
-            var calls: [TrainProgress.Call] = []
-            for (i, name) in names.enumerated() {
-                var time = start.addingTimeInterval(step * Double(i))
-                if let previous = calls.last, time < previous.time { time = previous.time }
-                let snapped = geo.snapped.indices.contains(i) ? geo.snapped[i] : nil
-                calls.append(TrainProgress.Call(name: lcDisplayName(name), time: time, exact: i == 0 || i == count - 1, actual: nil,
-                                                departure: nil, left: false,
-                                                coordinate: snapped ?? points[i], chainage: chainage.indices.contains(i) ? chainage[i] : 0))
-            }
-            result.append(TrainProgress.Leg(legIndex: index, calls: calls, isLive: false, vehicle: VehicleWord.word(forMode: leg.mode)))
-        }
-        return result
-    }
-
-    /// Once a second (Change 57, as the route tracker since Change 50): the
-    /// times become the motion's target, and the screen is drawn from where
-    /// the smoothly moving train actually is, so the list, the headline and
-    /// the map agree with the marker.
-    private func tick(at now: Date) -> TrainProgress {
-        let legs = timedLegs
-        let evidence = TrainProgress(legs: legs, now: now, liveLocation: nil)
-        let active = evidence.activeLeg
-        if active?.legIndex != motion.activeLeg {
-            // A different train (or none): start again, placed at the evidence.
-            motion.activeLeg = active?.legIndex
-            let bus = active.map { route.legs[$0.legIndex].mode == "bus" } ?? false
-            motion.driver = MotionDriver(maxSpeed: bus ? 16 : TrainProgress.maxSpeed)
-        }
-        motion.clockOffset = Self.trackingNow(ambient.now()).timeIntervalSince(ambient.now())
-        motion.driver.update(evidence.target, at: now)
-        let shown = motion.driver.chainage.map {
-            TrainProgress(legs: legs, now: now, liveLocation: nil, drawn: $0)
-        } ?? evidence
-        motion.progress = shown
-        // The ride recorder gets the rail tracker's working too: the
-        // 13 Oct Thameslink recording had only GPS, so its overshoot left
-        // no evidence (Change 100, F5).
-        if ambient.recorder.isRecording, ambient.now().timeIntervalSince(motion.lastEstimateLog) >= 5 {
-            motion.lastEstimateLog = ambient.now()
-            var row: [String: Any] = ["source": "Timetable", "headline": shown.headline]
-            if let p = shown.position { row["s"] = p.chainage; row["leg"] = p.legIndex }
-            if let v = shown.vehicle { row["call"] = v.index }
-            if let t = evidence.target { row["target"] = t.chainage; row["upper"] = t.upper; row["speed"] = t.speed }
-            if let calls = active?.calls {
-                row["calls"] = calls.map { call -> [String: Any] in
-                    var c: [String: Any] = ["name": call.name, "s": call.chainage, "left": call.left,
-                                            "time": ISO8601DateFormatter().string(from: call.time)]
-                    if let a = call.actual { c["actual"] = ISO8601DateFormatter().string(from: a) }
-                    return c
-                }
-            }
-            ambient.recorder.log("railEstimate", row)
-        }
-        #if DEBUG
-        if Int(now.timeIntervalSince1970) % 5 == 0, let p = shown.position, let v = shown.vehicle {
-            let t = evidence.target
-            print("[LC-VERIFY] journey track leg=\(p.legIndex) call=\(v.index)/\((active?.calls.count ?? 1) - 1) drawn=\(Int(p.chainage)) target=\(t.map { Int($0.chainage) } ?? -1) upper=\(t.map { Int($0.upper) } ?? -1) speed=\(t.map { String(format: "%.1f", $0.speed) } ?? "-") phase=\(shown.phase.map { "\($0)" } ?? "nil") \(shown.headline)")
-        }
-        #endif
-        return shown
-    }
-
-    private func loadTrackLines() async {
-        for (index, leg) in route.legs.enumerated() where !leg.isWalking && trackLines[index] == nil {
-            let name = leg.lineName?.isEmpty == false ? leg.lineName! : leg.label
-            let points = stations(leg).points
-            // Already on the shipped track, or the planner's own path is dense enough to be the track: nothing to fetch.
-            guard ambient.stores.tracks.shipped(leg, points: points) == nil,
-                  RailTrack.isChords(leg.coordinates, stops: points.count) else { continue }
-            let piece = await ambient.stores.tracks.fetched(leg, points: points)
-            guard let piece else {
-                #if DEBUG
-                print("[LC-VERIFY] journey leg \(index) no track for \(name) (planner points=\(leg.coordinates.count))")
-                #endif
-                continue
-            }
-            // Same place relative to the stations on the new line: no jump.
-            let old = motion.geometries[index].map { TrainProgress.callChainage($0.geometry) }
-            trackLines[index] = piece
-            let new = TrainProgress.callChainage(geometry(index, leg))
-            if motion.activeLeg == index, let old {
-                motion.driver.remap(oldStops: old, newStops: new)
-                motion.driver.update(nil, at: Self.trackingNow(ambient.now()))
-            }
-            ambient.recorder.log("geometry", ["leg": index, "line": name, "source": "planner-track", "points": piece.count,
-                                                 "plannerPoints": leg.coordinates.count])
-        }
+        guard isOnBoardFlow, !showProximityAlert, tracking.atBoarding(location) else { return }
+        showProximityAlert = true
     }
 
     private func trainPill(_ progress: TrainProgress, _ style: LCStyle) -> some View {
@@ -311,16 +142,6 @@ struct JourneyView: View {
         let color: Color
         /// The vehicle at this stop ("bus", "train"...), for VoiceOver (R392).
         var noun = "train"
-    }
-
-    private func start(of leg: JourneyLeg) -> Coordinate? {
-        if let lat = leg.fromLat, let lon = leg.fromLon, lat != 0 { return Coordinate(latitude: lat, longitude: lon) }
-        return leg.coordinates.first
-    }
-
-    private func end(of leg: JourneyLeg) -> Coordinate? {
-        if let lat = leg.toLat, let lon = leg.toLon, lat != 0 { return Coordinate(latitude: lat, longitude: lon) }
-        return leg.coordinates.last
     }
 
     private func progressState(_ state: TrainProgress.CallState) -> StopProgress {
@@ -395,7 +216,7 @@ struct JourneyView: View {
     private func journeyMap(_ style: LCStyle, _ progress: TrainProgress) -> some View {
         let stopMarks = marks(progress, style)
         let position = progress.position
-        let vehicleAt = position.flatMap { p in motion.paths[p.legIndex]?.point(at: p.chainage) }
+        let vehicleAt = position.flatMap { p in tracking.paths[p.legIndex]?.point(at: p.chainage) }
         let transit = progress.legs
         let lastTransit = transit.last?.legIndex
         // On final approach or arrived: the last stop draws the eye.
@@ -406,7 +227,7 @@ struct JourneyView: View {
                 return JourneyMapLeg(index: index, walking: true, coordinates: leg.coordinates.map(\.cl), cumulative: [], start: 0, end: 0,
                                      finalStart: 0, color: .systemBlue, done: false, isFinal: false, vehicleSymbol: "", vehicleNoun: "")
             }
-            guard let timed = transit.first(where: { $0.legIndex == index }), let path = motion.paths[index], path.isUsable else { return nil }
+            guard let timed = transit.first(where: { $0.legIndex == index }), let path = tracking.paths[index], path.isUsable else { return nil }
             let calls = timed.calls
             let start = calls.first?.chainage ?? 0, end = calls.last?.chainage ?? path.length
             let isFinal = index == lastTransit
@@ -433,7 +254,7 @@ struct JourneyView: View {
                                 attention: attention && mark.id == lastMark, lastStop: mark.id == lastMark,
                                 lineColor: UIColor(mark.color), noun: mark.noun)
             }
-            JourneyTrackerMap(legs: mapLegs, motion: motion, stops: trackerMarks,
+            JourneyTrackerMap(legs: mapLegs, tracking: tracking, stops: trackerMarks,
                               passedColor: UIColor(passedGrey),
                               casingColor: style.isDark ? UIColor(Color(hex: "#1C1C1E")) : .white,
                               finalColor: UIColor(Color(hex: "#FF3B30")),

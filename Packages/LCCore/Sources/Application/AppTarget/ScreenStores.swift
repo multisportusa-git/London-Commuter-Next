@@ -25,8 +25,8 @@ public final class ScreenStores {
     private let now: @Sendable () -> Date
     /// The station the rider is standing at.
     public let nearestStation: NearestStation
-    /// The track a planned ride is drawn on.
-    public let tracks: JourneyTracks
+    /// The track a planned ride is drawn on (the journey tracker's).
+    private let tracks: JourneyTracks
     /// The planner's answers for a leg (the Route legs editor).
     public let legs: CommuteRouteResolver
 
@@ -74,6 +74,20 @@ public final class ScreenStores {
         inputs.includeWalk = { WalkTimeSetting.read(standard) }
         return CommuteTabStore(provider: provider, inputs: inputs, bridge: bridge, now: { clock.now() }, deadlines: deadlines,
                                planMemory: planMemory)
+    }
+
+    /// The planned journey's tracker. `recorder`: the app's ride recorder; `verify`: where DEBUG `[LC-VERIFY]` lines go.
+    public func journeyTracking(_ route: JourneyRoute, recorder: RideRecorder,
+                                verify: @escaping (String) -> Void) -> JourneyTrackingStore {
+        #if DEBUG
+        // `-qaTrainOffset 600` views the journey as if it were 600 s later, so in-transit tracking can be verified
+        // without waiting.
+        let offset = launch.double(.qaTrainOffset) ?? 0
+        #else
+        let offset: TimeInterval = 0
+        #endif
+        let now = now
+        return JourneyTrackingStore(route: route, tracks: tracks, recorder: recorder, offset: offset, verify: verify, now: { now() })
     }
 
     public func journeyChooser() -> JourneyChooserStore { JourneyChooserStore(broker: broker, defaults: standard, now: now) }
