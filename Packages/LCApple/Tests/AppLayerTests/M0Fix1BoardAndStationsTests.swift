@@ -212,7 +212,7 @@ struct M0Fix1StationsPillTests {
         #expect(content.contains("modesParam: settings.nearMeModesQueryParam"), "the Near me list builder gets the Maps toggle too")
         // Review F1: the Maps toggle reaches the nearby list and pills only; the search (find) keeps Transit Modes alone.
         #expect(content.contains("nearMeStore?.modesParam = settings.nearMeModesQueryParam"))
-        #expect(content.contains("store.modesParam = settings.nearMeModesQueryParam"), "set when the store is made")
+        #expect(content.contains("settings: nearMeSettings(), modes: settings.nearMeModesQueryParam"), "set when the store is made")
         #expect(!content.contains("find.modesParam = settings.nearMeModesQueryParam"), "a Maps setting must not cut Stations search results")
         #expect(content.contains("find.modesParam = settings.enabledModesQueryParam"))
         #expect(content.contains("onChange(of: settings.nearbyIncludeUnderground)"), "and follows a change made in Settings")

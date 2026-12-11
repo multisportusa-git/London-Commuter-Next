@@ -182,9 +182,8 @@ struct LegacySearchRoutedChange229Tests {
     static func source(_ file: String) throws -> String { try SourceTree.read(file) }
 
     @Test func itAsksTheAppsOwnListFirstAndMergesTheBrokerBelow() throws {
-        let s = try Self.source("StationSearchView.swift")
-        // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(s.contains("ambient.search?.local("), "the local answer, at once")
+        let s = try Self.source("StationSearchView.swift") + Self.source("StationSearchStore.swift")
+        #expect(s.contains("search?.local("), "the local answer, at once")
         #expect(try SourceTree.read("LondonCommuterScene.swift").contains("let search = StationSearch.bundled"), "the app's own bundled list")
         #expect(s.contains(".merge(local: shown, broker: stations"), "the broker's rows below it")
         #expect(s.contains("SearchText.isSearchable("), "from two letters")
@@ -194,15 +193,15 @@ struct LegacySearchRoutedChange229Tests {
 
     /// Review 1: the typed query always goes to the broker; Return leaves a typo guess alone; a failed broker is said.
     @Test func itKeepsTheTypedQueryLeavesGuessesAloneAndSaysWhenBusStopsAreMissing() throws {
-        let s = try Self.source("StationSearchView.swift")
-        #expect(s.contains("also: answer?.alsoAsk, ifEmpty: answer?.askIfEmpty"))
-        #expect(s.contains("ReturnKey.target(rows: results, topIsSure: topIsSure)"))
+        let s = try Self.source("StationSearchView.swift") + Self.source("StationSearchStore.swift")
+        #expect(s.contains("ask.answer?.alsoAsk ?? (stations.isEmpty ? ask.answer?.askIfEmpty : nil)"))
+        #expect(s.contains("ReturnKey.target(rows: store.results, topIsSure: store.topIsSure)"))
         #expect(s.contains("listNotice = (offline ? CopyKey.stateOfflineStationsOnly : CopyKey.stateSearchFailed).text()"))
         #expect(s.contains("merge(local: shown, broker: stations"), "the tidy-up applies to the local rows before the merge")
     }
 
     @Test func itsTidyUpKeepsBothSidesOfARoad() throws {
-        let s = try Self.source("StationSearchView.swift")
+        let s = try Self.source("StationSearchCleanup.swift")
         #expect(s.contains("tidy(raw)"), "the tidy-up is CommuterCore's, which keeps stop letters")
         #expect(!s.contains("let cleaned = Station(id: s.id, name: displayName(s.name), modes: s.modes)"))
     }
@@ -217,7 +216,7 @@ struct LegacySearchRoutedChange229Tests {
 
     @Test func theNewFindRemembersRecentStations() throws {
         // R-INT (10 Dec): v4's singleton read became the composition-set AppAmbient value (T6); same intent, new wiring.
-        #expect(try Self.source("ContentView.swift").contains("favourites: settings.savedStations, search: ambient.search, recents: ambient.recents"))
+        #expect(try Self.source("ScreenStores.swift").contains("favourites: favourites, search: search, recents: recents"))
         #expect(try SourceTree.read("LondonCommuterScene.swift").contains("recents = RecentStations.session(qaSession: launch.isQASession)"))
         #expect(try SourceTree.read("LondonCommuterScene.swift").contains("let launch = DebugLaunch.current"))
     }

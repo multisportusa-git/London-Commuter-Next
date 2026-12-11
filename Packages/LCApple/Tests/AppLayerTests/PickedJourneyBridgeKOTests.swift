@@ -18,7 +18,7 @@ struct PickedJourneyBridgeKOTests {
     }
 
     @Test func theStoreKeepsItAndKeysThePlanByIt() throws {
-        let s = try app("Commute.swift")
+        let s = try app("CommuteStore.swift")
         #expect(s.contains("var startAt: Date?"))
         #expect(s.contains("pinRouteKey: pinned?.savedRoute.pinKey"))
         #expect(s.contains("pinnedRoute: pinned?.savedRoute)"))

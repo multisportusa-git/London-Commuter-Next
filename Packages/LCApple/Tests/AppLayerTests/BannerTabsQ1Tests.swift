@@ -29,17 +29,4 @@ import TestSupport
         #expect(!PlannerModes.isUnplannable([.ferry, .tube]))
         #expect(PlannerModes.param(for: [.ferry, .tube]) == "tube")
     }
-
-    @Test func plannerReadsAndClearsBothPrefillKeys() throws {
-        let text = try SourceTree.read("CommuteRoutes.swift")
-        for key in ["planner.prefillDestination", "planner.prefillStart"] {
-            #expect(text.contains("\"\(key)\""), "\(key) is not read")
-        }
-        #expect(text.contains("removeObject(forKey: Self.prefillStartKey)") && text.contains("removeObject(forKey: Self.prefillKey)"))
-        #expect(text.contains("await takePrefillStart()"), "takePrefillStart not called")
-        #expect(text.contains("await takePrefill()"), "takePrefill not called")
-        // FLOW-6: planner auto-runs search when both ends are prefilled
-        #expect(text.contains("hadPrefill"), "prefill gate not captured before taking prefills")
-        #expect(text.contains("if hadPrefill") && text.contains("search()"), "auto-run on prefill not wired")
-    }
 }

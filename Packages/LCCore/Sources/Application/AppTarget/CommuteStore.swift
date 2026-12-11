@@ -63,6 +63,8 @@ public final class CommuteStore {
 
     @ObservationIgnored private let defaults: any KeyValueStore
     @ObservationIgnored private let launch: DebugLaunch
+    /// The app's own station list (nil when unreadable): where a place is when the picked row did not say.
+    @ObservationIgnored private let gazetteer: StationGazetteer?
     /// The app clock (follows `-now` / `-qaHour`): the direction alone reads it. Ages of what was set read `wallClock`.
     @ObservationIgnored private let clock: Clock
     @ObservationIgnored private let wallClock: Clock
@@ -75,9 +77,10 @@ public final class CommuteStore {
 
     /// `defaults`: the store the composition root chose (R277: a QA run works on Device's scratch copy of the commute
     /// keys; `-qaResume` keeps the run's scratch).
-    public init(defaults: any KeyValueStore, launch: DebugLaunch, clock: Clock, wallClock: Clock) {
+    public init(defaults: any KeyValueStore, launch: DebugLaunch, gazetteer: StationGazetteer?, clock: Clock, wallClock: Clock) {
         self.defaults = defaults
         self.launch = launch
+        self.gazetteer = gazetteer
         self.clock = clock
         self.wallClock = wallClock
         // Into the storage itself (`_home`): its didSet, which saves, does not run here, so what was loaded is never
