@@ -53,7 +53,12 @@ final class StoreKitPurchasesTests: XCTestCase {
         let after = await purchases.owned()
         XCTAssertEqual(after, [plus])
         let bought = try XCTUnwrap(session.allTransactions().first)
-        let refunded = try await owned(after: { try session.refundTransaction(identifier: bought.identifier) }, until: \.isEmpty)
+        // Read after a sync, not after a report: StoreKit loses the report of a refund that falls while the app is still taking in
+        // the purchase (it asks for changes since the end of its last look, and that look ended before it knew of the refund).
+        try session.refundTransaction(identifier: bought.identifier)
+        let synced = await purchases.restore()
+        XCTAssertTrue(synced)
+        let refunded = await purchases.owned()
         XCTAssertEqual(refunded, [])
     }
 
