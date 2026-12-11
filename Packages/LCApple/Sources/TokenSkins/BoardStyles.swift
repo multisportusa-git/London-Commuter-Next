@@ -57,6 +57,8 @@ extension SlotContext {
 
 /// Short words one flap to a letter, its seam behind the letter. A letter that changes turns over (never under Reduce Motion).
 struct SkinFlaps: View {
+    /// A clock's worth of flaps (the face is monospaced, so every time is this wide): what the TIME heading keeps room for.
+    static let clock = "00:00"
     let text: String
     let c: SlotContext
     let ink: Color
@@ -173,7 +175,7 @@ struct SkinMinimalRow: View {
                     platform
                     status
                 }
-                SkinRowDetail(r: r, c: c, inAlert: true, namesOperator: true)
+                SkinRowDetail(r: r, c: c, inAlert: true, namesOperator: true, under: c.placeRole)
             }
             .padding(.top, Space.s)
             .padding(.bottom, StopsControl.isShown(for: r) ? 0 : Space.s)
@@ -206,6 +208,11 @@ private struct SkinBigTime: View {
     }
 }
 
+extension SlotContext {
+    /// The role Minimal and Widget draw a destination in; the line's plate under it is lettered smaller (`SkinLinePlate.under`).
+    fileprivate var placeRole: TypeRole { tokens.type.title }
+}
+
 /// The destination and its direction.
 private struct SkinPlace: View {
     let r: BoardRowModel
@@ -213,7 +220,7 @@ private struct SkinPlace: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
-            WholeWordText(r.destination.value) { $0.role(c.tokens.type.title).foregroundStyle(r.isCancelled ? c.boardSecondary(dim: 0.75) : c.tokens.colors.boardText) }
+            WholeWordText(r.destination.value) { $0.role(c.placeRole, reporting: .destination).foregroundStyle(r.isCancelled ? c.boardSecondary(dim: 0.75) : c.tokens.colors.boardText) }
                 .fixedSize(horizontal: false, vertical: true)
             if let d = r.direction {
                 SkinDirection(d: d, c: c).role(c.tokens.type.body).foregroundStyle(c.boardSecondary(dim: 0.75))
@@ -299,7 +306,7 @@ struct SkinWidgetNext: View {
                 }
                 SkinPlace(r: r, c: c)
                 SkinPoint(r: r, c: c)
-                SkinRowDetail(r: r, c: c, inAlert: true, namesOperator: true)
+                SkinRowDetail(r: r, c: c, inAlert: true, namesOperator: true, under: c.placeRole)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

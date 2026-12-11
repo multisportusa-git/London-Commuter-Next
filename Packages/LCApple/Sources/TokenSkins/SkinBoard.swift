@@ -306,7 +306,13 @@ struct SkinBoardPanel: View {
                     // wider than the scaled 30 pt at some faces and sizes) and the status column at least as wide as the
                     // longest status word ("CANCELLED"); the rows reserve the same widths (`platformColumn`,
                     // `columnStatus`), so heading and cells stay aligned.
-                    heading(.boardColumnTime).frame(minWidth: cols.time, alignment: .leading)
+                    // The rows' times are at least the column wide and five flaps are wider: the heading keeps the width they have,
+                    // so DEST stands over the destinations (in the row's lettering, as the flaps in the rows are).
+                    ZStack(alignment: .leading) {
+                        if variants.flaps { SkinFlaps(text: SkinFlaps.clock, c: c, ink: .clear).role(c.tokens.type.board).hidden().frame(height: 0) }
+                        heading(.boardColumnTime)
+                    }
+                    .frame(minWidth: cols.time, alignment: .leading)
                     heading(.boardColumnDestination).frame(maxWidth: .infinity, alignment: .leading)
                     SkinColumnFloor(minWidth: cols.platform) { heading(m.pointColumnPhrase).hidden(); heading(m.pointColumnPhrase) }
                     SkinColumnFloor(minWidth: cols.expected) { SkinStatusWords(c: c); heading(.boardColumnExpected) }
@@ -454,10 +460,20 @@ struct SkinBoardRow: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .role(c.tokens.type.board)
+                .role(c.tokens.type.board, reporting: .destination)
                 .foregroundStyle(rowInk)
-                if showsDetail { SkinRowDetail(r: r, c: c, inAlert: variants.cancelledDetailInAlert, leading: arrangement == .columns ? cols.time + Space.s : 0,
-                                                namesOperator: variants.ruled) }
+                if showsDetail {
+                    // The Split-flap style names the operator and keeps the plate under its destination's size.
+                    let under = variants.ruled ? c.tokens.type.board : nil
+                    if arrangement == .columns {
+                        // Under the destination: inset by the time column as this row draws it, not by a width set elsewhere.
+                        SkinRowDetail(r: r, c: c, inAlert: variants.cancelledDetailInAlert, namesOperator: variants.ruled, under: under) {
+                            time.role(c.tokens.type.board).frame(minWidth: cols.time, alignment: .leading)
+                        }
+                    } else {
+                        SkinRowDetail(r: r, c: c, inAlert: variants.cancelledDetailInAlert, namesOperator: variants.ruled, under: under)
+                    }
+                }
             }
         }
     }
@@ -591,16 +607,20 @@ struct SkinRowStatus: View {
 
 /// A row's second line, smaller: its route or line on a plate, the change, via, origin, coaches, reason, "may be delayed",
 /// replacement bus, train position.
-struct SkinRowDetail: View {
+struct SkinRowDetail<Indent: View>: View {
     @Environment(\.chassisLineColour) private var lineSource
     @Environment(\.chassisGlyphColours) private var glyphColours
     let r: BoardRowModel
     let c: SlotContext
     /// A cancelled row's reason in the board's alert colour.
     var inAlert = false
-    var leading: CGFloat = 0
     /// Names the operator in words too, where no plate does (National Rail, a replacement bus).
     var namesOperator = false
+    /// A board style's row: the role its destination is drawn in, so the line's plate is lettered smaller than it.
+    var under: TypeRole?
+    /// What stands left of the row's destination (the board's time column), drawn hidden before the line: the line starts where
+    /// the destination starts, however wide that is (five flaps are wider than a plain clock).
+    @ViewBuilder var indent: Indent
 
     var body: some View {
         // M0-P9-B-1: the route (bus) or line (tube, DLR...) on its plate in the official colour, so a stop served by one route still
@@ -614,10 +634,14 @@ struct SkinRowDetail: View {
         ] as [(SlotField, String?)]).compactMap { field, words in words.map { (field, $0) } }
         if !parts.isEmpty || badge != nil {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                if Indent.self != EmptyView.self {
+                    // Its width alone counts: no height, and no say in where the line's baseline is.
+                    indent.hidden().frame(height: 0).alignmentGuide(.firstTextBaseline) { _ in 0 }.accessibilityHidden(true)
+                }
                 if let badge {
                     SkinLinePlate(label: r.line.value,
                                       official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, key: badge),
-                                      ground: c.tokens.colors.boardBackground, c: c)
+                                      ground: c.tokens.colors.boardBackground, c: c, under: under)
                         .reportsField(.line)
                 }
                 if !parts.isEmpty {
@@ -628,8 +652,14 @@ struct SkinRowDetail: View {
                         .reportsFields(parts.map(\.0))
                 }
             }
-            .padding(.leading, leading)
         }
+    }
+}
+
+extension SkinRowDetail where Indent == EmptyView {
+    /// The line from the row's leading edge.
+    init(r: BoardRowModel, c: SlotContext, inAlert: Bool = false, namesOperator: Bool = false, under: TypeRole? = nil) {
+        self.init(r: r, c: c, inAlert: inAlert, namesOperator: namesOperator, under: under) { EmptyView() }
     }
 }
 

@@ -234,6 +234,17 @@ public struct TypeRole: Sendable, Equatable {
         }
     }
 
+    /// This role where it is drawn under `heading` and must stay the quieter of the two (a line's plate under a row's destination):
+    /// itself while its text style is the smaller, else in the largest text style that is smaller than `heading`'s.
+    public func quieter(than heading: TypeRole) -> TypeRole {
+        let limit = Self.basePointSize(heading.style)
+        guard Self.basePointSize(style) >= limit else { return self }
+        let styles: [Font.TextStyle] = [.largeTitle, .title, .title2, .title3, .body, .callout, .subheadline, .footnote, .caption, .caption2]
+        var r = self
+        r.style = styles.first { Self.basePointSize($0) < limit } ?? .caption2
+        return r
+    }
+
     /// This role without its effect.
     var withoutEffect: TypeRole {
         var r = self

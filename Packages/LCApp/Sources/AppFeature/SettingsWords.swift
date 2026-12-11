@@ -33,7 +33,7 @@ extension AppFont {
         case .atkinson: return "Atkinson Hyperlegible"
         case .mono: return "Terminal Mono"
         case .lexend: return "Lexend"
-        case .arialNarrow: return "Arial Narrow"
+        case .avenirNextCondensed: return "Avenir Next Condensed"
         case .arial: return "Arial"
         case .courierNew: return "Courier New"
         case .ebGaramond: return "EB Garamond"
@@ -50,7 +50,7 @@ extension AppFont {
         case .atkinson: return "Designed for low vision"
         case .mono: return "Literal departure-board feel"
         case .lexend: return "Tuned for reading proficiency"
-        case .arialNarrow: return "Compact condensed classic"
+        case .avenirNextCondensed: return "Narrow, fits more on a line"
         case .arial: return "Familiar, neutral sans"
         case .courierNew: return "Typewriter monospace"
         case .ebGaramond: return "Classic old-style serif"
@@ -76,7 +76,7 @@ extension AppFont {
     ///
     /// Change 01's five additions follow the same rule: `.arial` and
     /// `.courierNew` are built-in iOS system fonts (no bundled file,
-    /// same as `.arialNarrow`); `.ebGaramond` and `.roboto` bundle
+    /// same as `.avenirNextCondensed`); `.ebGaramond` and `.roboto` bundle
     /// clean Regular/SemiBold files; `.montserrat`'s static export
     /// carries the same kind of leftover variable-font family name as
     /// Space Grotesk/Nunito (`MontserratThin-*`), verified with
@@ -89,11 +89,14 @@ extension AppFont {
         case .atkinson: return "AtkinsonHyperlegible-Regular"
         case .mono: return "SpaceMono-Regular"
         case .lexend: return "Lexend-Regular"
-        // Not bundled files — these four ship as built-in iOS system
+        // Not bundled files — these ship as built-in iOS system
         // fonts, so these PostScript names resolve against the system
         // font catalog instead of Info.plist's UIAppFonts, same
-        // Font.custom call either way.
-        case .arialNarrow: return "ArialNarrow"
+        // Font.custom call either way. Avenir Next Condensed is
+        // System/Library/Fonts/AppFonts/AvenirNextCondensed.ttc; a name
+        // that is no font of iOS draws the system face (Arial Narrow
+        // did until 11 Dec): FontChoiceEveryThemeTests reads the runtime.
+        case .avenirNextCondensed: return "AvenirNextCondensed-Regular"
         case .arial: return "ArialMT"
         case .courierNew: return "CourierNewPSMT"
         case .ebGaramond: return "EBGaramond-Regular"
@@ -115,7 +118,7 @@ extension AppFont {
         case .atkinson: return "AtkinsonHyperlegible-Bold"
         case .mono: return "SpaceMono-Bold"
         case .lexend: return "Lexend-SemiBold"
-        case .arialNarrow: return "ArialNarrow-Bold"
+        case .avenirNextCondensed: return "AvenirNextCondensed-DemiBold"
         case .arial: return "Arial-BoldMT"
         case .courierNew: return "CourierNewPS-BoldMT"
         case .ebGaramond: return "EBGaramond-SemiBold"
