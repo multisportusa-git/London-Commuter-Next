@@ -3,9 +3,9 @@ import Testing
 @testable import Domain
 
 // F5: the broker and the app agree on the wire. The files in
-// Fixtures/broker are written by the Go tests (`internal/golden`,
-// `UPDATE_GOLDEN=1 go test ./...`) from real handler output; here the app's
-// own models decode them. A new Go fixture without a decode below fails
+// Fixtures/broker are recorded by the broker repo's Go tests from real handler
+// output and copied by Tools/broker_contract.sh; here the app's own models
+// decode them, at both contract levels (broker/2 is the current one). A new Go fixture without a decode below fails
 // `everyFixtureIsDecoded`.
 
 private func fixture(_ name: String) throws -> Data {
@@ -50,12 +50,14 @@ private let decoders: [String: @Sendable (String) throws -> Void] = [
 struct BrokerContractTests {
     @Test func everyFixtureIsDecoded() throws {
         let folder = try #require(Bundle.module.url(forResource: "broker", withExtension: nil, subdirectory: "Fixtures"))
-        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
-            .filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) }
-        #expect(Set(names) == Set(decoders.keys), "fixtures and decoders differ")
-        for name in names.sorted() {
-            let decodeFixture = try #require(decoders[name]) // two lines: one expression crashes Swift 6.4's type checker
-            try decodeFixture(name)
+        for level in ["", "2/"] {
+            let names = try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent(level).path)
+                .filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) }
+            #expect(Set(names) == Set(decoders.keys), "fixtures and decoders differ")
+            for name in names.sorted() {
+                let decodeFixture = try #require(decoders[name]) // two lines: one expression crashes Swift 6.4's type checker
+                try decodeFixture(level + name)
+            }
         }
     }
 

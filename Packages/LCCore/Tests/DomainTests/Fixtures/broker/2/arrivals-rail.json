@@ -1,0 +1,56 @@
+[
+  {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "London Cannon Street",
+    "expectedAt": "2026-10-12T08:04:00+01:00",
+    "scheduledAt": "2026-10-12T08:04:00+01:00",
+    "secondsToArrive": 240,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100001",
+    "directionLabel": {
+      "sign": null,
+      "heading": "W",
+      "headingBasis": "destination",
+      "bearingDeg": 288
+    }
+  },
+  {
+    "line": "Thameslink",
+    "mode": "national-rail",
+    "platform": "2",
+    "destination": "Luton",
+    "expectedAt": "2026-10-12T08:14:00+01:00",
+    "scheduledAt": "2026-10-12T08:09:00+01:00",
+    "secondsToArrive": 840,
+    "operator": "Thameslink",
+    "status": "Delayed",
+    "serviceId": "202610127100002",
+    "directionLabel": {
+      "sign": null,
+      "heading": "NW",
+      "headingBasis": "destination",
+      "bearingDeg": 325
+    }
+  },
+  {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "London Cannon Street",
+    "expectedAt": "2026-10-12T08:19:00+01:00",
+    "scheduledAt": "2026-10-12T08:19:00+01:00",
+    "secondsToArrive": 1140,
+    "operator": "Southeastern",
+    "status": "Cancelled",
+    "serviceId": "202610127100003",
+    "directionLabel": {
+      "sign": null,
+      "heading": "W",
+      "headingBasis": "destination",
+      "bearingDeg": 288
+    }
+  }
+]

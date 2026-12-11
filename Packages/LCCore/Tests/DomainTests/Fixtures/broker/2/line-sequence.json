@@ -1,0 +1,57 @@
+{
+  "lineId": "422",
+  "lineName": "422",
+  "direction": "North Greenwich - Bexleyheath",
+  "stations": [
+    {
+      "id": "490000159B",
+      "name": "Charlton Station / Woolwich Road",
+      "lat": 51.4867,
+      "lon": 0.0315,
+      "chainage": 0
+    },
+    {
+      "id": "490005184W",
+      "name": "Charlton House",
+      "lat": 51.481,
+      "lon": 0.04,
+      "chainage": 867
+    },
+    {
+      "id": "490010956E",
+      "name": "Shooters Hill Police Station",
+      "lat": 51.47,
+      "lon": 0.056,
+      "chainage": 2519
+    }
+  ],
+  "stationIndex": 1,
+  "path": [
+    [
+      51.4867,
+      0.0315
+    ],
+    [
+      51.484,
+      0.035
+    ],
+    [
+      51.481,
+      0.04
+    ],
+    [
+      51.476,
+      0.048
+    ],
+    [
+      51.47,
+      0.056
+    ]
+  ],
+  "directionLabel": {
+    "sign": null,
+    "heading": "SE",
+    "headingBasis": "destination",
+    "bearingDeg": 138
+  }
+}
