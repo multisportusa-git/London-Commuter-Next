@@ -188,7 +188,7 @@ struct K81AuditU5Tests {
     @Test("F2: a legacy page's ground is the look's background at Convoy, day and night")
     func legacyGroundIsTheLooks() {
         for scheme in [ColorScheme.light, .dark] {
-            let look = Look(theme: ThemeConvoy.theme, template: .commuter, glyphColours: .standard)
+            let look = Look(theme: ThemeConvoy.theme, template: .skinsOnly, glyphColours: .standard)
             let page = look.screenColours(choice: .system, scheme: scheme)
             let tokens = ThemeConvoy.theme.drawnTokens(scheme, solid: nil, reduceMotion: false, appearance: .system).colors
             #expect(page.background == tokens.background, "\(scheme)")

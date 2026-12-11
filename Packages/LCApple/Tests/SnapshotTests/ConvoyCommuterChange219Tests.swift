@@ -57,7 +57,7 @@ struct ConvoyCommuterChange219Tests {
     @Test func convoyHasTripSkinsAndIsBuiltForCommuter() throws {
         #expect(ConvoyCommuter.theme.trip != nil, "Convoy has no TripSkins")
         let entry = try #require(ThemeRegistry.entries.first { $0.theme.id.rawValue == "convoy" })
-        #expect(entry.builtFor.contains(.commuter) && entry.builtFor.contains(.line))
+        #expect(entry.builtFor.contains(.line) && entry.builtFor.contains(.traveler))
     }
 
     /// Convoy holds no renderer of its own: its target declares tokens, fonts and the registration, and no view.

@@ -103,7 +103,7 @@ struct LineThemeLabHonestyTests {
 
     @Test func slotSkinsAreRecordedNotCounted() throws {
         let fm = FileManager.default
-        let dir = try SharedThemeLabExport.commuterLineAndTraveler().dir
+        let dir = try SharedThemeLabExport.skinsLineAndTraveler().dir
         let report = try JSONDecoder().decode(ThemeLabExport.Report.self, from: Data(contentsOf: dir.appendingPathComponent("template-line/completeness.json")))
         var screens = 0, drawn = 0
         for (_, fixtures) in report.results {

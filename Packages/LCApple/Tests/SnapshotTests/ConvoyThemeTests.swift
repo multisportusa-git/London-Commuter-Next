@@ -153,8 +153,8 @@ struct ConvoyRegistryTests {
         // Grid (P3, Change 156) follows Convoy; this test pins only what comes first.
         #expect(Array(ThemeRegistry.ids.map(\.rawValue).prefix(3)) == ["wayfinder", "wireframe", "convoy"])
         #expect(ThemeRegistry.theme("convoy").id.rawValue == "convoy")
-        #expect(ThemeRegistry.fallback.id.rawValue == "wayfinder")
-        #expect(ThemeRegistry.theme("Convoy").id.rawValue == "wayfinder", "ids are exact")
+        #expect(ThemeRegistry.defaultTheme.id.rawValue == "wayfinder")
+        #expect(ThemeRegistry.theme("Grid").id == ThemeRegistry.defaultTheme.id, "ids are exact")
     }
 
     /// `-theme convoy` (DEBUG) starts in Convoy; `-themeSafeMode` still wins.
@@ -164,17 +164,17 @@ struct ConvoyRegistryTests {
     }
 
     /// A rider who never passes `-theme` gets the saved pair, resolved to a built one (Change 217 added the reader of
-    /// `labs.look.v1`'s `theme`): nothing or a template alone → Wayfinder; Line × Convoy (built) → Convoy; Convoy with
-    /// no template is checked against Commuter, where it isn't built (R327) → Wayfinder. The entries are pinned here
-    /// so building Commuter × Convoy (P5) doesn't change this test.
+    /// `labs.look.v1`'s `theme`): nothing, or Line alone → the default theme, Convoy (JB, 10 Dec); Line × Wayfinder → Wayfinder;
+    /// Convoy on Traveler, where it isn't built here (R327) → Traveler's first theme. The entries are pinned here.
     @Test func ridersWithoutTheLaunchArgumentGetTheSavedBuiltPair() throws {
         let suite = "convoy-155-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let entries = [ThemeEntry(ThemeRegistry.theme("wayfinder"), builtFor: [.commuter, .line]),
+        let entries = [ThemeEntry(ThemeRegistry.theme("wayfinder"), builtFor: [.line, .traveler]),
                        ThemeEntry(ConvoyProbe.theme, builtFor: [.line])]
-        let cases: [([String: String]?, String)] = [(nil, "wayfinder"), (["template": "line"], "wayfinder"),
-                                                     (["template": "line", "theme": "convoy"], "convoy"), (["theme": "convoy"], "wayfinder")]
+        let cases: [([String: String]?, String)] = [(nil, "convoy"), (["template": "line"], "convoy"), (["template": "line", "theme": "wayfinder"], "wayfinder"),
+                                                     (["template": "line", "theme": "convoy"], "convoy"), (["theme": "convoy"], "convoy"),
+                                                     (["template": "traveler", "theme": "convoy"], "wayfinder")]
         for (stored, expected) in cases {
             if let stored { defaults.set(stored, forKey: LabsLook.key) } else { defaults.removeObject(forKey: LabsLook.key) }
             let look = AppLook.make(args: DebugLaunch(arguments: ["app"]), store: LabsLook(defaults: defaults), glyphStore: GlyphColourStore(defaults: defaults), entries: entries)
@@ -297,7 +297,7 @@ struct ConvoyFontTests {
         }
         let gone = Theme(id: base.id, tokens: tokens, skins: base.skins, maxDynamicType: base.maxDynamicType,
                          fonts: ConvoyProbe.faces.map { ThemeFont("C155Missing-\($0)", url: nil) })
-        for template in [Template.commuter, TemplateLine.template] {
+        for template in [Template.skinsOnly, TemplateLine.template] {
             for (name, view) in ConvoyProbe.screens() {
                 let d = LineProbe.draw(view, theme: gone, template: template)
                 #expect(ConvoyProbe.ink(d.png) > 5_000, "\(template.id) \(name)")
@@ -312,12 +312,12 @@ struct ConvoyRenderTests {
     struct Case: CustomTestStringConvertible, Sendable {
         let template: String, variant: GoldenVariant
         var testDescription: String { "\(template)-\(variant == .normal ? "normal" : variant.rawValue)" }
-        static let all: [Case] = ["line", "commuter"].flatMap { t in GoldenVariant.allCases.map { Case(template: t, variant: $0) } }
+        static let all: [Case] = ["line", "skins-only"].flatMap { t in GoldenVariant.allCases.map { Case(template: t, variant: $0) } }
     }
 
     @Test(arguments: Case.all)
     func everyScreenDrawsWithItsSlots(_ c: Case) {
-        let template = TemplateRegistry.template(c.template)
+        let template = TemplateRegistry.orSkinsOnly(c.template)
         for (name, view) in ConvoyProbe.screens() {
             let d = LineProbe.draw(view, theme: ConvoyProbe.theme, template: template, variant: c.variant)
             #expect(ConvoyProbe.ink(d.png) > 5_000, "\(c.testDescription) \(name): \(ConvoyProbe.ink(d.png)) ink pixels")
@@ -363,7 +363,7 @@ struct ConvoyThemeLabTests {
         // Convoy's slice of the shared all-themes export (same clock as ConvoyProbe.now; each theme renders on its own, so the
         // slice is what a Convoy-only export held). Complete = every counted slot and screen drew, none missing.
         #expect(ConvoyProbe.now == GoldenRender.now)
-        let shared = try SharedThemeLabExport.commuterLineAndTraveler()
+        let shared = try SharedThemeLabExport.skinsLineAndTraveler()
         let dir = shared.dir, root = shared.root
         #expect(root.results["convoy"] != nil && root.tripResults["convoy"] != nil)
         let board = SharedThemeLabExport.totals(root.results["convoy"]), trip = SharedThemeLabExport.totals(root.tripResults["convoy"])
@@ -429,7 +429,7 @@ struct ConvoyRenderExportTests {
             ("trip-end-prompt", LineProbe.tripScreen(LineProbe.trip(.closeConfirm))),
         ]
         if let p = LineProbe.platformScreen(platforms) { shots.append(("platform-f05", p)) }
-        for template in [TemplateLine.template, Template.commuter] {
+        for template in [TemplateLine.template, Template.skinsOnly] {
             for (suffix, variant) in [("", GoldenVariant.normal), ("-F16", .highContrast), ("-F17", .largestText)] {
                 for (name, view) in shots {
                     let png = try #require(LineProbe.draw(view, theme: ConvoyProbe.theme, template: template, variant: variant).png, "\(name)")

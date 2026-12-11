@@ -27,7 +27,7 @@ enum KDDrawn {
         let theme = Theme(id: ThemeID("kd4-edge"), tokens: t, skins: ThemeWayfinder.theme.skins, maxDynamicType: .xxxLarge,
                           trip: ThemeWayfinder.theme.trip, appearance: .dark)
         let board = LabData.model(.f05, now: C149.now)
-        let view = BoardScreen(model: board, send: { _ in }, refresh: {}).look(Look(theme: theme, template: .commuter))
+        let view = BoardScreen(model: board, send: { _ in }, refresh: {}).look(Look(theme: theme, template: .skinsOnly))
         return try C149.hosted(view, appearance: .darkAqua, name: "kd4-board-edge-\(edge == nil ? "none" : "probe")")
     }
 

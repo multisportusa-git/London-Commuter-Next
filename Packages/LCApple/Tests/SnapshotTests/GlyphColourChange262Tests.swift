@@ -83,11 +83,11 @@ struct GlyphColourChange262Tests {
 
     /// F10: the Commuter template's board, find and trip glyphs follow it too (it drew official colours whenever a source existed).
     @Test func commuterGlyphsFollowTheSetting() throws {
-        for entry in ThemeRegistry.entries where entry.builtFor.contains(.commuter) && entry.theme.tokens.material != .solid {
+        for entry in ThemeRegistry.entries where entry.theme.tokens.material != .solid {
             for (name, screen) in screens {
                 let tag = "commuter x \(entry.theme.id) \(name)"
-                let theme = try #require(png(screen, .commuter, entry.theme, source: red, glyphs: .theme), "\(tag)")
-                let standard = try #require(png(screen, .commuter, entry.theme, source: red, glyphs: .standard), "\(tag)")
+                let theme = try #require(png(screen, .skinsOnly, entry.theme, source: red, glyphs: .theme), "\(tag)")
+                let standard = try #require(png(screen, .skinsOnly, entry.theme, source: red, glyphs: .standard), "\(tag)")
                 #expect(theme != standard, "\(tag): Standard changed nothing")
             }
         }

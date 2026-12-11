@@ -18,7 +18,7 @@ import ThemeWayfinder
 @Suite("K18: the route before boarding, drawn (Change 266)")
 @MainActor
 struct TripPreBoardRouteK18RenderTests {
-    static let templates: [(name: String, template: Template)] = [("line", TemplateLine.template), ("commuter", .commuter)]
+    static let templates: [(name: String, template: Template)] = [("line", TemplateLine.template), ("traveler", TemplateRegistry.template("traveler")), ("skins", .skinsOnly)]
 
     @Test(arguments: [TripFixture.planned, .atStop, .boarding, .didYouBoard])
     func theRouteIsDrawnUnderTheInstructionWithNoNext(_ f: TripFixture) {

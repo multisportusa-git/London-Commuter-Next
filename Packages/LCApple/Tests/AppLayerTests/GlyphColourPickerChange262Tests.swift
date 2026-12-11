@@ -35,7 +35,7 @@ struct GlyphColourPickerChange262Tests {
         let d = try fresh()
         #expect(model(d).glyphColours == .standard)
         #expect(AppLook.make(args: noArgs(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d)).glyphColours == .standard)
-        #expect(Look(theme: ThemeRegistry.fallback).glyphColours == .standard)
+        #expect(Look(theme: ThemeRegistry.defaultTheme).glyphColours == .standard)
         #expect(model(d).look.glyphColours == .standard)
     }
 

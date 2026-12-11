@@ -2,6 +2,7 @@
 @testable import Application
 @testable import Domain
 @testable import Composition
+import CommuterThemes
 
 // The theme's skins in the Chassis's own one-column order: what a Traveler rider sees above the theme's text limit, and what
 // the hosts draw with no template. Test-only (it was the Commuter template, dropped on 10 Dec): the tests and v4 goldens of
@@ -9,6 +10,11 @@
 
 extension Template {
     public static let skinsOnly = Template(id: TemplateID("skins-only"), placesMap: true)
+}
+
+extension TemplateRegistry {
+    /// The registered template with `id`, or the skins alone for "skins-only" (parameterised tests take literal ids).
+    @MainActor public static func orSkinsOnly(_ id: String) -> Template { id == Template.skinsOnly.id.rawValue ? .skinsOnly : template(id) }
 }
 
 extension Look {

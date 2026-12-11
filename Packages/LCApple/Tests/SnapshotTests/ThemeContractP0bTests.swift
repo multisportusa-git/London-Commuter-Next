@@ -75,10 +75,10 @@ enum P0bProbe {
 struct OpenThemeIDTests {
     @Test func unknownBlankOrMissingIdsFallBackToWayfinder() {
         for id in [nil, "", "nonsense", "WAYFINDER", " wireframe", "CONVOY", "GRID", "no-such-theme"] as [String?] {
-            #expect(ThemeRegistry.theme(id).id == .wayfinder, "\(id ?? "nil")")
+            #expect(ThemeRegistry.theme(id).id == ThemeRegistry.defaultTheme.id, "\(id ?? "nil")")
         }
-        #expect(ThemeRegistry.fallback.id == .wayfinder)
-        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "nonsense"])).id == .wayfinder)
+        #expect(ThemeRegistry.defaultTheme.id.rawValue == "convoy", "JB, 10 Dec")
+        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "nonsense"])).id == ThemeRegistry.defaultTheme.id)
     }
 
     @Test func rawValuesAreUnchangedSoStoredValuesAndLaunchArgumentsKeepWorking() {
@@ -90,8 +90,8 @@ struct OpenThemeIDTests {
     @Test func aThemeDeclaredOutsideTheChassisResolvesFromTheList() {
         let probe = P0bProbe.theme()
         #expect(ThemeRegistry.theme("p0b-probe", in: ThemeRegistry.all + [probe]).id == .p0bProbe)
-        #expect(ThemeRegistry.theme("p0b-probe").id == .wayfinder, "not registered: the fallback")
-        #expect(ThemeRegistry.theme("wireframe", in: [probe]).id == .wayfinder, "only the list it is given")
+        #expect(ThemeRegistry.theme("p0b-probe").id == ThemeRegistry.defaultTheme.id, "not registered: the default")
+        #expect(ThemeRegistry.theme("wireframe", in: [probe]).id == ThemeRegistry.defaultTheme.id, "only the list it is given")
     }
 
     @Test func theRegistryListsEachThemeOnceAndTheLabPickerReadsIt() {

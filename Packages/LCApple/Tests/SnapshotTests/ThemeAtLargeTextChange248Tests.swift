@@ -56,7 +56,7 @@ struct ThemeAtLargeTextChange248Tests {
     private func pairs() -> [(tag: String, theme: Theme, template: Template)] {
         ThemeRegistry.entries.flatMap { entry in
             entry.builtFor.map { id in
-                ("\(id.rawValue) x \(entry.theme.id.rawValue)", entry.theme, TemplateRegistry.all.first { $0.id == id } ?? .commuter)
+                ("\(id.rawValue) x \(entry.theme.id.rawValue)", entry.theme, TemplateRegistry.all.first { $0.id == id } ?? .skinsOnly)
             }
         }
     }

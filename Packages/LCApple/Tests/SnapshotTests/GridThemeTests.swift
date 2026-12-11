@@ -83,7 +83,7 @@ struct GridTokenTests {
         #expect(Array(ThemeRegistry.ids.map(\.rawValue).prefix(4)) == ["wayfinder", "wireframe", "convoy", "grid"], "Grid is registered after Convoy; Group B follows")
         #expect(ThemeRegistry.theme("grid").id == .grid)
         #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "grid"])).id == .grid)
-        #expect(ThemeRegistry.fallback.id == .wayfinder, "Grid is not the default")
+        #expect(ThemeRegistry.defaultTheme.id == .wayfinder, "Grid is not the default")
     }
 
     // Grid was dark only until KD-4 (JB 21 Oct: Grid on Auto, FIX NOW): its two forms are checked by
@@ -142,7 +142,7 @@ struct GridTokenTests {
         let cap = try #require(g.maxDynamicTypeInTemplates, "Michroma is too wide for the largest sizes: Grid must cap Line")
         #expect(cap < .accessibility5, "the cap must be below the largest size")
         #expect(line.textLimit(line.board, theme: g) == cap && line.textLimit(line.trip, theme: g) == cap)
-        #expect(Template.commuter.textLimit(Template.commuter.board, theme: g) == g.maxDynamicType)
+        #expect(Template.skinsOnly.textLimit(Template.skinsOnly.board, theme: g) == g.maxDynamicType)
     }
 }
 
@@ -164,14 +164,14 @@ struct GridLineTests {
 
     @Test func theCommuterTemplateDrawsEveryScreenInGridToo() {
         for (name, view) in LineProbe.allScreens() {
-            let d = LineProbe.draw(view, theme: ThemeGrid.theme, template: .commuter)
+            let d = LineProbe.draw(view, theme: ThemeGrid.theme, template: .skinsOnly)
             #expect(!LineProbe.isBlank(d.png), "\(name): blank in Commuter x Grid")
         }
         #expect(ThemeGrid.theme.drawn.isSuperset(of: [.boardHeader, .boardTabs, .board, .boardFooter, .states, .platformHero, .screenTitle, .search, .stationList]))
     }
 
     @Test func gridOpensTheLineThemeLabAt100Percent() throws {
-        let dir = try SharedThemeLabExport.commuterLineAndTraveler().dir
+        let dir = try SharedThemeLabExport.skinsLineAndTraveler().dir
         let line = try JSONDecoder().decode(ThemeLabExport.Report.self, from: Data(contentsOf: dir.appendingPathComponent("template-line/completeness.json")))
         #expect(line.complete && line.percent == 100 && line.tripComplete && line.tripPercent == 100)
         let grid = try #require(line.results["grid"])
@@ -226,8 +226,8 @@ struct GridCommuterRowWordsTests {
         for fixture in LabFixture.allCases {
             let m = LabData.model(fixture, now: LineProbe.now)
             covered.formUnion(m.rows.reduce(into: Set<SlotField>()) { $0.formUnion(Self.wayfinderFields($1)) })
-            let grid = LineProbe.draw(LineProbe.boardScreen(m), theme: ThemeGrid.theme, template: .commuter)
-            let wayfinder = LineProbe.draw(LineProbe.boardScreen(m), theme: ThemeRegistry.theme("wayfinder"), template: .commuter)
+            let grid = LineProbe.draw(LineProbe.boardScreen(m), theme: ThemeGrid.theme, template: .skinsOnly)
+            let wayfinder = LineProbe.draw(LineProbe.boardScreen(m), theme: ThemeRegistry.theme("wayfinder"), template: .skinsOnly)
             #expect(grid.fields == wayfinder.fields && grid.slots == wayfinder.slots, "\(fixture.rawValue)")
             #expect(!LineProbe.isBlank(grid.png) && grid.png != wayfinder.png, "\(fixture.rawValue): blank or not Grid's own look")
         }

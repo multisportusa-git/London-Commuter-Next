@@ -14,7 +14,7 @@ struct ThemeLabTests {
     // F4 on the Mac: the same export the phone runs must report 100%.
     @Test func exportDrawsEveryRequiredSlot() throws {
         // Commuter's own export (the P0 numbers), read from the shared export's root; Line's is checked in LineThemeLabTests.
-        let shared = try SharedThemeLabExport.commuterLineAndTraveler()
+        let shared = try SharedThemeLabExport.skinsLineAndTraveler()
         let folder = shared.dir, report = shared.root
         let missing = report.results.flatMap { theme, fixtures in
             fixtures.flatMap { fixture, slots in slots.filter { $0.value == "missing" }.map { "\(theme)/\(fixture)/\($0.key)" } }
@@ -73,7 +73,7 @@ struct ThemeLabTripTests {
         // Commuter's trip rows, from the shared export's root: the same `runTrips` call (every theme, Commuter, this clock) once.
         let now = TripFixtures.referenceNow
         #expect(now == GoldenRender.now, "the shared export is drawn at this test's clock")
-        let root = try SharedThemeLabExport.commuterLineAndTraveler().root
+        let root = try SharedThemeLabExport.skinsLineAndTraveler().root
         let required = root.tripRequired, drawn = root.tripDrawn
         let tripResults = root.tripResults
         let rows = (1 + TripFixture.allCases.count) * LabVariant.allCases.count

@@ -84,8 +84,8 @@ struct FindBoardStoreTests {
 struct ThemeContractTests {
     @Test func registryFallsBackAndSafeModeBootsWireframe() {
         #expect(ThemeRegistry.theme("wireframe").id == .wireframe)
-        #expect(ThemeRegistry.theme("nonsense").id == .wayfinder)
-        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app"])).id == .wayfinder)
+        #expect(ThemeRegistry.theme("nonsense").id == ThemeRegistry.defaultTheme.id)
+        #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app"])).id == ThemeRegistry.defaultTheme.id)
         #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-themeSafeMode"])).id == .wireframe)
         #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "wireframe"])).id == .wireframe)
     }

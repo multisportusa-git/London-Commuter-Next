@@ -28,7 +28,7 @@ struct LineTripEmptyTests {
         #expect(d.fields.contains(.instruction))
         #expect(!LineProbe.isBlank(d.png), "never a blank screen")
         // The same screen with no template word for it differs from Commuter's: Line really drew it.
-        let commuter = LineProbe.draw(LineProbe.tripScreen(nil), theme: theme, template: .commuter)
+        let commuter = LineProbe.draw(LineProbe.tripScreen(nil), theme: theme, template: .skinsOnly)
         #expect(d.png != commuter.png)
     }
 
@@ -273,7 +273,7 @@ struct LineTextFitTests {
         for g in Golden.variants where g.variant == .largestText {
             let view = GoldenRender.screen(g)
             let theme = GoldenRender.theme(g.theme)
-            let commuter = GoldenRender.png(view.look(Look(theme: theme, template: .commuter)), variant: .largestText)
+            let commuter = GoldenRender.png(view.look(Look(theme: theme, template: .skinsOnly)), variant: .largestText)
             // Grid (Change 220) is dark only and lowers Line's limit below the largest size, so Line falls back to the Chassis
             // accessible layout there too, and the look-wrapped Commuter layout is drawn in Grid's dark colours, not the plain
             // light render its F17 golden records: it only has to draw.

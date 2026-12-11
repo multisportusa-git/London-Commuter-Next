@@ -29,15 +29,15 @@ enum SharedThemeLabExport {
     /// The first result, success or failure: a failed export fails every reader at once instead of being re-run (~200 s) by each.
     private static var cached: Result<Export, Error>?
 
-    /// `ThemeLabExport.run(into:templates: [.commuter, TemplateLine.template, TemplateTraveler.template], now: GoldenRender.now)`,
+    /// `ThemeLabExport.run(into:templates: [.skinsOnly, TemplateLine.template, TemplateTraveler.template], now: GoldenRender.now)`,
     /// run once. `root` is Commuter's report; `template-line/` and `template-traveler/` hold the other two.
-    static func commuterLineAndTraveler() throws -> Export {
+    static func skinsLineAndTraveler() throws -> Export {
         if let c = cached { return try c.get() }
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("ThemeLabShared-\(UUID())")
         SharedFolder.set(dir.path)
         let result: Result<Export, Error>
         do {
-            let root = try ThemeLabExport.run(into: dir, templates: [.commuter, TemplateLine.template, TemplateTraveler.template],
+            let root = try ThemeLabExport.run(into: dir, templates: [.skinsOnly, TemplateLine.template, TemplateTraveler.template],
                                               now: GoldenRender.now)
             result = .success(Export(dir: dir, root: root))
         } catch {

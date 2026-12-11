@@ -47,7 +47,7 @@ struct KLBoardP1CRenderTests {
         let ctx = SlotContext(tokens: theme.tokens, send: { _ in })
         let row: AnyView = line
             ? AnyView(LineStationRow(row: favourite, nearby: false, ctx: ctx, divider: false).look(Look(theme: theme, template: TemplateLine.template)))
-            : AnyView(SkinStationRow(r: favourite, c: ctx, nearby: false).look(Look(theme: theme, template: .commuter)))
+            : AnyView(SkinStationRow(r: favourite, c: ctx, nearby: false).look(Look(theme: theme, template: .skinsOnly)))
         return strip(row)
     }
 

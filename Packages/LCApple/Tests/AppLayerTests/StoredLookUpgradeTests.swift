@@ -35,7 +35,7 @@ struct StoredLookUpgradeTests {
     @Test func aFreshInstallDrawsTheDefaultLookAndWritesNothing() throws {
         let d = try fresh()
         let catalogue = LookCatalogue()
-        #expect(launch(d).template.id == catalogue.defaultTemplate.id && launch(d).theme.id == ThemeRegistry.fallback.id)
+        #expect(launch(d).template.id == catalogue.defaultTemplate.id && launch(d).theme.id == ThemeRegistry.defaultTheme.id)
         #expect(model(d).fallback == nil && model(d).templateOptions.filter(\.isSelected).count == 1)
         #expect(d.object(forKey: LabsLook.key) == nil, "reading writes nothing")
     }
@@ -71,7 +71,7 @@ struct StoredLookUpgradeTests {
             let d = try fresh()
             d.set(value, forKey: LabsLook.key)
             let m = model(d)
-            #expect(m.template.id == m.catalogue.defaultTemplate.id && m.theme.id == ThemeRegistry.fallback.id, "\(value)")
+            #expect(m.template.id == m.catalogue.defaultTemplate.id && m.theme.id == ThemeRegistry.defaultTheme.id, "\(value)")
             #expect(m.fallback == .savedUnavailable && m.fallbackLine?.contains(m.summary) == true, "\(value)")
             #expect(d.object(forKey: LabsLook.key) != nil, "reading never removes what is stored")
         }
@@ -95,5 +95,37 @@ struct StoredLookUpgradeTests {
         #expect(!LookPreviewSample.dynamicTypeSize.isAccessibilitySize)
         let source = (try? SourceTree.read("LookSettingsPage.swift")) ?? ""
         #expect(source.contains(".dynamicTypeSize(LookPreviewSample.dynamicTypeSize)"), "the preview card applies it")
+    }
+
+    /// JB, 10 Dec: Commuter, Classic, Obsidian and Hallows are dropped. A rider who had chosen one gets the default in its
+    /// place, is told so on the Look page, and keeps what was stored (an older build would still read it).
+    @Test func aStoredDroppedLookDrawsTheDefaultInItsPlace() throws {
+        let standard = ThemeRegistry.defaultTheme.id
+        let cases: [(stored: [String: Any], template: TemplateID, theme: ThemeID)] = [
+            (["template": "commuter", "theme": "wayfinder"], .line, ThemeID("wayfinder")),
+            (["template": "commuter"], .line, standard), (["template": "classic"], .line, standard),
+            (["template": "commuter", "theme": "obsidian"], .line, standard), (["template": "line", "theme": "hallows"], .line, standard),
+            (["template": "traveler", "theme": "obsidian"], .traveler, standard),
+            (["template": "commuter", "theme": "hallows", "classic": true], .line, standard),
+        ]
+        for c in cases {
+            let d = try fresh()
+            d.set(c.stored, forKey: LabsLook.key)
+            let look = launch(d)
+            #expect(look.template.id == c.template && look.theme.id == c.theme, "\(c.stored): \(look.template.id) × \(look.theme.id)")
+            let m = model(d)
+            #expect(m.template.id == c.template && m.theme.id == c.theme && m.fallback == .savedUnavailable, "\(c.stored)")
+            #expect(m.fallbackLine == "Your saved look isn't available in this version, so \(m.summary) is shown.", "\(c.stored)")
+            #expect(d.dictionary(forKey: LabsLook.key) as NSDictionary? == c.stored as NSDictionary, "reading rewrites nothing")
+            m.choose(template: .traveler)
+            #expect(m.fallback == nil && launch(d).template.id == .traveler, "a pick clears it")
+        }
+    }
+
+    @Test func theDefaultLookIsLineAndConvoy() {
+        #expect(TemplateRegistry.defaultTemplate.id == .line && ThemeRegistry.defaultTheme.id.rawValue == "convoy")
+        let c = LookCatalogue()
+        #expect(c.defaultTemplate.id == .line && c.defaultTheme(for: .line).id == ThemeRegistry.defaultTheme.id)
+        #expect(c.defaultTheme(for: .traveler).id == ThemeRegistry.defaultTheme.id, "not the first registered theme")
     }
 }

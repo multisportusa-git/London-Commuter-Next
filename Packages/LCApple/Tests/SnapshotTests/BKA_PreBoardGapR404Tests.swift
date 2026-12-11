@@ -19,7 +19,7 @@ import ThemeWayfinder
 struct BKA_PreBoardGapR404Tests {
     @Test func commuterTemplateGap() {
         let d = LineProbe.draw(LineProbe.tripScreen(LineProbe.trip(.atStop)),
-                               theme: ThemeWayfinder.theme, template: .commuter)
+                               theme: ThemeWayfinder.theme, template: .skinsOnly)
         GoldenRender.expectMatches(d.png,
                                    golden: Golden(theme: "wayfinder", screen: "bka-preboard-gap-commuter"),
                                    "pre-board: Commuter shows gap between I'm on and End trip")

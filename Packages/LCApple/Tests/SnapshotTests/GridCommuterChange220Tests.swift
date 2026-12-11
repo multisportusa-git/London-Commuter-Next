@@ -90,7 +90,7 @@ struct GridCommuterChange220Tests {
     @Test func gridDrawsTheTripAndIsBuiltForCommuter() throws {
         #expect(GridSkins.theme.trip != nil, "Grid has no TripSkins")
         let entry = try #require(ThemeRegistry.entries.first { $0.theme.id.rawValue == "grid" })
-        #expect(entry.builtFor.contains(.commuter) && entry.builtFor.contains(.line))
+        #expect(entry.builtFor.contains(.line) && entry.builtFor.contains(.traveler))
     }
 
     /// Grid holds no renderer of its own: its target declares tokens, fonts, role colours, the one override and the

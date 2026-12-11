@@ -19,7 +19,7 @@ import Testing
 // Failure modes, each with its test below: K295-1 a pick does not reach the live look; K295-2 a change mid-ride drops the
 // On board pill, the trip or its phase, or leaves the trip screen in the old look; K295-3 a pick while locked changes
 // anything; K295-4 a rapid double change ends on the wrong pair or the store and the screens disagree; K295-5 an
-// unreadable stored value traps or draws something other than Commuter × Wayfinder; K295-7 `-template`/`-theme`/`-themeSafeMode`
+// unreadable stored value traps or draws something other than the default look; K295-7 `-template`/`-theme`/`-themeSafeMode`
 // lose to a pick for the run; K295-8 the glyph colour choice still waits for the next launch; K295-9 the footer still
 // says "next time you open the app" for a change that now applies at once.
 
@@ -44,8 +44,8 @@ private func services() -> AppServices {
 @Suite("A Look change applies live (Change 295)")
 @MainActor
 struct LookLiveChange295Tests {
-    private static let entries = [ThemeEntry(ThemeWayfinder.theme, builtFor: [.commuter, .line]),
-                                  ThemeEntry(ThemeWireframe.theme, builtFor: [.commuter, .line], qaOnly: true),
+    private static let entries = [ThemeEntry(ThemeWayfinder.theme, builtFor: [.line, .traveler]),
+                                  ThemeEntry(ThemeWireframe.theme, builtFor: [.line, .traveler], qaOnly: true),
                                   ThemeEntry(ThemeConvoy.theme, builtFor: [.line]),
                                   ThemeEntry(ThemeGrid.theme, builtFor: [.line])]
     private var catalogue: LookCatalogue { LookCatalogue(entries: Self.entries, includeQA: true) }
@@ -68,12 +68,12 @@ struct LookLiveChange295Tests {
     @Test func k295PickedTemplateAndThemeReachTheLiveLookAtOnce() throws {
         let d = try fresh()
         let l = live(d)
-        #expect(l.look.template.id == .commuter && l.look.theme.id == wayfinder, "the default before any pick")
+        #expect(l.look.template.id == .line && l.look.theme.id == convoy, "the default before any pick")
         let m = model(d, l)
-        m.choose(template: .line)
-        #expect(l.look.template.id == .line && l.look.theme.id == wayfinder, "the new template, no relaunch: \(pair(l))")
-        m.choose(theme: convoy)
-        #expect(l.look.template.id == .line && l.look.theme.id == convoy, "the new theme, no relaunch: \(pair(l))")
+        m.choose(template: .traveler)
+        #expect(l.look.template.id == .traveler && l.look.theme.id == wayfinder, "the new template, no relaunch: \(pair(l))")
+        m.choose(theme: ThemeWireframe.theme.id)
+        #expect(l.look.template.id == .traveler && l.look.theme.id == ThemeWireframe.theme.id, "the new theme, no relaunch: \(pair(l))")
         #expect(l.changes == 2, "one redraw per real change")
     }
 
@@ -95,7 +95,7 @@ struct LookLiveChange295Tests {
         r.closeTripScreen()
         let session = try #require(r.session as? FixtureTripSession)
         #expect(r.isPillShowing, "on board, trip screen closed: the pill shows")
-        #expect(w.screenLook?.theme.id == wayfinder)
+        #expect(w.screenLook?.theme.id == convoy)
 
         model(d, l).choose(template: .line)
         model(d, l).choose(theme: grid)
@@ -115,12 +115,12 @@ struct LookLiveChange295Tests {
         let w = TripRoot.wired(services: services(), live: l, launch: args("-qaTripPhase", "onBoard")); let r = w.root
         r.lock.lock()
         let m = model(d, l)
-        m.choose(template: .line, locked: r.lock.state.isLocked)
+        m.choose(template: .traveler, locked: r.lock.state.isLocked)
         m.choose(glyphColours: .theme, locked: r.lock.state.isLocked)
-        #expect(l.look.template.id == .commuter && l.look.glyphColours == .standard && l.changes == 0, "\(pair(l))")
+        #expect(l.look.template.id == .line && l.look.glyphColours == .standard && l.changes == 0, "\(pair(l))")
         #expect(d.object(forKey: LabsLook.key) == nil, "nothing saved")
         #expect(r.lock.state.isLocked, "the lock still holds")
-        #expect(w.screenLook?.template.id == .commuter)
+        #expect(w.screenLook?.template.id == .line)
     }
 
     // MARK: K295-4 — a rapid double change ends on the last pick, store and screens agreeing
@@ -132,7 +132,7 @@ struct LookLiveChange295Tests {
         m.choose(template: .line)
         m.choose(theme: grid)
         m.choose(theme: convoy)
-        m.choose(template: .commuter)  // Convoy is not built for Commuter: the template's first theme (R329)
+        m.choose(template: .traveler)  // Convoy is not built for Traveler here: the template's first theme (R329)
         m.choose(template: .line)
         m.choose(theme: grid)
         #expect(l.look.template.id == .line && l.look.theme.id == grid, "\(pair(l))")
@@ -143,26 +143,26 @@ struct LookLiveChange295Tests {
         #expect(l.look.theme.id == convoy)
     }
 
-    // MARK: K295-5 — an unreadable stored value: Commuter × Wayfinder, no trap; a pick then applies
+    // MARK: K295-5 — an unreadable stored value: the default look, no trap; a pick then applies
 
     @Test func k295UnreadableStoredValueDrawsTheDefaultThenAPickApplies() throws {
         for corrupt: Any in ["line", 42, ["template": 7], ["template": "line", "theme": 3]] {
             let d = try fresh()
             d.set(corrupt, forKey: LabsLook.key)
             let l = live(d)
-            #expect(l.look.template.id == .commuter && l.look.theme.id == wayfinder, "corrupt \(corrupt): \(pair(l))")
+            #expect(l.look.template.id == .line && l.look.theme.id == convoy, "corrupt \(corrupt): \(pair(l))")
             l.reload()
-            #expect(l.look.template.id == .commuter && l.changes == 0, "corrupt \(corrupt): a reload keeps the default")
-            model(d, l).choose(template: .line)
-            #expect(l.look.template.id == .line, "corrupt \(corrupt): the pick applies at once")
+            #expect(l.look.template.id == .line && l.changes == 0, "corrupt \(corrupt): a reload keeps the default")
+            model(d, l).choose(template: .traveler)
+            #expect(l.look.template.id == .traveler, "corrupt \(corrupt): the pick applies at once")
         }
         // A value turning unreadable while the app runs (another build's write) falls back too, without a trap.
         let d = try fresh()
         let l = live(d)
-        model(d, l).choose(template: .line)
+        model(d, l).choose(template: .traveler)
         d.set(Data([0xFF]), forKey: LabsLook.key)
         l.reload()
-        #expect(l.look.template.id == .commuter && l.look.theme.id == wayfinder, "\(pair(l))")
+        #expect(l.look.template.id == .line && l.look.theme.id == convoy, "\(pair(l))")
     }
 
     // MARK: K295-7 — launch arguments still win for the run
@@ -171,14 +171,14 @@ struct LookLiveChange295Tests {
         let d = try fresh()
         let l = live(d, args("-template", "line", "-theme", "grid"))
         let m = model(d, l, args("-template", "line", "-theme", "grid"))
-        m.choose(template: .commuter)
+        m.choose(template: .traveler)
         #expect(l.look.template.id == .line && l.look.theme.id == grid, "-template/-theme win for this run: \(pair(l))")
-        #expect(LabsLook(defaults: d).template == "commuter", "the pick is saved for the next plain launch")
+        #expect(LabsLook(defaults: d).template == "traveler", "the pick is saved for the next plain launch")
 
         let s = try fresh()
         let safe = live(s, args("-themeSafeMode"))
-        model(s, safe, args("-themeSafeMode")).choose(template: .line)
-        #expect(safe.look.theme.id == ThemeWireframe.theme.id && safe.look.template.id == .commuter, "safe mode keeps Wireframe")
+        model(s, safe, args("-themeSafeMode")).choose(template: .traveler)
+        #expect(safe.look.theme.id == ThemeWireframe.theme.id && safe.look.template.id == .line, "safe mode keeps Wireframe")
     }
 
     // MARK: K295-8 — the glyph colour choice applies at once

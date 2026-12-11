@@ -221,7 +221,7 @@ enum C149 {
         static let screens = ["trip-atStop", "trip-onBoard", "trip-offline", "board", "platform", "find"]
         /// Every registered theme x template x screen, normal and largest text.
         static let all: [Case] = ["wayfinder", "wireframe", "convoy"].flatMap { t in
-            ["commuter", "line"].flatMap { tp in
+            ["skins-only", "line"].flatMap { tp in
                 screens.flatMap { s in [false, true].map { Case(theme: t, template: tp, screen: s, largest: $0) } }
             }
         }
@@ -234,7 +234,7 @@ struct DarkGroundChange149Tests {
     @Test func theRegisteredThemesAndTemplatesAreTheOnesCovered() {
         // Grid (P3, Change 156) is covered by GridContrastTests: each form (Day, Night since KD-4) strict 4.5:1 in its system appearance.
         #expect(Set(ThemeRegistry.all.map(\.id.rawValue)) == ["wayfinder", "wireframe", "convoy", "grid"])
-        #expect(Set(TemplateRegistry.all.map(\.id.rawValue)) == ["commuter", "line", "traveler"])
+        #expect(Set(TemplateRegistry.all.map(\.id.rawValue)) == ["line", "traveler"])
         // The parameterised tests below take literal ids (the registry is main-actor and `@Test(arguments:)` is not):
         // they must still be the registry's one-form and Day-and-Night themes.
         #expect(Set(ThemeRegistry.all.filter { $0.supports != .both }.map(\.id.rawValue)) == Set(C149.oneFormThemes))
@@ -247,7 +247,7 @@ struct DarkGroundChange149Tests {
     /// screen is cut into pieces of text (`R94.leaves`) and every piece must read on the Night form (4.5:1).
     @Test(arguments: C149.Case.all)
     func everyChassisScreenReadsInDarkMode(_ c: C149.Case) throws {
-        let look = Look(theme: ThemeRegistry.theme(c.theme), template: TemplateRegistry.template(c.template))
+        let look = Look(theme: ThemeRegistry.theme(c.theme), template: TemplateRegistry.orSkinsOnly(c.template))
         let typeSize: DynamicTypeSize = c.largest ? .accessibility5 : .large
         let darkImage = try C149.hosted(C149.screen(c.screen, look: look), appearance: .darkAqua, typeSize: typeSize, name: "\(c.name)-dark")
         let dark = C149.bands(darkImage)

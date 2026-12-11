@@ -22,8 +22,8 @@ enum BandProbe {
     static let band = 240
     static let scale = 2
     static var line: Template { TemplateLine.template }
-    static var commuter: Template { .commuter }
-    static var templates: [(name: String, template: Template)] { [("line", line), ("commuter", commuter)] }
+    static var skins: Template { .skinsOnly }
+    static var templates: [(name: String, template: Template)] { [("line", line), ("skins", skins)] }
 
     static func drawn(_ f: TripFixture, template: Template, theme: Theme = ThemeWayfinder.theme, feed: FakeMapFeed?,
                       locked: Bool = false, variant: GoldenVariant = .normal) -> LineDrawn {
@@ -50,7 +50,7 @@ enum BandProbe {
     static var planned: TripMapModel? { MapFixtures.make(.onBoard, now: LineProbe.now, phase: .planned) }
 }
 
-@Suite("R338: Line and Commuter place the map")
+@Suite("R338: Line and the Chassis column place the map")
 @MainActor
 struct TripMapBandPlacementTests {
     /// Every registered template places the map, so the composition root hands each one the session's feed.

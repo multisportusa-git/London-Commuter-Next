@@ -28,7 +28,7 @@ struct TripStopLetterProminenceTests {
         return (roles.roles, slots.slots)
     }
 
-    static func isFieldPrinter(_ entry: ThemeEntry, _ id: TemplateID) -> Bool { entry.qaOnly && id == .commuter }
+    static func isFieldPrinter(_ entry: ThemeEntry, _ id: TemplateID) -> Bool { entry.qaOnly && id == Template.skinsOnly.id }
 
     @Test(arguments: [TripFixture.planned, .atStop, .boarding, .didYouBoard])
     func theStopLetterIsDrawnInTheDestinationsRole(_ f: TripFixture) throws {

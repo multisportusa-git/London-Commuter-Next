@@ -258,14 +258,14 @@ struct LineCopyAndRegistryTests {
         #expect(plan.stops.filter(\.showsNextLine).count == 1 && !plan.nextIsStandalone)
     }
 
-    @Test func theRegistryHasLineAndUnknownStillMeansCommuter() {
-        #expect(TemplateRegistry.all.map(\.id) == [.commuter, .line, .traveler])
-        #expect(TemplateRegistry.template("line").id == .line && TemplateRegistry.template("lime").id == .commuter)
+    @Test func theRegistryHasLineAndUnknownMeansTheDefault() {
+        #expect(TemplateRegistry.all.map(\.id) == [.line, .traveler])
+        #expect(TemplateRegistry.template("line").id == .line && TemplateRegistry.template("lime").id == TemplateRegistry.defaultTemplate.id)
         let args = DebugLaunch(arguments: ["app", "-template", "line"])
         #expect(TemplateRegistry.launch(args, stored: nil).id == .line)
         #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app"]), stored: "line").id == .line)
-        #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app"]), stored: nil).id == .commuter)
-        #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app", "-themeSafeMode"]), stored: "line").id == .commuter)
+        #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app"]), stored: nil).id == TemplateRegistry.defaultTemplate.id)
+        #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app", "-themeSafeMode"]), stored: "traveler").id == TemplateRegistry.defaultTemplate.id)
     }
 
     @Test func theSettingsRowsStoreRoundTrips() throws {
@@ -278,8 +278,8 @@ struct LineCopyAndRegistryTests {
         #expect(store.template == "line")
         let look = AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults))
         #expect(look.template.id == .line)
-        store.write(.init(template: "commuter"))
-        #expect(AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults)).template.id == .commuter)
+        store.write(.init(template: "traveler"))
+        #expect(AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults)).template.id == .traveler)
     }
 }
 
@@ -288,7 +288,7 @@ struct LineCopyAndRegistryTests {
 struct LineThemeLabTests {
     @Test func lineIsCompleteForEveryFixtureAndVariant() throws {
         let fm = FileManager.default
-        let shared = try SharedThemeLabExport.commuterLineAndTraveler()
+        let shared = try SharedThemeLabExport.skinsLineAndTraveler()
         let dir = shared.dir, root = shared.root
         #expect(root.templates["line"] == "template-line/completeness.json")
         let report = try JSONDecoder().decode(ThemeLabExport.Report.self, from: Data(contentsOf: dir.appendingPathComponent("template-line/completeness.json")))

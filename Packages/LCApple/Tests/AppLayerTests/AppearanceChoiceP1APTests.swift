@@ -230,8 +230,8 @@ struct AppearancePaletteP1APTests {
                 #expect(ChassisControlTint.tint(theme: nil, scheme: scheme, choice: heritage, solid: nil) == nil, "\(tag) no theme: the system's tint")
             }
         }
-        let own = ThemeRegistry.fallback.tokens(for: .light).controlTint
-        #expect(ChassisControlTint.tint(theme: ThemeRegistry.fallback, scheme: .light, choice: heritage, solid: nil) != own, "the palette must change the tint")
+        let own = ThemeRegistry.defaultTheme.tokens(for: .light).controlTint
+        #expect(ChassisControlTint.tint(theme: ThemeRegistry.defaultTheme, scheme: .light, choice: heritage, solid: nil) != own, "the palette must change the tint")
     }
 
     @Test("R3: no palette, or a hex that is not six digits, leaves the tokens unchanged")

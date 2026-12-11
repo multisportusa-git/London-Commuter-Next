@@ -85,8 +85,8 @@ public enum ThemeLabExport {
         if fm.fileExists(atPath: folder.path) { try fm.removeItem(at: folder) }
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
 
-        var index = [TemplateID.commuter.rawValue: "completeness.json"]
-        for template in templates where template.id != .commuter {
+        var index = [Template.skinsOnly.id.rawValue: "completeness.json"]
+        for template in templates where template.id != Template.skinsOnly.id {
             let name = "template-\(template.id.rawValue)"
             let sub = folder.appendingPathComponent(name)
             try fm.createDirectory(at: sub, withIntermediateDirectories: true)
@@ -95,7 +95,7 @@ public enum ThemeLabExport {
             try save(report, to: sub)
             index[template.id.rawValue] = name + "/completeness.json"
         }
-        let commuter = templates.first { $0.id == .commuter } ?? .commuter
+        let commuter = templates.first { $0.id == Template.skinsOnly.id } ?? .skinsOnly
         var report = try runOne(into: folder, themes: themes, template: commuter, now: now, build: build, includeStates: includeStates)
         report.templates = index
         try save(report, to: folder)
@@ -302,7 +302,7 @@ public enum ThemeLabExport {
     /// The trip screen, every `TripFixture` (and no trip at all) x variant x theme: each slot the model asks for in the
     /// theme's skin (a theme with no `TripSkins` is recorded as such: the Chassis layout draws its screen), and the
     /// whole screen. Same rules as the board rows above.
-    static func runTrips(into folder: URL, themes: [Theme], template: Template = .commuter, now: Date, required: inout Int, drawn: inout Int)
+    static func runTrips(into folder: URL, themes: [Theme], template: Template = .skinsOnly, now: Date, required: inout Int, drawn: inout Int)
         throws -> [String: [String: [String: String]]] {
         var presence: [String: [String: [String: [String]]]] = [:]
         return try runTrips(into: folder, themes: themes, template: template, now: now, required: &required, drawn: &drawn, presence: &presence)
@@ -403,7 +403,7 @@ public enum ThemeLabExport {
 
     /// One PNG; false when nothing was drawn. The look goes in through the one modifier (theme + template); the
     /// Chassis clock is fixed at the export's instant, so nothing ticks between the fixtures and the render.
-    static func write(_ view: AnyView, theme: Theme, template: Template = .commuter, variant: LabVariant, typeSize: DynamicTypeSize,
+    static func write(_ view: AnyView, theme: Theme, template: Template = .skinsOnly, variant: LabVariant, typeSize: DynamicTypeSize,
                       now: Date? = nil, recorder: SlotPresenceRecorder? = nil, to url: URL) throws -> Bool {
         let framed = view.frame(width: width)
         let probed: AnyView = recorder.map { AnyView(framed.recordingSlotPresence(into: $0)) } ?? AnyView(framed)

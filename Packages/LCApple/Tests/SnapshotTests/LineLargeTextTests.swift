@@ -65,7 +65,7 @@ struct LineLargeTextTests {
             for (themeName, theme) in LineProbe.themes {
                 for (name, view, required) in screens() {
                     let line = LineProbe.draw(view, theme: theme, typeSize: size)
-                    let commuter = LineProbe.draw(view, theme: theme, template: .commuter, typeSize: size)
+                    let commuter = LineProbe.draw(view, theme: theme, template: .skinsOnly, typeSize: size)
                     let label = "\(name) \(themeName) \(size)"
                     #expect(!LineProbe.isBlank(line.png), "\(label): blank")
                     // A theme may cap the template's limit (Grid, Change 156: Michroma is too wide for the largest sizes):
@@ -166,16 +166,16 @@ struct LineLargeTextTests {
 
     // MARK: Template.maxDynamicType
 
-    @Test func lineDeclaresTheLargestSizeAndCommuterDeclaresNone() {
+    @Test func lineDeclaresTheLargestSizeAndTheSkinsAloneDeclareNone() {
         #expect(TemplateLine.template.maxDynamicType == .accessibility5)
-        #expect(Template.commuter.maxDynamicType == nil)
+        #expect(Template.skinsOnly.maxDynamicType == nil)
         let wayfinder = ThemeWayfinder.theme, wireframe = ThemeWireframe.theme
         let line = TemplateLine.template
         for theme in [wayfinder, wireframe] {
             // Line has a renderer for each screen, so its limit applies; Commuter has none, so the theme's does.
             #expect(line.textLimit(line.board, theme: theme) == .accessibility5 && line.textLimit(line.trip, theme: theme) == .accessibility5)
             #expect(line.textLimit(line.platform, theme: theme) == .accessibility5 && line.textLimit(line.find, theme: theme) == .accessibility5)
-            let c = Template.commuter
+            let c = Template.skinsOnly
             #expect(c.textLimit(c.board, theme: theme) == theme.maxDynamicType && c.textLimit(c.trip, theme: theme) == theme.maxDynamicType)
         }
         // A template with a limit but no renderer for a screen: that screen is the theme's call.
@@ -231,9 +231,9 @@ struct LineLargeTextTests {
         let high = Theme(id: base.id, tokens: base.tokens, skins: base.skins, maxDynamicType: base.maxDynamicType, trip: base.trip, fonts: base.fonts,
                          maxDynamicTypeInTemplates: .accessibility5)
         #expect(line.textLimit(line.board, theme: high) == .accessibility5)
-        #expect(Template.commuter.textLimit(Template.commuter.board, theme: capped) == capped.maxDynamicType)
+        #expect(Template.skinsOnly.textLimit(Template.skinsOnly.board, theme: capped) == capped.maxDynamicType)
         for (name, view, required) in screens() {
-            let commuter = LineProbe.draw(view, theme: capped, template: .commuter, typeSize: .accessibility3)
+            let commuter = LineProbe.draw(view, theme: capped, template: .skinsOnly, typeSize: .accessibility3)
             let above = LineProbe.draw(view, theme: capped, typeSize: .accessibility3)
             #expect(above.png == commuter.png && required.isSubset(of: above.slots),
                     "\(name): above the theme's cap the one-column layout draws, still in the theme's skins (Change 248)")
@@ -245,7 +245,7 @@ struct LineLargeTextTests {
     // MARK: Theme Lab
 
     @Test func themeLabDrawsLineItselfAtTheLargestSize() throws {
-        let shared = try SharedThemeLabExport.commuterLineAndTraveler()
+        let shared = try SharedThemeLabExport.skinsLineAndTraveler()
         let dir = shared.dir, root = shared.root
         let line = try JSONDecoder().decode(ThemeLabExport.Report.self,
                                             from: Data(contentsOf: dir.appendingPathComponent("template-line/completeness.json")))

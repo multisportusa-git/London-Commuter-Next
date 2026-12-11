@@ -48,7 +48,7 @@ struct AppearanceLookP1APTests {
     private func pairs() -> [(tag: String, theme: Theme, template: Template)] {
         ThemeRegistry.entries.flatMap { entry in
             entry.builtFor.map { id in
-                ("\(id.rawValue) x \(entry.theme.id.rawValue)", entry.theme, TemplateRegistry.all.first { $0.id == id } ?? .commuter)
+                ("\(id.rawValue) x \(entry.theme.id.rawValue)", entry.theme, TemplateRegistry.all.first { $0.id == id } ?? .skinsOnly)
             }
         }
     }
@@ -135,7 +135,7 @@ struct AppearanceLookP1APTests {
 
     @Test("Text size is applied once, however many looks are nested; High Contrast sets the dark pair")
     func environmentOnce() {
-        let theme = ThemeRegistry.fallback
+        let theme = ThemeRegistry.defaultTheme
         func probe(_ choice: AppearanceChoice, nested: Bool) -> EnvBox {
             let box = EnvBox()
             let inner = EnvProbe(box: box).look(Look(theme: theme), appearance: choice)
@@ -155,7 +155,7 @@ struct AppearanceLookP1APTests {
     func hostsSeeTheChoice() {
         let box = EnvBox()
         let choice = AppearanceChoice(mode: .night, accentHex: "#39B36E")
-        _ = GoldenRender.png(EnvProbe(box: box).look(Look(theme: ThemeRegistry.fallback), appearance: choice))
+        _ = GoldenRender.png(EnvProbe(box: box).look(Look(theme: ThemeRegistry.defaultTheme), appearance: choice))
         #expect(box.choice == choice)
         let outside = EnvBox()
         _ = GoldenRender.png(EnvProbe(box: outside))
