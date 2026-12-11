@@ -278,10 +278,9 @@ struct LandingSettingsPage: View {
     }
 
     var body: some View {
-        @Bindable var config = config
         List {
             Section {
-                TextField(LandingRules.defaultGreeting, text: $config.greeting)
+                TextField(LandingRules.defaultGreeting, text: Bindable(config).greeting)
                     .foregroundColor(tokens.ink)
                     .a11yID(A11yID.landingGreetingField)
             } header: {

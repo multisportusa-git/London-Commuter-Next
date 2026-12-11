@@ -52,7 +52,6 @@ struct ContentView: View {
     private static let refreshEvery: UInt64 = 8_000_000_000
 
     var body: some View {
-        @Bindable var commute = commute
         // Build 10: the app opens on the commute, not on a station board.
         TabView(selection: tabSelection) {
             // Q5: the standard bar's order is the rider's (Settings > Button bar order; default Near Me, Planner, Commute, Board,
@@ -69,7 +68,7 @@ struct ContentView: View {
         .environment(\.chassisWeatherAction, weatherAction)
         .environment(\.chassisBackAction, backAction)
         .fullScreenCover(isPresented: $showWeather) { weatherCover }
-        .sheet(isPresented: $commute.wantsCustomLegs) { customLegsSheet }
+        .sheet(isPresented: Bindable(commute).wantsCustomLegs) { customLegsSheet }
         .sheet(isPresented: $showSmartStart) {
             if let smartStation {
                 SmartStartSheet(station: smartStation, knownDirection: smartDirection, store: smartStart) { showSmartStart = false }
