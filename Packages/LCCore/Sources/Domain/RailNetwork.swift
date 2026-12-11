@@ -166,10 +166,10 @@ public final class RailNetwork: Sendable {
     static func decode(_ s: String) -> [Coordinate] {
         var out: [Coordinate] = []
         var lat = 0, lon = 0
-        var bytes = Array(s.utf8)[...]
+        var bytes = s.utf8.makeIterator()
         func next() -> Int? {
             var result = 0, shift = 0
-            while let byte = bytes.popFirst() {
+            while let byte = bytes.next() {
                 let v = Int(byte) - 63
                 result |= (v & 0x1F) << shift
                 shift += 5

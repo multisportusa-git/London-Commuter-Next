@@ -25,8 +25,14 @@ struct TripMapGeometryKey: Equatable, Sendable {
     let lastStationID: String?
     let isBus: Bool
     /// Every station id and place and every path point: a line re-fetched with the same ends but another middle is another
-    /// key (a stale line would put the stops on the wrong road).
-    let content: Int
+    /// key (a stale line would put the stops on the wrong road). The values themselves, not a `Hasher` of them: a hash
+    /// is seeded per run and may collide (v3.3 FC3).
+    let content: Content
+    struct Content: Equatable, Sendable {
+        let stationIDs: [String]
+        let places: [Double?]
+        let path: [[Double]]?
+    }
 }
 
 enum TripMapBuilder {
@@ -84,19 +90,11 @@ enum TripMapBuilder {
     static func key(leg: TripPlanLeg, sequence: LineSequence) -> TripMapGeometryKey {
         TripMapGeometryKey(legID: leg.id, lineID: sequence.lineId, stationCount: sequence.stations.count,
                            pathCount: sequence.path?.count, firstStationID: sequence.stations.first?.id,
-                           lastStationID: sequence.stations.last?.id, isBus: isBus(leg), content: contentHash(sequence))
+                           lastStationID: sequence.stations.last?.id, isBus: isBus(leg), content: content(sequence))
     }
 
-    static func contentHash(_ sequence: LineSequence) -> Int {
-        var h = Hasher()
-        for s in sequence.stations {
-            h.combine(s.id); h.combine(s.lat); h.combine(s.lon)
-        }
-        for p in sequence.path ?? [] {
-            for v in p { h.combine(v) }
-            h.combine(p.count)
-        }
-        return h.finalize()
+    static func content(_ sequence: LineSequence) -> TripMapGeometryKey.Content {
+        .init(stationIDs: sequence.stations.map(\.id), places: sequence.stations.flatMap { [$0.lat, $0.lon] }, path: sequence.path)
     }
 
     /// The line and each stop's place on it, once per leg. Rail is drawn on London's shipped track when it covers every
