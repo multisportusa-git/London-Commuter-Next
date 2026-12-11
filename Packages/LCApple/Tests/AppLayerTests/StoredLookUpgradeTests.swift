@@ -176,9 +176,9 @@ struct QABoardPinTests {
     @Test func qaBoardIdPinsTheBoardByItself() throws {
         #expect(args("-qaBoardId", "HUBWEH").string(.qaBoardId) == "HUBWEH")
         #expect(!DebugLaunch.Name.allCases.map(\.rawValue).contains { $0.lowercased().contains("labs") })
-        let content = try SourceTree.read("ContentView.swift")
-        let pin = try #require(content.components(separatedBy: "private var qaBoardOverride: Bool {").dropFirst().first).prefix(160)
-        #expect(pin.contains("return ambient.launch.string(.qaBoardId) != nil"))
-        #expect(content.contains("if qaBoardOverride, let qaID = ambient.launch.string(.qaBoardId)"), "the board starts at that station")
+        // 11 Dec 2026 (views that decide, job A): the pin is Application's `BoardPin`, made by ScreenStores.board.
+        #expect(BoardPin.qa(args("-qaBoardId", "HUBWEH"))?.id == "HUBWEH")
+        let stores = try SourceTree.read("ScreenStores.swift")
+        #expect(stores.contains("let pin = BoardPin.qa(launch)"), "the board starts at that station")
     }
 }

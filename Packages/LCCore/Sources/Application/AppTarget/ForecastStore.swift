@@ -22,10 +22,84 @@ public final class ForecastStore {
     /// `-qaWeatherFail N` (DEBUG): the first N calls fail, to see the page recover.
     @ObservationIgnored private var qaFailuresLeft: Int
     @ObservationIgnored private let source: any WeatherSource
+    /// F6's automatic tries (its own threads: see `DeadlineScheduler`).
+    @ObservationIgnored private let deadlines: any DeadlineScheduler
+    @ObservationIgnored private var retry: DeadlineHandle?
+    /// Where the forecast is for, read at each try, while the page is on screen; nil when it is not.
+    @ObservationIgnored private var place: (@MainActor () -> Place)?
+    /// Bumped on every show and hide, so a try that fires for an earlier showing does nothing.
+    @ObservationIgnored private var showing = 0
+    /// Where DEBUG `[LC-VERIFY]` lines go.
+    @ObservationIgnored private let verify: (String) -> Void
     @ObservationIgnored private let now: () -> Date
 
-    public init(source: any WeatherSource, qaFailures: Int = 0, now: @escaping () -> Date) {
-        self.source = source; self.qaFailuresLeft = qaFailures; self.now = now
+    public init(source: any WeatherSource, deadlines: any DeadlineScheduler, qaFailures: Int = 0,
+                verify: @escaping (String) -> Void = { _ in }, now: @escaping () -> Date) {
+        self.source = source; self.deadlines = deadlines; self.qaFailuresLeft = qaFailures; self.verify = verify; self.now = now
+    }
+
+    // MARK: On screen (F6)
+
+    /// The page is on screen (the tab shown, the app in front): the saved forecast at once, then a call when one is due. A
+    /// failed call (no signal underground) is tried again by itself while the page stays on screen: 15 s, 30 s, 60 s, then
+    /// every 2 minutes (`WeatherRefresh`). `place`: where the forecast is for, read at each try.
+    public func shown(_ place: @escaping @MainActor () -> Place) async {
+        hidden()
+        self.place = place
+        let savedAt = restoreSaved()
+        #if DEBUG
+        if let savedAt { verify("[LC-VERIFY] weather restored from \(savedAt)") }
+        #endif
+        await load(force: false)
+    }
+
+    /// The page left the screen (another tab, the app in the background): no more tries.
+    public func hidden() {
+        showing += 1
+        place = nil
+        retry?.cancel()
+        retry = nil
+    }
+
+    /// Pull to refresh, or "Try again now": a call at once, wherever the page is.
+    public func refresh(_ place: Place) async {
+        let outcome = await load(place, force: true)
+        log(outcome)
+        scheduleRetry()
+    }
+
+    private func load(force: Bool) async {
+        guard let place else { return }
+        let outcome = await load(place(), force: force)
+        log(outcome)
+        scheduleRetry()
+    }
+
+    /// While on screen and the last call failed: the next try, when `retryIn` says.
+    private func scheduleRetry() {
+        retry?.cancel()
+        retry = nil
+        guard place != nil, failures > 0 else { return }
+        let token = showing
+        retry = deadlines.schedule(after: .seconds(max(0, retryIn))) { [weak self] in
+            Task { @MainActor in await self?.retryDue(token) }
+        }
+    }
+
+    func retryDue(_ token: Int) async {
+        guard token == showing, place != nil else { return }
+        retry = nil
+        await load(force: true)
+    }
+
+    private func log(_ outcome: Outcome) {
+        #if DEBUG
+        switch outcome {
+        case .notDue: break
+        case .loaded: verify("[LC-VERIFY] weather OK")
+        case .failed(let why): verify("[LC-VERIFY] weather FAILED \(why)")
+        }
+        #endif
     }
 
     public struct Place: Sendable, Equatable {
@@ -109,6 +183,11 @@ public final class ForecastStore {
 
     /// The commuter's question: will I get wet in the next few hours? The first likely wet hour, else how many are dry.
     public enum Advice: Sendable, Equatable { case wet(WeatherReport.Hour), dry(hours: Int) }
+
+    /// The hours the page shows: from the hour under way (later than an hour ago), twelve of them.
+    public func hours(_ weather: WeatherReport) -> [WeatherReport.Hour] {
+        Array(weather.hours.filter { $0.date > now().addingTimeInterval(-3600) }.prefix(12))
+    }
 
     public func advice(_ weather: WeatherReport) -> Advice {
         let next = weather.hours.filter { $0.date > now().addingTimeInterval(-1800) }.prefix(10)

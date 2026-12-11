@@ -50,8 +50,13 @@ public final class ScreenStores {
 
     /// The Station Board's store; every one shares the app's one feed hub (S3.2).
     public func board(_ station: Station, modes: String?) -> BoardStore {
-        BoardStore(hub: hub, provider: provider, stationID: station.id, stationName: station.name, modes: modes,
-                   gazetteer: gazetteer, milestones: boardMilestones, now: now)
+        #if DEBUG
+        let pin = BoardPin.qa(launch)
+        #else
+        let pin: BoardPin? = nil
+        #endif
+        return BoardStore(hub: hub, provider: provider, stationID: station.id, stationName: station.name, modes: modes, pin: pin,
+                          gazetteer: gazetteer, milestones: boardMilestones, now: now)
     }
 
     /// Find a board, and the Stations tab's search.
@@ -69,11 +74,21 @@ public final class ScreenStores {
     }
 
     /// The Commute tab's store. `inputs`: what the screens' own state says; the two saved switches are read here.
-    public func commuteTab(_ inputs: CommuteStoreInputs, bridge: @escaping @MainActor () -> TripBridge?) -> CommuteTabStore {
+    /// `location`: the rider's; the direction's fix and the walk's are read from it here, on the wall clock.
+    public func commuteTab(_ inputs: CommuteStoreInputs, location: RiderLocation,
+                           bridge: @escaping @MainActor () -> TripBridge?) -> CommuteTabStore {
         var inputs = inputs
-        let standard = standard, clock = clock
+        let standard = standard, clock = clock, now = now
         inputs.tripAutoStart = { TripAutostart.read(standard) }
         inputs.includeWalk = { WalkTimeSetting.read(standard) }
+        inputs.directionFix = {
+            location.directionFix(now: now()).map { CommuteFix(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude, at: $0.timestamp) }
+        }
+        inputs.walkFix = {
+            // A fresh fix every cycle: the rider is moving, so the walk and "at the stop" must keep up.
+            location.requestIfNeeded()
+            return location.trustedFix(now: now())
+        }
         return CommuteTabStore(provider: provider, inputs: inputs, bridge: bridge, now: { clock.now() }, deadlines: deadlines,
                                planMemory: planMemory)
     }
@@ -110,17 +125,18 @@ public final class ScreenStores {
         #endif
         return nil
     }
-    public func boardJourneys() -> BoardJourneys { BoardJourneys(broker: broker) }
+    public func boardJourneys() -> BoardJourneys { BoardJourneys(broker: broker, deadlines: deadlines) }
     public func planner() -> PlannerStore { PlannerStore(broker: broker, defaults: standard) }
     public func stationSearch() -> StationSearchStore { StationSearchStore(broker: broker, search: search, recents: recents) }
     public func smartStart() -> SmartStartStore { SmartStartStore(broker: broker, now: now) }
     public func bannerWeather() -> BannerWeather { BannerWeather(source: weather, now: now) }
-    public func forecast() -> ForecastStore {
+    /// The Weather page's forecast; `verify`: where DEBUG `[LC-VERIFY]` lines go.
+    public func forecast(verify: @escaping (String) -> Void) -> ForecastStore {
         #if DEBUG
         let failures = launch.int(.qaWeatherFail) ?? 0
         #else
         let failures = 0
         #endif
-        return ForecastStore(source: weather, qaFailures: failures, now: now)
+        return ForecastStore(source: weather, deadlines: deadlines, qaFailures: failures, verify: verify, now: now)
     }
 }

@@ -25,14 +25,14 @@ struct CommuteTab: View {
 
     /// R303: a one-off trip starts where the rider is (the station nearest a usable fix), else from the commute's origin.
     private func setDetour(to station: Station) async {
-        await commute.startDetour(to: station, at: location.directionFix(now: ambient.now()), nearest: ambient.stores.nearestStation)
+        await commute.startDetour(to: station, nearest: ambient.stores.nearestStation)
     }
 
     /// Q1: the Planner tab was tapped: open Choose journey for the current trip, once.
     private func openPlannerIfAsked() {
         guard commute.plannerPending else { return }
         commute.plannerPending = false
-        if let context = commute.context(location: location.directionFix(now: ambient.now())) { chooserTrip = Trip(context) }
+        if let context = commute.context() { chooserTrip = Trip(context) }
     }
 
     var body: some View {
@@ -98,26 +98,18 @@ struct CommuteTab: View {
         let commute = commute, location = location, settings = settings, root = tripRoot
         let inputs = CommuteStoreInputs(
             saved: { commute.commuteSaved },
-            directionFix: {
-                location.directionFix(now: ambient.now()).map { CommuteFix(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude, at: $0.timestamp) }
-            },
-            walkFix: {
-                // A fresh fix every cycle: the rider is moving, so the walk and "at the stop" must keep up.
-                location.requestIfNeeded()
-                return location.trustedFix(now: ambient.now())
-            },
             modes: { settings.enabledModesQueryParam },
             isLocked: { settings.isLocked || root?.environmentLock.isLocked == true },
             showFares: { settings.showFares },
             lineID: { TfLLine.id(for: $0) },
             isRiding: { root?.isRiding == true })
-        let made = ambient.stores.commuteTab(inputs, bridge: { root?.bridge })
-        made.onFlip = { commute.flip(location: location.directionFix(now: ambient.now())) }
+        let made = ambient.stores.commuteTab(inputs, location: location, bridge: { root?.bridge })
+        made.onFlip = { commute.flip() }
         made.onEndTrip = { action in
             switch action {
             case .endThisTripOnly: commute.clearPinned()
             case .endDetour: commute.clearDetour()
-            case .flip: commute.flip(location: location.directionFix(now: ambient.now()))
+            case .flip: commute.flip()
             }
         }
         made.onChooseJourney = { context in chooserTrip = Trip(context) }

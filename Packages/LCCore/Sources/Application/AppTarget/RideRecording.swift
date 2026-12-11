@@ -85,8 +85,11 @@ public final class TripRideRecording {
     private var policy = TripRideRecordingPolicy()
     public init(recorder: RideRecorder) { self.recorder = recorder }
 
-    public func tripChanged(id: String?, autoStart: Bool, meta: [String: String]) {
-        apply(policy.tripChanged(id: id, autoStart: autoStart, recorderBusy: recorder.isRecording), meta: meta)
+    /// A trip started or ended (`id` nil); `now`: its screen model, for the file's first lines. Recorded only when the
+    /// rider switched "Record tracked rides automatically" on (`RideRecorder.autoStart`).
+    public func tripChanged(id: String?, now: NowModel?) {
+        apply(policy.tripChanged(id: id, autoStart: recorder.autoStart, recorderBusy: recorder.isRecording),
+              meta: TripRideRecordingPolicy.meta(for: now))
     }
     public func locations(_ fixes: [LocationFix]) {
         guard policy.recording, recorder.isRecording else { return }

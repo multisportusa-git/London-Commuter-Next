@@ -115,7 +115,7 @@ struct BoardJourneysTests {
     @Test func aSilentFailureKeepsThemAndAFullLoadClearsThem() async {
         let up = C237Flag()
         let broker = ScriptedBroker(journeys: { _, _, _, _ in if up.isSet { throw URLError(.timedOut) }; return [ride("Jubilee", at: now)] })
-        let s = BoardJourneys(broker: broker)
+        let s = BoardJourneys(broker: broker, deadlines: HeldDeadlines())
         await s.load(from: C237.home, to: C237.work, preference: fastest, silent: false)
         #expect(s.routes.count == 1 && broker.asks == ["journey CTN 940GZZLUCYF - fastest - -"])
         up.set()
@@ -285,7 +285,7 @@ private struct Refusal: Error, CustomStringConvertible { let description = "Stat
 struct ForecastStoreTests {
     let time = C237Clock(now)
     let place = ForecastStore.place(location: nil, home: C237.home)
-    private func store(_ source: FakeWeather, qaFailures: Int = 0) -> ForecastStore { ForecastStore(source: source, qaFailures: qaFailures, now: { [time] in time.now }) }
+    private func store(_ source: FakeWeather, qaFailures: Int = 0) -> ForecastStore { ForecastStore(source: source, deadlines: HeldDeadlines(), qaFailures: qaFailures, now: { [time] in time.now }) }
 
     @Test func theForecastIsForTheRiderElseHomeElseLondon() {
         #expect(ForecastStore.place(location: LocationFix(latitude: 51, longitude: 0), home: C237.home).name == "Where you are")

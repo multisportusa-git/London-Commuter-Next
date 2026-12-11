@@ -72,10 +72,12 @@ final class AppGraph {
         installAmbient(values)
         // R277: a QA run works on Device's scratch copies of the prefs; `-qaResume` keeps the run's scratch.
         settings = AppSettings(defaults: AppDefaults.current)
-        commute = CommuteStore(defaults: AppDefaults.commute(launch), launch: launch, gazetteer: .bundled, clock: clock, wallClock: wallClock)
+        // The rider's position before the commute, which reads its direction fix from it.
+        location = LocationManager(launch: launch, now: { wallClock.now() })
+        commute = CommuteStore(defaults: AppDefaults.commute(launch), launch: launch, gazetteer: .bundled, location: location.model,
+                               clock: clock, wallClock: wallClock)
         landing = LandingConfig(defaults: standard)
         prefs = AppPrefs(app: AppDefaults.current, standard: standard)
-        location = LocationManager(launch: launch, now: { wallClock.now() })
     }
 }
 
@@ -95,6 +97,8 @@ public struct LondonCommuterScene: Scene {
         WindowGroup {
             AppRootView(settings: graph.settings, commute: graph.commute, location: graph.location.model, landing: graph.landing,
                         prefs: graph.prefs, tripRoot: tripRoot) {
+                // R280 (P12): bound Documents/Rides at launch.
+                graph.values.recorder.prune()
                 // S2.2: MetricKit payloads (all builds), DEBUG log mirror and -qa.crashTest.
                 if let documents = AppTransport.defaultDocuments {
                     Diagnostics.start(documents: documents)

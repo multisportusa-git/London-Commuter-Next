@@ -761,7 +761,7 @@ struct PlannerView: View {
                     JourneyChooserView(trip: trip, close: { results = nil; commute.selectedTab = returnTab },
                                        plannerSearch: true, modes: modesParam, beforeUse: {
                         // The rider's direction before the one-off replaces the trip, so the Commute tab opened is theirs.
-                        let direction = commute.trip(location: location.directionFix(now: ambient.now()))?.direction
+                        let direction = commute.trip()?.direction
                         returnTab = direction == .toHome ? .toHome : .toWork
                         commute.setDetour(origin: trip.origin, destination: trip.destination)
                     })
