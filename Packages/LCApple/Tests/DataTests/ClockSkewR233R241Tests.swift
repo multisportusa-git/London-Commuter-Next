@@ -68,10 +68,11 @@ struct ClockSkewR233R241Tests {
                              sleep: { d in slept.add(d); throw CancellationError() })
         await feed.refresh()
         clock.advance(-3600)
-        _ = await feed.updates()
+        let updates = await feed.updates()   // held to the end: a dropped stream unsubscribes and stops the loop
         try await Task.sleep(for: .milliseconds(200))
         let first = try #require(slept.first)
         #expect(first <= .seconds(10), "slept \(first) after a clock step of an hour")
+        withExtendedLifetime(updates) {}
     }
 
     /// F3: the board on screen after the step is not labelled live.

@@ -14,7 +14,8 @@ struct BoardFeedLoopAndOfflineR187R236Tests {
     func oldLoopEndingKeepsTheNewLoop() async throws {
         let p = ScriptedProvider([.success(try wire([("R1", "1")]))])
         let feed = BoardFeed(request: BoardRequest(stationID: "CTN"), provider: p, now: { Date() }, sleep: never)
-        _ = await feed.updates()
+        // Held to the end: a dropped stream unsubscribes, and a feed with no subscriber rightly runs no loop.
+        let updates = await feed.updates()
         let first = await feed.loopGeneration
         await feed.setActive(false)
         await feed.setActive(true)
@@ -25,6 +26,7 @@ struct BoardFeedLoopAndOfflineR187R236Tests {
         #expect(await feed.isPolling, "the newer loop is still the feed's loop")
         await feed.loopEnded(generation: second)
         #expect(await !feed.isPolling, "its own end does clear it")
+        withExtendedLifetime(updates) {}
     }
 
     @Test("R187: offline carries the data's own time, not the fetch time")
