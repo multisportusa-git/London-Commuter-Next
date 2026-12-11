@@ -180,9 +180,7 @@ public enum RouteSourceLabel {
 public enum ElsewherePrompt {
     /// 17:00-03:59 London time is tonight (Change 169: the Commute model reads this; CommuterCopy has the words).
     public static func isTonight(now: Date) -> Bool {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/London") ?? .gmt
-        let hour = calendar.component(.hour, from: now)
+        let hour = Clock.hour(of: now)
         return hour >= 17 || hour < 4
     }
 

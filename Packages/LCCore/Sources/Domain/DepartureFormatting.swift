@@ -10,33 +10,15 @@ import Foundation
 // tracked as a known polish gap in STATUS.md, fixed on JB's request).
 public enum DepartureFormatting: Sendable {
     // ISO8601DateFormatter is thread-safe for parsing (Apple docs); not marked Sendable.
-    nonisolated(unsafe) private static let isoWithFraction: ISO8601DateFormatter = {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return f
-    }()
+    nonisolated(unsafe) private static let isoWithFraction = Clock.iso8601(fraction: true)
 
     // ISO8601DateFormatter is thread-safe for parsing (Apple docs); not marked Sendable.
-    nonisolated(unsafe) private static let isoPlain: ISO8601DateFormatter = {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f
-    }()
+    nonisolated(unsafe) private static let isoPlain = Clock.iso8601()
 
-    private static let clock: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
-        f.locale = Locale(identifier: "en_GB")
-        f.timeZone = TimeZone(identifier: "Europe/London") ?? .gmt   // trial COA B: London time, not the phone's zone
-        return f
-    }()
+    private static let clock = Clock.formatter("HH:mm")   // trial COA B: London time, not the phone's zone
 
     /// London's calendar, for times that arrive with no UTC offset.
-    private static let london: Calendar = {
-        var c = Calendar(identifier: .gregorian)
-        c.timeZone = TimeZone(identifier: "Europe/London") ?? .gmt
-        return c
-    }()
+    private static let london = Clock.calendar
 
     /// Parses a broker time: ISO-8601 with an offset or `Z`, or a London
     /// local time with no offset ("2026-10-14T08:13:00": the TfL planner for

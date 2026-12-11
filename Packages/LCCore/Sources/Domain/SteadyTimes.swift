@@ -138,12 +138,8 @@ public struct PredictionSmoother: Equatable, Sendable {
         }
     }
 
-    nonisolated(unsafe) private static let iso = ISO8601DateFormatter()
-    nonisolated(unsafe) private static let isoFraction: ISO8601DateFormatter = {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return f
-    }()
+    nonisolated(unsafe) private static let iso = Clock.iso8601()
+    nonisolated(unsafe) private static let isoFraction = Clock.iso8601(fraction: true)
 }
 
 /// `SteadyTimes` for the rows of a board: the feed keeps one and passes every poll through it, and the board draws

@@ -40,7 +40,6 @@ C._objc_msgSend$boolValue
 C._objc_msgSend$dataWithJSONObject:options:error:
 C._objc_msgSend$dateFromString:
 C._objc_msgSend$doubleValue
-C._objc_msgSend$init
 C._objc_msgSend$integerValue
 C._objc_msgSend$isValidJSONObject:
 C._objc_msgSend$lock
@@ -78,7 +77,6 @@ Foundation.Calendar.date(byAdding: Foundation.Calendar.Component, value: Swift.I
 Foundation.Calendar.date(bySettingHour: Swift.Int, minute: Swift.Int, second: Swift.Int, of: Foundation.Date, matchingPolicy: Foundation.Calendar.MatchingPolicy, repeatedTimePolicy: Foundation.Calendar.RepeatedTimePolicy, direction: Foundation.Calendar.SearchDirection)
 Foundation.Calendar.date(from: Foundation.DateComponents)
 Foundation.Calendar.dateComponents(_: Swift.Set<Foundation.Calendar.Component>, from: Foundation.Date)
-Foundation.Calendar.init(identifier: Foundation.Calendar.Identifier)
 Foundation.Calendar.locale
 Foundation.Calendar.timeZone
 Foundation.CharacterSet
@@ -146,7 +144,6 @@ Foundation.URLError
 Foundation.URLError.Code
 Foundation.URLError._nsError
 Foundation.UUID
-Foundation.UUID.init()
 Foundation.UUID.uuidString
 Foundation._BridgedStoredNSError
 Foundation.__DataStorage._bytes
@@ -168,7 +165,6 @@ __C.NSLocale
 __C.NSString
 __C.NSStringCompareOptions
 __C.NSTimeZone
-objc.NSDateFormatter
 objc.NSISO8601DateFormatter
 objc.NSJSONSerialization
 objc.NSLock

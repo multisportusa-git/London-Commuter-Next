@@ -1,4 +1,4 @@
-# CORE closed world, member level (generated, reviewed)
+# UI closed world, member level (generated, reviewed)
 # R-INT 10 Dec: parameter ownership (__shared/__owned) dropped from every name, as closed_world.py names them
 # R-INT 10 Dec, Watch group (BrandMark, WatchPresentation), watchsimulator Debug build. Reasons:
 #   WidgetKit view API: the complication's view picks its layout by family and marks accent/label/background (drawing).
@@ -16,12 +16,8 @@
 #   (CTFontCreateWithName / CTFontCopyPostScriptName / CFErrorGetCode, already listed). No other file, bundle or
 #   system service is reached; nothing is written.
 (extension in Accessibility):Accessibility._AccessibilityNotifications.post()
-(extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>
 (extension in CoreText):Foundation.AttributedString.LineHeight
 (extension in Foundation):CoreGraphics.CGFloat._bridgeToObjectiveC()
-(extension in Foundation):Foundation.Measurement< where A: __C.NSDimension>
-(extension in Foundation):Foundation.Measurement<A>< where A: __C.NSDimension>
-(extension in Foundation):Foundation.Measurement<__C.NSUnitTemperature>< where A: __C.NSDimension>
 (extension in Foundation):Foundation._BridgedStoredNSError.code
 (extension in Foundation):Foundation._BridgedStoredNSError.init(_: A.Code, userInfo: [Swift.String : Any])
 (extension in Foundation):Foundation._KeyValueCodingAndObserving.observe<A>(_: Swift.KeyPath<A, A1>, options: __C.NSKeyValueObservingOptions, changeHandler: (A, Foundation.NSKeyValueObservedChange<A1>) -> ())
@@ -45,7 +41,6 @@
 (extension in WidgetKit):SwiftUI.EnvironmentValues.widgetFamily
 (extension in WidgetKit):SwiftUI.View.widgetAccentable(Swift.Bool)
 (extension in WidgetKit):SwiftUI.View.widgetLabel<A where A1: SwiftUI.View>(label: () -> A1)
-(extension in _MapKit_SwiftUI):SwiftUI.ForEach< where C: _MapKit_SwiftUI.MapContent>
 (extension in _MapKit_SwiftUI):SwiftUI.View.mapControls<A where A1: SwiftUI.View>(() -> A1)
 (extension in _MapKit_SwiftUI):SwiftUI.View.mapStyle(_MapKit_SwiftUI.MapStyle)
 (extension in _MapKit_SwiftUI):SwiftUI.View.onMapCameraChange(frequency: _MapKit_SwiftUI.MapCameraUpdateFrequency, _: (_MapKit_SwiftUI.MapCameraUpdateContext) -> ())
@@ -413,7 +408,6 @@ DeveloperToolsSupport.Preview
 DeveloperToolsSupport.Preview.ViewTraits
 DeveloperToolsSupport.PreviewRegistry
 DeveloperToolsSupport.PreviewTrait
-DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>
 Foundation.AttributeContainer
 Foundation.AttributeContainer.init()
 Foundation.AttributeDynamicLookup
@@ -459,12 +453,6 @@ Foundation.Date.timeIntervalSinceReferenceDate
 Foundation.DateComponents
 Foundation.DateComponents.hour
 Foundation.DateComponents.minute
-Foundation.FloatingPointFormatStyle
-Foundation.FloatingPointFormatStyle.init(locale: Foundation.Locale)
-Foundation.FloatingPointFormatStyle.precision(Foundation.NumberFormatStyleConfiguration.Precision)
-Foundation.FloatingPointFormatStyle<A>
-Foundation.FloatingPointFormatStyle<Swift.Double>
-Foundation.FormatStyle
 Foundation.IndexSet
 Foundation.IndexSet.init(integer: Swift.Int)
 Foundation.JSONDecoder
@@ -481,15 +469,12 @@ Foundation.Locale.init(identifier: Swift.String)
 Foundation.Measurement
 Foundation.Measurement.init(value: Swift.Double, unit: A)
 Foundation.Measurement<A>
-Foundation.MeasurementFormatUnitUsage
-Foundation.MeasurementFormatUnitUsage<__C.NSUnitTemperature>
 Foundation.NSKeyValueObservation
 Foundation.NSKeyValueObservedChange
 Foundation.NSKeyValueObservedChange.newValue
 Foundation.NSKeyValueObservedChange.oldValue
 Foundation.NSKeyValueObservedChange<A1>
 Foundation.Notification
-Foundation.NumberFormatStyleConfiguration.Precision
 Foundation.TimeZone
 Foundation.TimeZone._bridgeToObjectiveC()
 Foundation.TimeZone.init(identifier: Swift.String)
@@ -511,8 +496,6 @@ Foundation._convertNSErrorToError(__C.NSError?)
 ObjectiveC.ObjCBool
 ObjectiveC._convertBoolToObjCBool(Swift.Bool)
 ObjectiveC._convertObjCBoolToBool(ObjectiveC.ObjCBool)
-Swift.SuspendingClock.now
-Swift.print
 UIKit._UIKitNumericRawRepresentable
 WidgetKit.WidgetFamily
 WidgetKit.WidgetFamily.Type
@@ -621,7 +604,6 @@ objc.MKPolylineRenderer
 objc.MKStandardMapConfiguration
 objc.MKUserLocation
 objc.NSBundle
-objc.NSDateFormatter
 objc.NSISO8601DateFormatter
 objc.NSJSONSerialization
 objc.NSLock
@@ -665,9 +647,6 @@ static (extension in DeveloperToolsSupport):DeveloperToolsSupport.PreviewRegistr
 static (extension in Foundation):CoreGraphics.CGFloat._conditionallyBridgeFromObjectiveC(_: __C.NSNumber, result: inout CoreGraphics.CGFloat?)
 static (extension in Foundation):CoreGraphics.CGFloat._forceBridgeFromObjectiveC(_: __C.NSNumber, result: inout CoreGraphics.CGFloat?)
 static (extension in Foundation):CoreGraphics.CGFloat._unconditionallyBridgeFromObjectiveC(__C.NSNumber?)
-static (extension in Foundation):Foundation.FormatStyle.measurement< where A == (extension in Foundation):Foundation.Measurement<__C.NSUnitTemperature>< where A: __C.NSDimension>.FormatStyle>(width: (extension in Foundation):Foundation.Measurement<__C.NSUnitTemperature>< where A: __C.NSDimension>.FormatStyle.UnitWidth, usage: Foundation.MeasurementFormatUnitUsage<__C.NSUnitTemperature>, hidesScaleName: Swift.Bool, numberFormatStyle: Foundation.FloatingPointFormatStyle<Swift.Double>?)
-static (extension in Foundation):Foundation.Measurement< where A: __C.NSDimension>
-static (extension in Foundation):Foundation.MeasurementFormatUnitUsage< where A == __C.NSUnitTemperature>
 static (extension in Foundation):Swift.Array._unconditionallyBridgeFromObjectiveC(__C.NSArray?)
 static (extension in Foundation):Swift.Dictionary._unconditionallyBridgeFromObjectiveC(__C.NSDictionary?)
 static (extension in Foundation):Swift.Set._unconditionallyBridgeFromObjectiveC(__C.NSSet?)
@@ -696,7 +675,6 @@ static Foundation.Date.== infix(Foundation.Date, Foundation.Date)
 static Foundation.Date.> infix(Foundation.Date, Foundation.Date)
 static Foundation.Date.distantPast
 static Foundation.Notification._unconditionallyBridgeFromObjectiveC(__C.NSNotification?)
-static Foundation.NumberFormatStyleConfiguration.Precision.fractionLength(Swift.Int)
 static Foundation.URL.== infix(Foundation.URL, Foundation.URL)
 static Foundation.URL._unconditionallyBridgeFromObjectiveC(__C.NSURL?)
 static Foundation.URLError.Code.cancelled
@@ -715,4 +693,35 @@ static _MapKit_SwiftUI.MapStyle.StandardEmphasis.muted
 static _MapKit_SwiftUI.MapStyle.standard(elevation: _MapKit_SwiftUI.MapStyle.Elevation, emphasis: _MapKit_SwiftUI.MapStyle.StandardEmphasis, pointsOfInterest: _MapKit_SwiftUI.PointOfInterestCategories, showsTraffic: Swift.Bool)
 static _MapKit_SwiftUI.PointOfInterestCategories.excludingAll
 static _MapKit_SwiftUI.PointOfInterestCategories.including([__C.MKPointOfInterestCategory])
-_Concurrency.Task.sleep
+C._UITextContentType*
+__C.UIKeyboardType*
+__C.UITextContentType*
+CoreGraphics.CGFloat
+# Written by hand, kept by --regen (patterns): text-field constants of ordinary screens, and the runtime-issue log that
+# SwiftUI's own inlined code writes in a Release build (a custom environment key or a ForEach is enough to bring it in)
+C.__os_log_impl*
+C._os_log_type_enabled*
+__C.OS_os_log*
+__C.os_log_type_t*
+static (extension in os):__C.os_log_type_t.fault*
+(extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>.objectWillChange
+(extension in CoreGraphics):__C.CGMutablePathRef.addLine(to: __C.CGPoint, transform: __C.CGAffineTransform)
+(extension in CoreGraphics):__C.CGMutablePathRef.move(to: __C.CGPoint, transform: __C.CGAffineTransform)
+(extension in SwiftUI):DeveloperToolsSupport.Preview.init(_: Swift.String?, traits: DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>..., body: @Swift.MainActor () -> SwiftUI.View)
+(extension in SwiftUI):Foundation.AttributeDynamicLookup.subscript
+(extension in SwiftUI):Foundation.AttributeDynamicLookup.subscript<A where A: Foundation.AttributedStringKey>(dynamicMember: Swift.KeyPath<(extension in SwiftUI):Foundation.AttributeScopes.SwiftUIAttributes, A>)
+(extension in SwiftUI):Foundation.AttributeScopes.SwiftUIAttributes
+(extension in SwiftUI):Foundation.AttributeScopes.SwiftUIAttributes.FontAttribute
+(extension in SwiftUI):Foundation.AttributeScopes.SwiftUIAttributes.font
+(extension in SwiftUI):__C.UIColor.init(SwiftUI.Color)
+(extension in _MapKit_SwiftUI):SwiftUI.ForEach< where C: _MapKit_SwiftUI.MapContent>.init< where B == A.Element.ID, A.Element: Swift.Identifiable>(_: A, content: (A.Element) -> C)
+Combine.Published<A>.Publisher
+DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>...
+Swift.ManagedBuffer
+Swift.ManagedBuffer.create(minimumCapacity:makingHeaderWith:)
+Swift.ManagedBuffer.firstElementAddress
+Swift.ManagedBuffer.headerAddress
+Swift.Unmanaged
+SwiftUI.Font.init(_:) {__C.CTFontRef}
+SwiftUI.ForEach {_MapKit_SwiftUI.MapContent}
+static (extension in SwiftUI):Combine.ObservableObject.environmentStore

@@ -71,11 +71,7 @@ public final class RideRecorder {
     private let sink: any RideFileSink
     private let store: any KeyValueStore
     private let now: @MainActor () -> Date
-    private let iso: ISO8601DateFormatter = {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return f
-    }()
+    private let iso = Clock.iso8601(fraction: true)
 
     public init(sink: any RideFileSink, store: any KeyValueStore, now: @escaping @MainActor () -> Date) {
         self.sink = sink; self.store = store; self.now = now
@@ -89,9 +85,7 @@ public final class RideRecorder {
 
     public func start(meta: [String: Any]) {
         guard !isRecording else { return }
-        let stamp = DateFormatter()
-        stamp.dateFormat = "yyyy-MM-dd_HHmmss"
-        stamp.timeZone = Clock.london
+        let stamp = Clock.formatter("yyyy-MM-dd_HHmmss", locale: "en_US_POSIX")
         let line = (meta["line"] as? String ?? "ride").filter { $0.isLetter || $0.isNumber }
         lastFile = sink.open(name: "ride-\(stamp.string(from: now()))-\(line).jsonl")
         isRecording = lastFile != nil

@@ -33,10 +33,8 @@ public struct JourneyRequest: Hashable, Sendable, CustomStringConvertible {
     public var description: String { "\(from)→\(to)" + (modes.map { "?modes=\($0)" } ?? "") + (time.map { "@\($0)" } ?? "") }
 
     static func londonWallClock(_ date: Date) -> (time: String, date: String)? {
-        guard date.timeIntervalSince1970.isFinite, let london = TimeZone(identifier: "Europe/London") else { return nil }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = london
-        let c = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        guard date.timeIntervalSince1970.isFinite else { return nil }
+        let c = Clock.calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         guard let y = c.year, let mo = c.month, let d = c.day, let h = c.hour, let mi = c.minute, (1...9999).contains(y) else { return nil }
         return (String(format: "%02d%02d", h, mi), String(format: "%04d%02d%02d", y, mo, d))
     }

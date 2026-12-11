@@ -94,7 +94,7 @@ public struct TripRideRecordingPolicy: Equatable, Sendable {
         meta["stationName"] = leg.board.name
         if let towards = leg.towards, !towards.isEmpty { meta["destination"] = towards }
         if let departure = leg.plannedDeparture, departure.isFiniteInstant {
-            meta["expectedAt"] = ISO8601DateFormatter().string(from: departure)
+            meta["expectedAt"] = Clock.iso8601().string(from: departure)
         }
         return meta
     }

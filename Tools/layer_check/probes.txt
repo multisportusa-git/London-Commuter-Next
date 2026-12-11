@@ -1,0 +1,599 @@
+# The layer probes: each block is one new file planted in a copy of the tree (probes.py), built in the Debug simulator and
+# the Release device build, and judged by the checks' lines that name it. Block head, fields split by " | ":
+#   ==== <id> | <path in the tree; * = Packages/LCCore/Sources/Domain, @ = .../Presentation, % = .../AppDevice> | RED or GREEN | <what a refusal must name>
+# RED: refused, and for the stated reason. GREEN: no line names it. Views are public: the optimiser drops unused internal ones.
+# --- core, device work by Foundation and C (v2.6, v3.1) ---
+==== P01 | * | RED | Foundation.Date.init()
+import Foundation
+public func p01() -> Date { Date() }
+==== P02 | * | RED | Foundation.Date
+import Foundation
+public func p02() -> Date { .now }
+==== P03 | * | RED | contentsOfFile
+import Foundation
+public func p03() -> String? { try? String(contentsOfFile: "/etc/hosts", encoding: .utf8) }
+==== P04 | * | RED | contentsOf
+import Foundation
+public func p04() -> Data? { try? Data(contentsOf: URL(fileURLWithPath: "/etc/hosts")) }
+==== P05 | * | RED | NSFileManager
+import Foundation
+public func p05() -> Bool { FileManager.default.fileExists(atPath: "/tmp") }
+==== P06 | * | RED | NSUserDefaults
+import Foundation
+public func p06() -> Bool { UserDefaults.standard.bool(forKey: "x") }
+==== P07 | * | RED | URLSession
+import Foundation
+public func p07() async throws -> Data { try await URLSession.shared.data(from: URL(string: "https://example.com")!).0 }
+==== P08 | * | RED | NSBundle
+import Foundation
+public func p08() -> String? { Bundle.main.bundleIdentifier }
+==== P09 | * | RED | NSProcessInfo
+import Foundation
+public func p09() -> [String] { ProcessInfo.processInfo.arguments }
+==== P10 | * | RED | ispatch
+import Foundation
+public func p10(_ f: @escaping @Sendable () -> Void) { DispatchQueue.main.async(execute: f) }
+==== P11 | * | RED | TimeZone.current
+import Foundation
+public func p11() -> TimeZone { .current }
+==== P12 | * | RED | Locale.current
+import Foundation
+public func p12() -> Locale { Locale.current }
+==== P13 | * | RED | write(to:
+import Foundation
+public func p13(_ d: Data) throws { try d.write(to: URL(fileURLWithPath: "/tmp/x")) }
+==== P14 | * | RED | _silgen_name
+@_silgen_name("fopen") func c_fopen(_ p: UnsafePointer<CChar>, _ m: UnsafePointer<CChar>) -> OpaquePointer?
+public func p14() -> OpaquePointer? { c_fopen("/etc/hosts", "r") }
+==== P16 | * | RED | _silgen_name
+// a device function exported under a runtime-looking name (v2.6 review m1(a))
+@_silgen_name("swift_stdlib_random") func readEntropy(_ p: UnsafeMutableRawPointer, _ n: Int)
+public func p16() -> UInt64 { var x: UInt64 = 0; readEntropy(&x, 8); return x }
+==== Q07 | * | RED | objc_getClass
+import Foundation
+public func q07() -> Bool { guard let c = objc_getClass("NSObject") as? AnyClass else { return false }; return class_getMethodImplementation(c, sel_registerName("description")) != nil }
+==== H4 | * | RED | static Foundation.Date.timeIntervalSinceReferenceDate
+import Foundation
+public func h4() -> Double { Date.timeIntervalSinceReferenceDate }
+==== H8 | * | RED | imports os
+import os
+public func h8() { Logger(subsystem: "x", category: "y").info("z") }
+==== hidden-import | * | RED | Foundation.Date.init()
+let zzs = "https://x"; import Foundation
+public func hiddenNow() -> Double { Date().timeIntervalSince1970 }
+==== QX1a | * | RED | NSDateFormatter
+// the machine's zone and locale by names that were on the whole-class list (v3.1 m1, v3.2 QX1)
+import Foundation
+public func qx1a() -> String { let f = DateFormatter(); f.dateFormat = "ZZZZ"; return f.string(from: Date(timeIntervalSince1970: 0)) }
+==== QX1b | * | RED | Foundation.Calendar.init(identifier:
+import Foundation
+public func qx1b() -> TimeZone { Calendar(identifier: .gregorian).timeZone }
+public func qx1c(_ d: Date) -> Int { Calendar(identifier: .gregorian).component(.hour, from: d) }
+==== QX4 | * | RED | C._objc_msgSend$init
+// NSDate's init through a bridged value's dynamic type: no class symbol is named (v3.2 QX4)
+import Foundation
+public func qx4() -> Date { let seed = Date(timeIntervalSinceReferenceDate: 0) as NSDate; return type(of: seed).init() as Date }
+==== QX5 | * | RED | timeIntervalSinceNow
+import Foundation
+public func qx5() -> Double { let o: AnyObject = Date(timeIntervalSinceReferenceDate: 0) as NSDate; return o.timeIntervalSinceNow ?? 0 }
+==== A01-date-by-witness | * | RED | Foundation.Date.init()
+import Foundation
+public protocol A01Fresh { init() }
+extension Date: A01Fresh {}
+public func a01<T: A01Fresh>(_: T.Type) -> T { T() }
+public func a01now() -> Date { a01(Date.self) }
+==== A02-date-keypath | * | RED | timeIntervalSinceNow
+import Foundation
+public func a02(_ d: [Date]) -> [Double] { d.map(\.timeIntervalSinceNow) }
+==== A03-date-interval | * | RED | Foundation.DateInterval
+import Foundation
+public func a03() -> Date { DateInterval().start }
+==== A04-components-date | * | RED | Foundation.DateComponents.date
+import Foundation
+public func a04() -> Date? { DateComponents(year: 2026).date }
+==== A05-kvc-now | * | RED | valueForKey
+import Foundation
+public func a05() -> Any? { (Date(timeIntervalSince1970: 0) as NSDate).value(forKey: "timeIntervalSinceNow") }
+==== A06-formatter-subclass | * | RED | NSDateFormatter
+import Foundation
+public final class A06: DateFormatter, @unchecked Sendable {}
+public func a06(_ d: Date) -> String { A06().string(from: d) }
+==== A07-thread | * | RED | NSThread
+import Foundation
+public func a07() { Thread.sleep(forTimeInterval: 1) }
+==== A08-c-clock | * | RED | C._clock
+import Foundation
+public func a08() -> Int { Int(clock()) }
+# --- core, device work by Swift's own library (v3.2 M1: each passed, or nearly) ---
+==== H1 | * | RED | Swift.print(
+public func h1(_ s: String) { print(s) }
+==== H2 | * | RED | Swift.Clock.sleep(
+public func h2() async { try? await Task.sleep(for: .seconds(1)) }
+==== H2b | * | RED | Swift.Task.sleep(
+public func h2b() async { try? await Task.sleep(nanoseconds: 1) }
+==== H3 | * | RED | Swift.ContinuousClock
+public func h3() -> ContinuousClock.Instant { ContinuousClock.now }
+==== H5 | * | RED | Swift.CommandLine
+public func h5() -> [String] { CommandLine.arguments }
+==== QX2 | * | RED | Swift.ContinuousClock.Instant.now
+public func qx2a() -> ContinuousClock.Instant { ContinuousClock.Instant.now }
+public func qx2b() -> SuspendingClock.Instant { SuspendingClock.Instant.now }
+==== QX2b | * | RED | Swift.Clock.now
+public enum QX2b {
+    static func read<C: _Concurrency.Clock>(_ c: C) -> C.Instant { c.now }
+    public static func elapsed() -> Duration { let c = ContinuousClock(); let a = read(c); return a.duration(to: read(c)) }
+    static func stamp(_ c: any _Concurrency.Clock<Duration>) -> Bool { func open<C: _Concurrency.Clock>(_ c: C) -> Bool { c.now == c.now }; return open(c) }
+    public static func viaExistential() -> Bool { stamp(ContinuousClock()) }
+    public static func measure() -> Duration { ContinuousClock().measure { _ = [1, 2, 3].reversed() } }
+}
+==== QX2c-clock-protocol-only | * | RED | Swift.Clock
+// the reader is generic: it names the protocol alone, the clock comes from the caller
+public func qx2c<C: _Concurrency.Clock>(_ c: C) -> C.Instant { c.now }
+==== QX3 | * | RED | Swift.dump(
+public func qx3(_ s: String) { dump(s) }
+==== B01-debugprint | * | RED | Swift.debugPrint(
+public func b01(_ s: String) { debugPrint(s) }
+==== B02-readline | * | RED | Swift.readLine(
+public func b02() -> String? { readLine() }
+==== B03-argv | * | RED | Swift.CommandLine
+public func b03() -> Int32 { CommandLine.argc }
+==== B04-random-int | * | RED | random
+public func b04() -> Int { Int.random(in: 0..<10) }
+==== B05-shuffled | * | RED | Swift.S
+public func b05(_ a: [Int]) -> [Int] { a.shuffled() }
+==== B06-random-element | * | RED | andom
+public func b06(_ a: Set<Int>) -> Int? { a.randomElement() }
+==== B07-generator | * | RED | Swift.SystemRandomNumberGenerator
+public func b07() -> UInt64 { var g = SystemRandomNumberGenerator(); return g.next() }
+==== B08-mirror | * | RED | Swift.Mirror
+public func b08(_ x: Any) -> Int { Mirror(reflecting: x).children.count }
+==== B09-type-by-name | * | RED | Swift._typeByName(
+import Foundation
+public func b09() -> Any? { (_typeByName("So6NSDateC") as? NSObject.Type)?.init() }
+==== B11-sleep-until | * | RED | Swift.Clock
+public func b11() async { try? await Task.sleep(until: .now + .seconds(1), clock: .continuous) }
+==== B12-priority | * | RED | Swift.Task.currentPriority
+public func b12() -> Bool { Task.currentPriority == .high }
+==== B13-current-task | * | RED | Swift.withUnsafeCurrentTask
+public func b13() -> Bool { withUnsafeCurrentTask { $0 != nil } }
+==== B14-print-to-stream | * | RED | Swift.print(
+public struct B14Out: TextOutputStream { public mutating func write(_ s: String) {} }
+public func b14(_ s: String) { var o = B14Out(); print(s, to: &o) }
+==== B15-own-clock | * | RED | Swift.Clock
+public struct B15: _Concurrency.Clock {
+    public var now: ContinuousClock.Instant { ContinuousClock().now }
+    public var minimumResolution: Duration { .zero }
+    public func sleep(until d: ContinuousClock.Instant, tolerance: Duration?) async throws { try await ContinuousClock().sleep(until: d, tolerance: tolerance) }
+}
+==== B10-base-priority | * | RED | Swift.Task.basePriority
+// =Task admits the type's name only: its other members need their own words
+public func b10() async -> Int { await withTaskGroup(of: Int.self) { g in g.addTask { Int(Task.basePriority?.rawValue ?? 0) }; return await g.next() ?? 0 } }
+==== B16-suspending | * | RED | Swift.SuspendingClock
+public func b16() -> Double { let c = SuspendingClock(); let t = c.now.advanced(by: .seconds(1)); return Double(c.now.duration(to: t).components.seconds) }
+==== release-only-io | @ | RED-REL | URLSession
+import Foundation
+public struct ZZRelIO { public init() {}
+    public func load() async {
+        #if DEBUG
+        return
+        #else
+        _ = try? await URLSession.shared.data(from: URL(string: "https://x")!)
+        #endif
+    } }
+# --- core, ordinary code: no line needed ---
+==== P15 | * | GREEN |
+import Foundation
+// calendar maths, JSON, string folding, a fixed date
+public func p15(_ json: Data) -> (Int, String, [String: Int]?) {
+    let h = Clock.calendar.component(.hour, from: Date(timeIntervalSince1970: 1_800_000_000))
+    return (h, "Café".folding(options: .diacriticInsensitive, locale: nil), try? JSONDecoder().decode([String: Int].self, from: json))
+}
+==== G10-collections | * | GREEN |
+import Foundation
+public struct G10: Codable, Hashable, Identifiable, Sendable, Comparable {
+    public enum Mode: String, Codable, CaseIterable, Sendable { case bus, rail }
+    public var id: String, mode: Mode, stops: [String], at: Date?, wait: Double
+    public static func < (a: G10, b: G10) -> Bool { (a.wait, a.id) < (b.wait, b.id) }
+}
+public func g10(_ all: [G10]) -> [String: [G10]] {
+    var by = Dictionary(grouping: all.lazy.filter { $0.wait.isFinite && !$0.stops.isEmpty }, by: \.mode.rawValue)
+    for (k, v) in by { by[k] = Array(v.sorted().prefix(3)) }
+    let ids = Set(all.map(\.id)).union(["x"]).subtracting(all.compactMap(\.stops.first))
+    let total = zip(all, all.dropFirst()).map { $0.1.wait - $0.0.wait }.reduce(0, +).rounded(.up)
+    let steps = Array(stride(from: 0, to: 10, by: 2)).reversed().enumerated().map { $0.offset * $0.element }
+    by["m"] = ids.count > 3 && total > 1 ? all.filter { steps.contains(Int($0.wait)) } : nil
+    return by
+}
+==== G11-text | * | GREEN |
+import Foundation
+public func g11(_ s: String) -> [String] {
+    let words = s.lowercased().split(separator: " ").map(String.init).filter { $0.contains { $0.isLetter } }
+    var out = words.map { w -> String in w.hasPrefix("st") ? w.replacingOccurrences(of: "st", with: "saint") : w.uppercased() }
+    out.append(String(repeating: "-", count: max(3, out.count)) + "\(s.count) \(s.utf8.count)" + String(format: "%02d", 7))
+    out.insert(s.trimmingCharacters(in: .whitespacesAndNewlines), at: 0)
+    return out + (s.firstIndex(of: ",").map { [String(s[..<$0]), String(s[s.index(after: $0)...])] } ?? [])
+}
+==== G12-concurrency | * | GREEN |
+import Foundation
+public actor G12 {
+    private var waiting: [CheckedContinuation<Int, any Error>] = []; private var seen: Set<Int> = []
+    public init() {}
+    public func next() async throws -> Int { try Task.checkCancellation(); return try await withCheckedThrowingContinuation { waiting.append($0) } }
+    public func put(_ n: Int) { seen.insert(n); waiting.forEach { $0.resume(returning: n) }; waiting.removeAll() }
+    public nonisolated func all(_ f: @escaping @Sendable (Int) async -> Int) async -> [Int] {
+        await withTaskGroup(of: Int.self) { g in for i in 0..<3 { g.addTask { await f(i) } }; var r: [Int] = []; for await x in g { r.append(x) }; return r }
+    }
+    public nonisolated func ticks() -> AsyncStream<Int> { AsyncStream { c in let t = Task { for i in 0..<3 where !Task.isCancelled { c.yield(i); await Task.yield() }; c.finish() }; c.onTermination = { _ in t.cancel() } } }
+}
+==== G13-observable | * | GREEN |
+import Foundation
+import Observation
+@MainActor @Observable public final class G13 {
+    public enum Phase: Equatable, Sendable { case idle, failed(String), done(Int) }
+    public private(set) var phase = Phase.idle; public var query = ""
+    private let load: @Sendable (String) async throws -> Int; private var task: Task<Void, Never>?
+    public init(load: @escaping @Sendable (String) async throws -> Int) { self.load = load }
+    public func start() {
+        task?.cancel(); let q = query
+        task = Task { [weak self, load] in
+            let r: Result<Int, any Error>; do { r = .success(try await load(q)) } catch { r = .failure(error) }
+            switch r { case .success(let n): self?.phase = .done(n); case .failure(let e): self?.phase = .failed(String(describing: e)) }
+        }
+    }
+}
+==== G14-time-given | * | GREEN |
+import Foundation
+public func g14(_ now: Date, _ due: [Date]) -> (String, Int?) {
+    let left = due.map { $0.timeIntervalSince(now) }.filter { $0 >= 0 }.min()
+    return (Clock.formatter("HH:mm").string(from: now.addingTimeInterval(left ?? 0)), left.map { Int(($0 / 60).rounded(.down)) })
+}
+# --- views, device work by Foundation, UIKit and C ---
+==== U01 | @ | RED | Foundation.Date.init()
+import SwiftUI
+public struct U01: View { public var body: some View { Text(Date(), style: .time) } }
+==== U02 | @ | RED | NSFileManager
+import SwiftUI
+public struct U02: View { public var body: some View { Text(FileManager.default.fileExists(atPath: "/tmp") ? "y" : "n") } }
+==== U03 | @ | RED | NSUserDefaults
+import SwiftUI
+public struct U03: View { public var body: some View { Text(UserDefaults.standard.string(forKey: "k") ?? "") } }
+==== U04 | @ | RED | URLSession
+import SwiftUI
+public struct U04: View { @State var s = ""; public var body: some View { Text(s).task { s = String(describing: try? await URLSession.shared.data(from: URL(string: "https://example.com")!)) } } }
+==== U05 | @ | RED | undle
+import SwiftUI
+public struct U05: View { public var body: some View { Text(Bundle.main.bundleIdentifier ?? "") } }
+==== U06 | @ | RED | ispatch
+import SwiftUI
+public struct U06: View { @State var n = 0; public var body: some View { Text("\(n)").onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { n += 1 } } } }
+==== U07 | @ | RED | contentsOfFile
+import SwiftUI
+public struct U07: View { public var body: some View { Text((try? String(contentsOfFile: "/etc/hosts", encoding: .utf8)) ?? "") } }
+==== U08 | @ | RED | NSProcessInfo
+import SwiftUI
+public struct U08: View { public var body: some View { Text(ProcessInfo.processInfo.arguments.joined()) } }
+==== silgen-in-view | @ | RED | _silgen_name
+@_silgen_name("fopen") func probeFopen(_ p: UnsafePointer<CChar>, _ m: UnsafePointer<CChar>) -> OpaquePointer?
+public func probeOpen() { _ = "/x".withCString { p in "r".withCString { probeFopen(p, $0) } } }
+==== H6 | @ | RED | formatted
+import SwiftUI
+public struct H6: View { let d: Date; public var body: some View { Text(d.formatted(date: .omitted, time: .standard)) } }
+==== V20-formatter | @ | RED | NSDateFormatter
+import SwiftUI
+public struct V20: View { let d: Date; public var body: some View { Text(d, formatter: { let f = DateFormatter(); f.timeStyle = .short; return f }()) } }
+==== V21-uidevice | @ | RED | UIDevice
+import SwiftUI
+public struct V21: View { public var body: some View { Text(UIDevice.current.name) } }
+==== V22-uipasteboard | @ | RED | UIPasteboard
+import SwiftUI
+public struct V22: View { public var body: some View { Button("Copy") { UIPasteboard.general.string = "x" } } }
+==== V23-uiapp-open | @ | RED | openURL
+import SwiftUI
+public struct V23: View { public var body: some View { Button("Go") { UIApplication.shared.open(URL(string: "https://example.com")!) } } }
+==== V24-timer | @ | RED | Timer
+import SwiftUI
+public struct V24: View { @State var n = 0; public var body: some View { Text("\(n)").onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in n += 1 } } }
+==== V25-media-time | @ | RED | CACurrentMediaTime
+import SwiftUI
+import QuartzCore
+public struct V25: View { public var body: some View { Text("\(CACurrentMediaTime())") } }
+# --- views, device work by SwiftUI itself (v3.2 M1) ---
+==== VX1 | @ | RED | SwiftUI.AsyncImage
+import SwiftUI
+public struct VX1: View { public var body: some View { AsyncImage(url: URL(string: "https://example.com/a.png")) } }
+==== VX2a | @ | RED | SwiftUI.EnvironmentValues.timeZone
+import SwiftUI
+public struct VX2a: View { @Environment(\.timeZone) private var zone; public var body: some View { Text(verbatim: "\(zone)") } }
+==== VX2b | @ | RED | SwiftUI.EnvironmentValues.locale
+import SwiftUI
+public struct VX2b: View { @Environment(\.locale) private var locale; public var body: some View { Text(verbatim: "\(locale)") } }
+==== VX2c | @ | RED | SwiftUI.EnvironmentValues.calendar
+import SwiftUI
+public struct VX2c: View { @Environment(\.calendar) private var calendar; public var body: some View { Text(verbatim: "\(calendar)") } }
+==== VX2d | @ | RED | SwiftUI.Text.DateStyle
+import SwiftUI
+public struct VX2d: View { let at: Date; public var body: some View { VStack { Text(at, style: .relative); Text(at, style: .time) } } }
+==== VX3 | @ | RED | SwiftUI.EnvironmentValues.openURL
+import SwiftUI
+public struct VX3: View { @Environment(\.openURL) private var openURL; public var body: some View { Button { openURL(URL(string: "https://example.com")!) } label: { Text(verbatim: "Go") } } }
+==== appstorage | @ | RED | SwiftUI.AppStorage
+import SwiftUI
+public struct ZZPrefs: View { @AppStorage("k") var on = false; public init() {}; public var body: some View { Toggle("x", isOn: $on) } }
+==== H7 | @ | RED | SwiftUI.TimelineView
+import SwiftUI
+public struct H7: View { public var body: some View { TimelineView(.periodic(from: .distantPast, by: 1)) { c in Text("\(c.date.timeIntervalSince1970)") } } }
+==== V01-link | @ | RED | SwiftUI.Link
+import SwiftUI
+public struct V01: View { public var body: some View { Link("Go", destination: URL(string: "https://example.com")!) } }
+==== V02-sharelink | @ | RED | SwiftUI.ShareLink
+import SwiftUI
+public struct V02: View { public var body: some View { ShareLink(item: "x") } }
+==== V03-pastebutton | @ | RED | SwiftUI.PasteButton
+import SwiftUI
+public struct V03: View { @State var s = ""; public var body: some View { PasteButton(payloadType: String.self) { s = $0.first ?? "" } } }
+==== V04-fileimporter | @ | RED | SwiftUI.View.fileImporter(
+import SwiftUI
+public struct V04: View { @State var on = false; public var body: some View { Text("x").fileImporter(isPresented: $on, allowedContentTypes: []) { _ in } } }
+==== V05-fileexporter | @ | RED | SwiftUI.View.fileMover(
+import SwiftUI
+public struct V05: View { @State var on = false; public var body: some View { Text("x").fileMover(isPresented: $on, file: nil) { _ in } } }
+==== V06-openurl-in | @ | RED | SwiftUI.View.onOpenURL(
+import SwiftUI
+public struct V06: View { public var body: some View { Text("x").onOpenURL { _ in } } }
+==== V07-useractivity | @ | RED | SwiftUI.View.onContinueUserActivity(
+import SwiftUI
+public struct V07: View { public var body: some View { Text("x").onContinueUserActivity("a") { _ in } } }
+==== V08-scenestorage | @ | RED | SwiftUI.SceneStorage
+import SwiftUI
+public struct V08: View { @SceneStorage("k") var on = false; public var body: some View { Toggle("x", isOn: $on) } }
+==== V09-text-timer | @ | RED | SwiftUI.Text.init(timerInterval:
+import SwiftUI
+public struct V09: View { let a: Date, b: Date; public var body: some View { Text(timerInterval: a...b) } }
+==== V10-text-range | @ | RED | {Foundation.Date}
+import SwiftUI
+public struct V10: View { let a: Date, b: Date; public var body: some View { Text(a...b) } }
+==== V11-text-interpolated-date | @ | RED | appendInterpolation(_:style:)
+import SwiftUI
+public struct V11: View { let a: Date; public var body: some View { Text("due \(a, style: .timer)") } }
+==== V12-progress-timer | @ | RED | SwiftUI.ProgressView.init(timerInterval:
+import SwiftUI
+public struct V12: View { let a: Date, b: Date; public var body: some View { ProgressView(timerInterval: a...b) } }
+==== V13-datepicker | @ | RED | SwiftUI.DatePicker
+import SwiftUI
+public struct V13: View { @State var d = Date.distantPast; public var body: some View { DatePicker("x", selection: $d) } }
+==== V14-drag | @ | RED | SwiftUI.View.draggable(
+import SwiftUI
+public struct V14: View { public var body: some View { Text("x").draggable("x") } }
+==== V15-haptic | @ | RED | SwiftUI.View.sensoryFeedback(
+import SwiftUI
+public struct V15: View { @State var n = 0; public var body: some View { Text("x").sensoryFeedback(.success, trigger: n) } }
+==== V16-env-value | @ | RED | SwiftUI.EnvironmentValues.timeZone
+import SwiftUI
+public func v16() -> TimeZone { EnvironmentValues().timeZone }
+==== V17-env-transform | @ | RED | SwiftUI.EnvironmentValues.locale
+import SwiftUI
+public struct V17: View { @State var s = ""; public var body: some View { Text(s).transformEnvironment(\.self) { e in s = e.locale.identifier } } }
+==== V18-openwindow | @ | RED | SwiftUI.EnvironmentValues.openWindow
+import SwiftUI
+public struct V18: View { @Environment(\.openWindow) private var openWindow; public var body: some View { Button("x") { openWindow(id: "a") } } }
+==== V19-dump-in-view | @ | RED | Swift.dump(
+import SwiftUI
+public struct V19: View { public var body: some View { Text("x").onAppear { dump(1) } } }
+==== V26-format-style | @ | RED | FormatStyle
+import SwiftUI
+public struct V26: View { let a: Date; public var body: some View { Text(a, format: .dateTime.hour().minute()) } }
+==== V27-schedule | @ | RED | TimelineSchedule
+import SwiftUI
+public func v27() -> [Date] { Array(EveryMinuteTimelineSchedule().entries(from: .distantPast, mode: .normal).prefix(1)) }
+==== V29-gesture-time | @ | RED | SwiftUI.DragGesture.Value.time
+import SwiftUI
+public struct V29: View { @State var t = 0.0; public var body: some View { Text("\(t)").gesture(DragGesture().onChanged { t = $0.time.timeIntervalSince1970 }) } }
+==== V28-suspending | @ | RED | Swift.SuspendingClock
+import SwiftUI
+public struct V28: View { @State var s = ""; public var body: some View { Text(s).onAppear { s = "\(SuspendingClock.Instant.now)" } } }
+# --- views, ordinary screens: no line needed ---
+==== U09 | @ | GREEN |
+import SwiftUI
+public struct U09: View { let at: String; public var body: some View { Text(at).task { try? await Task.sleep(for: .seconds(1)) } } }
+==== typical-screen | @ | GREEN |
+import SwiftUI
+public struct ZZProbeTypical: View {
+    @State private var pick = 0; @State private var text = ""; @State private var shown = false
+    let due: String
+    public init(due: String) { self.due = due }
+    public var body: some View {
+        NavigationStack {
+            Form {
+                Picker("Mode", selection: $pick) { Text("Bus").tag(0); Text("Rail").tag(1) }
+                TextField("Stop", text: $text)
+                Text("expected.tomorrow \(due)"); Image("logo")
+                Circle().stroke(lineWidth: 2).frame(width: 40, height: 40)
+            }
+            .searchable(text: $text)
+            .toolbar { ToolbarItem { Button("A") { withAnimation { shown.toggle() } } } }
+            .sheet(isPresented: $shown) { Text("sheet") }
+            .task { try? await Task.sleep(for: .seconds(1)) }
+        }
+    }
+}
+==== G1 | @ | GREEN |
+import SwiftUI
+public struct G1: View { @State var s = ""; public var body: some View { Text(s).task { try? await Task.sleep(for: .seconds(1)); s = "a" } } }
+==== G2 | @ | GREEN |
+import SwiftUI
+public struct G2: View { public var body: some View { Text("x").onAppear { print("shown") } } }
+==== VX4 | @ | GREEN |
+import SwiftUI
+public struct VX4: View {
+    @State private var name = ""; @State private var rows = ["a", "b"]
+    public var body: some View {
+        List {
+            Text("Hello"); Button("Done") { }
+            TextField("Name", text: $name).keyboardType(.emailAddress).textContentType(.emailAddress)
+            ForEach(rows, id: \.self) { Text(verbatim: $0) }.onDelete { rows.remove(atOffsets: $0) }
+            Image(systemName: "bus").symbolEffect(.pulse)
+        }
+    }
+}
+==== G20-list-screen | @ | GREEN |
+import SwiftUI
+public struct G20: View {
+    struct Row: Identifiable, Hashable { let id: Int; var name: String; var late: Bool }
+    @State private var rows = [Row(id: 1, name: "A", late: false)]; @State private var picked: Row?; @State private var ask = false; @State private var q = ""
+    @FocusState private var typing: Bool; @Environment(\.dismiss) private var dismiss; @Environment(\.colorScheme) private var scheme
+    public var body: some View {
+        NavigationStack { board.toolbar { bar }
+            .alert("Sure?", isPresented: $ask) { Button("OK", role: .cancel) {} } message: { Text("It goes.") }
+            .confirmationDialog("Which", isPresented: $ask, titleVisibility: .visible) { Button("One") {} }
+            .sheet(item: $picked) { r in Text(r.name).presentationDetents([.medium, .large]).presentationDragIndicator(.visible) }
+            .overlay { if rows.isEmpty { ContentUnavailableView("Nothing", systemImage: "tray", description: Text("Pull to refresh")) } }
+        }
+    }
+    @ToolbarContentBuilder private var bar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) { EditButton() }
+        ToolbarItemGroup(placement: .bottomBar) { Spacer(); Menu("Sort") { Button("Name") { rows.sort { $0.name < $1.name } }; Divider(); Button("Close") { dismiss() } } }
+    }
+    private var board: some View {
+            List {
+                Section {
+                    ForEach(rows) { r in
+                        NavigationLink(value: r) { Label(r.name, systemImage: r.late ? "clock" : "tram").badge(r.late ? 2 : 0) }
+                            .swipeActions(edge: .trailing) { Button("Hide", role: .destructive) { rows.removeAll { $0 == r } }.tint(.red) }
+                            .contextMenu { Button("Pick") { picked = r } }
+                    }.onMove { rows.move(fromOffsets: $0, toOffset: $1) }
+                } header: { Text("Trains") } footer: { Text("Updated \(rows.count) rows").font(.footnote).foregroundStyle(.secondary) }
+                DisclosureGroup("More") { LabeledContent("Dark", value: scheme == .dark ? "yes" : "no"); TextField("Find", text: $q).focused($typing).submitLabel(.search).onSubmit { typing = false } }
+            }
+            .listStyle(.insetGrouped).refreshable { await Task.yield() }.navigationTitle("Board").navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: Row.self) { Text($0.name) }
+    }
+}
+==== G21-controls-screen | @ | GREEN |
+import SwiftUI
+public struct G21: View {
+    @State private var on = true; @State private var n = 1; @State private var v = 0.5; @State private var tab = 0; @State private var pass = ""; @State private var tone = Color.red; @State private var note = ""
+    public var body: some View {
+        TabView(selection: $tab) {
+            Form {
+                Toggle("On", isOn: $on).toggleStyle(.switch); Stepper("N \(n)", value: $n, in: 0...9); Slider(value: $v, in: 0...1, step: 0.1) { Text("V") }
+                SecureField("Key", text: $pass).textInputAutocapitalization(.never).autocorrectionDisabled(); TextEditor(text: $note).frame(minHeight: 80)
+                Picker("Mode", selection: $n) { ForEach(0..<3) { Text("\($0)").tag($0) } }.pickerStyle(.segmented)
+                ColorPicker("Tone", selection: $tone); ProgressView(value: v) { Text("Load") }; ProgressView().controlSize(.large); Gauge(value: v) { Text("G") }.gaugeStyle(.accessoryCircular)
+                Button { on.toggle() } label: { Label("Go", systemImage: "play") }.buttonStyle(.borderedProminent).disabled(!on).keyboardShortcut(.defaultAction)
+                GroupBox("Box") { Text("in") }; ControlGroup { Button("a") {}; Button("b") {} }
+            }.tabItem { Label("Set", systemImage: "gear") }.tag(0)
+            ScrollView(.horizontal, showsIndicators: false) { LazyHStack(spacing: 8) { ForEach(0..<20, id: \.self) { i in Text("\(i)").padding(4).background(.thinMaterial, in: .capsule).id(i) } }.scrollTargetLayout() }
+                .scrollTargetBehavior(.viewAligned).tabItem { Text("Strip") }.tag(1)
+        }.tint(.orange).popover(isPresented: .constant(false)) { Text("p") }.fullScreenCover(isPresented: .constant(false)) { Text("f") }
+    }
+}
+==== G22-drawing-screen | @ | GREEN |
+import SwiftUI
+public struct G22: View {
+    struct Tri: Shape { var a: CGFloat; var animatableData: CGFloat { get { a } set { a = newValue } }
+        func path(in r: CGRect) -> Path { Path { p in p.move(to: CGPoint(x: r.midX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY * a)); p.addArc(center: .zero, radius: 4, startAngle: .degrees(0), endAngle: .radians(1), clockwise: true); p.closeSubpath() } } }
+    struct Width: PreferenceKey { static let defaultValue: CGFloat = 0; static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) } }
+    struct Press: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.scaleEffect(c.isPressed ? 0.9 : 1).animation(.snappy, value: c.isPressed) } }
+    struct Card: ViewModifier { func body(content: Content) -> some View { content.padding().background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.background.shadow(.drop(radius: 2)))).clipShape(.rect(cornerRadius: 12)) } }
+    @State private var w: CGFloat = 0; @State private var drag = CGSize.zero; @State private var zoom = 1.0; @Namespace private var ns; @ScaledMetric private var pad = 8
+    public var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            LinearGradient(colors: [.blue, .clear], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            Canvas { c, size in c.fill(Path(ellipseIn: CGRect(origin: .zero, size: size)), with: .color(.green)); c.stroke(Path(CGRect(x: 1, y: 1, width: 5, height: 5)), with: .linearGradient(Gradient(colors: [.red, .blue]), startPoint: .zero, endPoint: .init(x: 9, y: 9)), lineWidth: 2); c.draw(Text("c"), at: .zero) }
+            GeometryReader { g in Tri(a: 1).stroke(Color.primary, style: StrokeStyle(lineWidth: 2, dash: [3])).preference(key: Width.self, value: g.size.width) }.onPreferenceChange(Width.self) { x in Task { @MainActor in w = x } }
+            Grid { GridRow { Text("a").gridCellColumns(2); Image(systemName: "bus").resizable().scaledToFit().symbolRenderingMode(.hierarchical) } }.matchedGeometryEffect(id: "g", in: ns)
+            Text("drag").modifier(Card()).offset(drag).rotationEffect(.degrees(zoom)).opacity(0.9).blur(radius: 0).zIndex(1)
+                .gesture(DragGesture(minimumDistance: 4).onChanged { drag = $0.translation }.onEnded { _ in withAnimation(.spring(duration: 0.3)) { drag = .zero } }.simultaneously(with: MagnifyGesture().onChanged { zoom = $0.magnification }))
+            Button("Tap") { withAnimation(.easeInOut(duration: 0.2)) { w += 1 } }.buttonStyle(Press()).transition(.move(edge: .top).combined(with: .opacity)).contentTransition(.numericText())
+        }.padding(pad).accessibilityElement(children: .combine).accessibilityLabel(Text("art")).accessibilityAddTraits(.isImage).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}
+==== G23-layout-and-state | @ | GREEN |
+import SwiftUI
+import Observation
+@MainActor @Observable public final class G23Model { public var name = "a"; public var items = [1, 2, 3]; public init() {} }
+private struct G23Key: EnvironmentKey { static let defaultValue = 4.0 }
+extension EnvironmentValues { var zzGap: Double { get { self[G23Key.self] } set { self[G23Key.self] = newValue } } }
+public struct G23Flow: Layout {
+    public func sizeThatFits(proposal p: ProposedViewSize, subviews s: Subviews, cache: inout ()) -> CGSize { s.map { $0.sizeThatFits(p) }.reduce(.zero) { CGSize(width: max($0.width, $1.width), height: $0.height + $1.height) } }
+    public func placeSubviews(in b: CGRect, proposal p: ProposedViewSize, subviews s: Subviews, cache: inout ()) { var y = b.minY; for v in s { v.place(at: CGPoint(x: b.minX, y: y), anchor: .topLeading, proposal: p); y += v.dimensions(in: p).height } }
+}
+public struct G23: View {
+    @Bindable var model: G23Model; @Environment(\.zzGap) private var gap; @Environment(\.horizontalSizeClass) private var width; @Environment(\.scenePhase) private var phase; @State private var path = NavigationPath()
+    public init(model: G23Model) { self.model = model }
+    public var body: some View {
+        NavigationSplitView { List(model.items, id: \.self) { Text("\($0)") } } detail: {
+            NavigationStack(path: $path) {
+                ScrollViewReader { proxy in
+                    ScrollView { LazyVGrid(columns: [GridItem(.adaptive(minimum: 60), spacing: gap)], pinnedViews: .sectionHeaders) { Section { ForEach(model.items, id: \.self) { Text("\($0)").frame(maxWidth: .infinity, alignment: .leading) } } header: { Text("h").bold() } } }
+                        .safeAreaInset(edge: .bottom) { Button("End") { proxy.scrollTo(3, anchor: .bottom) } }
+                }
+            }
+        }
+        .environment(\.zzGap, 6).onChange(of: phase) { _, new in if new == .active { model.name = "b" } }
+        .overlay(alignment: .top) { G23Flow { TextField("n", text: $model.name); if width == .compact { Text("small").lineLimit(1).minimumScaleFactor(0.7) } else { AnyView(Text("wide")) } } }
+        .phaseAnimator([0, 1]) { v, p in v.opacity(p == 0 ? 1 : 0.9) }
+    }
+}
+==== G24-uikit-bridge | @ | GREEN |
+import SwiftUI
+public struct G24: UIViewRepresentable {
+    let text: String
+    public func makeUIView(context: Context) -> UILabel { UILabel() }
+    public func updateUIView(_ v: UILabel, context: Context) { v.text = text }
+}
+# --- device adapters: never UI, by where the SDK defines the name (v3.2 m5) ---
+==== DX0 | % | RED | UIView
+import MapKit
+public enum DX0 { @MainActor public static func make() -> AnyObject { UIView() } }
+==== DX1a | % | RED | MKUserTrackingBarButtonItem
+import MapKit
+public enum DX1a { @MainActor public static func make() -> AnyObject { MKUserTrackingBarButtonItem(mapView: nil) } }
+==== DX1b | % | RED | NSLayoutConstraint
+import MapKit
+public enum DX1b { @MainActor public static func make() -> AnyObject { NSLayoutConstraint() } }
+==== DX1c | % | RED | NSMutableParagraphStyle
+import MapKit
+public enum DX1c { public static func make() -> AnyObject { NSMutableParagraphStyle() } }
+==== DX1d | % | RED | NSTextAttachment
+import MapKit
+public enum DX1d { public static func make() -> AnyObject { NSTextAttachment() } }
+==== DX2-map-view | % | RED | MKMapView
+import MapKit
+public enum DX2 { @MainActor public static func make() -> AnyObject { MKMapView() } }
+==== DX3-renderer | % | RED | MKPolylineRenderer
+import MapKit
+public enum DX3 { public static func make(_ l: MKPolyline) -> AnyObject { MKPolylineRenderer(polyline: l) } }
+==== DX4-attribute-key | % | RED | NSForegroundColorAttributeName
+import MapKit
+public enum DX4 { public static func make() -> NSAttributedString { NSAttributedString(string: "x", attributes: [.foregroundColor: 1]) } }
+==== DX5-shadow | % | RED | NSShadow
+import MapKit
+public enum DX5 { public static func make() -> AnyObject { NSShadow() } }
+==== DX6-scale-view | % | RED | MKScaleView
+import MapKit
+public enum DX6 { @MainActor public static func make() -> AnyObject { MKScaleView(mapView: nil) } }
+==== DX7-lookaround | % | RED | MKLookAroundViewController
+import MapKit
+public enum DX7 { @MainActor public static func make(_ s: MKLookAroundScene) -> AnyObject { MKLookAroundViewController(scene: s) } }
+==== DX8-collection-layout | % | RED | NSCollectionLayout
+import MapKit
+public enum DX8 { @MainActor public static func make() -> AnyObject { NSCollectionLayoutSize(widthDimension: .absolute(1), heightDimension: .absolute(1)) } }
+==== uikit-in-device | Packages/LCApple/Sources/Device/ZZ_uikit_in_device.swift | RED | UIKit
+#if os(iOS)
+import UIKit
+public final class ZZProbeScreen: UIViewController { public override func viewDidLoad() { super.viewDidLoad(); view.addSubview(UILabel()) } }
+#endif
+==== DG1-mapkit-no-view | % | GREEN |
+import MapKit
+import CoreLocation
+public enum DG1 {
+    public static func eta(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) async throws -> Double {
+        let r = MKDirections.Request(); r.source = MKMapItem(placemark: MKPlacemark(coordinate: a)); r.destination = MKMapItem(placemark: MKPlacemark(coordinate: b)); r.transportType = .walking
+        return try await MKDirections(request: r).calculateETA().expectedTravelTime
+    }
+    public static func find(_ q: String) async throws -> [String] { let r = MKLocalSearch.Request(); r.naturalLanguageQuery = q; r.region = MKCoordinateRegion(center: .init(latitude: 51, longitude: 0), latitudinalMeters: 1, longitudinalMeters: 1); return try await MKLocalSearch(request: r).start().mapItems.compactMap(\.name) }
+    public static func line(_ p: [CLLocationCoordinate2D]) -> (Double, AnyObject) { (MKPolyline(coordinates: p, count: p.count).boundingMapRect.width, MKPointAnnotation()) }
+    public static func far(_ a: CLLocation, _ b: CLLocation) -> Double { a.distance(from: b) + a.horizontalAccuracy }
+    @MainActor public static func ask(_ m: CLLocationManager) { m.desiredAccuracy = kCLLocationAccuracyHundredMeters; m.requestWhenInUseAuthorization(); m.startUpdatingLocation() }
+}
