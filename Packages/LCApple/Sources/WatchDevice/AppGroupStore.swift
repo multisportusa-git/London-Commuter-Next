@@ -15,29 +15,42 @@ public enum AppGroupStore {
 
     // MARK: Watch app cache (standard defaults, as v4)
 
-    public static func loadCache() -> WatchSnapshot? {
-        guard let data = UserDefaults.standard.data(forKey: cacheKey) else { return nil }
+    public static func loadCache() -> WatchSnapshot? { loadCache(from: .standard) }
+
+    public static func saveCache(_ snapshot: WatchSnapshot) { saveCache(snapshot, to: .standard) }
+
+    // The store is a parameter here so a test can use its own (the app's standard defaults and App Group are not a
+    // test's to write); the key and the JSON are decided in these functions only.
+    static func loadCache(from defaults: UserDefaults) -> WatchSnapshot? {
+        guard let data = defaults.data(forKey: cacheKey) else { return nil }
         return try? JSONDecoder().decode(WatchSnapshot.self, from: data)
     }
 
-    public static func saveCache(_ snapshot: WatchSnapshot) {
+    static func saveCache(_ snapshot: WatchSnapshot, to defaults: UserDefaults) {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
-        UserDefaults.standard.set(data, forKey: cacheKey)
+        defaults.set(data, forKey: cacheKey)
     }
 
     // MARK: Complication hand-off (App Group)
 
     /// The Watch app's write, then a face refresh (v4: save + `WidgetCenter.reloadAllTimelines()`).
     public static func publish(_ snapshot: ComplicationSnapshot) {
-        if let group, let data = try? JSONEncoder().encode(snapshot) {
-            group.set(data, forKey: complicationKey)
-        }
+        if let group { store(snapshot, in: group) }
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    static func store(_ snapshot: ComplicationSnapshot, in group: UserDefaults) {
+        guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        group.set(data, forKey: complicationKey)
     }
 
     /// The complication's read. nil: the Watch app has never stored anything (the face says "Open app").
     public static func loadComplication() -> ComplicationSnapshot? {
-        guard let group, let data = group.data(forKey: complicationKey) else { return nil }
+        group.flatMap { loadComplication(from: $0) }
+    }
+
+    static func loadComplication(from group: UserDefaults) -> ComplicationSnapshot? {
+        guard let data = group.data(forKey: complicationKey) else { return nil }
         return try? JSONDecoder().decode(ComplicationSnapshot.self, from: data)
     }
 }
