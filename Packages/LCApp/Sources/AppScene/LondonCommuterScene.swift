@@ -8,7 +8,6 @@ import AppFeature
 import LookFeature
 import CommuterThemes
 import SwiftUI
-import UIKit
 import Foundation
 
 /// Every value the screens take from outside, made here from Device. A member of `AppAmbient` missing here does not compile.
@@ -26,13 +25,13 @@ struct LiveAmbient: @preconcurrency AppAmbient {
     let shop = ShopStore.shared
     let buildLabel = BuildInfo.main.label
     let buildLongLabel = BuildInfo.main.longLabel
-    let settingsURLString = UIApplication.openSettingsURLString
-    let openURL: @MainActor (URL) -> Void = { UIApplication.shared.open($0) }
+    let settingsURLString = SystemPages.settingsURLString
+    let openURL: @MainActor (URL) -> Void = { SystemPages.open($0) }
     let openTransitDirections: @MainActor ((Coordinate, String), (Coordinate, String)) -> Void = { MapsLauncher.openTransitDirections(from: $0, to: $1) }
     let counter = AppServices.app.counter
     let setActive: @MainActor (Bool) -> Void = { AppServices.app.setActive($0) }
 
-    init(launch: DebugLaunch, standard: UserDefaults, broker: any BrokerAPI, watch: WatchRelay, clock: Clock, wallClock: Clock) {
+    init(launch: DebugLaunch, standard: any KeyValueStore, broker: any BrokerAPI, watch: WatchRelay, clock: Clock, wallClock: Clock) {
         self.launch = launch
         self.watch = watch
         self.wallClock = wallClock
@@ -62,24 +61,15 @@ final class AppGraph {
     let watch: PhoneConnectivityManager
 
     private init() {
-        let standard = UserDefaults.standard
-        let domain = Bundle.main.bundleIdentifier ?? ""
+        let standard = AppDefaults.standard
         let broker = BrokerClient(session: AppTransport.shared)
         watch = PhoneConnectivityManager(broker: broker, defaults: standard)
-        let clock = Clock.live, wallClock = Clock(source: { Date() })
+        let clock = Clock.live, wallClock = Clock.wall
         values = LiveAmbient(launch: launch, standard: standard, broker: broker, watch: watch.relay, clock: clock, wallClock: wallClock)
         installAmbient(values)
-        #if DEBUG
         // R277: a QA run works on Device's scratch copies of the prefs; `-qaResume` keeps the run's scratch.
-        settings = AppSettings(defaults: SavedPrefs.settingsStore(for: standard, domain: domain, qaSession: launch.isQASession,
-                                                                  resume: launch.resumesQASession, once: true))
-        commute = CommuteStore(defaults: SavedPrefs.commuteStore(for: standard, qaSession: launch.isQASession,
-                                                                 resume: launch.resumesQASession),
-                               launch: launch, gazetteer: .bundled, clock: clock, wallClock: wallClock)
-        #else
-        settings = AppSettings(defaults: standard)
-        commute = CommuteStore(defaults: standard, launch: launch, gazetteer: .bundled, clock: clock, wallClock: wallClock)
-        #endif
+        settings = AppSettings(defaults: AppDefaults.current)
+        commute = CommuteStore(defaults: AppDefaults.commute(launch), launch: launch, gazetteer: .bundled, clock: clock, wallClock: wallClock)
         landing = LandingConfig(defaults: standard)
         prefs = AppPrefs(app: AppDefaults.current, standard: standard)
         location = LocationManager(launch: launch, now: { wallClock.now() })
@@ -103,7 +93,7 @@ public struct LondonCommuterScene: Scene {
             AppRootView(settings: graph.settings, commute: graph.commute, location: graph.location.model, landing: graph.landing,
                         prefs: graph.prefs, tripRoot: tripRoot) {
                 // S2.2: MetricKit payloads (all builds), DEBUG log mirror and -qa.crashTest.
-                if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                if let documents = AppTransport.defaultDocuments {
                     Diagnostics.start(documents: documents)
                 }
                 // Start listening for the Watch app's WatchConnectivity requests (Phase 5).

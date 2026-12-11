@@ -19,11 +19,24 @@ public enum AppDefaults {
 
     /// This process's prefs, chosen once (every store shares one scratch, so what a QA run writes it also reads back). A
     /// release build never has a QA launch argument to read: always the rider's.
-    nonisolated(unsafe) public static let current: UserDefaults = {
+    public static let current: any KeyValueStore = {
         #if DEBUG
         return resolve(launch: .current, once: true)
         #else
-        return .standard
+        return standard
         #endif
     }()
+
+    /// The rider's own prefs.
+    public static let standard: any KeyValueStore = UserDefaults.standard
+
+    /// The commute keys' store: a QA run works on a scratch copy of them (R277; `-qaResume` keeps the run's). Opened once,
+    /// when the app's graph is built.
+    public static func commute(_ launch: DebugLaunch) -> any KeyValueStore {
+        #if DEBUG
+        return SavedPrefs.commuteStore(for: .standard, qaSession: launch.isQASession, resume: launch.resumesQASession)
+        #else
+        return standard
+        #endif
+    }
 }

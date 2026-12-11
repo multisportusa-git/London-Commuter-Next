@@ -29,7 +29,7 @@ extension TripRoot {
         let feeds = TripMapFeedCache()
         #if DEBUG
         let qa: (any TripSessionProviding)? = launch.qaTripPhase.map { phase in
-            let now = launch.now ?? Date()
+            let now = launch.now ?? Clock.wall.now()
             let fixture = FixtureTripSession(TripFixture(qaPhase: phase), now: now)
             // Sprint harness: `-qaTripMap [<MapFixture>]` gives the fixture trip a map in the trip's phase (unknown name: none).
             if let name = launch.qaTripMap, let kind = name.isEmpty ? MapFixture.estimated : MapFixture(rawValue: name) {
@@ -49,7 +49,7 @@ extension TripRoot {
         // The overlay is its own window: the notice choices the app's root carries are handed to it here (Device builds them).
         let screen: TripScreenFactory = { n, send, close in AnyView(bareScreen(n, send, close).environment(\.noticeDisclosure, NoticeDisclosureStore.app)) }
         // The wall clock, as v4 (the bridge's ids and the pill's age; not `-now`).
-        let root = TripRoot(session: session, opensAtLaunch: qa != nil, now: { Date() })
+        let root = TripRoot(session: session, opensAtLaunch: qa != nil, now: { Clock.wall.now() })
         // Change 236: with the trip screen in front, a trip's moment is a haptic, not a notification.
         services.isTripScreenShowing = { [weak root] in root?.showsTripScreen ?? false }
         return TripRootWiring(root: root, screen: screen, look: lookSource)

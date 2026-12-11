@@ -18,13 +18,16 @@ public final class AppServices {
 
     /// `makeTrip`: tests build the trip session from fakes; nil builds the app's own (`defaultTrip`).
     init(endpoint: BrokerEndpoint, makeTrip: (@MainActor (AppServices) -> TripSession)?) {
-        provider = BrokerProvider(endpoint: endpoint, transport: Self.transport(.current))
-        hub = BoardFeedHub(provider: provider, now: { Date() })  // the wall clock, as v4
+        // The wall clock, as v4 (not `-now`), handed over by name: a default argument that reads it would be read here.
+        let wall = Clock.wall
+        provider = BrokerProvider(endpoint: endpoint, transport: Self.transport(.current), counter: RequestCounter(started: wall.now()),
+                                  now: { wall.now() })
+        hub = BoardFeedHub(provider: provider, now: { wall.now() })
         self.makeTrip = makeTrip ?? { $0.defaultTrip() }
     }
 
     /// Change 227: the line statuses behind the trip screen's service notices (one cache for the app).
-    public private(set) lazy var notices = ServiceNoticeFeed(provider: provider, now: { Date() })  // the wall clock, as v4 (not `-now`)
+    public private(set) lazy var notices = ServiceNoticeFeed(provider: provider, now: { Clock.wall.now() })  // the wall clock, as v4 (not `-now`)
 
     /// The transport every provider call goes through: the app's one transport (`AppTransport.shared`: KG `-replay`,
     /// `-qaOffline`), or under DEBUG `-qaUnavailable` one over it that adds
@@ -89,7 +92,7 @@ public final class AppServices {
         if let fault = QAFault(launch: .current) {
             tripProvider = BrokerProvider(endpoint: provider.endpoint,
                                           transport: QAFaultTransport(base: Self.transport(.current), fault: fault),
-                                          counter: provider.counter)
+                                          counter: provider.counter, now: { Clock.wall.now() })
         }
         #endif
         // One clock for the trip and a replayed ride (`-now`, `-qaHour`), so the ride's fixes are fresh on the trip's clock.
@@ -99,7 +102,7 @@ public final class AppServices {
         replayed = Self.replayLocationSource(launch: .current, clock: clock)
         if replayed == nil { replayed = Self.qaPositionLocationSource(launch: .current, clock: clock) }
         #endif
-        let system = SystemLocationSource()
+        let system = SystemLocationSource(now: { Clock.wall.now() })
         system.onLocations = { [weak self] locations in self?.tripLocationsObserver?(locations) }
         let location: any LocationSource = replayed ?? system
         let file = FileTripSnapshotStore.standard(qa: DebugLaunch.current.isQASession)

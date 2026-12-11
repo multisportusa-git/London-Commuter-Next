@@ -1,6 +1,6 @@
-import Device
 import Domain
 import Device
+import Foundation
 import MapKit
 
 /// Choose journey's "Open in Apple Maps": transit directions between two named places (the multi-item hand-off,
@@ -13,4 +13,11 @@ public enum MapsLauncher {
         }
         MKMapItem.openMaps(with: [item(from), item(to)], launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeTransit])
     }
+}
+
+/// The system's Settings page for this app, and opening a URL outside the app (UIKit's `UIApplication`, which MapKit brings).
+@MainActor
+public enum SystemPages {
+    public static var settingsURLString: String { UIApplication.openSettingsURLString }
+    public static func open(_ url: URL) { UIApplication.shared.open(url) }
 }
