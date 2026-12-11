@@ -62,11 +62,15 @@ struct SkinLinePlate: View {
     let official: Color?
     let ground: Color
     let c: SlotContext
+    /// The role the destination above the plate is drawn in (a board style's row): the plate is lettered smaller than it. nil: the
+    /// theme's numerals, as on the theme's own board and the trip's vehicle card.
+    var under: TypeRole?
 
     var body: some View {
+        let role = under.map { c.tokens.type.numerals.quieter(than: $0) } ?? c.tokens.type.numerals
         // L2-F4: the name wraps only between its words ("Hammersmith / & City") and shrinks as a whole when one word is wider than
         // the plate: never "Southeaste / rn" (WholeWordText, as the destination beside it).
-        let text = WholeWordText(label) { $0.role(c.tokens.type.numerals) }.fixedSize(horizontal: false, vertical: true)
+        let text = WholeWordText(label) { $0.role(role, reporting: .line) }.fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Space.s).padding(.vertical, Space.xxs)
         switch OfficialBadgeStyle.resolve(official: official, ground: ground, solid: c.isSolid, words: true) {
         case .plain:

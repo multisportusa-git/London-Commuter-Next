@@ -198,3 +198,133 @@ struct BoardStyleLegibilityTests {
         }
     }
 }
+
+// MARK: Two faults seen in the pictures of 11 Dec (Line x Convoy at West Ham)
+//
+// P1: on the Split-flap sign a row's second line and the DEST heading start left of the destination. The time column was
+//     reserved at the scaled 52 pt of the plain clock in two places (the heading, the second line's inset), while the row's own
+//     time is only AT LEAST that wide: five flaps are wider (about 65 pt), so the destination moved right and the other two did not.
+// P2: the line's plate is lettered bigger than the destination. The plate was always the theme's numerals (20 pt in Wayfinder and
+//     Convoy), whatever the row's destination is drawn in: 15 pt on the sign, 20 pt bold on Minimal and Widget.
+// F05 is all National Rail (operators, no plate), so these draw a board of lines: a plate with words, a plate alone, an operator.
+
+@MainActor
+private enum Sign {
+    static let width: CGFloat = 375 - 2 * Space.l
+    static let navy: ChassisLineColour = { _, _ in Color(.sRGB, red: 0, green: 0.1, blue: 0.4, opacity: 1) }
+
+    static func rows() -> [[String: Any]] {
+        func t(_ m: Double) -> String { LabData.iso(Styled.now.addingTimeInterval(m * 60)) }
+        return [
+            ["mode": "tube", "line": "Jubilee", "platform": "5", "destination": "Stanmore", "scheduledAt": t(1), "expectedAt": t(1),
+             "secondsToArrive": 60, "serviceId": "W-1", "currentLocation": "Between Stratford and West Ham"],
+            ["mode": "dlr", "line": "DLR", "platform": "4", "destination": "Stratford International", "scheduledAt": t(2), "expectedAt": t(2),
+             "secondsToArrive": 120, "serviceId": "W-2"],
+            ["mode": "national-rail", "line": "c2c", "operator": "c2c", "platform": "8", "destination": "Shoeburyness", "scheduledAt": t(3),
+             "expectedAt": t(3), "secondsToArrive": 180, "status": "On time", "serviceId": "W-3"],
+        ]
+    }
+
+    static func model(_ rows: [[String: Any]] = rows()) -> BoardModel {
+        let board = LabData.decode(["board": "departures", "generatedAt": LabData.iso(Styled.now), "rows": rows, "messages": []])
+        return BoardModel.make(stationName: "West Ham", isNationalRail: false, state: .loaded(data(board, source: .liveTfL)),
+                               capabilities: .baseline, tab: .departures, filter: .all, expandedRowID: nil)
+    }
+
+    /// The sign's context with every word black on white, and its lettering as `SkinDepartures` sets it for Split-flap, in an
+    /// installed monospaced face at the iOS size of the style (the Mac renderer draws a system text style smaller than the phone
+    /// does, where five flaps are barely wider than the column: as KB2, the test is never kinder than the phone).
+    static func context(_ theme: String) -> SlotContext {
+        var t = TestThemes.theme(theme).drawnTokens(.light, solid: nil, reduceMotion: false)
+        t.shape = TestThemes.theme("wayfinder").drawnTokens(.light, solid: nil, reduceMotion: false).shape
+        t.type.board = TypeRole(.custom("Menlo-Bold", fallback: .monospaced), .bold, .subheadline, uppercase: true)
+        t.colors.boardText = .black
+        t.colors.boardAlert = .black
+        t.colors.boardBackground = .white
+        t.colors.extra = [:]
+        return SlotContext(tokens: t, send: { _ in })
+    }
+
+    struct Ink {
+        let w: Int, h: Int, rgba: [UInt8], scale: Double
+
+        func isInk(_ x: Int, _ y: Int) -> Bool {
+            let i = (y * w + x) * 4
+            return rgba[i + 3] > 200 && Int(rgba[i]) + Int(rgba[i + 1]) + Int(rgba[i + 2]) < 600
+        }
+
+        /// The runs of pixel rows that hold ink, top to bottom.
+        var bands: [Range<Int>] {
+            var out: [Range<Int>] = [], start: Int?
+            for y in 0...h {
+                let ink = y < h && (0..<w).contains { isInk($0, y) }
+                if ink, start == nil { start = y }
+                if !ink, let s = start { out.append(s..<y); start = nil }
+            }
+            return out
+        }
+
+        /// The widest run of ink on one pixel row of `rows`, in points: a rule runs the width of the sign.
+        func widestRun(_ rows: Range<Int>) -> Double {
+            Double(rows.map { y in (0..<w).filter { isInk($0, y) }.count }.max() ?? 0) / scale
+        }
+
+        /// The left edges, in points, of the groups of ink in `rows` that at least `gap` points of blank separate.
+        func starts(_ rows: Range<Int>, gap: Double) -> [Double] {
+            var out: [Double] = [], last: Int?
+            for x in 0..<w where rows.contains(where: { isInk(x, $0) }) {
+                if last.map({ Double(x - $0) / scale > gap }) ?? true { out.append(Double(x) / scale) }
+                last = x
+            }
+            return out
+        }
+    }
+
+    /// One row on the sign, drawn alone under the headings.
+    static func draw(_ row: [String: Any], _ theme: String, flaps: Bool) -> Ink? {
+        var v = SkinVariants()
+        v.flaps = flaps
+        v.ruled = true
+        let view = SkinBoardPanel(m: model([row]), c: context(theme), variants: v)
+            .frame(width: width, alignment: .leading).background(Color.white)
+            .environment(\.chassisGlyphColours, .standard).chassisLineColour(navy)
+        guard let png = GoldenRender.png(view), let p = GoldenRender.pixels(png) else { return nil }
+        return Ink(w: p.w, h: p.h, rgba: p.rgba, scale: Double(p.w) / Double(GoldenRender.width))
+    }
+}
+
+@Suite("Board styles: the sign's columns line up and the plate stays under the destination")
+@MainActor
+struct BoardStylePictureTests {
+    /// The heading band, then the rules, then the row: its first band is the main line (time, a gap, the destination ...), and
+    /// what is under it is the second line. These rows have no direction, so nothing else is drawn under the main line.
+    @Test("P1: on the sign the DEST heading and a row's second line start where its destination starts", arguments: ["wayfinder", "convoy"], [true, false])
+    func signColumns(_ theme: String, flaps: Bool) throws {
+        for (i, row) in Sign.rows().enumerated() {
+            let img = try #require(Sign.draw(row, theme, flaps: flaps), "nothing drawn")
+            let bands = img.bands, tag = "\(theme) flaps:\(flaps) row \(i + 1)"
+            let rules = bands.indices.filter { img.widestRun(bands[$0]) > Double(Sign.width) * 0.8 }
+            let firstRule = try #require(rules.first, "\(tag): no rule under the headings"), lastRule = try #require(rules.last)
+            try #require(firstRule == 1 && bands.count >= lastRule + 3, "\(tag): not a heading, rules, a main line and a second line: \(bands)")
+            let heading = img.starts(bands[0], gap: 6), main = img.starts(bands[lastRule + 1], gap: 6)
+            try #require(heading.count == 4 && main.count >= 3, "\(tag): the columns were not found: headings \(heading), row \(main)")
+            let destination = main[1]
+            let second = try #require(bands[(lastRule + 2)...].flatMap { img.starts($0, gap: 6).prefix(1) }.min())
+            #expect(abs(heading[1] - destination) <= 1, "\(tag): DEST starts at \(heading[1]) pt, the destination at \(destination) pt")
+            #expect(abs(second - destination) <= 1, "\(tag): the second line starts at \(second) pt, the destination at \(destination) pt")
+        }
+    }
+
+    @Test("P2: the line's plate is lettered smaller than the destination above it", arguments: BoardStyle.allCases.filter { $0 != .theme }, ["wayfinder", "convoy", "grid"])
+    func plateUnderDestination(_ style: BoardStyle, _ theme: String) throws {
+        for template in Styled.templates {
+            let roles = FieldRoleRecorder(), tag = "\(style) \(template.id.rawValue) x \(theme)"
+            let drawn = GoldenRender.png(Styled.screen(Sign.model(), theme, template, AppearanceChoice(boardStyle: style)).chassisLineColour(Sign.navy)
+                .recordingFieldRoles(into: roles), scheme: GoldenRender.scheme(for: TestThemes.theme(theme)))
+            try #require(drawn != nil, "\(tag): nothing drawn")
+            let plate = try #require(roles.roles[.line], "\(tag): no plate drawn"), destination = try #require(roles.roles[.destination], "\(tag): no destination")
+            #expect(TypeRole.basePointSize(plate.style) < TypeRole.basePointSize(destination.style),
+                    "\(tag): the plate is \(TypeRole.basePointSize(plate.style)) pt, the destination \(TypeRole.basePointSize(destination.style)) pt")
+        }
+    }
+}
