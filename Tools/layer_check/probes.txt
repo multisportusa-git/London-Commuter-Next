@@ -47,8 +47,8 @@ public func p13(_ d: Data) throws { try d.write(to: URL(fileURLWithPath: "/tmp/x
 public func p14() -> OpaquePointer? { c_fopen("/etc/hosts", "r") }
 ==== P16 | * | RED | _silgen_name
 // a device function exported under a runtime-looking name (v2.6 review m1(a))
-@_silgen_name("swift_readAnyFile") func readAnyFile(_ path: UnsafePointer<CChar>) -> Int32
-public func p16() -> Int32 { readAnyFile("/etc/hosts") }
+@_silgen_name("swift_stdlib_random") func readEntropy(_ p: UnsafeMutableRawPointer, _ n: Int)
+public func p16() -> UInt64 { var x: UInt64 = 0; readEntropy(&x, 8); return x }
 ==== Q07 | * | RED | objc_getClass
 import Foundation
 public func q07() -> Bool { guard let c = objc_getClass("NSObject") as? AnyClass else { return false }; return class_getMethodImplementation(c, sel_registerName("description")) != nil }

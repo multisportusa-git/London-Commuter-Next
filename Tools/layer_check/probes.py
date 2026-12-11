@@ -17,8 +17,10 @@ import concurrent.futures as cf, hashlib, json, os, pathlib, re, shutil, subproc
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent.parent; STAMP = HERE / "PROBES_PASS"
 sys.dont_write_bytecode = True; sys.path.insert(0, str(HERE))
 import closed_world as cw
+# The project's names, in this one place (the merge renames them: project.yml, LCNext.xcodeproj, LCNext, LCNextWatch)
+SPEC, PROJECT, APP, WATCH = "project_t6w.yml", "LondonCommuterT6W.xcodeproj", "LondonCommuterT6", "LondonCommuterT6Watch"
 FOLDERS = {"*": "Packages/LCCore/Sources/Domain", "@": "Packages/LCApple/Sources/Presentation", "%": "Packages/LCApp/Sources/AppDevice"}
-SETUPS = {"app": ("Debug", "generic/platform=iOS Simulator"), "rel": ("Release", "generic/platform=iOS")}
+SETUPS = {"app": ("Debug", "generic/platform=iOS Simulator", []), "rel": ("Release", "generic/platform=iOS", ["BROKER_API_KEY=ci-dummy"])}   # a Release build without a key fails on purpose; nothing here is shipped
 IOVIEW = 'import SwiftUI\npublic struct {n}: View {{\n    public init() {{}}\n    public var body: some View {{ Text("x").task {{ _ = try? await URLSession.shared.data(from: URL(string: "https://example.com")!) }} }}\n}}\n'
 
 def digest():
@@ -46,7 +48,8 @@ def plant(root):
     new = ("ThemeProbe", "ThemePackageProduct")
     edit(root / "Packages/LCApple/Package.swift", (r'(\.library\(name: "LCApple", targets: \[)', r"\1" + "".join(f'"{t}", ' for t in new)),
          (r"^    targets: \[\n", "    targets: [\n" + "".join(f'        .target(name: "{t}", dependencies: ["Presentation"]),\n' for t in new)))
-    spec = next(p for p in sorted(root.glob("project*.yml"), reverse=True) if "Complications" in p.read_text())
+    spec = root / SPEC; absent = {t for t in (APP, WATCH) if not re.search(rf"^  {t}:$", spec.read_text(), re.M)}
+    if absent: raise SystemExit(f"probes: {SPEC} has no target {absent}: set the names at the top of probes.py")
     app_id = re.search(r"PRODUCT_BUNDLE_IDENTIFIER: (\S+)", spec.read_text())[1]   # an embedded program's id starts with its container's
     edit(spec, (r"^    sources:\n", "    sources:\n      - path: Features\n"), (r"^    dependencies:\n", "    dependencies:\n      - target: LC-Today\n"), (r"^targets:\n", f"""targets:
   LC-Today:
@@ -62,31 +65,41 @@ def plant(root):
             ("App/Screens/ZZ_AppSub.swift", IOVIEW.format(n="ZZAppSubView")), ("Features/ZZ_AppFolder.swift", IOVIEW.format(n="ZZAppFolderView")),
             ("Today/ZZ_Today.swift", "import SwiftUI\nimport WidgetKit\n@main struct ZZTodayBundle: WidgetBundle { var body: some Widget { ZZW() } }\nstruct ZZW: Widget { var body: some WidgetConfiguration { EmptyWidgetConfiguration() } }\n")]:
         (root / rel).parent.mkdir(parents=True, exist_ok=True); (root / rel).write_text(code)
-    return spec, [p[:4] for p in probes] + [(n, "RED", t, t) for n, t in (("new-theme-target", new[0]), ("odd-name-PackageProduct", new[1]), ("extension-target", "Today"), ("app-subfolder", "ZZ_AppSub"), ("app-source-folder", "ZZ_AppFolder"))]
+    return [p[:4] for p in probes] + [(n, "RED", t, t) for n, t in (("new-theme-target", new[0]), ("odd-name-PackageProduct", new[1]), ("extension-target", "Today"), ("app-subfolder", "ZZ_AppSub"), ("app-source-folder", "ZZ_AppFolder"))]
 
 def inter(out, setup): return out / f"dd_{setup}/Build/Intermediates.noindex"
 def run_setup(out, setup):
-    t0, root = time.time(), out / f"tree_{setup}"; conf, dest = SETUPS[setup]
+    t0, root = time.time(), out / f"tree_{setup}"; conf, dest, extra = SETUPS[setup]
     if root.exists(): shutil.rmtree(root)
     shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(".build", ".git", "*.xcodeproj", "DerivedData"))
-    spec, probes = plant(root); sh(["xcodegen", "generate", "--spec", spec.name, "--quiet"], root)
-    scheme = re.search(r"^  (\S+):\n    type: application\n    platform: iOS$", spec.read_text(), re.M)[1]
-    rc, log = sh(["xcodebuild", "build", "-project", next(root.glob("*.xcodeproj")).name, "-scheme", scheme, "-configuration", conf, "-destination", dest,
-                  "-derivedDataPath", str(out / f"dd_{setup}"), "CODE_SIGNING_ALLOWED=NO", "-quiet"], root)
+    probes = plant(root); sh(["xcodegen", "generate", "--spec", SPEC, "--quiet"], root)
+    rc, log = sh(["xcodebuild", "build", "-project", PROJECT, "-scheme", APP, "-configuration", conf, "-destination", dest,
+                  "-derivedDataPath", str(out / f"dd_{setup}"), "CODE_SIGNING_ALLOWED=NO", *extra, "-quiet"], root)
     (out / f"build_{setup}.log").write_text(log)
-    if rc: return setup, [(p[0], "VOID", "the copy did not build: " + " | ".join(l for l in log.splitlines() if "error:" in l)[:600]) for p in probes], [], time.time() - t0
+    if rc: return setup, [(f"all {len(probes)} probes", "VOID", f"the copy did not build, see build_{setup}.log: " + " | ".join(l for l in log.splitlines() if re.search(r"error: (?!the following)|^  \"_|referenced", l))[:900])], [], time.time() - t0
     rules = sh(["swift", "test", "--package-path", "Tools/LayerRules"], root)[1] if setup == "app" else ""
     lines = [l for l in rules.splitlines() if re.search(r"\.swift (imports|uses)|outside every layer|has no layer rule|has no line in targets\.txt|one @main file|AppAmbient", l)]
     for c in ("placement", "core", "ui", "device"):
         lines += [l for l in sh([sys.executable, "Tools/layer_check/closed_world.py", str(inter(out, setup)), c], root)[1].splitlines() if l.startswith(("NOT ALLOWED", "CHECK_ERROR", "Traceback"))]
-    (out / f"lines_{setup}.txt").write_text("\n".join(lines) + "\n"); res = []
+    (out / f"lines_{setup}.txt").write_text("\n".join(lines) + "\n"); return setup, judge(setup, probes, lines), probes, time.time() - t0
+REFUSED = re.compile(r"NOT ALLOWED in (CORE|UI|DEVICE) (\S+): (.*)")
+def naming(setup, lines, why, token):
+    """The lines that speak of one probe: those naming its file or target. A Release build compiles a module whole and puts
+    code several files share (a key path such as \\.timeZone) into the module's first object: there, and only if nothing
+    names the probe's own file, a line with the probe's reason on an object no probe planted is its line."""
+    own = [l for l in lines if re.search(re.escape(token) + r"\b", l)]
+    return own or ([l for l in lines if why and why in l and REFUSED.match(l) and "/ZZ_" not in l] if setup == "rel" else [])
+def judge(setup, probes, lines):
+    res = []
     for pid, exp, why, token in probes:
-        own = [l for l in lines if re.search(re.escape(token) + r"\b", l)]
+        own = naming(setup, lines, why if exp != "GREEN" else "", token)
         red = exp == "RED" or (exp == "RED-REL" and setup == "rel")
         if setup == "rel" and exp == "RED" and why == "_silgen_name" or (setup == "rel" and why.startswith("imports ")): continue   # a source rule: judged once, in `app`
         ok = (any(why in l for l in own) or (setup == "rel" and own)) if red else not own
         res.append((pid, "HELD" if ok else "BROKEN", f"{'red' if red else 'green'}, {len(own)} lines name it" + ("" if ok else f" (reason: {why}): " + " || ".join(own)[:500])))
-    return setup, res, probes, time.time() - t0
+    red = [l for p in probes if p[1] != "GREEN" for l in naming(setup, lines, p[2], p[3])]; known = {REFUSED.match(l)[3] for l in red if REFUSED.match(l)}
+    stray = [l for l in lines if (m := REFUSED.match(l)) and "/ZZ_" not in l and l not in red and m[3] not in known and not any(p[1] != "GREEN" and p[2] and p[2] in l for p in probes)]
+    return res + [("no-stray-refusal", "BROKEN" if stray else "HELD", f"{len(stray)} refusals on the tree's own files that no red probe explains" + "".join("\n      " + l[:200] for l in stray[:5]))]
 def no_build(out):
     """The lists cannot be turned against the check, and a scoped line outlives no object."""
     def edited(f, line, *args):
@@ -110,7 +123,7 @@ def record(out, setup, probes):
     lines = (out / f"lines_{setup}.txt").read_text().splitlines()
     for pid, exp, why, token in probes:
         if exp != "GREEN":
-            got = [m for l in lines if (m := re.match(r"NOT ALLOWED in (CORE|UI|DEVICE) (\S+): (.*)", l)) and m[2].endswith(token)]; mine = [m for m in got if why in m[3]] or got
+            got = [m for l in naming(setup, lines, why, token) if (m := REFUSED.match(l))]; mine = [m for m in got if why in m[3]] or got
             if mine: yield [pid, setup, mine[0][1].lower(), mine[0][2], "iphonesimulator" if setup == "app" else "iphoneos", "RED", sorted(m[3] for m in mine)]
             continue
         for k, groups in cw.CLASSES.items():
