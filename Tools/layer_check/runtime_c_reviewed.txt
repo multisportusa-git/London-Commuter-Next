@@ -160,3 +160,4 @@ _swift_isUniquelyReferenced_nonNull_bridgeObject
 _swift_setDeallocating
 _swift_unknownObjectRelease_n
 _swift_unknownObjectRetain_n
+__swiftImmortalRefCount

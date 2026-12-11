@@ -148,9 +148,10 @@ def names(o, klass, target):
     """Every outside name of one object. Own layer: the class's own targets in core; in ui all of ours but the Device layer;
     in device and the root all of ours. A view's object also gives up each port it names, alone or in a signature: asking the outside
     world is a store's job (LayerRules refuses the word in a view's source, which holds where a call leaves no name)."""
-    syms, dem = _READ[o]; c = TARGETS[target][0]
+    syms, dem = _READ[o]; c = TARGETS[target][0]; dem = [d.replace("__C.NSDecimal", "Foundation.Decimal") for d in dem]   # Decimal is a C type
     own = {"Builtin"} | (set(CLASSES["core"]["Domain"]) if c == "core" else OURS - {t for t in TARGETS if c == "ui" and TARGETS[t][0] == "device"})
     out = {n for d in dem for mod, n in members(d) if mod not in own} | ({p for d in dem for p in PORT.findall(d)} if c == "ui" else set())
+    out |= {m for d in dem for m in re.findall(r"Foundation\.\w+ : Swift\.Decodable", d)}   # a zone, locale or calendar decoded may be the phone's
     for s in syms:
         if s.startswith("_$s"): continue
         if s.startswith(("_OBJC_CLASS_$_", "_OBJC_METACLASS_$_")): out.add("objc." + s.split("$_", 1)[1])

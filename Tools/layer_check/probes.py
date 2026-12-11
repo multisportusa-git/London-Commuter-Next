@@ -106,7 +106,8 @@ def judge(setup, probes, lines):
 DEVICE_WORK = """objc.CLLocationManager C._objc_msgSend$setShowsUserLocation: _MapKit_SwiftUI.UserAnnotation objc.UIPasteboard objc.UIApplication objc.UIDevice
 objc.UIScreen C._objc_msgSend$openURL:options:completionHandler: C._sleep C._usleep C._nanosleep C._objc_msgSend$sleepForTimeInterval: Network.NWPathMonitor Network.NWConnection
 Foundation.URL.lines Foundation.URL.resourceBytes __C.NSMutableURLRequest Foundation.URLRequest objc.WKWebView objc.UNUserNotificationCenter objc.NSNotificationCenter
-C._objc_msgSend$addObserverForName:object:queue:usingBlock: C._fopen C._open C._stat objc.NSFileHandle objc.NSFileCoordinator Foundation.URL.checkResourceIsReachable() C._SecItemAdd
+C._objc_msgSend$addObserverForName:object:queue:usingBlock: C._fopen C._open C._stat objc.NSFileHandle objc.NSFileCoordinator Foundation.URL.checkResourceIsReachable() Foundation.URL.promisedItemResourceValues(forKeys:) Foundation.URL.setTemporaryResourceValue(_:forKey:)
+Foundation.URL.startAccessingSecurityScopedResource() Foundation.Date.description(with:) C._SecItemAdd
 C._kSecClass objc.LAContext objc.AVPlayer objc.AVAudioSession objc.PHPhotoLibrary objc.CNContactStore objc.EKEventStore objc.CMMotionManager objc.CMPedometer objc.HKHealthStore
 objc.CBCentralManager objc.WCSession objc.NSManagedObjectContext objc.UINotificationFeedbackGenerator C._AudioServicesPlaySystemSound StoreKit.Product WeatherKit.WeatherService
 C._objc_msgSend$setTimeZone: C._objc_msgSend$setLocale: C._objc_msgSend$valueForKey: C._dlsym objc.NSUserDefaults objc.NSFileManager objc.NSURLSession objc.NSProcessInfo objc.NSTimer"""

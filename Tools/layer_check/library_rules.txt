@@ -6,6 +6,8 @@
 #   SwiftUI  layout, drawing, controls, navigation, gestures, state. Never here: network (AsyncImage), links, sharing,
 #            pasteboard, drag and drop, files and documents, storage, timelines and date pickers, haptics, scenes and
 #            windows, and the environment's zone, locale, calendar and openURL.
+# The limit of admitting by type: a member of an admitted type passes unseen, also one a later SDK adds. Where one reads the
+# device it must be on excluded_names.txt; a new SDK means reading the new members of the types under [Foundation].
 # Grammar: "[family prefix: classes]" then words. `Array` admits Swift.Array and what is declared in it; a capitalised
 # name nested in a SwiftUI type needs its own word; `=Task` admits the name alone, its members need their own words;
 # `!x(in:)` refuses a member whatever the type. A SwiftUI member whose signature (arguments, result, property type) names
@@ -50,7 +52,7 @@ withThrowingTaskGroup withDiscardingTaskGroup withThrowingDiscardingTaskGroup wi
 # value (_print_unlocked writes to the stream it is given: String(describing:), "\(x)"; the console is Swift.print)
 _print_unlocked _debugPrint_unlocked MemoryLayout UnsafePointer UnsafeMutablePointer UnsafeBufferPointer UnsafeMutableBufferPointer UnsafeRawPointer UnsafeMutableRawPointer UnsafeRawBufferPointer
 UnsafeMutableRawBufferPointer AutoreleasingUnsafeMutablePointer Span RawSpan UTF8Span _ArrayBuffer _ArrayBufferProtocol _ArrayProtocol _SliceBuffer
-_ContiguousArrayBuffer _ContiguousArrayStorage __ContiguousArrayStorageBase _DictionaryStorage __RawDictionaryStorage _SetStorage __RawSetStorage _HashTable
+_ContiguousArrayBuffer _ContiguousArrayStorage __ContiguousArrayStorageBase __StaticArrayStorage _DictionaryStorage __RawDictionaryStorage _SetStorage __RawSetStorage _HashTable
 _NativeDictionary _NativeSet __CocoaDictionary __CocoaSet _StringGuts _StringObject _StringComparisonResult _UnicodeEncoding _UnsafeBitset _ValidUTF8Buffer
 _SwiftNewtypeWrapper _ObjectiveCBridgeable _ExpressibleByBuiltinIntegerLiteral _ExpressibleByBuiltinFloatLiteral _ExpressibleByBuiltinStringLiteral
 _allocateUninitializedArray _deallocateUninitializedArray _finalizeUninitializedArray _arrayForceCast _arrayConditionalCast _assertionFailure _preconditionFailure
@@ -288,7 +290,7 @@ DateInterval DateInterval.init(start:end:) DateInterval.init(start:duration:) Lo
 # a zone by its members: asked about daylight saving with no date, it answers for now
 =TimeZone TimeZone.identifier TimeZone.init TimeZone.gmt TimeZone.localizedName TimeZone._bridgeToObjectiveC TimeZone._unconditionallyBridgeFromObjectiveC
 URL URL.init(string:) URL.init(string:relativeTo:) URL.init(string:encodingInvalidCharacters:) +URLComponents +URLQueryItem UUID UUID.init(uuidString:) UUID.init(uuid:)
-Data Data.init Data._Representation __DataStorage +CharacterSet +Decimal +IndexPath +IndexSet +Measurement
++Data +Data._Representation +Data.InlineData +Data.InlineSlice +Data.Iterator +Data.LargeSlice +Data.RangeReference +__DataStorage ContiguousBytes +CharacterSet +Decimal +IndexPath +IndexSet +Measurement
 +JSONDecoder +JSONDecoder.DataDecodingStrategy +JSONDecoder.DateDecodingStrategy +JSONDecoder.KeyDecodingStrategy
 +JSONEncoder +JSONEncoder.DataEncodingStrategy +JSONEncoder.DateEncodingStrategy +JSONEncoder.KeyEncodingStrategy +JSONEncoder.OutputFormatting
 LocalizedError +URLError +URLError.Code +_BridgedStoredNSError _convertNSErrorToError

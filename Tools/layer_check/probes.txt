@@ -751,3 +751,19 @@ public struct ZZFU7: View {
         }
     }
 }
+==== FC1-decoded-zone | * | RED | Foundation.TimeZone : Swift.Decodable
+import Foundation
+public enum ZZFC1 {
+    public static func zone() -> TimeZone? {
+        try? JSONDecoder().decode(TimeZone.self, from: #"{"identifier":"Europe/London","autoupdating":true}"#.data(using: .utf8)!)
+    }
+    public static func locale() -> Locale? {
+        try? JSONDecoder().decode(Locale.self, from: #"{"identifier":"en_GB","current":1}"#.data(using: .utf8)!)
+    }
+}
+==== date-in-the-phones-zone | * | RED | Foundation.Date.description(with:)
+import Foundation
+public func zzText(_ d: Date) -> String { d.description(with: Locale(identifier: "en_GB")) }
+==== promised-file | * | RED | Foundation.URL.promisedItemResourceValues(forKeys:)
+import Foundation
+public func zzSize(_ u: URL) -> Int? { try? u.promisedItemResourceValues(forKeys: [.fileSizeKey]).fileSize }
