@@ -3,7 +3,7 @@
 @testable import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 
 // K81 (JB, P1, Traveler x Wayfinder build 52): "the button contrast is not acceptable. black on gray does not work. the black font
@@ -52,7 +52,7 @@ struct SelectedControlContrastK81Tests {
         return out
     }
 
-    static func ratio(_ a: Color, _ b: Color) -> Double { CommuterContrast.ratio(a, b) }
+    static func ratio(_ a: Color, _ b: Color) -> Double { WCAGContrast.ratio(a, b) }
     static func isWhite(_ c: Color) -> Bool { ratio(c, .white) < 1.02 }
     static func isBlack(_ c: Color) -> Bool { ratio(c, .black) < 1.2 }
 

@@ -2,7 +2,7 @@ import Application
 import Domain
 import SwiftUI
 
-// Where a mode's or line's OFFICIAL colour comes from for the Commuter renderers (JB, 17 Oct: "THE GLYPHS THEMSELVES RETAIN THEIR
+// Where a mode's or line's OFFICIAL colour comes from for the shared skins and Line (JB, 17 Oct: "THE GLYPHS THEMSELVES RETAIN THEIR
 // DEFAULT COLORS ... BUSSES ARE RED"). The colour table is the app's (`TransitPalette`, one table, shared with the Watch), so the
 // package takes a SOURCE: the environment's `chassisLineColour` if a host set one (the map's), else the process-wide source the
 // app sets once at launch. With neither, nothing here has a colour and the renderers draw as they always did (the package's tests).

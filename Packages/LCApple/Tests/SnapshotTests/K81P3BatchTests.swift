@@ -8,7 +8,7 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 import ThemeConvoy
 import ThemeGrid
@@ -41,17 +41,17 @@ struct K81P3BatchTests {
     // MARK: (b) the board's tab row does not change shape with the selection
 
     /// The row's height for each selected tab, at one width: the selection must never decide whether the tabs share a line.
-    private func heights(_ variant: CommuterVariants.Tabs, theme: Theme, template: Template, width: CGFloat) -> [CGFloat] {
+    private func heights(_ variant: SkinVariants.Tabs, theme: Theme, template: Template, width: CGFloat) -> [CGFloat] {
         let ctx = SlotContext(tokens: theme.tokens, send: { _ in })
         return [BoardTab.departures, .arrivals, .platforms].map { tab in
             let m = LabData.model(.f05, now: now, tab: tab)
-            return hosted(CommuterTabs(m: m, c: ctx, variant: variant).look(Look(theme: theme, template: template)), width: width).fittingSize.height.rounded()
+            return hosted(SkinTabs(m: m, c: ctx, variant: variant).look(Look(theme: theme, template: template)), width: width).fittingSize.height.rounded()
         }
     }
 
     @Test func theTabRowHasTheSameShapeWhicheverTabIsSelected() {
         #expect(LabData.model(.f05, now: now).tabs.count == 3, "the fixture board has Departures, Arrivals and Platforms")
-        let cases: [(Theme, Template, CommuterVariants.Tabs)] = [
+        let cases: [(Theme, Template, SkinVariants.Tabs)] = [
             (ThemeWayfinder.theme, .commuter, .segmented), (ThemeGrid.theme, .commuter, .capsules), (ThemeConvoy.theme, .commuter, .capsules)]
         for (theme, template, variant) in cases {
             // Every width from a small phone's line to a large one: the semibold selected word is a little wider than the regular

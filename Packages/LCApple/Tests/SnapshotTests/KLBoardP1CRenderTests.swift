@@ -6,7 +6,7 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 @testable import TemplateLine
 import Testing
 import ThemeWayfinder
@@ -47,7 +47,7 @@ struct KLBoardP1CRenderTests {
         let ctx = SlotContext(tokens: theme.tokens, send: { _ in })
         let row: AnyView = line
             ? AnyView(LineStationRow(row: favourite, nearby: false, ctx: ctx, divider: false).look(Look(theme: theme, template: TemplateLine.template)))
-            : AnyView(CommuterStationRow(r: favourite, c: ctx, nearby: false).look(Look(theme: theme, template: .commuter)))
+            : AnyView(SkinStationRow(r: favourite, c: ctx, nearby: false).look(Look(theme: theme, template: .commuter)))
         return strip(row)
     }
 
@@ -80,7 +80,7 @@ struct KLBoardP1CRenderTests {
         let line = region("TemplateLine/LineBoardScreen.swift", from: "struct LineBoardTabs", to: "struct LineBoardFilters")
         #expect(!line.isEmpty && !line.contains("LineChips") && !line.contains("ChassisHorizontalScroll"), "Line's tabs scroll sideways")
         #expect(!line.contains("lineLimit(typeSize.isAccessibilitySize ? nil : 1)"), "Line's tab labels are held to one line")
-        let commuter = region("TemplateCommuter/CommuterBoardSkins.swift", from: "struct CommuterTabs", to: "// MARK: boardFilters")
+        let commuter = region("TokenSkins/SkinBoard.swift", from: "struct SkinTabs", to: "// MARK: boardFilters")
         #expect(commuter.contains("ChassisTabRow"), "Commuter's tabs squeeze three equal columns whatever the label")
         let wireframe = region("ThemeWireframe/ThemeWireframe.swift", from: "boardTabs:", to: "boardFilters:")
         #expect(wireframe.contains("ChassisTabRow"), "Wireframe's tabs are a bare HStack")

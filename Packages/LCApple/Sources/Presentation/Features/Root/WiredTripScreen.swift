@@ -144,12 +144,6 @@ extension TripRoot {
         return WiredTripScreen(model: TripScreenModel.make(now), look: look, mapFeed: mapFeed, send: send, close: close,
                                rides: ServiceNotices.rides(for: legs), notices: notices)
     }
-
-    /// `theme` in the Commuter template (tests written before templates).
-    static func tripScreenView(_ now: NowModel?, theme: Theme, send: @escaping @MainActor (Intent) -> Void,
-                               close: @escaping @MainActor () -> Void) -> WiredTripScreen {
-        tripScreenView(now, look: Look(theme: theme), send: send, close: close)
-    }
 }
 
 // MARK: "Trip in progress · Open"

@@ -399,13 +399,13 @@ struct LineOperatorLine: View {
     @Environment(\.chassisGlyphColours) private var glyphColours
 
     /// The plate style: official colour as a fill, or a white plate framed in it, or none (an operator, the Theme setting, High Contrast).
-    private func plate(_ palette: LinePalette) -> CommuterBadgeStyle {
+    private func plate(_ palette: LinePalette) -> OfficialBadgeStyle {
         guard let badge, !palette.isSolid else { return .plain }
         let official = ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, key: badge)
-        return CommuterBadgeStyle.resolve(official: official, ground: palette.ground, solid: palette.isSolid, words: true)
+        return OfficialBadgeStyle.resolve(official: official, ground: palette.ground, solid: palette.isSolid, words: true)
     }
 
-    private func ink(_ style: CommuterBadgeStyle, _ palette: LinePalette) -> Color {
+    private func ink(_ style: OfficialBadgeStyle, _ palette: LinePalette) -> Color {
         switch style {
         case .plain: palette.quiet
         case let .filled(_, ink): ink
@@ -413,7 +413,7 @@ struct LineOperatorLine: View {
         }
     }
 
-    @ViewBuilder private func plated<V: View>(_ name: V, _ style: CommuterBadgeStyle, _ palette: LinePalette) -> some View {
+    @ViewBuilder private func plated<V: View>(_ name: V, _ style: OfficialBadgeStyle, _ palette: LinePalette) -> some View {
         let radius = palette.tokens.shape.radiusS
         switch style {
         case .plain:

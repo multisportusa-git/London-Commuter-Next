@@ -8,7 +8,7 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 
 // P1-AP-1, P1-AP-2 (L1 click-through, 21 Oct): Settings › Appearance changed only Settings. JB 21 Oct 02:18: Palette is the

@@ -154,8 +154,8 @@ struct K81AuditU4Tests {
         let red = Self.red
         for scheme in [ColorScheme.light, .dark] {
             let colors = ThemeConvoy.theme.drawnTokens(scheme, solid: nil, reduceMotion: false, appearance: .system).colors
-            #expect(CommuterBadgeStyle.resolve(official: red, ground: colors.surfaceRaised, solid: false) != .plain, "\(scheme)")
-            #expect(CommuterBadgeStyle.resolve(official: red, ground: colors.surfaceRaised, solid: false, words: true) != .plain, "\(scheme)")
+            #expect(OfficialBadgeStyle.resolve(official: red, ground: colors.surfaceRaised, solid: false) != .plain, "\(scheme)")
+            #expect(OfficialBadgeStyle.resolve(official: red, ground: colors.surfaceRaised, solid: false, words: true) != .plain, "\(scheme)")
         }
     }
 

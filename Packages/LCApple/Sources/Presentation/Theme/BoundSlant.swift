@@ -11,7 +11,7 @@ import UIKit
 // with a custom face now hands the text below a synthetic oblique of that same face (the face under a shear matrix: no new
 // font files); `boundItalic()` draws the bound in it. A role in system type keeps the system's own italic (Wayfinder).
 // K32 review of X2: the slant is found from the THEME's own roles by the font the text is in (`Theme.boundFace(forFont:)`), not
-// from the nearest `.role(_:)` above: the Commuter board and the Commute screen set the direction in `.font(caption.font)`
+// from the nearest `.role(_:)` above: the skins' board and the Commute screen set the direction in `.font(caption.font)`
 // beneath another role, and a comparison with the ancestor's face left it upright.
 
 /// A role's font and the same face slanted, as one value for the environment.

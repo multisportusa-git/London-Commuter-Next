@@ -176,13 +176,13 @@ struct AppearancePaletteP1APTests {
                 let t = base.applying(choice)
                 // The palette's own hue holds wherever it already reads as a shape (3:1); where it does not, the next test.
                 // K81: ... and the fill is not darkened for white words (the palette's own already reads white 4.5:1 or black 7:1).
-                if [base.colors.background, base.colors.surface].allSatisfy({ CommuterContrast.ratio(accent, $0) >= 3 }),
-                   CommuterContrast.ratio(.black, accent) >= 7 || CommuterContrast.ratio(.white, accent) >= 4.5 {
+                if [base.colors.background, base.colors.surface].allSatisfy({ WCAGContrast.ratio(accent, $0) >= 3 }),
+                   WCAGContrast.ratio(.black, accent) >= 7 || WCAGContrast.ratio(.white, accent) >= 4.5 {
                     #expect(t.colors.accent == accent, "\(tag) \(hex)")
                 }
-                #expect(CommuterContrast.ratio(t.colors.textOnAccent, t.colors.accent) >= 4.5, "\(tag) \(hex) text on accent")
-                #expect(CommuterContrast.ratio(t.colors.accentText, base.colors.background) >= 4.5, "\(tag) \(hex) accent text on background")
-                #expect(CommuterContrast.ratio(t.colors.accentText, base.colors.surface) >= 4.5, "\(tag) \(hex) accent text on surface")
+                #expect(WCAGContrast.ratio(t.colors.textOnAccent, t.colors.accent) >= 4.5, "\(tag) \(hex) text on accent")
+                #expect(WCAGContrast.ratio(t.colors.accentText, base.colors.background) >= 4.5, "\(tag) \(hex) accent text on background")
+                #expect(WCAGContrast.ratio(t.colors.accentText, base.colors.surface) >= 4.5, "\(tag) \(hex) accent text on surface")
                 // Everything else is the theme's own: put the three accent fields back and the tokens are identical.
                 var rest = t
                 rest.colors.accent = base.colors.accent
@@ -199,8 +199,8 @@ struct AppearancePaletteP1APTests {
             let choice = AppearanceChoice(accentHex: hex)
             for (tag, base) in allTokens() {
                 let t = base.applying(choice)
-                #expect(CommuterContrast.ratio(t.colors.accent, base.colors.background) >= 3, "\(tag) \(hex) accent on background")
-                #expect(CommuterContrast.ratio(t.colors.accent, base.colors.surface) >= 3, "\(tag) \(hex) accent on surface")
+                #expect(WCAGContrast.ratio(t.colors.accent, base.colors.background) >= 3, "\(tag) \(hex) accent on background")
+                #expect(WCAGContrast.ratio(t.colors.accent, base.colors.surface) >= 3, "\(tag) \(hex) accent on surface")
             }
         }
     }
@@ -210,7 +210,7 @@ struct AppearancePaletteP1APTests {
         let light = ThemeWireframe.theme.tokens(for: .light)
         for hex in ["#C9C9C1", "#C9A227"] {
             let accent = try! #require(AppearanceChoice(accentHex: hex).accentColor)
-            #expect(CommuterContrast.ratio(accent, light.colors.background) < 3, "\(hex): the premise, below 3:1 on the light ground")
+            #expect(WCAGContrast.ratio(accent, light.colors.background) < 3, "\(hex): the premise, below 3:1 on the light ground")
             let t = light.applying(AppearanceChoice(accentHex: hex))
             #expect(t.colors.accent != accent, "\(hex) is below 3:1 on a light ground and must be darkened")
             #expect(t.colors.accent != light.colors.textPrimary, "\(hex): the nearest passing shade, not the text colour itself")

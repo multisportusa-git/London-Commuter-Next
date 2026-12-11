@@ -31,7 +31,7 @@ extension Look {
         let t = theme.drawnTokens(env.scheme, solid: env.forcedSolid, reduceMotion: false, appearance: choice)
         let c = t.colors
         let readsEverywhere: (Color) -> Bool = {
-            CommuterContrast.ratio($0, c.background) >= 4.5 && CommuterContrast.ratio($0, c.surface) >= 4.5
+            WCAGContrast.ratio($0, c.background) >= 4.5 && WCAGContrast.ratio($0, c.surface) >= 4.5
         }
         let muted = readsEverywhere(c.textSecondary) ? c.textSecondary : c.textPrimary
         let accent = readsEverywhere(c.accentText) ? c.accentText : c.textPrimary

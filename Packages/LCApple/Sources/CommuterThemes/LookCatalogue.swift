@@ -22,7 +22,7 @@ public struct ThemeEntry: @unchecked Sendable {
 public enum LookFallback: Equatable, Sendable {
     /// The saved value is unreadable, or names a template or theme this build doesn't offer (R326, R328).
     case savedUnavailable
-    /// `theme` isn't built for `template` yet, so `chosen` (the template's first theme) draws instead (R327, R329).
+    /// `theme` isn't built for `template` yet, so `chosen` (the default theme) draws instead (R327, R329).
     case notBuilt(theme: ThemeID, template: TemplateID, chosen: ThemeID)
 }
 
@@ -80,11 +80,18 @@ public struct LookCatalogue {
         entries.contains { $0.theme.id == theme && $0.builtFor.contains(template) }
     }
 
-    /// The theme a template falls back to: its first built theme (Wayfinder today), else the registry's fallback.
-    public func firstTheme(for template: TemplateID) -> Theme { themes(for: template).first ?? ThemeRegistry.fallback }
+    /// The theme a template falls back to: the registry's default when it is offered and built for it, else the template's
+    /// first built theme, else the default.
+    public func defaultTheme(for template: TemplateID) -> Theme {
+        let built = themes(for: template), standard = ThemeRegistry.defaultTheme
+        return built.first { $0.id == standard.id } ?? built.first ?? standard
+    }
 
-    /// Commuter when offered, else the first offered template, else Commuter.
-    public var defaultTemplate: Template { template(.commuter) ?? templates.first ?? .commuter }
+    /// The registry's default when offered, else the first offered template, else the default.
+    public var defaultTemplate: Template {
+        let standard = TemplateRegistry.defaultTemplate
+        return template(standard.id) ?? templates.first ?? standard
+    }
 
     /// The built pair for these saved ids. nil ids take the defaults silently; an id this build doesn't offer, or a
     /// pair not built, takes the defaults and says why. Reading never rewrites what is saved (the caller only reads).
@@ -94,14 +101,14 @@ public struct LookCatalogue {
         if let id = template {
             if let found = self.template(TemplateID(id)) { drawnTemplate = found } else { fallback = .savedUnavailable }
         }
-        let first = firstTheme(for: drawnTemplate.id)
-        var drawnTheme = first
+        let standard = defaultTheme(for: drawnTemplate.id)
+        var drawnTheme = standard
         if let id = theme {
             if let found = self.theme(ThemeID(id)) {
                 if isBuilt(found.id, for: drawnTemplate.id) {
                     drawnTheme = found
                 } else if fallback == nil {
-                    fallback = .notBuilt(theme: found.id, template: drawnTemplate.id, chosen: first.id)
+                    fallback = .notBuilt(theme: found.id, template: drawnTemplate.id, chosen: standard.id)
                 }
             } else {
                 fallback = .savedUnavailable

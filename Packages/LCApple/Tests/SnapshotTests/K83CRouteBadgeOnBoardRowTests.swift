@@ -8,7 +8,7 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 import ThemeWayfinder
 
@@ -30,7 +30,7 @@ struct K83CRouteBadgeOnBoardRowTests {
     }
 
     private func png(_ r: BoardRowModel, _ m: BoardModel, source: ChassisLineColour?, glyphs: GlyphColourMode = .standard) -> Data? {
-        let view = CommuterBoardRow(r: r, m: m, c: SlotContext(tokens: tokens(), send: { _ in }))
+        let view = SkinBoardRow(r: r, m: m, c: SlotContext(tokens: tokens(), send: { _ in }))
             .frame(width: 343, alignment: .leading)
             .background(Color.white)
             .environment(\.chassisClock, .fixed(GoldenRender.now))

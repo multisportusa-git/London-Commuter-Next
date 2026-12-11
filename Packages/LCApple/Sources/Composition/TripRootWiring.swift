@@ -54,9 +54,4 @@ extension TripRoot {
         services.isTripScreenShowing = { [weak root] in root?.showsTripScreen ?? false }
         return TripRootWiring(root: root, screen: screen, look: lookSource)
     }
-
-    /// `theme` in the Commuter template (tests written before templates).
-    public static func wired(services: AppServices, theme: Theme) -> TripRootWiring {
-        wired(services: services, look: Look(theme: theme), launch: .current)
-    }
 }

@@ -244,7 +244,7 @@ extension ThemeTokens {
 
     /// `colour` if it reads (`minimum`:1, 4.5 as text) on every ground; else the first step toward `ink` that does; else `ink`.
     static func readable(_ colour: Color, on grounds: [Color], toward ink: Color, minimum: Double = 4.5) -> Color {
-        func reads(_ c: Color) -> Bool { grounds.allSatisfy { CommuterContrast.ratio(c, $0) >= minimum } }
+        func reads(_ c: Color) -> Bool { grounds.allSatisfy { WCAGContrast.ratio(c, $0) >= minimum } }
         if reads(colour) { return colour }
         for step in 1...10 {
             let c = colour.blended(toward: ink, by: Double(step) / 10)
@@ -302,23 +302,23 @@ public enum SelectedControl {
 
     /// Whether `fill` reads as a live control on `grounds`: coloured, or a grey strong enough (7:1) not to look disabled.
     public static func readsAsActive(_ fill: Color, on grounds: [Color]) -> Bool {
-        !isGrey(fill) || grounds.allSatisfy { CommuterContrast.ratio(fill, $0) >= 7 }
+        !isGrey(fill) || grounds.allSatisfy { WCAGContrast.ratio(fill, $0) >= 7 }
     }
 
     public static func pair(_ accent: Color, on grounds: [Color]) -> (fill: Color, text: Color) {
-        func shape(_ c: Color) -> Bool { grounds.allSatisfy { CommuterContrast.ratio(c, $0) >= 3 } }
+        func shape(_ c: Color) -> Bool { grounds.allSatisfy { WCAGContrast.ratio(c, $0) >= 3 } }
         func active(_ c: Color) -> Bool { readsAsActive(c, on: grounds) }
-        if CommuterContrast.ratio(.black, accent) >= 7, active(accent), shape(accent) { return (accent, .black) }
+        if WCAGContrast.ratio(.black, accent) >= 7, active(accent), shape(accent) { return (accent, .black) }
         for step in 0...10 {
             let c = accent.blended(toward: .black, by: Double(step) / 10)
-            if CommuterContrast.ratio(.white, c) >= 4.5 {
+            if WCAGContrast.ratio(.white, c) >= 4.5 {
                 if !shape(c) { break }
                 if active(c) { return (c, .white) }
             }
         }
         for step in 1...10 {
             let c = accent.blended(toward: .white, by: Double(step) / 10)
-            if CommuterContrast.ratio(.black, c) >= 7 { return (c, .black) }
+            if WCAGContrast.ratio(.black, c) >= 7 { return (c, .black) }
         }
         return (.white, .black)
     }

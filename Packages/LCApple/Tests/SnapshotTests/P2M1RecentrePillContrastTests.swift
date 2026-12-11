@@ -23,7 +23,7 @@ struct P2M1RecentrePillContrastTests {
     func theWordsReadOnThePillFillInEveryTheme(scheme: ColorScheme) {
         for theme in Self.themes {
             let style = MapStyle(tokens: theme.drawnTokens(scheme, solid: nil, reduceMotion: false))
-            let r = CommuterContrast.ratio(style.buttonInk, style.buttonFill)
+            let r = WCAGContrast.ratio(style.buttonInk, style.buttonFill)
             #expect(r >= 4.5, "\(theme.id.rawValue) \(scheme): the Re-centre words on the pill are \(String(format: "%.2f", r)):1")
         }
     }

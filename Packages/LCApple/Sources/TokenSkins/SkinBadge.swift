@@ -18,7 +18,7 @@ extension View {
 }
 
 /// A mode glyph in a square badge. `plain` is what the theme drew before (ink on its own fill); the official look replaces it.
-struct CommuterModeBadge: View {
+struct SkinModeBadge: View {
     let symbol: String
     let official: Color?
     let ground: Color
@@ -32,7 +32,7 @@ struct CommuterModeBadge: View {
 
     var body: some View {
         let radius = c.tokens.shape.radiusS
-        switch CommuterBadgeStyle.resolve(official: official, ground: ground, solid: c.isSolid) {
+        switch OfficialBadgeStyle.resolve(official: official, ground: ground, solid: c.isSolid) {
         case .plain:
             Image(systemName: symbol).optionalFont(font).foregroundStyle(plainInk)
                 .frame(width: size, height: size)
@@ -57,7 +57,7 @@ struct CommuterModeBadge: View {
 /// A line or route name on a small plate in its official colour (a bus route red, each line its own): the colour as the fill, or a
 /// white plate framed in it when it is too close to what the plate sits on; with no colour, the theme's own plate. Shared by the
 /// board row (M0-P9-B-1: the rider can tell which bus) and the trip's vehicle card.
-struct CommuterLinePlate: View {
+struct SkinLinePlate: View {
     let label: String
     let official: Color?
     let ground: Color
@@ -68,13 +68,13 @@ struct CommuterLinePlate: View {
         // the plate: never "Southeaste / rn" (WholeWordText, as the destination beside it).
         let text = WholeWordText(label) { $0.role(c.tokens.type.numerals) }.fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Space.s).padding(.vertical, Space.xxs)
-        switch CommuterBadgeStyle.resolve(official: official, ground: ground, solid: c.isSolid, words: true) {
+        switch OfficialBadgeStyle.resolve(official: official, ground: ground, solid: c.isSolid, words: true) {
         case .plain:
-            text.foregroundStyle(c.plateText).commuterPlate(c.tokens, size: .s, fill: c.plateFill, hairline: c.isSolid)
+            text.foregroundStyle(c.plateText).skinPlate(c.tokens, size: .s, fill: c.plateFill, hairline: c.isSolid)
         case let .filled(fill, ink):
-            text.foregroundStyle(ink).commuterPlate(c.tokens, size: .s, fill: fill)
+            text.foregroundStyle(ink).skinPlate(c.tokens, size: .s, fill: fill)
         case let .framed(line):
-            text.foregroundStyle(Color.black).commuterPlate(c.tokens, size: .s, fill: .white)
+            text.foregroundStyle(Color.black).skinPlate(c.tokens, size: .s, fill: .white)
                 .overlay(RoundedRectangle(cornerRadius: c.tokens.shape.radiusS).strokeBorder(line, lineWidth: 2))
         }
     }

@@ -34,7 +34,7 @@ public struct AppRootView: View {
         self.weather = weather; self.tripRoot = tripRoot; self.onLaunch = onLaunch
     }
 
-    /// Once, before the first screen: the Commuter renderers draw a mode's or line's glyph in its official colour (JB,
+    /// Once, before the first screen: the skins and Line draw a mode's or line's glyph in its official colour (JB,
     /// 17 Oct); the one palette is `TransitPalette`.
     @MainActor public static func configure() {
         ChassisLineColourSource.current = { line, mode in

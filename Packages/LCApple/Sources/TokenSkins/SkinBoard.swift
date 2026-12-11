@@ -2,40 +2,40 @@ import Presentation
 import Application
 import SwiftUI
 
-// The Commuter template's Station Board, Platform Board and Find a board slot renderers (P5 refactor, Change 218): what
+// The shared skins' Station Board, Platform Board and Find a board slot renderers (P5 refactor, Change 218): what
 // Wayfinder's skins were (r2 p.8, r3 s12: a night plate with the station, the LED mirror of the board, then tap through
 // to the platform indicator), now reading the theme's TOKENS only, so any theme can feed them (the P5/P6 themes after
 // Wayfinder are tokens + variants). Nothing here names a theme: plates and cards take their fill from the roles
 // (`surfaceRaised` for the plate, `boardBackground`/`boardText`/`boardAlert` for the board), their words' colours from
-// `SlotContext.plateText` / `plateSecondary`, their corners and outline from the shape tokens (`commuterPlate`), their
+// `SlotContext.plateText` / `plateSecondary`, their corners and outline from the shape tokens (`skinPlate`), their
 // faces from the type roles. Presentation only: every word comes from the model's phrases (F2, F3).
 
-extension CommuterRenderers {
-    /// The Commuter template's board, platform and find skins, drawn from the theme's tokens.
-    @MainActor public static var board: BoardSkins { board(variants: CommuterVariants()) }
+extension TokenSkins {
+    /// The shared board, platform and find skins, drawn from the theme's tokens.
+    @MainActor public static var board: BoardSkins { board(variants: SkinVariants()) }
 
-    /// The same skins with the layout variants a theme names (`CommuterVariants`; none named: Wayfinder's).
-    @MainActor public static func board(variants v: CommuterVariants) -> BoardSkins {
+    /// The same skins with the layout variants a theme names (`SkinVariants`; none named: Wayfinder's).
+    @MainActor public static func board(variants v: SkinVariants) -> BoardSkins {
         var skins = BoardSkins(
-            boardHeader: { m, c in AnyView(CommuterStationPlate(m: m, c: c, variant: v.stationHeader)) },
-            boardTabs: { m, c in AnyView(CommuterTabs(m: m, c: c, variant: v.tabs)) },
-            boardFilters: { m, c in AnyView(CommuterChips(m: m, c: c, variant: v.chips)) },
-            board: { m, c in AnyView(m.selectedTab == .platforms ? AnyView(CommuterPlatformList(m: m, c: c)) : AnyView(CommuterBoardPanel(m: m, c: c, variants: v))) },
+            boardHeader: { m, c in AnyView(SkinStationPlate(m: m, c: c, variant: v.stationHeader)) },
+            boardTabs: { m, c in AnyView(SkinTabs(m: m, c: c, variant: v.tabs)) },
+            boardFilters: { m, c in AnyView(SkinChips(m: m, c: c, variant: v.chips)) },
+            board: { m, c in AnyView(m.selectedTab == .platforms ? AnyView(SkinPlatformList(m: m, c: c)) : AnyView(SkinBoardPanel(m: m, c: c, variants: v))) },
             callingPoints: { m, c in
                 guard let row = m.rows.first(where: { $0.id == m.expandedRowID }) else { return AnyView(EmptyView()) }
-                return AnyView(CommuterCallingCard(row: row, c: c))
+                return AnyView(SkinCallingCard(row: row, c: c))
             },
-            boardMessages: { m, c in AnyView(CommuterMessages(m: m, c: c)) },
-            boardFooter: { m, c in AnyView(CommuterFooter(m: m, c: c)) },
-            states: { m, c in AnyView(CommuterStateBanner(m: m, c: c)) },
-            platformHero: { m, c in AnyView(CommuterPlatformIndicator(m: m, c: c)) },
+            boardMessages: { m, c in AnyView(SkinMessages(m: m, c: c)) },
+            boardFooter: { m, c in AnyView(SkinFooter(m: m, c: c)) },
+            states: { m, c in AnyView(SkinStateBanner(m: m, c: c)) },
+            platformHero: { m, c in AnyView(SkinPlatformIndicator(m: m, c: c)) },
             screenTitle: { m, c in AnyView(VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(m.title.text()).role(c.tokens.type.display).foregroundStyle(c.tokens.colors.textPrimary)
                 Text(m.subtitle.text()).role(c.tokens.type.body).foregroundStyle(c.tokens.colors.textSecondary)
             }.accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)) },
-            search: { m, c in AnyView(CommuterSearchBox(m: m, c: c)) },
-            stationList: { m, c in AnyView(CommuterStationLists(m: m, c: c)) })
-        // P2-B-3: the board panel opens a row's calling points under that row (`CommuterBoardRow`).
+            search: { m, c in AnyView(SkinSearchBox(m: m, c: c)) },
+            stationList: { m, c in AnyView(SkinStationLists(m: m, c: c)) })
+        // P2-B-3: the board panel opens a row's calling points under that row (`SkinBoardRow`).
         skins.callingPointsInline = true
         return skins
     }
@@ -43,15 +43,15 @@ extension CommuterRenderers {
 
 // MARK: boardHeader: the night plate
 
-struct CommuterStationPlate: View {
+struct SkinStationPlate: View {
     let m: BoardModel
     let c: SlotContext
-    var variant = CommuterVariants.StationHeader.plate
+    var variant = SkinVariants.StationHeader.plate
     @Environment(\.chassisLineColour) private var lineSource
     @Environment(\.chassisGlyphColours) private var glyphColours
 
     var body: some View {
-        if variant == .titleOnGround { CommuterStationTitle(m: m, c: c) } else { plate }
+        if variant == .titleOnGround { SkinStationTitle(m: m, c: c) } else { plate }
     }
 
     /// The glyph on the square of the `background` colour: the plate's fill; under High Contrast the plate fill IS the solid
@@ -62,7 +62,7 @@ struct CommuterStationPlate: View {
         Button { c.send(.search) } label: {
             HStack(spacing: Space.m) {
                 // The station's own mode (Change 133): a bus only at a bus stop (every row a bus), the hub's leading mode otherwise.
-                CommuterModeBadge(symbol: m.headerGlyph.symbolName, official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, mode: m.headerGlyph.wireMode),
+                SkinModeBadge(symbol: m.headerGlyph.symbolName, official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, mode: m.headerGlyph.wireMode),
                                   ground: c.plateFill, c: c, font: c.tokens.type.title.font,
                                   plainInk: Self.glyphInk(c), plainFill: c.tokens.colors.background)
                 VStack(alignment: .leading, spacing: Space.xxs) {
@@ -79,7 +79,7 @@ struct CommuterStationPlate: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(c.plateSecondary).accessibilityHidden(true)
             }
             .padding(Space.m)
-            .commuterPlate(c.tokens, size: .l, fill: c.plateFill)
+            .skinPlate(c.tokens, size: .l, fill: c.plateFill)
         }
         .buttonStyle(.plain)
         .accessibilityHint(Phrase(.boardSearchPrompt).text(.spoken))
@@ -88,7 +88,7 @@ struct CommuterStationPlate: View {
 }
 
 /// The station's name as the title on the ground, the live state under it (Convoy's deck): no plate behind the name.
-struct CommuterStationTitle: View {
+struct SkinStationTitle: View {
     let m: BoardModel
     let c: SlotContext
     @Environment(\.chassisLineColour) private var lineSource
@@ -97,7 +97,7 @@ struct CommuterStationTitle: View {
     var body: some View {
         Button { c.send(.search) } label: {
             HStack(alignment: .top, spacing: Space.m) {
-                CommuterModeBadge(symbol: m.headerGlyph.symbolName, official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, mode: m.headerGlyph.wireMode),
+                SkinModeBadge(symbol: m.headerGlyph.symbolName, official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, mode: m.headerGlyph.wireMode),
                                   ground: c.tokens.colors.background, c: c, font: c.tokens.type.title.font,
                                   plainInk: c.tokens.colors.textPrimary, plainFill: c.tokens.colors.surface,
                                   plainEdge: (c.edgeColor(c.tokens.colors.separator), c.edgeWidth(1)))
@@ -129,10 +129,10 @@ struct CommuterStationTitle: View {
 
 // MARK: boardTabs
 
-struct CommuterTabs: View {
+struct SkinTabs: View {
     let m: BoardModel
     let c: SlotContext
-    var variant = CommuterVariants.Tabs.segmented
+    var variant = SkinVariants.Tabs.segmented
 
     var body: some View {
         if variant == .capsules { capsules } else { segmented }
@@ -191,16 +191,16 @@ struct CommuterTabs: View {
             }
         }
         .padding(Space.xxs)
-        .commuterPlate(c.tokens, size: .m, fill: c.tokens.colors.background, hairline: true)
+        .skinPlate(c.tokens, size: .m, fill: c.tokens.colors.background, hairline: true)
     }
 }
 
 // MARK: boardFilters
 
-struct CommuterChips: View {
+struct SkinChips: View {
     let m: BoardModel
     let c: SlotContext
-    var variant = CommuterVariants.Chips.capsule
+    var variant = SkinVariants.Chips.capsule
 
     var body: some View {
         ChassisHorizontalScroll {
@@ -226,7 +226,7 @@ struct CommuterChips: View {
     }
 }
 
-extension CommuterChips {
+extension SkinChips {
     /// The chip's outline: a capsule, or a rounded rectangle of the small radius.
     fileprivate var chipShape: AnyShape {
         variant == .rounded ? AnyShape(RoundedRectangle(cornerRadius: c.tokens.shape.radiusS)) : AnyShape(Capsule())
@@ -237,12 +237,12 @@ extension CommuterChips {
 
 /// LED column widths, scaled with the text so times never truncate (S3
 /// acceptance 5); the destination column takes what is left.
-struct CommuterBoardColumns {
+struct SkinBoardColumns {
     /// The widths at the default size; each scales with the footnote style.
     static let base = (time: CGFloat(52), platform: CGFloat(30), expected: CGFloat(74))
     /// The least room a destination keeps beside the other three columns; below it the row takes another arrangement.
     /// 96 pt is about ten letters of the board role at xxLarge, where the columns leave ~94 pt: so the destination takes
-    /// its own line from there (`CommuterBoardRowArrangement.at`).
+    /// its own line from there (`SkinBoardRowArrangement.at`).
     static let minDestination: CGFloat = 96
     @ScaledMetric(relativeTo: .footnote) var time: CGFloat = Self.base.time
     @ScaledMetric(relativeTo: .footnote) var platform: CGFloat = Self.base.platform
@@ -253,7 +253,7 @@ struct CommuterBoardColumns {
 /// so the destination's share of a 375 pt row shrinks: 139 pt at the default size, ~90 pt at xxLarge, ~60 pt at
 /// xxxLarge (JB's size), and from accessibility2 the four columns no longer fit at all. So from xxLarge the destination
 /// has a line of its own, and at the accessibility sizes every part does, as the accessible layout (AR3, spec 4).
-enum CommuterBoardRowArrangement: Equatable {
+enum SkinBoardRowArrangement: Equatable {
     /// Time, destination, platform and status on one line, in columns.
     case columns
     /// Time, platform and status on one line; the destination and direction on their own line under them.
@@ -277,11 +277,11 @@ enum CommuterBoardRowArrangement: Equatable {
     var timeAndStatusWrap: Bool { true }
 }
 
-struct CommuterBoardPanel: View {
+struct SkinBoardPanel: View {
     let m: BoardModel
     let c: SlotContext
-    var variants = CommuterVariants()
-    private let cols = CommuterBoardColumns()
+    var variants = SkinVariants()
+    private let cols = SkinBoardColumns()
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// No row and no column headings to draw (past the columns arrangement, JB's text size and up): the state line above already
@@ -289,7 +289,7 @@ struct CommuterBoardPanel: View {
     /// under the notice (M0-P4/P6 recheck). With the headings (KB2: a board with no row keeps the heading of its points) the
     /// panel is drawn as before.
     var body: some View {
-        if m.rows.isEmpty && CommuterBoardRowArrangement.at(typeSize) != .columns {
+        if m.rows.isEmpty && SkinBoardRowArrangement.at(typeSize) != .columns {
             // One clear point, not nothing: the slot still draws (Theme Lab and slot presence read a zero-size view as missing).
             Color.clear.frame(maxWidth: .infinity).frame(height: 1).accessibilityHidden(true)
         } else {
@@ -300,7 +300,7 @@ struct CommuterBoardPanel: View {
     private var panel: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             // The column headings only head columns: with the destination on its own line they would head nothing.
-            if CommuterBoardRowArrangement.at(typeSize) == .columns {
+            if SkinBoardRowArrangement.at(typeSize) == .columns {
                 HStack(spacing: Space.s) {
                     // KB2: every heading is one line. The platform column is at least as wide as its heading ("STOP" is
                     // wider than the scaled 30 pt at some faces and sizes) and the status column at least as wide as the
@@ -308,8 +308,8 @@ struct CommuterBoardPanel: View {
                     // `columnStatus`), so heading and cells stay aligned.
                     heading(.boardColumnTime).frame(minWidth: cols.time, alignment: .leading)
                     heading(.boardColumnDestination).frame(maxWidth: .infinity, alignment: .leading)
-                    CommuterColumnFloor(minWidth: cols.platform) { heading(m.pointColumnPhrase).hidden(); heading(m.pointColumnPhrase) }
-                    CommuterColumnFloor(minWidth: cols.expected) { CommuterStatusWords(c: c); heading(.boardColumnExpected) }
+                    SkinColumnFloor(minWidth: cols.platform) { heading(m.pointColumnPhrase).hidden(); heading(m.pointColumnPhrase) }
+                    SkinColumnFloor(minWidth: cols.expected) { SkinStatusWords(c: c); heading(.boardColumnExpected) }
                 }
                 .accessibilityHidden(true)
             }
@@ -318,7 +318,7 @@ struct CommuterBoardPanel: View {
                 if let rule = c.declared(.boardRule), r.id != m.rows.first?.id {
                     Rectangle().fill(rule).frame(height: 1).accessibilityHidden(true)
                 }
-                CommuterBoardRow(r: r, m: m, c: c, variants: variants)
+                SkinBoardRow(r: r, m: m, c: c, variants: variants)
                     // Change 263: a refresh keeps the rider's place on the board (the row's id is stable across polls).
                     .chassisScrollAnchor(r.anchorID)
             }
@@ -338,8 +338,8 @@ struct CommuterBoardPanel: View {
             }
         }
         .padding(Space.m)
-        .commuterPlate(c.tokens, size: .m, fill: c.tokens.colors.boardBackground)
-        .commuterBoardEdge(c, size: .m)
+        .skinPlate(c.tokens, size: .m, fill: c.tokens.colors.boardBackground)
+        .skinBoardEdge(c, size: .m)
     }
 
     private func heading(_ key: CopyKey) -> some View { heading(Phrase(key)) }
@@ -350,19 +350,19 @@ struct CommuterBoardPanel: View {
     }
 }
 
-struct CommuterBoardRow: View {
+struct SkinBoardRow: View {
     @Environment(\.chassisClock) private var clock
     @Environment(\.chassisLineColour) private var lineSource
     @Environment(\.chassisGlyphColours) private var glyphColours
     let r: BoardRowModel
     let m: BoardModel
     let c: SlotContext
-    var variants = CommuterVariants()
+    var variants = SkinVariants()
     /// False draws the main line alone (the row's detail line is not part of the columns; a drawn test measures the columns).
     var showsDetail = true
-    private let cols = CommuterBoardColumns()
+    private let cols = SkinBoardColumns()
     @Environment(\.dynamicTypeSize) private var typeSize
-    private var arrangement: CommuterBoardRowArrangement { .at(typeSize) }
+    private var arrangement: SkinBoardRowArrangement { .at(typeSize) }
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
@@ -374,7 +374,7 @@ struct CommuterBoardRow: View {
             // place they are drawn on the sign (no "Calling at" ticker, no card below the sign), so everything shown on the
             // board refers to the one service the rider opened.
             if m.expandedRowID == r.id, !r.callingPoints.isEmpty {
-                CommuterInlineCalls(row: r, c: c)
+                SkinInlineCalls(row: r, c: c)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -450,7 +450,7 @@ struct CommuterBoardRow: View {
     /// The platform or stop as the row draws it in `arrangement` (review r2 of #341, B3): under the "Plat"/"Stop" heading
     /// the number alone; with no headings (from xxLarge) its own phrase, "Plat 4" or "Stop K", so the number says what it
     /// is and a bus boarding point stays a Stop.
-    static func platformText(_ r: BoardRowModel, _ arrangement: CommuterBoardRowArrangement) -> String {
+    static func platformText(_ r: BoardRowModel, _ arrangement: SkinBoardRowArrangement) -> String {
         arrangement == .columns ? r.platform?.value ?? r.platformPhrase.text(.short) : r.platformPhrase.text(.short)
     }
 
@@ -464,7 +464,7 @@ struct CommuterBoardRow: View {
                 WholeWordText(r.destination.value).lineLimit(lines).fixedSize(horizontal: false, vertical: true)
             }
             if let d = r.direction {
-                CommuterDirection(d: d, c: c).font(c.tokens.type.caption.font)
+                SkinDirection(d: d, c: c).font(c.tokens.type.caption.font)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -480,7 +480,7 @@ struct CommuterBoardRow: View {
     /// its own, so a heading wider than 30 pt ("STOP") makes its column wider in the header and in every row alike, and the
     /// status column beside it keeps its place.
     private var platformColumn: some View {
-        CommuterColumnFloor(minWidth: cols.platform, widensToContent: true) {
+        SkinColumnFloor(minWidth: cols.platform, widensToContent: true) {
             Text(m.pointColumnPhrase.text(.short)).role(c.tokens.type.caption).lineLimit(1).fixedSize().hidden()
             platformCell
         }
@@ -490,8 +490,8 @@ struct CommuterBoardRow: View {
     /// than the column shrinking the text (`WholeWordText`) rather than running left over the platform. The column is at
     /// least as wide as the longest status word, as in the header. A ticking countdown keeps ticking.
     private var columnStatus: some View {
-        CommuterColumnFloor(minWidth: cols.expected) {
-            CommuterStatusWords(c: c)
+        SkinColumnFloor(minWidth: cols.expected) {
+            SkinStatusWords(c: c)
             VStack(alignment: .trailing, spacing: 0) {
                 if r.isCancelled {
                     WholeWordText(Phrase(.boardCancelled).text(.short))
@@ -552,7 +552,7 @@ struct CommuterBoardRow: View {
         if !parts.isEmpty || badge != nil {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 if let badge {
-                    CommuterLinePlate(label: r.line.value,
+                    SkinLinePlate(label: r.line.value,
                                       official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, key: badge),
                                       ground: c.tokens.colors.boardBackground, c: c)
                 }
@@ -570,7 +570,7 @@ struct CommuterBoardRow: View {
 
 /// The longest words a status column holds, drawn hidden in the board role: they set the column's floor, in the header and
 /// in every row alike, so no status word is wider than its column (KB2, J26 D2).
-struct CommuterStatusWords: View {
+struct SkinStatusWords: View {
     let c: SlotContext
 
     var body: some View {
@@ -589,7 +589,7 @@ struct CommuterStatusWords: View {
 /// `minWidth` or than the hidden view (nor, with `widensToContent`, than the content), the content is given exactly that
 /// width and sits at its trailing edge, and the column's text baseline is the content's, so a row's
 /// `.firstTextBaseline` stack still lines the column up with its neighbours.
-struct CommuterColumnFloor: Layout {
+struct SkinColumnFloor: Layout {
     var minWidth: CGFloat
     var widensToContent = false
 
@@ -631,7 +631,7 @@ private extension View {
 /// Sign word regular and first; the app's worked-out heading italic ("NB") with its arrow, the arrow in the heading's
 /// colour and size and silent to VoiceOver (the label is read as one: "Eastbound, as signed, heading north, worked out
 /// by the app"). Words and the arrow's turn come from the model; this only styles them.
-public struct CommuterDirection: View {
+public struct SkinDirection: View {
     let d: TripDirectionModel
     let c: SlotContext
 
@@ -669,7 +669,7 @@ public struct CommuterDirection: View {
 
 // MARK: Platforms tab
 
-struct CommuterPlatformList: View {
+struct SkinPlatformList: View {
     let m: BoardModel
     let c: SlotContext
 
@@ -689,18 +689,18 @@ struct CommuterPlatformList: View {
                             .role(c.tokens.type.numerals)
                             .foregroundStyle(c.tokens.colors.boardText)
                             .frame(width: plate, height: plate)
-                            .commuterPlate(c.tokens, size: .s, fill: c.tokens.colors.boardBackground)
-                            .commuterBoardEdge(c, size: .s)
+                            .skinPlate(c.tokens, size: .s, fill: c.tokens.colors.boardBackground)
+                            .skinBoardEdge(c, size: .s)
                         VStack(alignment: .leading, spacing: Space.xxs) {
                             Text(g.heading.text()).multilineTextAlignment(.leading)
-                            if let d = g.direction { CommuterDirection(d: d, c: c) }
+                            if let d = g.direction { SkinDirection(d: d, c: c) }
                         }
                         .role(c.tokens.type.body).foregroundStyle(c.tokens.colors.textPrimary)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").foregroundStyle(c.tokens.colors.textSecondary)
                     }
                     .padding(Space.m)
-                    .commuterPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
+                    .skinPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
@@ -718,7 +718,7 @@ struct CommuterPlatformList: View {
 /// An open row's calling points, on the board panel under their row: the stop, its time, a cancelled stop struck through.
 /// The row's own spoken label already reads them ("Calling at ..."), so this is hidden from VoiceOver. Names wrap and the
 /// time keeps its width, so nothing is cut at a large text size.
-struct CommuterInlineCalls: View {
+struct SkinInlineCalls: View {
     let row: BoardRowModel
     let c: SlotContext
 
@@ -743,7 +743,7 @@ struct CommuterInlineCalls: View {
     }
 }
 
-struct CommuterCallingCard: View {
+struct SkinCallingCard: View {
     let row: BoardRowModel
     let c: SlotContext
 
@@ -762,7 +762,7 @@ struct CommuterCallingCard: View {
             }
         }
         .padding(Space.m)
-        .commuterPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
+        .skinPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Phrase(.boardCallingAt, text: ["stops": row.callingPoints.map(\.name.value).joined(separator: ", ")]).text(.spoken))
     }
@@ -770,7 +770,7 @@ struct CommuterCallingCard: View {
 
 // MARK: boardMessages
 
-struct CommuterMessages: View {
+struct SkinMessages: View {
     let m: BoardModel
     let c: SlotContext
 
@@ -785,13 +785,13 @@ struct CommuterMessages: View {
         }
         .padding(Space.m)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .commuterPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
+        .skinPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
     }
 }
 
 // MARK: boardFooter
 
-struct CommuterFooter: View {
+struct SkinFooter: View {
     let m: BoardModel
     let c: SlotContext
 
@@ -817,7 +817,7 @@ struct CommuterFooter: View {
 
 // MARK: states
 
-struct CommuterStateBanner: View {
+struct SkinStateBanner: View {
     let m: BoardModel
     let c: SlotContext
 
@@ -836,7 +836,7 @@ struct CommuterStateBanner: View {
             }
         }
         .padding(Space.m)
-        .commuterPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
+        .skinPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
     }
 
     private var icon: String {
@@ -852,7 +852,7 @@ struct CommuterStateBanner: View {
 
 // MARK: platformHero: the platform indicator
 
-struct CommuterPlatformIndicator: View {
+struct SkinPlatformIndicator: View {
     @Environment(\.chassisClock) private var clock
     let m: PlatformViewModel
     let c: SlotContext
@@ -874,7 +874,7 @@ struct CommuterPlatformIndicator: View {
                 Text(m.title.text()).role(c.tokens.type.display).foregroundStyle(c.tokens.colors.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 if let d = m.direction {
-                    CommuterDirection(d: d, c: c).role(c.tokens.type.caption)
+                    SkinDirection(d: d, c: c).role(c.tokens.type.caption)
                         .padding(.horizontal, Space.s).padding(.vertical, Space.xxs)
                         .background(Capsule().fill(c.tokens.colors.surface))
                         .foregroundStyle(c.tokens.colors.textPrimary)
@@ -900,7 +900,7 @@ struct CommuterPlatformIndicator: View {
                             Text(BoardFormat.clock(r.scheduled.value))
                             Text(r.destination.value).lineLimit(1)
                             // No shared direction for the stop: each row says its own.
-                            if m.direction == nil, let d = r.direction { CommuterDirection(d: d, c: c).font(c.tokens.type.caption.font) }
+                            if m.direction == nil, let d = r.direction { SkinDirection(d: d, c: c).font(c.tokens.type.caption.font) }
                             Spacer()
                             if r.isCancelled { Text(Phrase(.boardCancelled).text(.short)) }
                             else if let s = r.status { Text(s.text()) }
@@ -921,11 +921,11 @@ struct CommuterPlatformIndicator: View {
             }
             .padding(Space.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .commuterPlate(c.tokens, size: .m, fill: c.heroFill)
-            .commuterBoardEdge(c, size: .m)
+            .skinPlate(c.tokens, size: .m, fill: c.heroFill)
+            .skinBoardEdge(c, size: .m)
             .foregroundStyle(c.heroText)
             if let first = m.first, !first.callingPoints.isEmpty {
-                CommuterCallingCard(row: first, c: c)
+                SkinCallingCard(row: first, c: c)
             }
         }
     }
@@ -933,7 +933,7 @@ struct CommuterPlatformIndicator: View {
 
 // MARK: search, stationList
 
-struct CommuterSearchBox: View {
+struct SkinSearchBox: View {
     let m: FindBoardModel
     let c: SlotContext
 
@@ -946,7 +946,7 @@ struct CommuterSearchBox: View {
             }
             .role(c.tokens.type.body)
             .padding(Space.m)
-            .commuterPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
+            .skinPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
             if let s = m.searchState {
                 Text(s.text()).role(c.tokens.type.body).foregroundStyle(c.tokens.colors.textSecondary)
                     .accessibilityLabel(s.text(.spoken))
@@ -955,7 +955,7 @@ struct CommuterSearchBox: View {
     }
 }
 
-struct CommuterStationLists: View {
+struct SkinStationLists: View {
     let m: FindBoardModel
     let c: SlotContext
 
@@ -970,19 +970,19 @@ struct CommuterStationLists: View {
                     VStack(spacing: 0) {
                         ForEach(Array(s.rows.enumerated()), id: \.element.id) { i, r in
                             if i > 0 { Divider().overlay(c.tokens.colors.separator) }
-                            Button { c.send(.openBoard(stationID: r.id, name: r.name.value)) } label: { CommuterStationRow(r: r, c: c, nearby: s.section == .nearby) }
+                            Button { c.send(.openBoard(stationID: r.id, name: r.name.value)) } label: { SkinStationRow(r: r, c: c, nearby: s.section == .nearby) }
                                 .buttonStyle(.plain)
                                 .a11yID(A11yID.findResult(r.id))
                         }
                     }
-                    .commuterPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
+                    .skinPlate(c.tokens, size: .m, fill: c.tokens.colors.surface)
                 }
             }
         }
     }
 }
 
-struct CommuterStationRow: View {
+struct SkinStationRow: View {
     let r: StationRowModel
     let c: SlotContext
     let nearby: Bool
@@ -995,7 +995,7 @@ struct CommuterStationRow: View {
 
     var body: some View {
         HStack(spacing: Space.m) {
-            CommuterModeBadge(symbol: r.glyph.symbolName, official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, mode: r.glyph.wireMode),
+            SkinModeBadge(symbol: r.glyph.symbolName, official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, mode: r.glyph.wireMode),
                               ground: c.tokens.colors.surface, c: c, size: 30,
                               plainInk: Self.glyphInk(c), plainFill: c.plateFill)
             VStack(alignment: .leading, spacing: Space.xxs) {

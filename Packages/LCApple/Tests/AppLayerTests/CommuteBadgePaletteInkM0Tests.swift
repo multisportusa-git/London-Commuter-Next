@@ -30,11 +30,11 @@ struct CommuteBadgePaletteInkM0Tests {
         let choice = hex.map { AppearanceChoice(accentHex: $0) } ?? .system
         let c = ThemeRegistry.theme(id).drawnTokens(scheme, solid: nil, reduceMotion: false, appearance: choice).colors
         let ink = CommuteParts.plainBadgeInk(c)
-        #expect(CommuterContrast.ratio(ink, c.surfaceRaised) >= 4.5, "\(id) \(scheme) \(hex ?? "classic")")
+        #expect(WCAGContrast.ratio(ink, c.surfaceRaised) >= 4.5, "\(id) \(scheme) \(hex ?? "classic")")
     }
 
     @Test("F3: black words on a white plate read at 4.5:1 or more")
     func framedBadgeReads() {
-        #expect(CommuterContrast.ratio(.black, .white) >= 4.5)
+        #expect(WCAGContrast.ratio(.black, .white) >= 4.5)
     }
 }

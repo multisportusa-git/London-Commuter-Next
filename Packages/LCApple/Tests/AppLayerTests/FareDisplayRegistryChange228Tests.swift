@@ -15,7 +15,7 @@ import TestSupport
 @Suite("Show fares in every template × theme (Change 228, R380)")
 @MainActor
 struct FareDisplayRegistryChange228Tests {
-    /// `wayfinder` → `ThemeWayfinder`, `commuter` → `TemplateCommuter`.
+    /// `wayfinder` → `ThemeWayfinder`, `commuter` → `TokenSkins`.
     private static func folder(_ prefix: String, _ id: String) -> String { prefix + id.prefix(1).uppercased() + id.dropFirst() }
 
     /// v4 folder `folder`'s files, as LC Next files (`SourceTree.swiftFiles(fromV4:)`).

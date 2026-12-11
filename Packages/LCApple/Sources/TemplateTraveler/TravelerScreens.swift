@@ -1,7 +1,7 @@
 import Application
 import Presentation
 import SwiftUI
-import TemplateCommuter
+import TokenSkins
 
 // The four Traveler arrangements. Each takes the slot views the Chassis built (each nil when the visibility rules hide
 // it), places them on the sheet host and adds nothing but the ground: no word, no control, no state.
@@ -36,11 +36,11 @@ struct TravelerTripView: View {
 }
 
 enum TravelerTrip {
-    /// The theme's trip slot views; for a theme with no `TripSkins` (the host then passes none), the Commuter template's
+    /// The theme's trip slot views; for a theme with no `TripSkins` (the host then passes none), the shared
     /// token-driven renderers in the theme's tokens, so a Traveler trip is never blank. (A theme WITH TripSkins whose skins
     /// draw none of the model's slots would also get these: no such theme exists, and it is still never blank.)
     @MainActor static func views(_ model: TripScreenModel, ctx: SlotContext, slots: TripSlotViews) -> TripSlotViews {
-        slots.ordered.isEmpty ? TripScreen.slotViews(model, skins: CommuterRenderers.trip, ctx: ctx) : slots
+        slots.ordered.isEmpty ? TripScreen.slotViews(model, skins: TokenSkins.trip, ctx: ctx) : slots
     }
 
     /// Live data and nothing to act on: calm (not "board now", "get off next", or an alert), no proposal, no question.

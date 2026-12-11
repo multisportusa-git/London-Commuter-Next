@@ -224,7 +224,7 @@ struct BoardModelPlaceKeysChange263Tests {
         // Wireframe test skin. The Traveler template arranges the theme's own slots, so it is covered by these.
         let line = try Self.source("TemplateLine/LineBoardScreen.swift")
         #expect(line.contains(".chassisScrollAnchor(piece.anchorID)"))
-        let commuter = try Self.source("TemplateCommuter/CommuterBoardSkins.swift")
+        let commuter = try Self.source("TokenSkins/SkinBoard.swift")
         #expect(commuter.contains(".chassisScrollAnchor(r.anchorID)"))
         #expect(commuter.contains(#".chassisScrollAnchor("platform-\(g.id)")"#))
         let wireframe = try Self.source("ThemeWireframe/ThemeWireframe.swift")

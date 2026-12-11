@@ -10,10 +10,10 @@ import CryptoKit
 import Foundation
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 @testable import ThemeGrid
 
-// Commuter × Grid (P6, Change 220): Grid's Commuter screens are the shared TemplateCommuter renderers fed by Grid's
+// Commuter × Grid (P6, Change 220): Grid's Commuter screens are the shared TokenSkins renderers fed by Grid's
 // tokens, its role colours and, where tokens cannot say the look, one per-slot override (the long trip sentences in
 // Titillium Web: Michroma is for short, known lines). No renderer of its own (JB: "design should allow for easy updates
 // for future templates and themes"). These tests prove it IS that, that every pair of colours the renderers draw reads
@@ -21,13 +21,13 @@ import Testing
 // that every Commuter state draws and stays as recorded.
 
 @MainActor
-enum GridCommuter {
+enum GridSkins {
     static var theme: Theme { ThemeRegistry.theme("grid") }
 
     /// Grid's tokens over the shared renderers with the one override Grid declares, restated here from the spec (trip
     /// sentences in Titillium Web), independently of the theme's own code.
     static func expectedTrip() -> TripSkins {
-        var s = CommuterRenderers.trip(variants: ThemeGrid.variants)
+        var s = TokenSkins.trip(variants: ThemeGrid.variants)
         func titled(_ skin: @escaping TripSkins.Skin<TripScreenModel>) -> TripSkins.Skin<TripScreenModel> {
             { m, c in
                 var t = c.tokens
@@ -47,14 +47,14 @@ struct GridCommuterChange220Tests {
 
     /// Grid's tokens and the layout variants it names over the shared renderers, no other override.
     func plainTheme(_ grid: Theme) -> Theme {
-        Theme(id: ThemeID("grid"), tokens: grid.tokens, skins: CommuterRenderers.board(variants: ThemeGrid.variants), maxDynamicType: .xxLarge,
-              trip: CommuterRenderers.trip(variants: ThemeGrid.variants))
+        Theme(id: ThemeID("grid"), tokens: grid.tokens, skins: TokenSkins.board(variants: ThemeGrid.variants), maxDynamicType: .xxLarge,
+              trip: TokenSkins.trip(variants: ThemeGrid.variants))
     }
 
     /// The board, Platforms tab, platform and find screens are the shared renderers over Grid's tokens, untouched, normal
     /// and High Contrast.
     @Test func gridBoardScreensAreTheRenderersOverItsTokens() throws {
-        let grid = GridCommuter.theme
+        let grid = GridSkins.theme
         let plain = plainTheme(grid)
         var screens: [(String, AnyView)] = [
             ("board", AnyView(S.board)),
@@ -71,9 +71,9 @@ struct GridCommuterChange220Tests {
 
     /// The trip is the shared renderers over Grid's tokens plus the one declared override, and nothing else.
     @Test func gridTripIsTheRenderersPlusTheSentenceOverride() throws {
-        let grid = GridCommuter.theme
-        let expected = Theme(id: ThemeID("grid-expected"), tokens: grid.tokens, skins: CommuterRenderers.board(variants: ThemeGrid.variants), maxDynamicType: .xxLarge,
-                             trip: GridCommuter.expectedTrip())
+        let grid = GridSkins.theme
+        let expected = Theme(id: ThemeID("grid-expected"), tokens: grid.tokens, skins: TokenSkins.board(variants: ThemeGrid.variants), maxDynamicType: .xxLarge,
+                             trip: GridSkins.expectedTrip())
         for f in [TripFixture.onBoard, .atStop, .planned] {
             let screen = TripScreen(model: TripScreenModel.make(TripFixtures.make(f, now: S.now)), send: { _ in })
             for variant in [GoldenVariant.normal, .highContrast] {
@@ -88,7 +88,7 @@ struct GridCommuterChange220Tests {
     }
 
     @Test func gridDrawsTheTripAndIsBuiltForCommuter() throws {
-        #expect(GridCommuter.theme.trip != nil, "Grid has no TripSkins")
+        #expect(GridSkins.theme.trip != nil, "Grid has no TripSkins")
         let entry = try #require(ThemeRegistry.entries.first { $0.theme.id.rawValue == "grid" })
         #expect(entry.builtFor.contains(.commuter) && entry.builtFor.contains(.line))
     }
@@ -122,7 +122,7 @@ struct GridCommuterChange220Tests {
 
     /// KD-4 (Grid on Auto): a Commuter state draws Grid's Day form in system light and its Night form in system dark.
     @Test func gridCommuterDrawsItsDayFormInLightAndItsNightFormInDark() throws {
-        let grid = GridCommuter.theme
+        let grid = GridSkins.theme
         let model = LabData.model(.f05, now: S.now)
         let screen = BoardScreen(model: model, send: { _ in }, refresh: {}).environment(\.theme, grid)
         let light = try #require(GoldenRender.png(screen, scheme: .light)), dark = try #require(GoldenRender.png(screen, scheme: .dark))
@@ -237,7 +237,7 @@ struct GridCommuterFitTests {
     @Test func thePlatformNumberFitsItsSquareAtEverySize() {
         for size in GridType.sizes {
             let role = drawn(size).type.numerals
-            let side = CommuterPlatformList.plateSide(scale: GridType.points(.footnote, size) / 13)
+            let side = SkinPlatformList.plateSide(scale: GridType.points(.footnote, size) / 13)
             for name in ["1", "9", "10", "12", "1A", "10B"] {
                 let w = GridType.width(name, role, size) * (role.minimumScale ?? 1)
                 #expect(w <= side, "platform \(size): \(name) is \(w) pt in a \(side) pt square")

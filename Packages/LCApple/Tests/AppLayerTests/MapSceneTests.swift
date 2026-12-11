@@ -73,7 +73,7 @@ struct MapSceneTests {
     @Test func aStaleVehicleGetsAnAmberNoticeFirstWithReadableInk() throws {
         let s = scene(flagged(stale: true, passed: false))
         #expect(s.staleNoticeFirst && s.lines.first?.key == .mapVehicleStale, "JB 26 Oct: a stale-data notification on amber")
-        #expect(CommuterContrast.ratio(s.style.noticeInk, s.style.noticeFill) >= 4.5, "white or black, whichever reads")
+        #expect(WCAGContrast.ratio(s.style.noticeInk, s.style.noticeFill) >= 4.5, "white or black, whichever reads")
         #expect(!scene(flagged(stale: false, passed: false)).staleNoticeFirst)
         #expect(scene(flagged(stale: false, passed: false)).lines.first?.key != .mapVehicleStale)
     }

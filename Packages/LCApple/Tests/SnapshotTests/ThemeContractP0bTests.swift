@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 import Testing
 import Device
-import TemplateCommuter
+import TokenSkins
 import TemplateLine
 import ThemeWayfinder
 import ThemeWireframe

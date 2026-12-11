@@ -8,7 +8,7 @@ import CommuterThemes
 import Foundation
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 
 // Commuter × Convoy, the rest of the Group A spec (Change 219b, docs/design/group-a/commuter-convoy.md): more role colours
 // and a few layout VARIANTS in the Commuter template that a theme names, so Convoy stays tokens + roles + variants and no
@@ -19,9 +19,9 @@ private enum B {
     typealias S = RenderersSupport
     static let green = Color(red: 0.1, green: 0.8, blue: 0.3)
 
-    static func theme(_ tokens: ThemeTokens = S.wayfinder.tokens, variants: CommuterVariants = CommuterVariants()) -> Theme {
-        Theme(id: ThemeID("b"), tokens: tokens, skins: CommuterRenderers.board(variants: variants), maxDynamicType: .xxLarge,
-              trip: CommuterRenderers.trip(variants: variants))
+    static func theme(_ tokens: ThemeTokens = S.wayfinder.tokens, variants: SkinVariants = SkinVariants()) -> Theme {
+        Theme(id: ThemeID("b"), tokens: tokens, skins: TokenSkins.board(variants: variants), maxDynamicType: .xxLarge,
+              trip: TokenSkins.trip(variants: variants))
     }
 
     /// The platform board of the platform that has the cancelled train (hero rows in alert colour).
@@ -76,7 +76,7 @@ struct ConvoyRolesChange219bTests {
     @Test(arguments: ["wayfinder", "convoy"])
     func theSearchHintReadsOnTheField(_ id: String) {
         let c = ThemeRegistry.theme(id).tokens.colors
-        #expect(CommuterContrast.ratio(c.textSecondary, c.surface) >= 4.5, "\(id)")
+        #expect(WCAGContrast.ratio(c.textSecondary, c.surface) >= 4.5, "\(id)")
     }
 
     /// Each role reaches the screen it belongs to: Wayfinder's tokens with that one role declared draw differently.
@@ -104,7 +104,7 @@ struct ConvoyVariantsChange219bTests {
 
     /// Each variant changes the screen it belongs to (and with the others off, nothing else).
     @Test func eachVariantIsDrawn() throws {
-        var header = CommuterVariants(), tabs = CommuterVariants(), chips = CommuterVariants(), pill = CommuterVariants(), strike = CommuterVariants()
+        var header = SkinVariants(), tabs = SkinVariants(), chips = SkinVariants(), pill = SkinVariants(), strike = SkinVariants()
         header.stationHeader = .titleOnGround
         tabs.tabs = .capsules
         chips.chips = .rounded
@@ -113,7 +113,7 @@ struct ConvoyVariantsChange219bTests {
         // The pill needs a changed-platform row's colours to differ: give the theme a status colour.
         var t = S.wayfinder.tokens
         t.colors.extra[.boardStatus] = ExtraColor(B.green, solidRole: .ink)
-        var detail = CommuterVariants(), focus = CommuterVariants()
+        var detail = SkinVariants(), focus = SkinVariants()
         detail.cancelledDetailInAlert = true
         focus.focusTimePlain = true
         for (name, v) in [("stationHeader", header), ("tabs", tabs), ("chips", chips), ("platformChangePill", pill), ("strikeCancelledTime", strike),
@@ -128,7 +128,7 @@ struct ConvoyVariantsChange219bTests {
     /// Under High Contrast the variants still draw (the capsule tabs, the title header and the pill are not dropped with the
     /// colours): the same theme with every variant named differs from itself with none, in the solid pair.
     @Test func variantsDrawUnderHighContrast() throws {
-        var v = CommuterVariants()
+        var v = SkinVariants()
         v.stationHeader = .titleOnGround; v.tabs = .capsules; v.chips = .rounded; v.platformChangePill = true; v.strikeCancelledTime = true
         let convoy = ThemeRegistry.theme("convoy").tokens
         let a = try #require(S.png(B.board, B.theme(convoy), .highContrast)), b = try #require(S.png(B.board, B.theme(convoy, variants: v), .highContrast))
@@ -145,9 +145,9 @@ struct PillHighContrastChange219bTests {
         let solid = SolidContrast(foreground: .black, background: .white)
         for id in ["wayfinder", "convoy"] {
             let tokens = ThemeRegistry.theme(id).tokens
-            let normal = CommuterBoardRow.pill(SlotContext(tokens: tokens, send: { _ in }))
+            let normal = SkinBoardRow.pill(SlotContext(tokens: tokens, send: { _ in }))
             #expect(normal.fill != nil && normal.fill != normal.ink, "\(id) normal")
-            let hc = CommuterBoardRow.pill(SlotContext(tokens: tokens.resolved(solid), send: { _ in }))
+            let hc = SkinBoardRow.pill(SlotContext(tokens: tokens.resolved(solid), send: { _ in }))
             #expect(hc.fill == nil && hc.ink == .black, "\(id) High Contrast")
         }
     }
@@ -162,9 +162,9 @@ struct TabHighContrastChange219bTests {
         let solid = SolidContrast(foreground: .black, background: .white)
         for id in ["wayfinder", "convoy"] {
             let tokens = ThemeRegistry.theme(id).tokens
-            let normal = CommuterTabs.selected(SlotContext(tokens: tokens, send: { _ in }))
+            let normal = SkinTabs.selected(SlotContext(tokens: tokens, send: { _ in }))
             #expect(normal.fill != normal.ink, "\(id) normal")
-            let hc = CommuterTabs.selected(SlotContext(tokens: tokens.resolved(solid), send: { _ in }))
+            let hc = SkinTabs.selected(SlotContext(tokens: tokens.resolved(solid), send: { _ in }))
             #expect(hc.fill == .black && hc.ink == .white, "\(id) High Contrast")
         }
     }
@@ -181,11 +181,11 @@ struct GlyphHighContrastR405Tests {
     func theGlyphIsNotItsOwnGround(_ id: String) {
         let solid = SolidContrast(foreground: .black, background: .white)
         let hc = SlotContext(tokens: ThemeRegistry.theme(id).tokens.resolved(solid), send: { _ in })
-        #expect(CommuterStationPlate.glyphInk(hc) == .black && hc.tokens.colors.background == .white, "\(id) header glyph")
-        #expect(CommuterStationRow.glyphInk(hc) == .black && hc.plateFill == .white, "\(id) row glyph")
+        #expect(SkinStationPlate.glyphInk(hc) == .black && hc.tokens.colors.background == .white, "\(id) header glyph")
+        #expect(SkinStationRow.glyphInk(hc) == .black && hc.plateFill == .white, "\(id) row glyph")
         // Not High Contrast: the glyph is as it always was.
         let normal = SlotContext(tokens: ThemeRegistry.theme(id).tokens, send: { _ in })
-        #expect(CommuterStationPlate.glyphInk(normal) == normal.plateFill)
-        #expect(CommuterStationRow.glyphInk(normal) == normal.plateText)
+        #expect(SkinStationPlate.glyphInk(normal) == normal.plateFill)
+        #expect(SkinStationRow.glyphInk(normal) == normal.plateText)
     }
 }

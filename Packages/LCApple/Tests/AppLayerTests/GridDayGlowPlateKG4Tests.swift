@@ -43,7 +43,7 @@ struct GridDayGlowPlateKG4Tests {
         let fill = try #require(GridTokens.day.type.numerals.effect?.plate?.fill)
         for (name, ink) in [("textPrimary", c.textPrimary), ("textSecondary", c.textSecondary), ("accentText", c.accentText),
                             ("liveText", c.liveText), ("warningText", c.warningText), ("danger", c.danger), ("info", c.info)] {
-            #expect(CommuterContrast.ratio(ink, fill) >= 4.5, "\(name) on the plate")
+            #expect(WCAGContrast.ratio(ink, fill) >= 4.5, "\(name) on the plate")
         }
     }
 

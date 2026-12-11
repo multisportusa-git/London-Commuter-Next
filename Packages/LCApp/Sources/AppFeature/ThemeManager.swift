@@ -46,7 +46,7 @@ extension ThemeTokens {
     /// in the live look, so it can't be filled under fixed white words (white on a light dark-scheme accent). The pair is derived by contrast, `SelectedControl.pair`.
     /// The one exception is Signal Orange, which keeps white words by JB's order (KP, 2026-10-21).
     var fillPair: (fill: Color, text: Color) {
-        if CommuterContrast.ratio(accent, Color(hex: "#FF6A00")) < 1.01 { return (accent, .white) }
+        if WCAGContrast.ratio(accent, Color(hex: "#FF6A00")) < 1.01 { return (accent, .white) }
         return SelectedControl.pair(accent, on: [background, surface])
     }
     /// A selected control's or filled button's fill; its words are `onFill`.

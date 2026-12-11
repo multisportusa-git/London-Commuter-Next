@@ -9,10 +9,10 @@ import CryptoKit
 import Foundation
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 @testable import ThemeConvoy
 
-// Commuter × Convoy (P5, Change 219): Convoy's Commuter screens are the shared TemplateCommuter renderers fed by Convoy's
+// Commuter × Convoy (P5, Change 219): Convoy's Commuter screens are the shared TokenSkins renderers fed by Convoy's
 // tokens, its role colours and nothing else (JB: "design should allow for easy updates for future templates and
 // themes"). These tests are the proof that it IS that (no renderer or skin code of its own), that every pair of colours
 // the renderers draw on its navy plates reads at 4.5:1, and that every Commuter state draws (the manifest guards the
@@ -33,8 +33,8 @@ struct ConvoyCommuterChange219Tests {
     @Test func convoyIsTheRenderersOverItsTokens() throws {
         let convoy = ConvoyCommuter.theme
         // Tokens, role colours and the layout variants Convoy names (Change 219b): nothing else.
-        let plain = Theme(id: ThemeID("convoy"), tokens: convoy.tokens, skins: CommuterRenderers.board(variants: ThemeConvoy.variants),
-                          maxDynamicType: .xxLarge, trip: CommuterRenderers.trip(variants: ThemeConvoy.variants))
+        let plain = Theme(id: ThemeID("convoy"), tokens: convoy.tokens, skins: TokenSkins.board(variants: ThemeConvoy.variants),
+                          maxDynamicType: .xxLarge, trip: TokenSkins.trip(variants: ThemeConvoy.variants))
         let board = S.board
         let platforms = try #require(LineProbe.platformScreen(LabData.model(.f05, now: S.now, tab: .platforms)), "no platform screen")
         let screens: [(String, AnyView)] = [

@@ -152,7 +152,7 @@ private func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation =
 
     @Test func everyRowButtonsLabelIsHittableAcrossTheRow() throws {
         let files = try Self.rowButtonFiles()
-        #expect(Set(files).isSuperset(of: ["TemplateCommuter/CommuterBoardSkins.swift", "TemplateLine/LineBoardScreen.swift",
+        #expect(Set(files).isSuperset(of: ["TokenSkins/SkinBoard.swift", "TemplateLine/LineBoardScreen.swift",
                                            "ThemeWireframe/ThemeWireframe.swift"]), "\(files)")
         for f in files {
             let text = try SourceTree.read(f)

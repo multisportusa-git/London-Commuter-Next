@@ -8,10 +8,10 @@ import CommuterThemes
 import Foundation
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 import ThemeWayfinder
 
-// TemplateCommuter (P5 refactor, Change 218): the Commuter template's renderers are token-driven, so a new theme is its
+// TokenSkins (P5 refactor, Change 218): the Commuter template's renderers are token-driven, so a new theme is its
 // tokens plus, where tokens cannot say the look, a per-slot override: no renderer is edited (JB: "design should allow
 // for easy updates for future templates and themes"). The pixel proof that Wayfinder did not move is
 // `CommuterProofTests` and the P0/P4 goldens; these tests prove the seams a later theme uses.
@@ -23,7 +23,7 @@ enum RenderersSupport {
 
     /// A theme that is only tokens over the shared renderers (what every later Commuter theme is).
     static func tokensOnly(_ tokens: ThemeTokens, id: String = "tokens-only") -> Theme {
-        Theme(id: ThemeID(id), tokens: tokens, skins: CommuterRenderers.board, maxDynamicType: .xxLarge, trip: CommuterRenderers.trip)
+        Theme(id: ThemeID(id), tokens: tokens, skins: TokenSkins.board, maxDynamicType: .xxLarge, trip: TokenSkins.trip)
     }
 
     static func png(_ screen: some View, _ theme: Theme, _ variant: GoldenVariant = .normal) -> Data? {
@@ -49,14 +49,14 @@ enum RenderersSupport {
     }
 }
 
-@Suite("TemplateCommuter: a theme is tokens (+ optional overrides) over the shared renderers (Change 218)")
+@Suite("TokenSkins: a theme is tokens (+ optional overrides) over the shared renderers (Change 218)")
 @MainActor
 struct CommuterRenderersTests {
     typealias S = RenderersSupport
 
     /// The renderers cover every slot the Commuter screens ask for, so a theme drawing them never falls to a blank slot.
     @Test func theRenderersDrawEveryCommuterSlot() {
-        let drawn = CommuterRenderers.board.drawn.union(CommuterRenderers.trip.drawn)
+        let drawn = TokenSkins.board.drawn.union(TokenSkins.trip.drawn)
         #expect(drawn == Set(SlotID.allCases))
     }
 
@@ -74,9 +74,9 @@ struct CommuterRenderersTests {
     /// and one that draws something else changes it.
     @Test func aPerSlotOverrideReplacesOnlyThatSlot() throws {
         let base = S.tokensOnly(S.wayfinder.tokens)
-        let sharedFooter = CommuterRenderers.board.boardFooter, sharedTripFooter = CommuterRenderers.trip.tripFooter
+        let sharedFooter = TokenSkins.board.boardFooter, sharedTripFooter = TokenSkins.trip.tripFooter
         func theme(_ edit: (inout BoardSkins, inout TripSkins) -> Void) -> Theme {
-            var board = CommuterRenderers.board, trip = CommuterRenderers.trip
+            var board = TokenSkins.board, trip = TokenSkins.trip
             edit(&board, &trip)
             return Theme(id: ThemeID("variant"), tokens: S.wayfinder.tokens, skins: board, maxDynamicType: .xxLarge, trip: trip)
         }
@@ -127,7 +127,7 @@ struct CommuterRenderersTests {
         chamfer.shape.cutCorner = 10
         let tokens = chamfer.resolved(SolidContrast(foreground: .black, background: .white))
         func plate(hairline: Bool) -> Data? {
-            GoldenRender.png(Color.clear.frame(width: 120, height: 60).commuterPlate(tokens, size: .m, fill: .white, hairline: hairline).padding(8))
+            GoldenRender.png(Color.clear.frame(width: 120, height: 60).skinPlate(tokens, size: .m, fill: .white, hairline: hairline).padding(8))
         }
         let with = try #require(plate(hairline: true)), without = try #require(plate(hairline: false))
         #expect(with != without, "the chamfered plate has no edge")
@@ -200,7 +200,7 @@ struct CommuterRenderersTests {
 
     /// The renderers name no theme and hold no colour of their own (F2 covers hex literals; this covers the words).
     @Test func theRenderersNameNoTheme() throws {
-        let folder = try SourceTree.layer("TemplateCommuter")   // rk: shared locator
+        let folder = try SourceTree.layer("TokenSkins")   // rk: shared locator
         for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where file.hasSuffix(".swift") {
             let text = try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
             let code = text.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")

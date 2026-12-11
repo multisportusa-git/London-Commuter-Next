@@ -26,7 +26,7 @@ struct CommuteBadgePlainInkP2Tests {
         let theme = ThemeRegistry.theme(id)
         let c = theme.tokens(for: appearance).colors
         let ink = CommuteParts.plainBadgeInk(c)
-        #expect(CommuterContrast.ratio(ink, c.surfaceRaised) >= 4.5, "\(id) \(appearance)")
+        #expect(WCAGContrast.ratio(ink, c.surfaceRaised) >= 4.5, "\(id) \(appearance)")
     }
 
     static func screen() -> CommuteScreen {

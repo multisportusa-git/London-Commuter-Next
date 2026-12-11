@@ -6,7 +6,7 @@ import AppKit
 @testable import Device
 @testable import LookFeature
 @testable import Composition
-import TemplateCommuter
+import TokenSkins
 import CommuterThemes
 import CryptoKit
 import Foundation

@@ -9,7 +9,7 @@ import TestSupport
 struct CommuterSkinsClockR240Tests {
     @Test("no wall-clock Date() in the Commuter board skins")
     func noWallClock() throws {
-        let text = try SourceTree.read("TemplateCommuter/CommuterBoardSkins.swift")
+        let text = try SourceTree.read("TokenSkins/SkinBoard.swift")
         #expect(!text.contains("Date()"), "CommuterBoardSkins reads the wall clock; use the chassisClock")
         #expect(text.contains("clock.now()"))
     }

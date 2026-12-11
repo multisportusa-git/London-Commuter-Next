@@ -8,7 +8,7 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 import ThemeConvoy
 @testable import ThemeGrid
@@ -116,14 +116,14 @@ struct ThemeAtLargeTextChange248Tests {
     @Test func theCommuterBoardRowFitsTheNarrowestPhoneAtEverySize() {
         _ = ThemeRegistry.all  // registers the faces CoreText measures
         let row: CGFloat = 375 - 2 * Space.l - 2 * Space.m  // the screen less the slot's and the panel's padding
-        let b = CommuterBoardColumns.base
+        let b = SkinBoardColumns.base
         for size in GridType.sizes {
             let f = GridType.points(.footnote, size) / 13
             let columns = (b.time + b.platform + b.expected) * f
-            switch CommuterBoardRowArrangement.at(size) {
+            switch SkinBoardRowArrangement.at(size) {
             case .columns:
                 let room = row - columns - 3 * Space.s
-                #expect(room >= CommuterBoardColumns.minDestination, "\(size): the destination has \(room) pt beside the columns")
+                #expect(room >= SkinBoardColumns.minDestination, "\(size): the destination has \(room) pt beside the columns")
             case .destinationBelow:
                 #expect(columns + 2 * Space.s <= row, "\(size): time, platform and status need \(columns) pt of \(row) pt")
                 // The platform is its phrase here ("Plat 4", "Stop K"; review r2 B3), at its own width beside the status column.
@@ -139,9 +139,9 @@ struct ThemeAtLargeTextChange248Tests {
             }
         }
         // JB's size keeps the board's look as far as it fits: the time, platform and status still share a line.
-        #expect(CommuterBoardRowArrangement.at(.xxxLarge) != .stacked)
+        #expect(SkinBoardRowArrangement.at(.xxxLarge) != .stacked)
         // The accessibility sizes stack every part, as the accessible layout does (AR3, spec 4).
-        #expect(DynamicTypeSize.allCases.filter(\.isAccessibilitySize).allSatisfy { CommuterBoardRowArrangement.at($0) == .stacked })
+        #expect(DynamicTypeSize.allCases.filter(\.isAccessibilitySize).allSatisfy { SkinBoardRowArrangement.at($0) == .stacked })
     }
 
     /// The themes that draw the Commuter board row (Wireframe draws its own board skin).
@@ -177,8 +177,8 @@ struct ThemeAtLargeTextChange248Tests {
     /// line it runs off the screen, an incomplete status shown as if whole. Each word fits the row or the part wraps.
     @Test func aStackedRowsTimeAndStatusFitTheRowOrWrap() {
         _ = ThemeRegistry.all  // registers the faces CoreText measures
-        for size in GridType.sizes where CommuterBoardRowArrangement.at(size) == .stacked {
-            let arrangement = CommuterBoardRowArrangement.at(size)
+        for size in GridType.sizes where SkinBoardRowArrangement.at(size) == .stacked {
+            let arrangement = SkinBoardRowArrangement.at(size)
             for theme in Self.rowThemes {
                 let role = theme.drawnTokens(.dark, solid: nil, reduceMotion: false, typeSize: size).type.board
                 for text in Self.statuses {
@@ -203,9 +203,9 @@ struct ThemeAtLargeTextChange248Tests {
     /// status fits the room left on one line, or the status wraps there and each of its words fits that room.
     @Test func atJBsSizeTheStatusNeverCoversThePlatformOrTheTime() {
         _ = ThemeRegistry.all  // registers the faces CoreText measures
-        let b = CommuterBoardColumns.base
-        for size in GridType.sizes where CommuterBoardRowArrangement.at(size) == .destinationBelow {
-            let arrangement = CommuterBoardRowArrangement.at(size)
+        let b = SkinBoardColumns.base
+        for size in GridType.sizes where SkinBoardRowArrangement.at(size) == .destinationBelow {
+            let arrangement = SkinBoardRowArrangement.at(size)
             let f = GridType.points(.footnote, size) / 13
             for theme in Self.rowThemes {
                 let role = theme.drawnTokens(.dark, solid: nil, reduceMotion: false, typeSize: size).type.board
@@ -227,8 +227,8 @@ struct ThemeAtLargeTextChange248Tests {
         }
         // KB2 (Change 296): the default sizes' columns wrap the status inside its column too (it used to stay on one line and
         // run left over the platform, the older overflow of r3 N2); the time is one token at every arrangement.
-        #expect(CommuterBoardRowArrangement.columns.timeAndStatusWrap)
-        #expect(CommuterBoardRowArrangement.stacked.timeAndStatusWrap)
+        #expect(SkinBoardRowArrangement.columns.timeAndStatusWrap)
+        #expect(SkinBoardRowArrangement.stacked.timeAndStatusWrap)
     }
 
     /// Review r2 of #341, B3: from xxLarge the column headings are gone ("Plat"/"Stop" headed the number), so a row read
@@ -239,8 +239,8 @@ struct ThemeAtLargeTextChange248Tests {
         let bus = try #require(try busBoard(nadine486).rows.first)
         let number = try #require(train.platform?.value), letter = try #require(bus.platform?.value)
         for size in [DynamicTypeSize.large, .xxLarge, .xxxLarge, .accessibility1, .accessibility5] {
-            let a = CommuterBoardRowArrangement.at(size)
-            let t = CommuterBoardRow.platformText(train, a), b = CommuterBoardRow.platformText(bus, a)
+            let a = SkinBoardRowArrangement.at(size)
+            let t = SkinBoardRow.platformText(train, a), b = SkinBoardRow.platformText(bus, a)
             if a == .columns {
                 #expect(t == number && b == letter, "\(size): under its heading the column shows the number alone")
             } else {

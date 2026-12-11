@@ -8,7 +8,7 @@ import CommuterThemes
 import Foundation
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 @testable import TemplateLine
 
 // Change 262 (K15): the glyph colour setting. `.standard` (the default; JB 20 Oct) draws the official colours exactly as Classic

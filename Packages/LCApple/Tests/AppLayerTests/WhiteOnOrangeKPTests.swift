@@ -3,7 +3,7 @@
 @testable import LookFeature
 @testable import Composition
 @testable import CommuterThemes
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Foundation
 import SwiftUI
 import Testing

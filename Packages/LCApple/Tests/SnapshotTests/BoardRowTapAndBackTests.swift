@@ -71,7 +71,7 @@ struct BoardRowTapTests {
         let sources = SourceTree.package("LCApple").appendingPathComponent("Sources")   // rk: shared locator
         // The list is found, not written out, so a new theme or template cannot slip past (Change 156: Grid's skin
         // was missed by a fixed list). A file draws departure rows if it loops over `m.rows` or sends a row intent.
-        let known = ["Presentation/Board/BoardChassisView.swift", "TemplateCommuter/CommuterBoardSkins.swift",
+        let known = ["Presentation/Board/BoardChassisView.swift", "TokenSkins/SkinBoard.swift",
                      "ThemeWireframe/ThemeWireframe.swift", "TemplateLine/LineBoardScreen.swift"]
         let dirs = try FileManager.default.contentsOfDirectory(atPath: sources.path)
             .filter { $0.hasPrefix("Theme") || $0.hasPrefix("Template") }

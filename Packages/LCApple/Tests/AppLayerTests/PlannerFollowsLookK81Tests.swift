@@ -38,7 +38,7 @@ struct PlannerFollowsLookK81Tests {
                 for system in schemes {
                     let c = look.screenColours(choice: AppearanceChoice(mode: mode), scheme: system)
                     #expect(c.isDark == dark, "\(entry.theme.id.rawValue) \(mode) from \(system)")
-                    #expect((CommuterContrast.luminance(c.background) < 0.179) == dark, "\(entry.theme.id.rawValue) \(mode) from \(system)")
+                    #expect((WCAGContrast.luminance(c.background) < 0.179) == dark, "\(entry.theme.id.rawValue) \(mode) from \(system)")
                 }
             }
         }
@@ -51,8 +51,8 @@ struct PlannerFollowsLookK81Tests {
         let darkOnly = Theme(id: ThemeID("dark-only"), tokens: grid.tokens(for: .dark), skins: grid.skins, maxDynamicType: grid.maxDynamicType, appearance: .dark)
         let c = Look(theme: darkOnly, template: TemplateRegistry.all[0]).screenColours(choice: AppearanceChoice(mode: .day), scheme: .light)
         #expect(c.isDark)
-        #expect(CommuterContrast.luminance(c.background) < 0.179)
-        #expect(CommuterContrast.ratio(c.ink, c.background) >= 4.5)
+        #expect(WCAGContrast.luminance(c.background) < 0.179)
+        #expect(WCAGContrast.ratio(c.ink, c.background) >= 4.5)
     }
 
     struct Case: Sendable { let theme: String; let mode: AppearanceChoice.Mode; let dark: Bool; let hex: String? }
@@ -70,8 +70,8 @@ struct PlannerFollowsLookK81Tests {
         let c = look.screenColours(choice: choice, scheme: system)
         let tag = "\(k.theme) \(k.mode) \(system) \(k.hex ?? "-")"
         for (name, fg) in [("ink", c.ink), ("muted", c.muted), ("accentText", c.accentText), ("accent", c.accent)] {
-            #expect(CommuterContrast.ratio(fg, c.background) >= 4.5, "\(name) on ground, \(tag)")
-            #expect(CommuterContrast.ratio(fg, c.surface) >= 4.5, "\(name) on surface, \(tag)")
+            #expect(WCAGContrast.ratio(fg, c.background) >= 4.5, "\(name) on ground, \(tag)")
+            #expect(WCAGContrast.ratio(fg, c.surface) >= 4.5, "\(name) on surface, \(tag)")
         }
         if let pinned = look.pinnedScheme(choice: choice) {
             #expect(c.isDark == (pinned == .dark), "ground vs pinned scheme, \(tag)")
@@ -96,8 +96,8 @@ struct PlannerFollowsLookK81Tests {
         let broken = AppearanceChoice(mode: .night, textScale: .nan, accentHex: "not-a-colour")
         for entry in ThemeRegistry.entries {
             let c = Look(theme: entry.theme).screenColours(choice: broken, scheme: .light)
-            #expect(CommuterContrast.ratio(c.ink, c.background) >= 4.5, "\(entry.theme.id.rawValue)")
-            #expect(CommuterContrast.ratio(c.muted, c.surface) >= 4.5, "\(entry.theme.id.rawValue)")
+            #expect(WCAGContrast.ratio(c.ink, c.background) >= 4.5, "\(entry.theme.id.rawValue)")
+            #expect(WCAGContrast.ratio(c.muted, c.surface) >= 4.5, "\(entry.theme.id.rawValue)")
         }
     }
 
@@ -109,7 +109,7 @@ struct PlannerFollowsLookK81Tests {
         let theme = Theme(id: w.id, tokens: tokens, skins: w.skins, maxDynamicType: w.maxDynamicType, appearance: .light)
         let c = Look(theme: theme).screenColours(choice: AppearanceChoice(mode: .day), scheme: .light)
         #expect(c.muted == c.ink)
-        #expect(CommuterContrast.ratio(c.muted, c.background) >= 4.5)
+        #expect(WCAGContrast.ratio(c.muted, c.background) >= 4.5)
     }
 
     // MARK: app wiring (source checks: the app target is not importable by the package tests)

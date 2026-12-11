@@ -26,7 +26,7 @@ public struct TickingText: View {
 /// (ADR-032) hands them to the template's screen renderer, which arranges them. Above the effective text-size limit
 /// (`Template.textLimit`: the template's own where it renders the screen and declares one, capped by the theme's
 /// `maxDynamicTypeInTemplates`; the theme's `maxDynamicType` otherwise) the theme's skins draw in one column in its
-/// tokens (Change 248; the Commuter board row stacks at the accessibility sizes, AR3); with no theme, the Chassis
+/// tokens (Change 248; the skins' board row stacks at the accessibility sizes, AR3); with no theme, the Chassis
 /// accessible layout. High Contrast resolves the
 /// tokens to the solid pair before any skin sees them. While the app is locked the controls are disabled and inert
 /// and pull to refresh does nothing; scrolling still works (CLAUDE.md "Lock").
@@ -55,7 +55,7 @@ public struct BoardScreen: View {
         if let theme {
             // Change 248: the theme's tokens and skins at every size; above the limit only the template's renderer
             // gives way to the one-column order (and its ground to the theme's background).
-            let arranged = typeSize <= template.textLimit(template.board, theme: theme)
+            let arranged = template.map { typeSize <= $0.textLimit($0.board, theme: theme) } ?? false
             let ctx = ChassisLockGate.context(tokens: theme.drawnTokens(scheme, solid: solid, reduceMotion: reduceMotion, typeSize: typeSize, appearance: appearance), send: send, lock: lock)
             let slots = Self.slotViews(model, skins: theme.skins, ctx: ctx, now: clock.now())
             VStack(spacing: 0) {
@@ -73,7 +73,7 @@ public struct BoardScreen: View {
                                 .chassisLockGated(lock)
                         }
                         Group {
-                            if arranged, let screen = template.board.screen {
+                            if arranged, let screen = template?.board.screen {
                                 screen(model, ctx, slots)
                             } else {
                                 VStack(alignment: .leading, spacing: Space.m) {
@@ -95,7 +95,7 @@ public struct BoardScreen: View {
                 }
                 .refreshable { await ChassisLockGate.refresh(refresh, lock: lock)() }
             }
-            .background(ChassisGround(ground: arranged ? template.board.ground : nil, ctx: ctx, solid: solid).ignoresSafeArea())
+            .background(ChassisGround(ground: arranged ? template?.board.ground : nil, ctx: ctx, solid: solid).ignoresSafeArea())
             .chassisA11yOverride()
             .chassisAnimation(.default, value: model.rows.map(\.id))
         } else {
@@ -174,13 +174,13 @@ public struct PlatformScreen: View {
         // nil: no theme (the Chassis accessible layout). Change 248: a theme's skins draw at every size; above the
         // effective text-size limit (`Template.textLimit`) only the template's renderer and ground give way.
         let slots: PlatformSlotViews? = theme.map { Self.slotViews(model, board: board, skins: $0.skins, ctx: ctx, now: now) }
-        let arranged = theme.map { typeSize <= template.textLimit(template.platform, theme: $0) } ?? false
+        let arranged = theme.flatMap { t in template.map { typeSize <= $0.textLimit($0.platform, theme: t) } } ?? false
         VStack(spacing: 0) {
             // G4: the board's lock control, pinned above the platform too (the platform replaces the board in its tab).
             ChassisLockBar(.platform, tint: tokens.controlTint, send: ctx.send)
             ChassisScroll(isStatic: staticLayout) {
                 Group {
-                    if arranged, let slots, let screen = template.platform.screen {
+                    if arranged, let slots, let screen = template?.platform.screen {
                         screen(PlatformScreenModels(platform: model, board: board), ctx, slots)
                     } else {
                         VStack(alignment: .leading, spacing: Space.m) {
@@ -200,7 +200,7 @@ public struct PlatformScreen: View {
             }
             .refreshable { await ChassisLockGate.refresh(refresh, lock: lock)() }
         }
-        .background(ChassisGround(ground: arranged ? template.platform.ground : nil, ctx: ctx, solid: solid).ignoresSafeArea())
+        .background(ChassisGround(ground: arranged ? template?.platform.ground : nil, ctx: ctx, solid: solid).ignoresSafeArea())
         .accessibilityAction(.escape) { ctx.send(.closePlatform) }
         .chassisA11yOverride()
     }
@@ -239,10 +239,10 @@ public struct FindBoardScreen: View {
         let ctx = ChassisLockGate.context(tokens: tokens, send: send, lock: lock)
         // nil: no theme. Change 248: a theme's skins at every size; above the limit only the renderer and ground give way.
         let slots: FindSlotViews? = theme.map { Self.slotViews(model, skins: $0.skins, ctx: ctx) }
-        let arranged = theme.map { typeSize <= template.textLimit(template.find, theme: $0) } ?? false
+        let arranged = theme.flatMap { t in template.map { typeSize <= $0.textLimit($0.find, theme: t) } } ?? false
         ChassisScroll(isStatic: staticLayout) {
             Group {
-                if arranged, let slots, let screen = template.find.screen {
+                if arranged, let slots, let screen = template?.find.screen {
                     screen(model, ctx, slots)
                 } else {
                     VStack(alignment: .leading, spacing: Space.m) {
@@ -261,7 +261,7 @@ public struct FindBoardScreen: View {
             .chassisLockGated(lock)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(ChassisGround(ground: arranged ? template.find.ground : nil, ctx: ctx, solid: solid).ignoresSafeArea())
+        .background(ChassisGround(ground: arranged ? template?.find.ground : nil, ctx: ctx, solid: solid).ignoresSafeArea())
         .chassisA11yOverride()
     }
 

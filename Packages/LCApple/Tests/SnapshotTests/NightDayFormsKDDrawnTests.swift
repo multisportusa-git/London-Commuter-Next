@@ -8,7 +8,7 @@ import AppKit
 import CommuterThemes
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 @testable import TemplateLine
 @testable import ThemeWayfinder
 
@@ -90,7 +90,7 @@ struct NightDayFormsKDDrawnTests {
     @Test func theCommuterRenderersDrawTheTripControlsLabelAtTitle3() throws {
         let c = SlotContext(tokens: WayfinderTokens.tokens, send: { _ in })
         // The Commuter renderers fill the rider's step (I'm on) in orange; End trip is an outlined pill of the same face.
-        let img = try KDDrawn.pill(CommuterTripActions(actions: [.imOn], c: c), name: "kd4-pill-commuter")
+        let img = try KDDrawn.pill(SkinTripActions(actions: [.imOn], c: c), name: "kd4-pill-commuter")
         let label = try #require(KDDrawn.labelHeightInOrangePill(img), "the orange I'm on pill and its white words")
         let ref = try KDDrawn.referenceHeight(.imOn)
         #expect(Double(label) >= 0.9 * Double(ref), "label \(label) px, title3 \(ref) px")

@@ -9,7 +9,7 @@ import CommuterThemes
 import Foundation
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 @testable import TemplateLine
 
 // Lane N9 (K23): a bus stop's board header is the bus glyph in its official red in EVERY template x theme under Standard glyph

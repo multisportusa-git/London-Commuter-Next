@@ -2,21 +2,21 @@ import Presentation
 import Application
 import SwiftUI
 
-// The Commuter template's trip screen slot renderers (P4's Wayfinder skins, made token-driven in the P5 refactor, Change
+// The shared trip screen slot skins (P4's Wayfinder skins, made token-driven in the P5 refactor, Change
 // 218; round 2/3 "On board" and "Route tracker": docs/design/London_Commuter_Commuter-Wayfinder.pdf and its Convoy and
 // Grid siblings). The trip's identity and its arrival sit on plates in the theme's numerals (the board's station plate
 // and LED panel, on the trip); the instruction, the vehicle and the stops are cards; the stop where the rider is sits on
 // a plate in the list. Skins read `TripScreenModel` and send intents; they hold no logic and write no words: every word is
 // a model field, a `Phrase` or a `TripLine`'s runs (sign word regular, worked-out heading italic with its needle), and
 // VoiceOver reads the model's own `spoken(_:now:)`. Nothing here names a theme: fills, corners and outline come from the
-// shape and colour tokens (`commuterPlate`), words' colours from `plateText` / `plateSecondary` and the board colours, faces
+// shape and colour tokens (`skinPlate`), words' colours from `plateText` / `plateSecondary` and the board colours, faces
 // from the type roles. The Chassis lays the slots out in the model's order and gates the controls on the lock. High Contrast
 // reaches the skins as solid tokens, so every plate becomes the solid ground with an outline.
 
 // MARK: The words each slot draws
 
 /// What each skin draws, as data: the views draw exactly these, and the tests read them (F4 field presence).
-enum CommuterTripParts {
+enum SkinTripParts {
     static func clean(_ s: String?) -> String? {
         guard let s, !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         return s
@@ -157,7 +157,7 @@ enum CommuterTripParts {
 // MARK: Cards and plates
 
 /// A card (the surface) or a plate (the raised surface). Under High Contrast both are the solid ground with an outline.
-public struct CommuterTripCard<Content: View>: View {
+public struct SkinTripCard<Content: View>: View {
     let c: SlotContext
     var plate = false
     @ViewBuilder let content: Content
@@ -172,7 +172,7 @@ public struct CommuterTripCard<Content: View>: View {
         content
             .padding(Space.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .commuterPlate(c.tokens, size: .l, fill: plate ? c.plateFill : c.tokens.colors.surface,
+            .skinPlate(c.tokens, size: .l, fill: plate ? c.plateFill : c.tokens.colors.surface,
                            hairline: !plate || c.isSolid)
     }
 }
@@ -184,7 +184,7 @@ extension View {
 
 // MARK: tripHeader: the plate
 
-struct CommuterTripHeader: View {
+struct SkinTripHeader: View {
     let m: TripScreenModel
     let c: SlotContext
     @Environment(\.chassisClock) private var clock
@@ -193,8 +193,8 @@ struct CommuterTripHeader: View {
 
     var body: some View {
         if let h = m.header {
-            let p = CommuterTripParts.header(h)
-            CommuterTripCard(c: c, plate: true) {
+            let p = SkinTripParts.header(h)
+            SkinTripCard(c: c, plate: true) {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                         modeGlyph(h)
@@ -210,11 +210,11 @@ struct CommuterTripHeader: View {
                         .foregroundStyle(c.plateText)
                     }
                     if !p.details.isEmpty {
-                        Text(p.details.joined(separator: CommuterTripParts.separator)).role(c.tokens.type.body)
+                        Text(p.details.joined(separator: SkinTripParts.separator)).role(c.tokens.type.body)
                             .foregroundStyle(c.plateSecondary).wraps()
                     }
                     if let d = h.direction {
-                        CommuterDirection(d: d, c: c).role(c.tokens.type.body).foregroundStyle(c.plateText)
+                        SkinDirection(d: d, c: c).role(c.tokens.type.body).foregroundStyle(c.plateText)
                     }
                     if let legs = p.legs { Text(legs).role(c.tokens.type.caption).foregroundStyle(c.plateAccent) }
                 }
@@ -228,8 +228,8 @@ struct CommuterTripHeader: View {
     /// The leg's mode glyph: on its official colour (framed when that is too close to the plate), else the plate accent bare.
     @ViewBuilder private func modeGlyph(_ h: TripHeaderModel) -> some View {
         let official = ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, mode: h.mode, lineID: h.lineID, lineName: h.line?.value)
-        if CommuterBadgeStyle.resolve(official: official, ground: c.plateFill, solid: c.isSolid) != .plain {
-            CommuterModeBadge(symbol: h.mode.glyphSymbolName, official: official, ground: c.plateFill, c: c, size: 30,
+        if OfficialBadgeStyle.resolve(official: official, ground: c.plateFill, solid: c.isSolid) != .plain {
+            SkinModeBadge(symbol: h.mode.glyphSymbolName, official: official, ground: c.plateFill, c: c, size: 30,
                               plainInk: c.plateAccent, plainFill: .clear)
         } else {
             Image(systemName: h.mode.glyphSymbolName).foregroundStyle(c.plateAccent).accessibilityHidden(true)
@@ -238,32 +238,32 @@ struct CommuterTripHeader: View {
 
     /// `whole`: the name shrinks as a whole until its longest word fits (K10). Not in the one-line arrangement, whose
     /// fit test must see the full line, not the widest word.
-    @ViewBuilder private func from(_ p: CommuterTripParts.Header, whole: Bool = false) -> some View {
+    @ViewBuilder private func from(_ p: SkinTripParts.Header, whole: Bool = false) -> some View {
         if let from = p.from { if whole { WholeWordText(from) } else { Text(from).lineLimit(1) } }
     }
 
-    @ViewBuilder private func to(_ p: CommuterTripParts.Header, whole: Bool = false) -> some View {
+    @ViewBuilder private func to(_ p: SkinTripParts.Header, whole: Bool = false) -> some View {
         if let to = p.to { if whole { WholeWordText(to) } else { Text(to).lineLimit(1) } }
     }
 
-    @ViewBuilder private func arrow(_ p: CommuterTripParts.Header) -> some View {
+    @ViewBuilder private func arrow(_ p: SkinTripParts.Header) -> some View {
         if p.showsArrow { Image(systemName: "arrow.right").foregroundStyle(c.plateAccent).accessibilityHidden(true) }
     }
 }
 
 // MARK: tripNow: the instruction, its bar and the controls
 
-struct CommuterTripNow: View {
+struct SkinTripNow: View {
     let m: TripScreenModel
     let c: SlotContext
     @Environment(\.chassisClock) private var clock
 
     var body: some View {
-        let bar = CommuterTripParts.bar(m.now.emphasis)
-        CommuterTripCard(c: c) {
+        let bar = SkinTripParts.bar(m.now.emphasis)
+        SkinTripCard(c: c) {
             VStack(alignment: .leading, spacing: Space.m) {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    if let empty = CommuterTripParts.phrase(m.now.emptyState) {
+                    if let empty = SkinTripParts.phrase(m.now.emptyState) {
                         Text(empty).role(c.tokens.type.title).foregroundStyle(c.tokens.colors.textPrimary).wraps()
                     } else {
                         sentence(c.tokens.type.title) { TripSentence(m.now.instruction, textStyle: $0, weight: $1) }.foregroundStyle(c.tokens.colors.textPrimary)
@@ -271,7 +271,7 @@ struct CommuterTripNow: View {
                         if let proposal = m.now.proposal {
                             sentence(c.tokens.type.body) { TripSentence(proposal, textStyle: $0, weight: $1) }.fontWeight(.semibold).foregroundStyle(c.tokens.colors.textPrimary)
                         }
-                        if let question = CommuterTripParts.phrase(m.now.question) {
+                        if let question = SkinTripParts.phrase(m.now.question) {
                             Text(question).role(c.tokens.type.title).foregroundStyle(c.tokens.colors.textPrimary).wraps()
                         }
                     }
@@ -287,7 +287,7 @@ struct CommuterTripNow: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(m.spoken(.tripNow, now: clock.now()))
-                CommuterTripActions(actions: m.now.actions, c: c)
+                SkinTripActions(actions: m.now.actions, c: c)
             }
         }
     }
@@ -301,14 +301,14 @@ struct CommuterTripNow: View {
 /// The proposal's choices and the trip's controls: each sends one trip intent through `TripActionButton`, which is
 /// disabled while the app is locked (VoiceOver: dimmed, with the inert hint). Locked, the controls also look inert:
 /// faded, with a dashed edge (the edge stays under High Contrast, where nothing fades).
-struct CommuterTripActions: View {
+struct SkinTripActions: View {
     let actions: [TripAction]
     let c: SlotContext
 
     var body: some View {
         if !actions.isEmpty {
             TripLockReader { locked in
-                let filled = CommuterTripParts.filled(actions)
+                let filled = SkinTripParts.filled(actions)
                 VStack(spacing: Space.s) {
                     ForEach(Array(actions.enumerated()), id: \.element) { i, action in
                         let primary = action == filled && !c.isSolid
@@ -349,7 +349,7 @@ struct CommuterTripActions: View {
 // MARK: tripVehicle: how to recognise it
 
 /// The vehicle card's first row: the line on its plate beside the front display and mode.
-struct CommuterVehicleHead<Plate: View, Words: View>: View {
+struct SkinVehicleHead<Plate: View, Words: View>: View {
     let plate: Plate
     let words: Words
 
@@ -364,7 +364,7 @@ struct CommuterVehicleHead<Plate: View, Words: View>: View {
     /// both fit on one line each (a short route plate, "486") the row is drawn exactly as before.
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            CommuterVehicleHeadRow(spacing: Space.m) { ZStack(alignment: .leading) { plate }; words }
+            SkinVehicleHeadRow(spacing: Space.m) { ZStack(alignment: .leading) { plate }; words }
             VStack(alignment: .leading, spacing: Space.xxs) { plate; words }
         }
     }
@@ -374,7 +374,7 @@ struct CommuterVehicleHead<Plate: View, Words: View>: View {
 /// the plate gets its whole name when the front display keeps its widest word beside it, else what is left, never under its own
 /// widest word; the front display gets the rest. (An HStack with a layout priority gave the plate its whole name first and left
 /// the front display under its widest word.)
-struct CommuterVehicleHeadRow: Layout {
+struct SkinVehicleHeadRow: Layout {
     var spacing: CGFloat
 
     private func solve(_ subviews: Subviews, width: CGFloat?) -> (plate: CGSize, words: CGSize, gap: CGFloat) {
@@ -411,7 +411,7 @@ struct CommuterVehicleHeadRow: Layout {
     }
 }
 
-struct CommuterTripVehicle: View {
+struct SkinTripVehicle: View {
     let m: TripScreenModel
     let c: SlotContext
     @Environment(\.chassisClock) private var clock
@@ -420,13 +420,13 @@ struct CommuterTripVehicle: View {
 
     var body: some View {
         if let v = m.vehicle {
-            let p = CommuterTripParts.vehicle(v)
-            CommuterTripCard(c: c) {
+            let p = SkinTripParts.vehicle(v)
+            SkinTripCard(c: c) {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    CommuterVehicleHead(plate: {
+                    SkinVehicleHead(plate: {
                         // The line on a small plate, the way the stop's own flag shows it.
                         if let line = p.line {
-                            CommuterLinePlate(label: line, official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, mode: v.mode, lineID: v.lineID, lineName: v.line.value),
+                            SkinLinePlate(label: line, official: ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, mode: v.mode, lineID: v.lineID, lineName: v.line.value),
                                               ground: c.tokens.colors.surface, c: c)
                         }
                     }, words: {
@@ -451,7 +451,7 @@ struct CommuterTripVehicle: View {
                         TripSentence(change, textStyle: c.tokens.type.body.style, weight: .bold).role(c.tokens.type.body).fontWeight(.bold)
                             .foregroundStyle(c.tokens.colors.danger).wraps()
                     }
-                    if let d = v.direction { CommuterDirection(d: d, c: c).role(c.tokens.type.body).foregroundStyle(c.tokens.colors.textPrimary) }
+                    if let d = v.direction { SkinDirection(d: d, c: c).role(c.tokens.type.body).foregroundStyle(c.tokens.colors.textPrimary) }
                     if let which = p.whichOne { Text(which).role(c.tokens.type.body).fontWeight(.bold).foregroundStyle(c.tokens.colors.accentText).wraps() }
                     if let either = p.eitherWorks { Text(either).role(c.tokens.type.body).foregroundStyle(c.tokens.colors.textPrimary).wraps() }
                     if p.departs != nil || p.honesty != nil {
@@ -470,24 +470,24 @@ struct CommuterTripVehicle: View {
 
 // MARK: tripProgress: the stops, the rider's on a plate
 
-struct CommuterTripProgress: View {
+struct SkinTripProgress: View {
     let m: TripScreenModel
     let c: SlotContext
     var focusTimePlain = false
     @Environment(\.chassisClock) private var clock
 
     var body: some View {
-        let rows = CommuterTripParts.rows(m)
+        let rows = SkinTripParts.rows(m)
         if !rows.isEmpty {
             let now = clock.now()
-            CommuterTripCard(c: c) {
+            SkinTripCard(c: c) {
                 VStack(alignment: .leading, spacing: 0) {
                     let keys = m.stopKeys
                     ForEach(rows) { r in
                         // Change 231: a tap opens the stop in place (the Chassis's shared row and panel).
                         ExpandableStopRow(row: r.row, position: r.index, keys: keys, primary: c.tokens.colors.textPrimary,
                                           secondary: c.tokens.colors.textSecondary) { _ in
-                            CommuterStopRow(r: r, c: c, focusTimePlain: focusTimePlain)
+                            SkinStopRow(r: r, c: c, focusTimePlain: focusTimePlain)
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel(r.row.spoken(now: now))
                         }
@@ -498,8 +498,8 @@ struct CommuterTripProgress: View {
     }
 }
 
-struct CommuterStopRow: View {
-    let r: CommuterTripParts.Row
+struct SkinStopRow: View {
+    let r: SkinTripParts.Row
     let c: SlotContext
     var focusTimePlain = false
 
@@ -543,23 +543,23 @@ struct CommuterStopRow: View {
 
 // MARK: tripNextStop, tripETA
 
-struct CommuterTripNextStop: View {
+struct SkinTripNextStop: View {
     let m: TripScreenModel
     let c: SlotContext
     @Environment(\.chassisClock) private var clock
 
     var body: some View {
         if let n = m.nextStop {
-            CommuterTripCard(c: c) {
+            SkinTripCard(c: c) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                     Circle().fill(c.markFill).frame(width: 10, height: 10)
                         .overlay { if let o = c.tokens.shape.outline { Circle().stroke(o.color, lineWidth: min(o.width, 2)) } }
                         .accessibilityHidden(true)
-                    if let label = CommuterTripParts.phrase(n.label) {
+                    if let label = SkinTripParts.phrase(n.label) {
                         Text(label).role(c.tokens.type.title).foregroundStyle(c.tokens.colors.textPrimary).wraps()
                     }
                     Spacer(minLength: Space.s)
-                    if let at = CommuterTripParts.clock(n.at?.value) {
+                    if let at = SkinTripParts.clock(n.at?.value) {
                         Text(at).role(c.tokens.type.numerals).monospacedDigit().foregroundStyle(c.tokens.colors.textPrimary)
                     }
                 }
@@ -571,23 +571,23 @@ struct CommuterTripNextStop: View {
 }
 
 /// The arrival on a plate in the board's numerals ("Arrive 09:11"), how sure it is and the stops left under it.
-struct CommuterTripETA: View {
+struct SkinTripETA: View {
     let m: TripScreenModel
     let c: SlotContext
     @Environment(\.chassisClock) private var clock
 
     var body: some View {
         if let e = m.eta {
-            CommuterTripCard(c: c, plate: true) {
+            SkinTripCard(c: c, plate: true) {
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    if let label = CommuterTripParts.phrase(e.label) {
+                    if let label = SkinTripParts.phrase(e.label) {
                         Text(label).role(c.tokens.type.display).monospacedDigit().foregroundStyle(c.plateAccent)
                             .minimumScaleFactor(0.6).wraps()
                     }
-                    if let u = CommuterTripParts.phrase(e.uncertainty) {
+                    if let u = SkinTripParts.phrase(e.uncertainty) {
                         Text(u).role(c.tokens.type.body).foregroundStyle(c.plateText).wraps()
                     }
-                    if let left = CommuterTripParts.phrase(e.stopsLeft) {
+                    if let left = SkinTripParts.phrase(e.stopsLeft) {
                         Text(left).role(c.tokens.type.body).foregroundStyle(c.plateSecondary)
                     }
                 }
@@ -600,7 +600,7 @@ struct CommuterTripETA: View {
 
 // MARK: tripFooter: live, or why not (ticks: the age counts up)
 
-struct CommuterTripFooter: View {
+struct SkinTripFooter: View {
     let m: TripScreenModel
     let c: SlotContext
 
@@ -614,10 +614,10 @@ struct CommuterTripFooter: View {
                 Circle().fill(live ? c.tokens.colors.live : ink)
                     .frame(width: 8, height: 8).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.xxs) {
-                    if let line = CommuterTripParts.phrase(m.footerLine(now: date)) {
+                    if let line = SkinTripParts.phrase(m.footerLine(now: date)) {
                         Text(line).role(c.tokens.type.body).fontWeight(.semibold).foregroundStyle(ink).wraps()
                     }
-                    if let updated = CommuterTripParts.phrase(m.updated(now: date)) {
+                    if let updated = SkinTripParts.phrase(m.updated(now: date)) {
                         Text(updated).role(c.tokens.type.caption).foregroundStyle(c.tokens.colors.textSecondary)
                     }
                 }
@@ -632,19 +632,19 @@ struct CommuterTripFooter: View {
 
 // MARK: The skins
 
-extension CommuterRenderers {
-    /// The Commuter template's trip skins, drawn from the theme's tokens.
-    @MainActor public static var trip: TripSkins { trip(variants: CommuterVariants()) }
+extension TokenSkins {
+    /// The shared trip skins, drawn from the theme's tokens.
+    @MainActor public static var trip: TripSkins { trip(variants: SkinVariants()) }
 
-    /// The same skins with the layout variants a theme names (`CommuterVariants`; none named: Wayfinder's).
-    @MainActor public static func trip(variants v: CommuterVariants) -> TripSkins {
+    /// The same skins with the layout variants a theme names (`SkinVariants`; none named: Wayfinder's).
+    @MainActor public static func trip(variants v: SkinVariants) -> TripSkins {
         TripSkins(
-            tripHeader: { m, c in AnyView(CommuterTripHeader(m: m, c: c)) },
-            tripNow: { m, c in AnyView(CommuterTripNow(m: m, c: c)) },
-            tripVehicle: { m, c in AnyView(CommuterTripVehicle(m: m, c: c)) },
-            tripProgress: { m, c in AnyView(CommuterTripProgress(m: m, c: c, focusTimePlain: v.focusTimePlain)) },
-            tripNextStop: { m, c in AnyView(CommuterTripNextStop(m: m, c: c)) },
-            tripETA: { m, c in AnyView(CommuterTripETA(m: m, c: c)) },
-            tripFooter: { m, c in AnyView(CommuterTripFooter(m: m, c: c)) })
+            tripHeader: { m, c in AnyView(SkinTripHeader(m: m, c: c)) },
+            tripNow: { m, c in AnyView(SkinTripNow(m: m, c: c)) },
+            tripVehicle: { m, c in AnyView(SkinTripVehicle(m: m, c: c)) },
+            tripProgress: { m, c in AnyView(SkinTripProgress(m: m, c: c, focusTimePlain: v.focusTimePlain)) },
+            tripNextStop: { m, c in AnyView(SkinTripNextStop(m: m, c: c)) },
+            tripETA: { m, c in AnyView(SkinTripETA(m: m, c: c)) },
+            tripFooter: { m, c in AnyView(SkinTripFooter(m: m, c: c)) })
     }
 }

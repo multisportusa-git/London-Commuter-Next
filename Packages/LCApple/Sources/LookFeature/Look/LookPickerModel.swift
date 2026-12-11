@@ -95,14 +95,14 @@ public final class LookPickerModel: ObservableObject {
         }
     }
 
-    /// Picks `id`. A theme not built for it moves to the template's first theme and says so (R329). Unknown ids are
+    /// Picks `id`. A theme not built for it moves to the default theme and says so (R329). Unknown ids are
     /// ignored, and so is every pick while the app is locked (the lock rule). Saves both halves, so the stored pair is
     /// always one the picker offered.
     public func choose(template id: TemplateID, locked: Bool = false) {
         guard !locked else { return }
         guard let picked = catalogue.template(id) else { return }
         let keep = catalogue.isBuilt(theme.id, for: picked.id)
-        let next = keep ? theme : catalogue.firstTheme(for: picked.id)
+        let next = keep ? theme : catalogue.defaultTheme(for: picked.id)
         fallback = keep ? nil : .notBuilt(theme: theme.id, template: picked.id, chosen: next.id)
         template = picked
         theme = next

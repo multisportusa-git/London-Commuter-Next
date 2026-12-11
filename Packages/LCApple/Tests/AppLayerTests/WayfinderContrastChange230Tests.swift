@@ -3,7 +3,7 @@
 @testable import LookFeature
 @testable import Composition
 @testable import CommuterThemes
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Foundation
 import SwiftUI
 import Testing
@@ -53,7 +53,7 @@ struct WayfinderContrastChange230Tests {
     @Test(arguments: ["wayfinder", "convoy"])
     func theStationRowGlyphReadsOnThePlate(_ id: String) {
         let k = SlotContext(tokens: ThemeRegistry.theme(id).tokens, send: { _ in })
-        #expect(CommuterStationRow.glyphInk(k) == k.plateText)
-        #expect(Self.ratio(CommuterStationRow.glyphInk(k), k.plateFill) >= 4.5, "\(id)")
+        #expect(SkinStationRow.glyphInk(k) == k.plateText)
+        #expect(Self.ratio(SkinStationRow.glyphInk(k), k.plateFill) >= 4.5, "\(id)")
     }
 }
