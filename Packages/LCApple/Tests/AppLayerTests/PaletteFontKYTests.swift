@@ -48,11 +48,11 @@ struct PaletteKeepsOwnColoursKYTests {
         for id in ["wayfinder", "wireframe"] { #expect(!theme(id).keepsOwnColours, "\(id)") }
     }
 
-    @Test("F2: any registered theme that fixes its action colour (commuter.actionFill) is flagged: a new theme cannot drift")
+    @Test("F2: any registered theme that fixes its action colour (skin.actionFill) is flagged: a new theme cannot drift")
     func noDrift() {
         for entry in TestThemes.entries {
             let t = entry.theme
-            let fixes = [Appearance.light, .dark].contains { t.tokens(for: $0).colors.extra[ThemeColorKey("commuter.actionFill")] != nil }
+            let fixes = [Appearance.light, .dark].contains { t.tokens(for: $0).colors.extra[ThemeColorKey("skin.actionFill")] != nil }
             #expect(t.keepsOwnColours == fixes, "\(t.id.rawValue)")
         }
     }
