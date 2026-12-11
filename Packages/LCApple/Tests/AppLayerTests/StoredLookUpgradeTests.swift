@@ -1,10 +1,11 @@
 @testable import Application
 @testable import CommuterThemes
+@testable import Composition
 @testable import Domain
 @testable import LookFeature
 @testable import Presentation
 import Foundation
-import TestSupport
+@testable import TestSupport
 import Testing
 
 // JB, 10 Dec: the Labs switches, the Classic option and their original screens are gone. An upgrading rider's phone still
@@ -129,5 +130,53 @@ struct StoredLookUpgradeTests {
         let c = LookCatalogue()
         #expect(c.defaultTemplate.id == .line && c.defaultTheme(for: .line).id == ThemeRegistry.defaultTheme.id)
         #expect(c.defaultTheme(for: .traveler).id == ThemeRegistry.defaultTheme.id, "not the first registered theme")
+    }
+}
+
+// JB, 10 Dec: New Trip, New Board, New Commute and New Near me have no switch any more.
+
+/// The 486 at Stop 1, on board, with its calls scripted: a trip as an older build saved it.
+@MainActor
+private func rig(store: MemoryStore = MemoryStore()) throws -> BrokerRig {
+    let r = BrokerRig(store: store)
+    try r.sequence("486", T.busSequence)
+    try r.vehicle("YX61DPF", T.busCalls(from: 2, first: T.at(1)))
+    return r
+}
+
+@Suite("An upgrading rider's running trip")
+@MainActor
+struct StoredTripUpgradeTests {
+    /// The app as it starts on this build, with the trip on disk and (from the older build) every Labs screen switched off.
+    private func upgraded(_ r: BrokerRig) -> TripRoot {
+        let services = AppServices(endpoint: BrokerEndpoint(baseURL: URL(fileURLWithPath: "/"), apiKeyHeader: "X-Test", apiKey: "t")) { _ in r.session }
+        return TripRoot.wired(services: services, look: Look(theme: ThemeRegistry.defaultTheme), launch: args()).root
+    }
+
+    @Test func theSavedTripResumesAndEndsWithNoSwitch() async throws {
+        let before = try rig()
+        before.session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil, departure: T.at(-1))]), alreadyOnBoard: true))
+        await before.at(T.t0)
+        #expect(before.now?.phase == .onBoard)
+        let after = try rig(store: MemoryStore(before.store.contents))
+        let root = upgraded(after)
+        #expect(root.isBridgeAvailable && root.session?.current == nil)
+        await root.resumeOnce()
+        #expect(root.session?.current?.phase == .onBoard && root.isRiding, "resumed on board")
+        root.session?.end()
+        #expect(!root.isRiding && after.store.contents == nil, "ended, and not there at the next launch")
+    }
+}
+
+@Suite("QA launch arguments without -labs")
+struct QABoardPinTests {
+    /// `-qaBoardId` alone pins the board (it needed `-labs newBoard` beside it), and `-labs` is not an argument any more.
+    @Test func qaBoardIdPinsTheBoardByItself() throws {
+        #expect(args("-qaBoardId", "HUBWEH").string(.qaBoardId) == "HUBWEH")
+        #expect(!DebugLaunch.Name.allCases.map(\.rawValue).contains { $0.lowercased().contains("labs") })
+        let content = try SourceTree.read("ContentView.swift")
+        let pin = try #require(content.components(separatedBy: "private var qaBoardOverride: Bool {").dropFirst().first).prefix(160)
+        #expect(pin.contains("return AppAmbient.launch.string(.qaBoardId) != nil"))
+        #expect(content.contains("if qaBoardOverride, let qaID = AppAmbient.launch.string(.qaBoardId)"), "the board starts at that station")
     }
 }
