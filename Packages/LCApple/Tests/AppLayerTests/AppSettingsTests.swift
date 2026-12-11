@@ -12,19 +12,19 @@ struct AppSettingsTests {
     static let home = Station(id: "CTN", name: "Charlton", lat: 51.4866, lon: 0.0314)
 
     /// One setting: its key, a change, and what the store then holds.
-    struct Setting: Sendable {
+    struct Setting {
         let key: String
-        let change: @MainActor @Sendable (AppSettings) -> Void
+        let change: @MainActor (AppSettings) -> Void
         let stored: String
-        let read: @MainActor @Sendable (AppSettings) -> String
-        init<V>(_ key: String, _ path: ReferenceWritableKeyPath<AppSettings, V> & Sendable, _ value: V, _ stored: String) where V: Sendable {
+        let read: @MainActor (AppSettings) -> String
+        @MainActor init<V>(_ key: String, _ path: ReferenceWritableKeyPath<AppSettings, V>, _ value: V, _ stored: String) where V: Sendable {
             self.key = key; self.stored = stored
             change = { $0[keyPath: path] = value }
             read = { "\($0[keyPath: path])" }
         }
     }
 
-    nonisolated static let settings: [Setting] = [
+    static let settings: [Setting] = [
         .init("appearance.theme", \.theme, .highContrast, "highContrast"),
         .init("appearance.font", \.font, .atkinson, "atkinson"),
         .init("appearance.textScale", \.textScale, 115, "115.0"),
@@ -56,7 +56,7 @@ struct AppSettingsTests {
         .init("display.showFares.v1", \.showFares, true, "true"),
     ]
 
-    @Test(arguments: settings.indices) func eachSettingIsKeptUnderItsKeyAndReadBack(_ i: Int) throws {
+    @Test(arguments: await settings.indices) func eachSettingIsKeptUnderItsKeyAndReadBack(_ i: Int) throws {
         let one = Self.settings[i]
         let defaults = RecordingKeyValueStore(["nearby.busDefaultOn.v1": true])
         let s = AppSettings(defaults: defaults)
