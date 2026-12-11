@@ -12,6 +12,9 @@
 #   port    asks the outside world: network, storage, shop, weather, position, timers, alerts, files, traces. A store of
 #           Application holds it, Device implements it, the root hands it over; a view may not name it
 #   given   what a view is given: the trip, the lock, the map's model. Implemented by stores, nothing outside behind it
+# and the types of Application that hold or render the rider's words (the copy table and what speaks through it):
+#   words   no Device object may name one (closed_world.py, v3.3 FD1): an adapter carries words Application made, as a
+#           String, and never chooses or renders them; with excluded_names.txt `device:` lines (the SDK's own wording)
 Domain core
 Application core
 Device device
@@ -51,3 +54,10 @@ Application.BoardMilestones port
 Application.TripSessionProviding given
 Application.AppLockProviding given
 Application.ChassisMapFeed given
+Application.CopyKey words
+Application.CopyVariant words
+Application.Phrase words
+Application.CantPlanCopy words
+Application.TripTextRun words
+Application.TripTextStyle words
+Application.TripClockText words

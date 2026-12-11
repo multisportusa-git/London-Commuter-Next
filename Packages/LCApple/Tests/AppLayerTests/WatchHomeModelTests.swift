@@ -56,7 +56,7 @@ final class WatchRig {
     private(set) var published: [ComplicationSnapshot] = []
     private(set) var sent: [[String: Any]] = []
     var reply: (@MainActor ([String: Any]) -> Void)?
-    var failure: (@MainActor (String) -> Void)?
+    var failure: (@MainActor (any Error) -> Void)?
     private(set) var model: WatchHomeModel!
 
     init(cache: WatchSnapshot? = nil) {
@@ -193,12 +193,12 @@ struct WatchHomeModelTests {
         rig.reply?([:])
         #expect(rig.model.errorMessage == "No data")
         rig.model.refresh()
-        rig.failure?("Timed out")
+        rig.failure?(TimedOut())
         #expect(rig.model.errorMessage == nil && !rig.model.isLoading, "a lost link is no error while there is a board")
         let empty = WatchRig()
         empty.model.refresh()
-        empty.failure?("Timed out")
-        #expect(empty.model.errorMessage == "Timed out" && !empty.model.isLoading)
+        empty.failure?(TimedOut())
+        #expect(empty.model.errorMessage == "Timed out" && !empty.model.isLoading, "the link's error, worded by the model, not the adapter")
     }
 
     @Test func withoutThePhoneARefreshUsesWhatWaitsAndErrsOnlyWithNothingToShow() throws {
@@ -278,3 +278,6 @@ struct WatchWireContractTests {
         #expect(await phone.relay.handle(request) as? [String: String] == ["error": "Broker down"])
     }
 }
+
+/// A lost link as WatchConnectivity reports it: an error, whose words the model shows.
+private struct TimedOut: LocalizedError { var errorDescription: String? { "Timed out" } }

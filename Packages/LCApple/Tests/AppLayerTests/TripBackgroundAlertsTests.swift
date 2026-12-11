@@ -17,7 +17,7 @@ import Testing
 final class FakeTripAlerts: TripAlerting {
     private(set) var started = 0
     private(set) var ended = 0
-    private(set) var delivered: [(nudge: TripNudge, route: TripAlertRoute)] = []
+    private(set) var delivered: [(nudge: TripNudge, body: String, route: TripAlertRoute)] = []
     /// Change 240: what is scheduled to fire if the app dies (at most one), every id ever scheduled, notices, permission.
     private(set) var backstop: TripBackstop?
     private(set) var backstopIDs: [String] = []
@@ -26,7 +26,7 @@ final class FakeTripAlerts: TripAlerting {
     func replaceBackstop(_ b: TripBackstop?) { backstop = b; if let b { backstopIDs.append(b.id) } }
     func deliverNotice(_ text: String) { notices.append(text) }
     func tripStarted() { started += 1 }
-    func deliver(_ nudge: TripNudge, route: TripAlertRoute) { delivered.append((nudge, route)) }
+    func deliver(_ nudge: TripNudge, body: String, route: TripAlertRoute) { delivered.append((nudge, body, route)) }
     func tripEnded() { ended += 1; backstop = nil }
 }
 
@@ -130,7 +130,7 @@ struct TripBackgroundAlertsTests {
         #expect(r.alerts.delivered.count == 1)
         #expect(first.nudge.kind == .getOffNext)
         #expect(first.route == route)
-        #expect(first.nudge.line.text() == "Get off next stop · Stop 5", "the trip screen's own words")
+        #expect(first.body == "Get off next stop · Stop 5", "the trip screen's own words, made in Application: the adapter only shows them")
         for minutes in [4.25, 4.5, 4.75] {
             r.clock.set(T.at(minutes))
             await r.session.tick()

@@ -357,7 +357,7 @@ public final class TripSession: TripSessionProviding {
         let input = TripNudgeInput(tripID: e.plan.id, legID: e.leg.id, legIndex: e.legIndex, phase: e.phase,
                                    line: e.phaseLine(now: t), alertLine: issue?.message, now: t)
         guard let nudge = nudges.observe(input) else { return }
-        alerts.deliver(nudge, route: TripAlertRoute.route(foreground: isForeground, tripScreenShowing: isTripScreenShowing()))
+        alerts.deliver(nudge, body: nudge.line.text(.full), route: TripAlertRoute.route(foreground: isForeground, tripScreenShowing: isTripScreenShowing()))
     }
 
     // MARK: Polling

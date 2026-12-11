@@ -88,11 +88,10 @@ public final class SystemTripAlerts: NSObject, TripAlerting {
     }
     #endif
 
-    public func deliver(_ nudge: TripNudge, route: TripAlertRoute) {
+    public func deliver(_ nudge: TripNudge, body: String, route: TripAlertRoute) {
         #if os(iOS)
         if route.haptic { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
         guard route.notifies else { return }
-        let body = nudge.line.text(.full)
         guard !body.isEmpty else { return }
         let content = UNMutableNotificationContent()
         content.body = body
