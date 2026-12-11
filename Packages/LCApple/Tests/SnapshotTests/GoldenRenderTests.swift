@@ -15,14 +15,14 @@ import UniformTypeIdentifiers
 // P0 golden renders (presentation brief section 3 item 7, ADR-032). The board, platform, find and trip screens in
 // Wayfinder and Wireframe, drawn with a fixed Chassis clock at a fixed size (390 pt wide, @2x, light, `.large` text,
 // Theme Lab's static layout), compared BYTE FOR BYTE with the PNGs in `Goldens/`. They were generated before any
-// template code existed, so a template change that moves a single pixel of the Commuter screens fails here.
+// template code existed, so a template change that moves a single pixel of the skins-only screens fails here.
 // They are drawn through Core Graphics (`ImageRenderer.render` into a bitmap of our own): `ImageRenderer.cgImage` left
 // ±1 differences on Wayfinder's rounded corners from one run to the next (8 to 741 pixels), so byte-exact comparison
 // flaked; through Core Graphics the bytes are identical run after run (checked 2026-10-14, P0).
 //
 // THE GOLDENS ARE TIED TO THE MAC'S macOS AND XCODE VERSION (font rasterising and SwiftUI layout change between
 // releases). After an Xcode or macOS update they may all fail at once with no code change: regenerate them, with
-// review, by deleting `Tests/CommuterSnapshotTests/Goldens/*.png`, running `swift test` twice (the first run records
+// review, by deleting `Tests/SkinsOnlySnapshotTests/Goldens/*.png`, running `swift test` twice (the first run records
 // and fails, the second passes), looking at every new PNG, and committing them in their own commit that says which
 // Xcode/macOS they came from. Never regenerate them to make a code change pass.
 
@@ -187,7 +187,7 @@ enum GoldenRender {
     }
 }
 
-@Suite("Golden renders (P0: Commuter screens, fixed clock)")
+@Suite("Golden renders (P0: skins-only screens, fixed clock)")
 @MainActor
 struct GoldenRenderTests {
     @Test(arguments: Golden.all + Golden.variants)

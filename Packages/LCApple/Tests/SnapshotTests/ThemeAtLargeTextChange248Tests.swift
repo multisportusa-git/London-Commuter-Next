@@ -76,7 +76,7 @@ struct ThemeAtLargeTextChange248Tests {
     }
 
     /// Grid's Michroma is too wide for a long name at the accessibility sizes (measured: "Southeastern" overflows the
-    /// Commuter header from accessibility4). Above the largest size a template draws Grid at, its Michroma roles take
+    /// skins-only header from accessibility4). Above the largest size a template draws Grid at, its Michroma roles take
     /// Grid's own Titillium Web; every other token stays the theme's. (The Mac renderer does not scale text styles with
     /// Dynamic Type, so fit is measured with CoreText here and checked on the phone.)
     @Test func gridSwapsMichromaForItsNarrowFaceAboveItsTemplateSize() throws {
@@ -94,7 +94,7 @@ struct ThemeAtLargeTextChange248Tests {
             #expect(faces(size).allSatisfy { $0 == GridTokens.titilliumSemiBold }, "\(size): Grid's narrow face")
             let drawn = grid.drawnTokens(.dark, solid: nil, reduceMotion: false, typeSize: size)
             #expect(drawn.colors == grid.drawnTokens(.dark, solid: nil, reduceMotion: false).colors, "\(size): the colours are Grid's")
-            // The Commuter header: the name beside the mode glyph and the 44 pt search button, inside a padded panel.
+            // The skins-only header: the name beside the mode glyph and the 44 pt search button, inside a padded panel.
             let role = drawn.type.title
             let room = GridFitTests.screenWidth - 2 * Space.l - 2 * Space.m - GridType.points(.body, size) * 1.3 - 44 - 2 * Space.m
             for word in GridFitTests.longWords {
@@ -108,12 +108,12 @@ struct ThemeAtLargeTextChange248Tests {
                 == w.drawnTokens(.light, solid: nil, reduceMotion: false))
     }
 
-    /// The Commuter board row fits the narrowest phone (375 pt) at every size: its time, platform and status columns
+    /// The skins-only board row fits the narrowest phone (375 pt) at every size: its time, platform and status columns
     /// scale with the footnote style, so from some size the four columns in one line leave the destination no room
     /// (review of #341: ~82 pt at xxxLarge, JB's size, ~34 pt at accessibility1, and from accessibility2 the status
     /// column is pushed off the screen). Each arrangement must fit. (The Mac renderer does not scale with Dynamic Type,
     /// so this is the columns' arithmetic, with Apple's point sizes per text size.)
-    @Test func theCommuterBoardRowFitsTheNarrowestPhoneAtEverySize() {
+    @Test func theSkinsOnlyBoardRowFitsTheNarrowestPhoneAtEverySize() {
         _ = TestThemes.all  // registers the faces CoreText measures
         let row: CGFloat = 375 - 2 * Space.l - 2 * Space.m  // the screen less the slot's and the panel's padding
         let b = SkinBoardColumns.base
@@ -144,7 +144,7 @@ struct ThemeAtLargeTextChange248Tests {
         #expect(DynamicTypeSize.allCases.filter(\.isAccessibilitySize).allSatisfy { SkinBoardRowArrangement.at($0) == .stacked })
     }
 
-    /// The themes that draw the Commuter board row (Wireframe draws its own board skin).
+    /// The themes that draw the skins-only board row (Wireframe draws its own board skin).
     static let rowThemes: [Theme] = [ThemeWayfinder.theme, ThemeConvoy.theme, ThemeGrid.theme]
     /// The row inside the board panel on the narrowest phone (375 pt): the screen less the slot's and the panel's padding.
     static let boardRow: CGFloat = 375 - 2 * Space.l - 2 * Space.m

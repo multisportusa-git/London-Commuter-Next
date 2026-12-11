@@ -123,7 +123,7 @@ struct WholeWordFitChange261Tests {
     @Test func theScreensThatNameADestinationUseWholeWordText() throws {
         let expected: [(file: String, count: Int)] = [
             ("LineBoardScreen.swift", 1), ("LinePlatformAndFind.swift", 1), ("LineTripScreen.swift", 4),
-            ("CommuterBoardSkins.swift", 1), ("CommuterTripSkins.swift", 3), ("BoardChassisView.swift", 1), ("ScreenHosts.swift", 1),
+            ("SkinBoard.swift", 1), ("SkinTrip.swift", 3), ("BoardChassisView.swift", 1), ("ScreenHosts.swift", 1),
             ("TripChassisView.swift", 1), ("CommuteScreenView.swift", 1), ("NearMeCardView.swift", 1),
         ]
         let files = Self.swiftFiles()
@@ -136,11 +136,11 @@ struct WholeWordFitChange261Tests {
     }
 
     @Test func tripHeaderOnLineTextHasLineLimitGuard() throws {
-        let url = try #require(Self.swiftFiles().first { $0.lastPathComponent == "CommuterTripSkins.swift" })
+        let url = try #require(Self.swiftFiles().first { $0.lastPathComponent == "SkinTrip.swift" })
         let text = try String(contentsOf: url, encoding: .utf8)
         #expect(!text.contains("else { Text(from) }"),
-                "CommuterTripSkins: one-line from must use Text(from).lineLimit(1) not bare Text(from) (D3)")
+                "SkinTrip: one-line from must use Text(from).lineLimit(1) not bare Text(from) (D3)")
         #expect(!text.contains("else { Text(to) }"),
-                "CommuterTripSkins: one-line to must use Text(to).lineLimit(1) not bare Text(to) (D3)")
+                "SkinTrip: one-line to must use Text(to).lineLimit(1) not bare Text(to) (D3)")
     }
 }

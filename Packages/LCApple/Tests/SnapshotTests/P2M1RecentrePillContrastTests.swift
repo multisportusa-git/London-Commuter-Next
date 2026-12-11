@@ -8,11 +8,11 @@ import Foundation
 import SwiftUI
 import Testing
 
-// P2-M-1 (J14 phone check, 2026-10-21): on Commuter x Wayfinder the trip map's "Re-centre" pill, which appears once the rider has
+// P2-M-1 (J14 phone check, 2026-10-21): on skins-only x Wayfinder the trip map's "Re-centre" pill, which appears once the rider has
 // panned, was a dark plate with near-black text, unreadable. `MapStyle` set the pill to `surfaceRaised` with `textPrimary`; for
 // Wayfinder `surfaceRaised` is the night plate (#1F2A37-ish, dark) while `textPrimary` is its ink (dark): the pair is only a pair
 // in the themes whose raised surface is light. The words on the pill read at 4.5:1 in every theme, in light and dark, whichever
-// template shows the map (the pill takes the theme's tokens only: Commuter, Line and Traveler share `MapContent`).
+// template shows the map (the pill takes the theme's tokens only: skins-only, Line and Traveler share `MapContent`).
 
 @Suite("P2-M-1: the Re-centre pill reads in every theme")
 @MainActor

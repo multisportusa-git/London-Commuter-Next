@@ -10,8 +10,8 @@ import SwiftUI
 import Testing
 @testable import TokenSkins
 
-// Commuter × Convoy, the rest of the Group A spec (Change 219b, docs/design/group-a/commuter-convoy.md): more role colours
-// and a few layout VARIANTS in the Commuter template that a theme names, so Convoy stays tokens + roles + variants and no
+// skins-only × Convoy, the rest of the Group A spec (Change 219b, docs/design/group-a/commuter-convoy.md): more role colours
+// and a few layout VARIANTS in the skins-only template that a theme names, so Convoy stays tokens + roles + variants and no
 // theme carries view code. Every default is Wayfinder's: the 125-state Wayfinder manifest and the P0/P4 goldens prove it.
 
 @MainActor

@@ -15,7 +15,7 @@ import ThemeWireframe
 // P1b (JB's phone, 2026-10-15): with `-template line` the board and trip still drew the Chassis accessible layout at JB's
 // text size, because the hosts compared the size with the THEME's largest (Wayfinder: xxLarge). Line is one vertical list,
 // so it declares its own limit (the largest size) and arranges itself for accessibility sizes (the time sits above the
-// place, not beside it). Commuter has no renderer and keeps the theme's limit: its goldens are unchanged.
+// place, not beside it). skins-only has no renderer and keeps the theme's limit: its goldens are unchanged.
 
 /// The frames of the two halves of a rail row, as drawn.
 @MainActor
@@ -69,7 +69,7 @@ struct LineLargeTextTests {
                     let label = "\(name) \(themeName) \(size)"
                     #expect(!LineProbe.isBlank(line.png), "\(label): blank")
                     // A theme may cap the template's limit (Grid, Change 156: Michroma is too wide for the largest sizes):
-                    // above it the one-column layout draws, in the theme's tokens and skins, exactly as Commuter does (Change 248).
+                    // above it the one-column layout draws, in the theme's tokens and skins, exactly as skins-only does (Change 248).
                     if let cap = theme.maxDynamicTypeInTemplates, size > cap {
                         #expect(line.png == commuter.png && required.isSubset(of: line.slots), "\(label): above the theme's cap the one-column layout draws")
                         continue
@@ -92,8 +92,8 @@ struct LineLargeTextTests {
         for (_, theme) in LineProbe.themes {
             // Line's slots are checked at the largest size Line itself draws: accessibility5, or a theme's lower cap
             // (Grid: accessibility1). Above a cap the Chassis accessible layout draws (proved pixel-identical to the
-            // Commuter template's in the test above). That layout is the same code in every theme and reports no slots,
-            // so its completeness at accessibility5 is not measured here, for Grid or for Commuter in any theme.
+            // skins-only template's in the test above). That layout is the same code in every theme and reports no slots,
+            // so its completeness at accessibility5 is not measured here, for Grid or for skins-only in any theme.
             let d = LineProbe.draw(LineProbe.boardScreen(stop), theme: theme, typeSize: min(.accessibility5, theme.maxDynamicTypeInTemplates ?? .accessibility5))
             #expect(built.isSubset(of: d.slots) && d.fields.contains(.destination) && d.fields.contains(.platform))
         }
@@ -172,7 +172,7 @@ struct LineLargeTextTests {
         let wayfinder = ThemeWayfinder.theme, wireframe = ThemeWireframe.theme
         let line = TemplateLine.template
         for theme in [wayfinder, wireframe] {
-            // Line has a renderer for each screen, so its limit applies; Commuter has none, so the theme's does.
+            // Line has a renderer for each screen, so its limit applies; skins-only has none, so the theme's does.
             #expect(line.textLimit(line.board, theme: theme) == .accessibility5 && line.textLimit(line.trip, theme: theme) == .accessibility5)
             #expect(line.textLimit(line.platform, theme: theme) == .accessibility5 && line.textLimit(line.find, theme: theme) == .accessibility5)
             let c = Template.skinsOnly
@@ -259,7 +259,7 @@ struct LineLargeTextTests {
             #expect(line.slotsPresent[theme]?["F05-F17"]?["screen-board"]?.contains("slot:board") == true)
             #expect(line.slotsPresent[theme]?["trip-onBoard-F17"]?["screen-trip"]?.contains("slot:tripProgress") == true)
         }
-        // Commuter's own export keeps the Chassis accessible layout at F17.
+        // skins-only's own export keeps the Chassis accessible layout at F17.
         #expect(root.results["wayfinder"]?["F05-F17"]?["screen-board"] == "drawn (one-column layout)")
         #expect(root.tripResults["wayfinder"]?["trip-onBoard-F17"]?["screen-trip"] == "drawn (one-column layout)")
         #expect(root.complete)

@@ -112,8 +112,8 @@ struct P2B3StopsToggleSizesTests {
         #expect(abs(a - o) < 1, "a bus board at \(size): \(a) pt closed against \(o) pt with a row expanded")
     }
 
-    /// The host adds no `callingPoints` slot under the sign for the Commuter skins: the calling points are at the row.
-    @Test func theCommuterBoardAddsNoCallingPointsSlotBelowTheSign() throws {
+    /// The host adds no `callingPoints` slot under the sign for the shared skin renderers: the calling points are at the row.
+    @Test func theSkinsOnlyBoardAddsNoCallingPointsSlotBelowTheSign() throws {
         let b = try Self.railBoard()
         let open = Self.model(b, nr: true, expanded: "P2B3S-2")
         let ctx = SlotContext(tokens: ThemeWayfinder.theme.tokens, send: { _ in })
@@ -125,7 +125,7 @@ struct P2B3StopsToggleSizesTests {
         #expect(TokenSkins.board.callingPoints != nil)
     }
 
-    /// The expanded F05 board (Commuter x Wayfinder, Convoy, Grid; light and dark) drawn and kept in the package's
+    /// The expanded F05 board (skins-only x Wayfinder, Convoy, Grid; light and dark) drawn and kept in the package's
     /// `.build/golden-failures` for JB's review (the stops now open at the row); it always passes.
     @Test(arguments: ["wayfinder", "convoy", "grid"], [ColorScheme.light, .dark])
     func theExpandedBoardIsKeptForReview(theme id: String, scheme: ColorScheme) throws {

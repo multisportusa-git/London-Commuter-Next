@@ -12,26 +12,26 @@ import Testing
 @testable import TokenSkins
 @testable import ThemeConvoy
 
-// Commuter × Convoy (P5, Change 219): Convoy's Commuter screens are the shared TokenSkins renderers fed by Convoy's
+// skins-only × Convoy (P5, Change 219): Convoy's skins-only screens are the shared TokenSkins renderers fed by Convoy's
 // tokens, its role colours and nothing else (JB: "design should allow for easy updates for future templates and
 // themes"). These tests are the proof that it IS that (no renderer or skin code of its own), that every pair of colours
-// the renderers draw on its navy plates reads at 4.5:1, and that every Commuter state draws (the manifest guards the
+// the renderers draw on its navy plates reads at 4.5:1, and that every skins-only state draws (the manifest guards the
 // shared renderers against a later theme moving Convoy by one pixel, as Wayfinder's does).
 
 @MainActor
-enum ConvoyCommuter {
+enum ConvoySkinsOnly {
     static var theme: Theme { ThemeRegistry.theme("convoy") }
 }
 
-@Suite("Change 219: Commuter × Convoy is tokens over the shared renderers")
+@Suite("Change 219: skins-only × Convoy is tokens over the shared renderers")
 @MainActor
-struct ConvoyCommuterChange219Tests {
+struct ConvoySkinsOnlyChange219Tests {
     typealias S = RenderersSupport
 
     /// Convoy IS the renderers over its tokens: its skins draw what a tokens-only theme with Convoy's tokens draws, on
-    /// every Commuter screen (board, Platforms tab, platform, find, three trip states), normal and High Contrast.
+    /// every skins-only screen (board, Platforms tab, platform, find, three trip states), normal and High Contrast.
     @Test func convoyIsTheRenderersOverItsTokens() throws {
-        let convoy = ConvoyCommuter.theme
+        let convoy = ConvoySkinsOnly.theme
         // Tokens, role colours and the layout variants Convoy names (Change 219b): nothing else.
         let plain = Theme(id: ThemeID("convoy"), tokens: convoy.tokens, skins: TokenSkins.board(variants: ThemeConvoy.variants),
                           maxDynamicType: .xxLarge, trip: TokenSkins.trip(variants: ThemeConvoy.variants))
@@ -53,9 +53,9 @@ struct ConvoyCommuterChange219Tests {
         }
     }
 
-    /// Convoy draws the trip itself now (the Chassis default trip layout is gone from it), and is built for Commuter.
-    @Test func convoyHasTripSkinsAndIsBuiltForCommuter() throws {
-        #expect(ConvoyCommuter.theme.trip != nil, "Convoy has no TripSkins")
+    /// Convoy draws the trip itself now (the Chassis default trip layout is gone from it), and is built for skins-only.
+    @Test func convoyHasTripSkinsAndIsBuiltForSkinsOnly() throws {
+        #expect(ConvoySkinsOnly.theme.trip != nil, "Convoy has no TripSkins")
         let entry = try #require(ThemeRegistry.entries.first { $0.theme.id.rawValue == "convoy" })
         #expect(entry.builtFor.contains(.line) && entry.builtFor.contains(.traveler))
     }
@@ -72,12 +72,12 @@ struct ConvoyCommuterChange219Tests {
         }
     }
 
-    /// Every Commuter state draws in Convoy (the 125 states Wayfinder's proof covers), and none draws the same as the
+    /// Every skins-only state draws in Convoy (the 125 states Wayfinder's proof covers), and none draws the same as the
     /// same state in Wayfinder (Convoy is not Wayfinder recoloured).
-    @Test func everyCommuterStateDrawsAndDiffersFromWayfinder() {
-        let convoy = CommuterProof.entries(theme: "convoy"), wayfinder = CommuterProof.entries(theme: "wayfinder")
+    @Test func everySkinsOnlyStateDrawsAndDiffersFromWayfinder() {
+        let convoy = SkinProof.entries(theme: "convoy"), wayfinder = SkinProof.entries(theme: "wayfinder")
         #expect(convoy.count == wayfinder.count)
-        let mine = CommuterProof.digests(convoy), theirs = CommuterProof.digests(wayfinder)
+        let mine = SkinProof.digests(convoy), theirs = SkinProof.digests(wayfinder)
         #expect(mine.count == convoy.count)
         // At the largest text size the Chassis accessible layout draws a board whatever the theme (AR3), so those match.
         let same = mine.filter { theirs[$0.key] == $0.value && !($0.key.hasPrefix("board-") && $0.key.hasSuffix("-F17")) }.keys.sorted()
@@ -85,14 +85,14 @@ struct ConvoyCommuterChange219Tests {
     }
 }
 
-@Suite("Change 219: Commuter × Convoy goldens and proof manifest")
+@Suite("Change 219: skins-only × Convoy goldens and proof manifest")
 @MainActor
-struct ConvoyCommuterProofTests {
+struct ConvoySkinProofTests {
     static let manifestName = "convoy-commuter-proof.json"
 
-    @Test func everyConvoyCommuterStateMatchesTheRecordedRender() throws {
-        let entries = CommuterProof.entries(theme: "convoy")
-        let now = CommuterProof.digests(entries)
+    @Test func everyConvoySkinsOnlyStateMatchesTheRecordedRender() throws {
+        let entries = SkinProof.entries(theme: "convoy")
+        let now = SkinProof.digests(entries)
         #expect(now.count == entries.count, "every state rendered (\(now.count) of \(entries.count))")
         let stored = GoldenRender.bundledFolder
             .flatMap { try? Data(contentsOf: $0.appendingPathComponent(Self.manifestName)) }
@@ -111,7 +111,7 @@ struct ConvoyCommuterProofTests {
         let missing = Set(stored.keys).subtracting(now.keys).sorted()
         let added = Set(now.keys).subtracting(stored.keys).sorted()
         let changed = now.filter { stored[$0.key] != nil && stored[$0.key] != $0.value }.keys.sorted()
-        #expect(changed.isEmpty, "Convoy's Commuter render moved in: \(changed)")
+        #expect(changed.isEmpty, "Convoy's skins-only render moved in: \(changed)")
         #expect(missing.isEmpty && added.isEmpty, "states not rendered now: \(missing); new states with no record: \(added)")
         #expect(Set(stored.values).count > stored.count / 2, "the recorded states are not all the same")
     }

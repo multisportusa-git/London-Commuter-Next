@@ -13,7 +13,7 @@ import Testing
 import ThemeConvoy
 import ThemeWayfinder
 
-// KB2 (Change 296, J26 defect D2, JB 22 Oct): on the Commuter board (Convoy, Wayfinder x Serif / System)
+// KB2 (Change 296, J26 defect D2, JB 22 Oct): on the skins-only board (Convoy, Wayfinder x Serif / System)
 // the STOP column heading wraps mid-word ("STO" over "P") and a first row's "Due, checking" runs left over the stop letter.
 // Cause: fixed scaled columns (`SkinBoardColumns.base` 30 / 74 pt): the heading has no line limit, and the status is
 // one line at its own width in a 74 pt frame.
@@ -26,7 +26,7 @@ import ThemeWayfinder
 //  2. a status never leaves its column: nothing is drawn in the 8 pt gap that separates the platform cell from the status
 //     column (pre-fix, "DUE, CHECKING" and "CANCELLED" run left through it, over the platform).
 
-@Suite("KB2: the Commuter board's stop/platform heading is one line and the status stays in its column")
+@Suite("KB2: the skins-only board's stop/platform heading is one line and the status stays in its column")
 @MainActor
 struct BoardStopColumnKB2Tests {
     private static let panelWidth: CGFloat = 375 - 2 * Space.l  // the narrowest phone, less the slot's padding

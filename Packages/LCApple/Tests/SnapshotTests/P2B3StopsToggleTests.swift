@@ -12,7 +12,7 @@ import SwiftUI
 import Testing
 import ThemeWayfinder
 
-// P2-B-3 (J12 phone check, row B05, 2026-10-21): on the Commuter board (Commuter x Wayfinder) tapping a row's Stops toggle
+// P2-B-3 (J12 phone check, row B05, 2026-10-21): on the skins-only board (skins-only x Wayfinder) tapping a row's Stops toggle
 // flips the chevron but nothing appears at that row. Instead a "CALLING AT ..." ticker and a CALLING POINTS card are drawn
 // under the whole sign (off-screen on an 8-row board). At first open the ticker ("CALLING AT WOOLWICH ARSENAL") and the card
 // (Blackheath ... Cannon Street) belong to DIFFERENT services.
@@ -29,7 +29,7 @@ import ThemeWayfinder
 // two tests are built so that nothing else changes the height: every row has a Stops control in both boards compared (a
 // control draws for any row with calling points, live or not), so only the calling points themselves can.
 
-@Suite("P2-B-3: the Stops toggle shows that row's calling points under that row (Commuter x Wayfinder board)")
+@Suite("P2-B-3: the Stops toggle shows that row's calling points under that row (skins-only x Wayfinder board)")
 @MainActor
 struct P2B3StopsToggleTests {
     private static let width: CGFloat = 358
@@ -68,7 +68,7 @@ struct P2B3StopsToggleTests {
                         tab: .departures, filter: .all, expandedRowID: expanded)
     }
 
-    /// The height the Commuter board sign (the `board` slot's panel) draws at.
+    /// The height the skins-only board sign (the `board` slot's panel) draws at.
     private static func height(_ m: BoardModel) throws -> CGFloat {
         let view = SkinBoardPanel(m: m, c: SlotContext(tokens: tokens(), send: { _ in }))
             .frame(width: width)

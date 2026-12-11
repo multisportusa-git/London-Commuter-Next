@@ -264,7 +264,7 @@ struct DarkGroundChange149Tests {
         }
     }
 
-    /// The exact phone failure: Wayfinder (light only), Commuter template, the trip in the overlay, system dark, drawn by
+    /// The exact phone failure: Wayfinder (light only), skins-only template, the trip in the overlay, system dark, drawn by
     /// the Chassis default layout. Wayfinder has its own trip skins since P4 (Change 210), so the same case is Wayfinder's
     /// board with no trip skins (Grid still draws it this way until P6); `wayfindersOwnTripIsNotBlankInDarkMode` checks
     /// the skins.

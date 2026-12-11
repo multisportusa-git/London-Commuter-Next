@@ -126,7 +126,7 @@ struct TravelerSlotPresenceTests {
         }
     }
 
-    /// R360: a theme with no TripSkins still gets every trip slot (the Commuter template's token-driven renderers).
+    /// R360: a theme with no TripSkins still gets every trip slot (the skins-only template's token-driven renderers).
     @Test(arguments: [nil] + TripFixture.allCases.map { Optional($0) })
     func aThemeWithNoTripSkinsStillDrawsTheTrip(_ f: TripFixture?) {
         let m = LineProbe.trip(f)
@@ -472,7 +472,7 @@ struct TravelerGridTests {
 @MainActor
 struct TravelerThemeLabTests {
     @Test func travelerIsCompleteForEveryFixtureAndVariant() throws {
-        // The shared export (Commuter + Line + Traveler at GoldenRender.now); the test only reads it.
+        // The shared export (skins-only + Line + Traveler at GoldenRender.now); the test only reads it.
         let shared = try SharedThemeLabExport.skinsLineAndTraveler()
         let dir = shared.dir, root = shared.root
         #expect(root.templates["traveler"] == "template-traveler/completeness.json")
@@ -483,14 +483,14 @@ struct TravelerThemeLabTests {
         for status in report.results.values.flatMap({ $0.values }).flatMap({ $0.values }) + report.tripResults.values.flatMap({ $0.values }).flatMap({ $0.values }) {
             #expect(!status.hasPrefix("missing"), "\(status)")
         }
-        #expect(root.complete, "Commuter's own export is unchanged")
+        #expect(root.complete, "skins-only's own export is unchanged")
     }
 }
 
 @Suite("Traveler: the composition root hands the map feed only to a template that places the map")
 @MainActor
 struct TravelerMapWiringTests {
-    /// R338: Commuter and Line place the map too (a band), so every registered template gets the feed; a template that
+    /// R338: skins-only and Line place the map too (a band), so every registered template gets the feed; a template that
     /// placed none would still not even make it.
     @Test func everyTemplateThatPlacesTheMapGetsTheFeed() {
         #expect(TemplateTraveler.template.placesMap)
@@ -546,7 +546,7 @@ struct TravelerMapPlacingTests {
         w.close()
     }
 
-    /// R338: Line and Commuter place the map too, so their trips ask for it before the model loads, as Traveler's does.
+    /// R338: Line and skins-only place the map too, so their trips ask for it before the model loads, as Traveler's does.
     @Test func everyTemplatesTripAsksBeforeItsMapLoads() {
         let m = LineProbe.trip(.onBoard)
         for (template, expected) in [(TemplateTraveler.template, 1), (TemplateRegistry.template("line"), 1), (Template.skinsOnly, 1)] {

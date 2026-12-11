@@ -123,8 +123,8 @@ struct MapSlotViewsTests {
         #expect(none == Probe.render(TripScreen(model: model, send: { _ in }), template: template), "the host's nil path")
     }
 
-    /// R338 (JB 20 Oct 21:2x): Commuter places the map as a band on a live trip; a feed with no model changes no pixel.
-    @Test func commuterPlacesTheMapOnlyWhenTheFeedHasAModel() throws {
+    /// R338 (JB 20 Oct 21:2x): skins-only places the map as a band on a live trip; a feed with no model changes no pixel.
+    @Test func skinsOnlyPlacesTheMapOnlyWhenTheFeedHasAModel() throws {
         let model = TripScreenModel.make(TripFixtures.make(.onBoard, now: Probe.now))
         let plain = Probe.render(TripScreen(model: model, send: { _ in }))
         let empty = Probe.render(TripScreen(model: model, send: { _ in }).environment(\.chassisMapFeed, FakeMapFeed(map: nil)))

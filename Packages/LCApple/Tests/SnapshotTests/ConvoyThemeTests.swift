@@ -44,7 +44,7 @@ enum ConvoyProbe {
     }
 
     /// Every text colour Convoy declares, with every ground it is drawn on (by the Line template, the Chassis default
-    /// layouts and the shared Commuter renderers). Fixed here: a pair that drops under 4.5:1 fails.
+    /// layouts and the shared shared skin renderers). Fixed here: a pair that drops under 4.5:1 fails.
     static func textPairs(_ t: ThemeTokens) -> [(String, Color, Color)] {
         let c = t.colors
         let ink = c.extra(ConvoyKeys.actionInk, or: .clear), action = c.extra(ConvoyKeys.action, or: .clear)
@@ -63,7 +63,7 @@ enum ConvoyProbe {
             ("boardAlert on boardBackground", c.boardAlert, c.boardBackground),
             ("actionInk on action", ink, action),
         ]
-        // The Commuter renderers' roles (Change 219): every pair they draw on Convoy's navy plates and board.
+        // The shared skin renderers' roles (Change 219): every pair they draw on Convoy's navy plates and board.
         let k = SlotContext(tokens: t, send: { _ in })
         pairs += [
             ("plateText on plateFill", k.plateText, k.plateFill), ("plateSecondary on plateFill", k.plateSecondary, k.plateFill),
@@ -227,7 +227,7 @@ struct ConvoyContrastTests {
         #expect(hc.shape.outline == ShapeOutline(width: 2.5, color: .black))
         for key in ConvoyKeys.doors + [ConvoyKeys.action, ConvoyKeys.route] { #expect(hc.colors.extra[key]?.color == .white, "\(key.rawValue)") }
         #expect(hc.colors.extra[ConvoyKeys.actionInk]?.color == .black)
-        // The Commuter roles (Change 219): fills become the solid background, ink and marks the solid foreground.
+        // The skins-only roles (Change 219): fills become the solid background, ink and marks the solid foreground.
         for key in [ThemeColorKey.plateFill, .actionFill, .selectedFill] { #expect(hc.colors.extra[key]?.color == .white, "\(key.rawValue) is a fill") }
         for key in [ThemeColorKey.boardRule, .heroFill, .markFill] { #expect(hc.colors.extra[key]?.color == .white, "\(key.rawValue) is a fill") }
         for key in [ThemeColorKey.boardSecondary, .boardStatus, .noticeMark, .heroText, .heroAlert] {
@@ -306,7 +306,7 @@ struct ConvoyFontTests {
     }
 }
 
-@Suite("Change 155: Line and Commuter screens draw in Convoy (normal, F16 High Contrast, F17 largest text)")
+@Suite("Change 155: Line and skins-only screens draw in Convoy (normal, F16 High Contrast, F17 largest text)")
 @MainActor
 struct ConvoyRenderTests {
     struct Case: CustomTestStringConvertible, Sendable {
@@ -321,7 +321,7 @@ struct ConvoyRenderTests {
         for (name, view) in ConvoyProbe.screens() {
             let d = LineProbe.draw(view, theme: ConvoyProbe.theme, template: template, variant: c.variant)
             #expect(ConvoyProbe.ink(d.png) > 5_000, "\(c.testDescription) \(name): \(ConvoyProbe.ink(d.png)) ink pixels")
-            // The Chassis accessible layout (Commuter at F17) builds no slots; everything else reports what it drew.
+            // The Chassis accessible layout (skins-only at F17) builds no slots; everything else reports what it drew.
             if c.template == "line" || c.variant != .largestText {
                 #expect(!d.slots.isEmpty, "\(c.testDescription) \(name) reported no slots")
             }
@@ -335,7 +335,7 @@ struct ConvoyRenderTests {
     }
 
     /// In light mode (Convoy's only appearance, and what it draws in dark mode too) every band of text in the Line and
-    /// Commuter screens, as the phone hosts them, reads at 4.5:1 or better on the ground under it. A band's ground is
+    /// skins-only screens, as the phone hosts them, reads at 4.5:1 or better on the ground under it. A band's ground is
     /// the colour most of its pixels have (a white card's fill, not the light-blue screen beside it: C149's
     /// screen-edge ground reads a whole white card as "ink"); its contrast is the median of its strongest 10% of ink.
     @Test(arguments: ["board", "platform", "find", "trip-onBoard", "trip-atStop", "trip-offline"].map { "line/\($0)" }
@@ -356,7 +356,7 @@ struct ConvoyRenderTests {
     }
 }
 
-@Suite("Change 155: Theme Lab completeness is 100% for Convoy (F4), in Commuter and in Line")
+@Suite("Change 155: Theme Lab completeness is 100% for Convoy (F4), in skins-only and in Line")
 @MainActor
 struct ConvoyThemeLabTests {
     @Test func convoyIsCompleteInEveryTemplate() throws {
@@ -409,7 +409,7 @@ enum ThemeConvoyBundle {
     }
 }
 
-/// Renders of Line x Convoy (and Commuter x Convoy) for JB to look at. Written only when the folder exists
+/// Renders of Line x Convoy (and skins-only x Convoy) for JB to look at. Written only when the folder exists
 /// (`CONVOY_RENDER_DIR`, else /tmp/claude-503/p2-renders), so an ordinary `swift test` writes nothing.
 @Suite("Change 155: renders for review")
 @MainActor

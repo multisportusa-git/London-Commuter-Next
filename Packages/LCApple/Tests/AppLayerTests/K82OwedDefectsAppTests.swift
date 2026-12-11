@@ -8,7 +8,7 @@
 import Foundation
 import Testing
 
-// K82A (device, build 53, Commuter x Obsidian). App-target wiring is checked on the source (the repo's #filePath rule).
+// K82A (device, build 53, skins-only x Obsidian). App-target wiring is checked on the source (the repo's #filePath rule).
 //  - D1 the Route legs sheet (opened from Settings' route card and from the Commute direction dialog) drew its nav title black
 //    on black: a sheet is its own presentation and needs the live look like the Planner and Find sheets.
 //  - D2 the Weather cover overprinted "Done" on the temperature: Done sits in its own bar above the page, in the look.

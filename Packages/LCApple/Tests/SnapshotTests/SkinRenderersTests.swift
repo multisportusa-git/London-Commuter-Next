@@ -11,17 +11,17 @@ import Testing
 @testable import TokenSkins
 import ThemeWayfinder
 
-// TokenSkins (P5 refactor, Change 218): the Commuter template's renderers are token-driven, so a new theme is its
+// TokenSkins (P5 refactor, Change 218): the skins-only template's renderers are token-driven, so a new theme is its
 // tokens plus, where tokens cannot say the look, a per-slot override: no renderer is edited (JB: "design should allow
 // for easy updates for future templates and themes"). The pixel proof that Wayfinder did not move is
-// `CommuterProofTests` and the P0/P4 goldens; these tests prove the seams a later theme uses.
+// `SkinProofTests` and the P0/P4 goldens; these tests prove the seams a later theme uses.
 
 @MainActor
 enum RenderersSupport {
     static let now = TripFixtures.referenceNow
     static let wayfinder = ThemeWayfinder.theme
 
-    /// A theme that is only tokens over the shared renderers (what every later Commuter theme is).
+    /// A theme that is only tokens over the shared renderers (what every later skins-only theme is).
     static func tokensOnly(_ tokens: ThemeTokens, id: String = "tokens-only") -> Theme {
         Theme(id: ThemeID(id), tokens: tokens, skins: TokenSkins.board, maxDynamicType: .xxLarge, trip: TokenSkins.trip)
     }
@@ -51,11 +51,11 @@ enum RenderersSupport {
 
 @Suite("TokenSkins: a theme is tokens (+ optional overrides) over the shared renderers (Change 218)")
 @MainActor
-struct CommuterRenderersTests {
+struct SkinRenderersTests {
     typealias S = RenderersSupport
 
-    /// The renderers cover every slot the Commuter screens ask for, so a theme drawing them never falls to a blank slot.
-    @Test func theRenderersDrawEveryCommuterSlot() {
+    /// The renderers cover every slot the skins-only screens ask for, so a theme drawing them never falls to a blank slot.
+    @Test func theRenderersDrawEverySkinsOnlySlot() {
         let drawn = TokenSkins.board.drawn.union(TokenSkins.trip.drawn)
         #expect(drawn == Set(SlotID.allCases))
     }

@@ -9,9 +9,9 @@ import Foundation
 import SwiftUI
 import Testing
 
-// The Commuter proof (P5 refactor, Change 218): every Commuter screen state Wayfinder draws, as a SHA-256 of its
+// The skins-only proof (P5 refactor, Change 218): every skins-only screen state Wayfinder draws, as a SHA-256 of its
 // render, kept in `Goldens/wayfinder-commuter-proof.json`. The four P0 goldens and P4's trip goldens cover one state
-// each; Wayfinder's Commuter skins have many more branches (cancelled and changed rows, the Platforms tab, calling
+// each; Wayfinder's shared skin renderers have many more branches (cancelled and changed rows, the Platforms tab, calling
 // points, every board state, every trip fixture, High Contrast, dark mode). The manifest was recorded from the code
 // BEFORE the skins became token-driven renderers any theme can feed, so a later change to those shared renderers (P5
 // Convoy, P6 Grid, any theme after them) that moves one pixel of Wayfinder fails here. The renders are the goldens'
@@ -19,7 +19,7 @@ import Testing
 // regenerate with review after an Xcode update (delete the manifest, run `swift test` twice), never to pass a change.
 
 @MainActor
-enum CommuterProof {
+enum SkinProof {
     static let now = GoldenRender.now
     static let manifestName = "wayfinder-commuter-proof.json"
 
@@ -87,35 +87,35 @@ enum CommuterProof {
     }
 }
 
-@Suite("Commuter proof: Wayfinder's Commuter screens, every state, byte for byte (Change 218)")
+@Suite("skins-only proof: Wayfinder's skins-only screens, every state, byte for byte (Change 218)")
 @MainActor
-struct CommuterProofTests {
-    @Test func everyWayfinderCommuterStateMatchesTheRecordedRender() throws {
-        let entries = CommuterProof.entries()
-        let now = CommuterProof.digests(entries)
+struct SkinProofTests {
+    @Test func everyWayfinderSkinsOnlyStateMatchesTheRecordedRender() throws {
+        let entries = SkinProof.entries()
+        let now = SkinProof.digests(entries)
         #expect(now.count == entries.count, "every state rendered (\(now.count) of \(entries.count))")
-        guard let stored = CommuterProof.stored else {
-            let target = GoldenRender.sourceFolder.appendingPathComponent(CommuterProof.manifestName)
+        guard let stored = SkinProof.stored else {
+            let target = GoldenRender.sourceFolder.appendingPathComponent(SkinProof.manifestName)
             try FileManager.default.createDirectory(at: GoldenRender.sourceFolder, withIntermediateDirectories: true)
             let enc = JSONEncoder()
             enc.outputFormatting = [.prettyPrinted, .sortedKeys]
             let data = try enc.encode(now)
             try data.write(to: target)
-            GoldenRender.keepRecorded(data, as: CommuterProof.manifestName)
+            GoldenRender.keepRecorded(data, as: SkinProof.manifestName)
             Issue.record("no proof manifest yet; recorded \(now.count) states in \(target.path). Review, then run swift test again.")
             return
         }
         let missing = Set(stored.keys).subtracting(now.keys).sorted()
         let added = Set(now.keys).subtracting(stored.keys).sorted()
         let changed = now.filter { stored[$0.key] != nil && stored[$0.key] != $0.value }.keys.sorted()
-        #expect(changed.isEmpty, "Wayfinder's Commuter render moved in: \(changed)")
+        #expect(changed.isEmpty, "Wayfinder's skins-only render moved in: \(changed)")
         #expect(missing.isEmpty && added.isEmpty, "states not rendered now: \(missing); new states with no record: \(added)")
     }
 
     /// The proof is only worth anything if its states actually differ: a manifest of identical digests would pass on a
     /// blank render.
     @Test func theRecordedStatesAreNotAllTheSame() throws {
-        let stored = try #require(CommuterProof.stored)
+        let stored = try #require(SkinProof.stored)
         #expect(Set(stored.values).count > stored.count / 2, "\(Set(stored.values).count) distinct renders in \(stored.count) states")
     }
 }

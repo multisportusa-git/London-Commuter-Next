@@ -6,7 +6,7 @@ import SourceTreeSupport  // R-INT: v4 read ../LondonCommuter/X by path; LC Next
 // KS (J22 retest #2 on 2eba97af, 22 Oct): colour-role fixes on the Settings pages. Failure modes, each with a test:
 //   H-1 the hub drew Night's white row titles on the SYSTEM's light grouped ground (a Night page on a light phone);
 //   L-1 the Appearance preview caption took the system's secondary, dark grey on Night's black page (drawn test in
-//       CommuterSnapshotTests/AppearanceCaptionKSTests);
+//       SkinsOnlySnapshotTests/AppearanceCaptionKSTests);
 //   L-2 the saved-route detail's two buttons took the palette accent, Monochrome's pale grey on Day (1.4:1), and Night left light
 //       strips at the page edges;
 //   6   `-qaColorScheme light|dark` forces the system scheme at launch (QA only).

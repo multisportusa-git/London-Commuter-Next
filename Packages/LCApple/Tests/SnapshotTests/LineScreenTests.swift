@@ -319,6 +319,6 @@ struct LineThemeLabTests {
         let present = try #require(report.slotsPresent["wayfinder"]?["trip-onBoard"]?["screen-trip"])
         #expect(present.contains("slot:tripProgress") && present.contains("slot:tripNextStop") && present.contains("slot:tripETA"),
                 "the merged strip reports each slot by name: \(present)")
-        #expect(root.complete, "Commuter's own export is unchanged")
+        #expect(root.complete, "skins-only's own export is unchanged")
     }
 }

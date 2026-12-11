@@ -13,7 +13,7 @@ import Testing
 // "Hammersmith & City" opened a trip. The bisect on the phone changed only the row's line name (status/L2-A-diagnosis.md,
 // corpora x3/x7/x9). The first suite feeds those exact board bodies through the real provider over `ReplayTransport`, the
 // `BoardStore` and the trip bridge: every row tap reaches `onOpenDeparture`, and the request starts a trip (or asks first),
-// whatever the line. So the tap was lost before the store: in the Commuter template the row's plain-style Button had no
+// whatever the line. So the tap was lost before the store: in the skins-only template the row's plain-style Button had no
 // content shape, so only its drawn text and line plate took a touch. The row's middle (where a finger, or WDA's tap at the
 // element's centre, lands) is blank beside a short plate ("Central", 102 pt) and covered by a long one ("Hammersmith &
 // City", 259 pt, phone WDA trees). The second suite holds every board row skin to a whole-row hit area.

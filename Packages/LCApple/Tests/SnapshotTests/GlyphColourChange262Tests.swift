@@ -81,8 +81,8 @@ struct GlyphColourChange262Tests {
         }
     }
 
-    /// F10: the Commuter template's board, find and trip glyphs follow it too (it drew official colours whenever a source existed).
-    @Test func commuterGlyphsFollowTheSetting() throws {
+    /// F10: the skins-only template's board, find and trip glyphs follow it too (it drew official colours whenever a source existed).
+    @Test func skinsOnlyGlyphsFollowTheSetting() throws {
         for entry in TestThemes.entries where entry.theme.tokens.material != .solid {
             for (name, screen) in screens {
                 let tag = "commuter x \(entry.theme.id) \(name)"

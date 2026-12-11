@@ -49,7 +49,7 @@ struct WayfinderContrastChange230Tests {
         #expect(c.textOnAccent == Color(hex: "#FFFFFF"))
     }
 
-    /// The Commuter station-row glyph sits on the PLATE fill, so it takes the plate's words colour, not the accent's: white on
+    /// The skins-only station-row glyph sits on the PLATE fill, so it takes the plate's words colour, not the accent's: white on
     /// Wayfinder's Night Plate stays white (not ink on dark) and reads.
     @Test(arguments: ["wayfinder", "convoy"])
     func theStationRowGlyphReadsOnThePlate(_ id: String) {

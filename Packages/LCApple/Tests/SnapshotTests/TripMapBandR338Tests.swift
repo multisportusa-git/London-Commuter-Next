@@ -12,9 +12,9 @@ import Testing
 import ThemeWayfinder
 
 // R338 (JB 20 Oct 21:2x): the map host was placed by no template JB can see (Traveler places it, but hands over to the theme's
-// skins above its text limit, and JB's size is above it). Line and Commuter now place the Chassis map as a band after what
+// skins above its text limit, and JB's size is above it). Line and skins-only now place the Chassis map as a band after what
 // to do now (and the vehicle), before the stops, on a live trip. These tests were run red on main first (C2): there Line
-// ignores `TripSlotViews.map`, Commuter's trip never builds one, and neither template asks for the feed.
+// ignores `TripSlotViews.map`, skins-only's trip never builds one, and neither template asks for the feed.
 
 @MainActor
 enum BandProbe {
@@ -105,7 +105,7 @@ struct TripMapBandPlacementTests {
             // The growth must hold both blocks, or the row reads below would run past the end of the drawing.
             try #require(d1 < delta, "\(name): the tile and its prompt leave room for the captions (\(d1) of \(delta))")
             let row = a.w * 4
-            // Same within 2/255 a channel: Commuter's cards composite with ±1 rounding that depends on the image height.
+            // Same within 2/255 a channel: skins-only's cards composite with ±1 rounding that depends on the image height.
             func same(_ ya: Int, _ yb: Int) -> Bool {
                 zip(a.rgba[(ya * row)..<((ya + 1) * row)], b.rgba[(yb * row)..<((yb + 1) * row)])
                     .allSatisfy { abs(Int($0) - Int($1)) <= 2 }
@@ -190,7 +190,7 @@ struct TripMapBandFailureTests {
     }
 }
 
-/// The renders the R338 decisions page shows (Line and Commuter × every theme, on board and before boarding, with and
+/// The renders the R338 decisions page shows (Line and skins-only × every theme, on board and before boarding, with and
 /// without the map). Written to `R338_RENDER_DIR` (default /tmp/claude-503/r338-renders); never fails on a write.
 @Suite("R338: renders for the decisions page")
 @MainActor

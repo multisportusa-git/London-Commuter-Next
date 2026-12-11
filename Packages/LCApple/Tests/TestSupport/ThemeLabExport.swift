@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
 /// fixture × variant × template × theme rendered with `ImageRenderer` to PNG,
 /// and `completeness.json` saying, per slot, whether it was drawn. Run on the
 /// phone with `-themeLabExport` (DEBUG); pulled with `devicectl device copy
-/// from … --source Documents/ThemeLab`. Commuter's export is at the root,
+/// from … --source Documents/ThemeLab`. skins-only's export is at the root,
 /// exactly as before templates (ADR-032); every other template's is in
 /// `template-<id>/` with its own completeness.json. Each `screen-*` also
 /// records the slots it drew (slot presence): a template arrangement that
@@ -75,7 +75,7 @@ public enum ThemeLabExport {
     static let width: CGFloat = 390
     public static let solid = SolidContrast(foreground: .black, background: .white)
 
-    /// Renders everything into `folder` (replaced) and returns Commuter's report (the root completeness.json).
+    /// Renders everything into `folder` (replaced) and returns skins-only's report (the root completeness.json).
     /// `includeStates`: also the 24 screen x state pairs (Change 170). The phone's export asks for them (the Lab button,
     /// `-themeLabExport`); Mac tests leave them out unless they test them (`LC_RENDER_STATES=1`, QAStatesTests).
     @discardableResult

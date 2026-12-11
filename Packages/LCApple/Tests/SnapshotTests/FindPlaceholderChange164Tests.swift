@@ -24,7 +24,7 @@ import Testing
 @Suite("Change 164: Line's find placeholder is the theme's readable secondary")
 @MainActor
 struct FindPlaceholderChange164Tests {
-    /// "template/theme": Line in every registered theme, and Grid's own Commuter skin (its find field is Grid's).
+    /// "template/theme": Line in every registered theme, and Grid's own skins-only skin (its find field is Grid's).
     nonisolated static let looks = ["line/wayfinder", "line/wireframe", "line/convoy", "line/grid", "commuter/grid"]
 
     static func look(_ id: String) -> Look {

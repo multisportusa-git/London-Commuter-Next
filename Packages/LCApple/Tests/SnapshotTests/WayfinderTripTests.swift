@@ -12,7 +12,7 @@ import Testing
 @testable import TokenSkins
 @testable import ThemeWayfinder
 
-// P4 Commuter × Wayfinder (presentation brief section 5): Wayfinder's own `TripSkins` for the Commuter trip screen,
+// P4 skins-only × Wayfinder (presentation brief section 5): Wayfinder's own `TripSkins` for the skins-only trip screen,
 // drawn from the round 2/3 Wayfinder decks' "On board" and "Route tracker" (night plates with LED amber numerals over
 // paper cards). Presentation only: the skins read `TripScreenModel` and draw its words. These tests ran first against
 // a stub whose skins drew `EmptyView` and whose parts were empty (the failing run is quoted in the PR).
@@ -75,7 +75,7 @@ enum WayfinderTripSupport {
     }
 }
 
-@Suite("P4: Commuter × Wayfinder trip skins")
+@Suite("P4: skins-only × Wayfinder trip skins")
 @MainActor
 struct WayfinderTripTests {
     typealias S = WayfinderTripSupport
@@ -244,7 +244,7 @@ struct WayfinderTripTests {
         #expect(code.contains("TripActionButton("))
         let stripped = code.replacingOccurrences(of: "TripActionButton(", with: "")
         for banned in ["Button(", "Button {", "onTapGesture", "onLongPressGesture", ".gesture(", "highPriorityGesture", "simultaneousGesture", "Toggle(", "Link("] {
-            #expect(!stripped.contains(banned), "CommuterTripSkins.swift has \(banned)")
+            #expect(!stripped.contains(banned), "SkinTrip.swift has \(banned)")
         }
     }
 
@@ -260,7 +260,7 @@ struct WayfinderTripTests {
     }
 }
 
-/// The fixtures the contrast and golden checks draw in Commuter × Wayfinder (the C149 cases already cover atStop,
+/// The fixtures the contrast and golden checks draw in skins-only × Wayfinder (the C149 cases already cover atStop,
 /// onBoard and offline).
 enum WayfinderTripCase: String, CaseIterable, CustomTestStringConvertible, Sendable {
     case boarding, approaching, closeConfirm, skipsYourStop, platformChange, cancelled, missedConnection, stale, refused, didYouBoard, arrived, ended
@@ -268,7 +268,7 @@ enum WayfinderTripCase: String, CaseIterable, CustomTestStringConvertible, Senda
     var testDescription: String { rawValue }
 }
 
-@Suite("P4: Commuter × Wayfinder trip reads (4.5:1) and matches its goldens")
+@Suite("P4: skins-only × Wayfinder trip reads (4.5:1) and matches its goldens")
 @MainActor
 struct WayfinderTripContrastTests {
     typealias S = WayfinderTripSupport
@@ -303,6 +303,6 @@ struct WayfinderTripContrastTests {
     func matchesItsGolden(_ c: WayfinderTripCase) {
         let g = Golden(theme: "wayfinder", screen: "trip-\(c.rawValue)")
         let view = TripScreen(model: S.model(c.fixture), send: { _ in }).environment(\.theme, S.theme)
-        GoldenRender.expectMatches(GoldenRender.png(view), golden: g, "Commuter × Wayfinder")
+        GoldenRender.expectMatches(GoldenRender.png(view), golden: g, "skins-only × Wayfinder")
     }
 }

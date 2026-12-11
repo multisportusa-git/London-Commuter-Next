@@ -17,12 +17,12 @@ import ThemeWayfinder
 @Suite("BKA task 4: pre-board gap golden (R404)")
 @MainActor
 struct BKA_PreBoardGapR404Tests {
-    @Test func commuterTemplateGap() {
+    @Test func skinsOnlyTemplateGap() {
         let d = LineProbe.draw(LineProbe.tripScreen(LineProbe.trip(.atStop)),
                                theme: ThemeWayfinder.theme, template: .skinsOnly)
         GoldenRender.expectMatches(d.png,
                                    golden: Golden(theme: "wayfinder", screen: "bka-preboard-gap-commuter"),
-                                   "pre-board: Commuter shows gap between I'm on and End trip")
+                                   "pre-board: skins-only shows gap between I'm on and End trip")
     }
 
     @Test func lineTemplateGap() {

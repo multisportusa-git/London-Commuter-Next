@@ -13,12 +13,12 @@ import Testing
 @testable import TokenSkins
 @testable import ThemeGrid
 
-// Commuter × Grid (P6, Change 220): Grid's Commuter screens are the shared TokenSkins renderers fed by Grid's
+// skins-only × Grid (P6, Change 220): Grid's skins-only screens are the shared TokenSkins renderers fed by Grid's
 // tokens, its role colours and, where tokens cannot say the look, one per-slot override (the long trip sentences in
 // Titillium Web: Michroma is for short, known lines). No renderer of its own (JB: "design should allow for easy updates
 // for future templates and themes"). These tests prove it IS that, that every pair of colours the renderers draw reads
-// at 4.5:1 on Grid's plates, that Michroma never collides in a Commuter slot at any size Commuter draws it at, and
-// that every Commuter state draws and stays as recorded.
+// at 4.5:1 on Grid's plates, that Michroma never collides in a skins-only slot at any size skins-only draws it at, and
+// that every skins-only state draws and stays as recorded.
 
 @MainActor
 enum GridSkins {
@@ -40,9 +40,9 @@ enum GridSkins {
     }
 }
 
-@Suite("Change 220: Commuter × Grid is tokens over the shared renderers")
+@Suite("Change 220: skins-only × Grid is tokens over the shared renderers")
 @MainActor
-struct GridCommuterChange220Tests {
+struct GridSkinsOnlyChange220Tests {
     typealias S = RenderersSupport
 
     /// Grid's tokens and the layout variants it names over the shared renderers, no other override.
@@ -87,7 +87,7 @@ struct GridCommuterChange220Tests {
         #expect(try #require(S.png(screen, grid)) != (try #require(S.png(screen, plain))), "the sentence override changed nothing")
     }
 
-    @Test func gridDrawsTheTripAndIsBuiltForCommuter() throws {
+    @Test func gridDrawsTheTripAndIsBuiltForSkinsOnly() throws {
         #expect(GridSkins.theme.trip != nil, "Grid has no TripSkins")
         let entry = try #require(ThemeRegistry.entries.first { $0.theme.id.rawValue == "grid" })
         #expect(entry.builtFor.contains(.line) && entry.builtFor.contains(.traveler))
@@ -98,7 +98,7 @@ struct GridCommuterChange220Tests {
     @Test func gridHoldsNoRendererCode() throws {
         let folder = try SourceTree.layer("ThemeGrid")   // rk: shared locator
         let files = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".swift") }
-        #expect(!files.contains("GridSkins.swift"), "Grid's own Commuter skins are still there")
+        #expect(!files.contains("GridSkins.swift"), "Grid's own shared skin renderers are still there")
         for file in files {
             let code = try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
                 .split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
@@ -108,20 +108,20 @@ struct GridCommuterChange220Tests {
         }
     }
 
-    /// Every Commuter state draws in Grid (the 125 states Wayfinder's proof covers), and none draws the same as the same
+    /// Every skins-only state draws in Grid (the 125 states Wayfinder's proof covers), and none draws the same as the same
     /// state in Wayfinder (Grid is not Wayfinder recoloured).
-    @Test func everyCommuterStateDrawsAndDiffersFromWayfinder() {
-        let grid = CommuterProof.entries(theme: "grid"), wayfinder = CommuterProof.entries(theme: "wayfinder")
+    @Test func everySkinsOnlyStateDrawsAndDiffersFromWayfinder() {
+        let grid = SkinProof.entries(theme: "grid"), wayfinder = SkinProof.entries(theme: "wayfinder")
         #expect(grid.count == wayfinder.count)
-        let mine = CommuterProof.digests(grid), theirs = CommuterProof.digests(wayfinder)
+        let mine = SkinProof.digests(grid), theirs = SkinProof.digests(wayfinder)
         #expect(mine.count == grid.count)
         // The largest size (F17) included: since Change 248 each theme draws its own skins there too.
         let same = mine.filter { theirs[$0.key] == $0.value }.keys.sorted()
         #expect(same.isEmpty, "Grid draws exactly what Wayfinder draws in: \(same)")
     }
 
-    /// KD-4 (Grid on Auto): a Commuter state draws Grid's Day form in system light and its Night form in system dark.
-    @Test func gridCommuterDrawsItsDayFormInLightAndItsNightFormInDark() throws {
+    /// KD-4 (Grid on Auto): a skins-only state draws Grid's Day form in system light and its Night form in system dark.
+    @Test func gridSkinsOnlyDrawsItsDayFormInLightAndItsNightFormInDark() throws {
         let grid = GridSkins.theme
         let model = LabData.model(.f05, now: S.now)
         let screen = BoardScreen(model: model, send: { _ in }, refresh: {}).environment(\.theme, grid)
@@ -130,11 +130,11 @@ struct GridCommuterChange220Tests {
     }
 }
 
-// MARK: contrast of every pair the Commuter renderers draw on Grid's plates
+// MARK: contrast of every pair the shared skin renderers draw on Grid's plates
 
-@Suite("Change 220: Commuter × Grid contrast")
+@Suite("Change 220: skins-only × Grid contrast")
 @MainActor
-struct GridCommuterContrastTests {
+struct GridSkinsOnlyContrastTests {
     /// Every foreground the renderers draw, on the ground they draw it on, from Grid's own role colours in `form` (Night is
     /// Grid's own; Day since KD-4).
     static func pairs(_ form: Appearance = .dark) -> [(name: String, fg: Color, bg: Color)] {
@@ -191,16 +191,16 @@ struct GridCommuterContrastTests {
     }
 }
 
-// MARK: Michroma never collides in a Commuter slot
+// MARK: Michroma never collides in a skins-only slot
 
-@Suite("Change 220: Commuter × Grid fit")
+@Suite("Change 220: skins-only × Grid fit")
 @MainActor
-struct GridCommuterFitTests {
+struct GridSkinsOnlyFitTests {
     init() { _ = ThemeRegistry.registerFonts([ThemeGrid.theme]) }
     static let screenWidth: CGFloat = 390
     private var tokens: ThemeTokens { ThemeGrid.theme.tokens }
 
-    /// The tokens Grid draws at `size` (Change 248: Commuter draws Grid's skins at every size, in one column above the
+    /// The tokens Grid draws at `size` (Change 248: skins-only draws Grid's skins at every size, in one column above the
     /// limit, with Grid's narrow face above `largeTextFrom`).
     private func drawn(_ size: DynamicTypeSize) -> ThemeTokens {
         ThemeGrid.theme.drawnTokens(.dark, solid: nil, reduceMotion: false, typeSize: size)
@@ -269,14 +269,14 @@ struct GridCommuterFitTests {
 
 // MARK: the proof manifest
 
-@Suite("Change 220: Commuter × Grid goldens and proof manifest")
+@Suite("Change 220: skins-only × Grid goldens and proof manifest")
 @MainActor
-struct GridCommuterProofTests {
+struct GridSkinProofTests {
     static let manifestName = "grid-commuter-proof.json"
 
-    @Test func everyGridCommuterStateMatchesTheRecordedRender() throws {
-        let entries = CommuterProof.entries(theme: "grid")
-        let now = CommuterProof.digests(entries)
+    @Test func everyGridSkinsOnlyStateMatchesTheRecordedRender() throws {
+        let entries = SkinProof.entries(theme: "grid")
+        let now = SkinProof.digests(entries)
         #expect(now.count == entries.count, "every state rendered (\(now.count) of \(entries.count))")
         let stored = GoldenRender.bundledFolder
             .flatMap { try? Data(contentsOf: $0.appendingPathComponent(Self.manifestName)) }
@@ -295,7 +295,7 @@ struct GridCommuterProofTests {
         let missing = Set(stored.keys).subtracting(now.keys).sorted()
         let added = Set(now.keys).subtracting(stored.keys).sorted()
         let changed = now.filter { stored[$0.key] != nil && stored[$0.key] != $0.value }.keys.sorted()
-        #expect(changed.isEmpty, "Grid's Commuter render moved in: \(changed)")
+        #expect(changed.isEmpty, "Grid's skins-only render moved in: \(changed)")
         #expect(missing.isEmpty && added.isEmpty, "states not rendered now: \(missing); new states with no record: \(added)")
         #expect(Set(stored.values).count > stored.count / 2, "the recorded states are not all the same")
     }

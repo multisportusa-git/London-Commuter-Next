@@ -13,7 +13,7 @@ import ThemeWayfinder
 
 // KL (JB's phone at his text size, L1 click-through of Line x Wayfinder, 20 Oct).
 // P1-C-4: the Find sheet's Favourites rows drew an OUTLINE star, which reads as "not a favourite". A favourite draws the
-// FILLED star, in every template that draws a star at all (Line, Commuter; Traveler uses Commuter's skin).
+// FILLED star, in every template that draws a star at all (Line, skins-only; Traveler uses skins-only's skin).
 // P1-C-3: the Departures / Arrivals / Platforms row clipped "Platforms" at the right edge (a sideways-scrolling chip row at
 // every size short of accessibility). No board tab row may scroll, clip or truncate a label.
 
@@ -58,10 +58,10 @@ struct KLBoardP1CRenderTests {
         #expect(ink >= (outline + filled) / 2, "Line favourite row's star has \(ink) px (outline \(outline), filled \(filled)): drawn as an outline")
     }
 
-    @Test func aFavouriteRowDrawsAFilledStarInCommuter() {
+    @Test func aFavouriteRowDrawsAFilledStarInSkinsOnly() {
         let outline = reference("star"), filled = reference("star.fill")
         let ink = rowInk(line: false)
-        #expect(ink >= (outline + filled) / 2, "Commuter favourite row's star has \(ink) px (outline \(outline), filled \(filled)): drawn as an outline")
+        #expect(ink >= (outline + filled) / 2, "skins-only favourite row's star has \(ink) px (outline \(outline), filled \(filled)): drawn as an outline")
     }
 
     // MARK: tabs
@@ -81,7 +81,7 @@ struct KLBoardP1CRenderTests {
         #expect(!line.isEmpty && !line.contains("LineChips") && !line.contains("ChassisHorizontalScroll"), "Line's tabs scroll sideways")
         #expect(!line.contains("lineLimit(typeSize.isAccessibilitySize ? nil : 1)"), "Line's tab labels are held to one line")
         let commuter = region("TokenSkins/SkinBoard.swift", from: "struct SkinTabs", to: "// MARK: boardFilters")
-        #expect(commuter.contains("ChassisTabRow"), "Commuter's tabs squeeze three equal columns whatever the label")
+        #expect(commuter.contains("ChassisTabRow"), "skins-only's tabs squeeze three equal columns whatever the label")
         let wireframe = region("ThemeWireframe/ThemeWireframe.swift", from: "boardTabs:", to: "boardFilters:")
         #expect(wireframe.contains("ChassisTabRow"), "Wireframe's tabs are a bare HStack")
         let chassis = region("Presentation/Board/BoardChassisView.swift", from: "@ViewBuilder private var tabs", to: "// MARK: boardFilters")

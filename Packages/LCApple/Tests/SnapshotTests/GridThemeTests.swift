@@ -162,10 +162,10 @@ struct GridLineTests {
         }
     }
 
-    @Test func theCommuterTemplateDrawsEveryScreenInGridToo() {
+    @Test func theSkinsOnlyTemplateDrawsEveryScreenInGridToo() {
         for (name, view) in LineProbe.allScreens() {
             let d = LineProbe.draw(view, theme: ThemeGrid.theme, template: .skinsOnly)
-            #expect(!LineProbe.isBlank(d.png), "\(name): blank in Commuter x Grid")
+            #expect(!LineProbe.isBlank(d.png), "\(name): blank in skins-only x Grid")
         }
         #expect(ThemeGrid.theme.drawn.isSuperset(of: [.boardHeader, .boardTabs, .board, .boardFooter, .states, .platformHero, .screenTitle, .search, .stationList]))
     }
@@ -193,11 +193,11 @@ struct GridLineTests {
     }
 }
 
-// MARK: Commuter x Grid shows a row's words as Wayfinder does
+// MARK: skins-only x Grid shows a row's words as Wayfinder does
 
-@Suite("Grid: a Commuter board row shows every word Wayfinder shows")
+@Suite("Grid: a skins-only board row shows every word Wayfinder shows")
 @MainActor
-struct GridCommuterRowWordsTests {
+struct GridSkinsOnlyRowWordsTests {
     /// The words of a board row (the row fields; a screen's other slots report their own).
     static let rowFields: Set<SlotField> = [.scheduled, .destination, .direction, .platform, .status, .countdown, .via, .origin,
                                             .terminus, .replacementBus, .coaches, .uncertainty, .reason, .position]
@@ -218,7 +218,7 @@ struct GridCommuterRowWordsTests {
         return f
     }
 
-    /// Grid draws a Commuter row with the shared renderers, so it reports exactly the fields and slots Wayfinder's row does
+    /// Grid draws a skins-only row with the shared renderers, so it reports exactly the fields and slots Wayfinder's row does
     /// (the words are fixed in every theme), over fixtures that carry every kind of word (a change, via, reason, replacement
     /// bus, coaches...) so the comparison is not vacuous.
     @Test func everyFixtureRowDrawsWayfindersWords() {
@@ -235,7 +235,7 @@ struct GridCommuterRowWordsTests {
     }
 
     // The order of a row's other words is the shared renderer's (Change 220: Grid draws no row of its own); Wayfinder's
-    // proof manifest and `CommuterRenderersTests` guard it.
+    // proof manifest and `SkinRenderersTests` guard it.
 }
 
 // MARK: contrast of Line x Grid, in both system appearances
@@ -269,12 +269,12 @@ struct GridContrastTests {
             let seam = tokens.shape.outline?.color ?? t.separator
             // The Chassis accessible layout's bordered buttons are a faint plate of the control tint (`accentText`) over
             // the ground: skipped by that colour at low strength only, so words in the tint itself are still measured. The same for the 1 pt seam
-            // round a Commuter panel or button (a UI boundary held to 3:1 by GridCommuterContrastTests, not text).
-            // Commuter only: the F1 Red fill of the primary action and selected tab is a fill, not text (its white label is the
+            // round a skins-only panel or button (a UI boundary held to 3:1 by GridSkinsOnlyContrastTests, not text).
+            // skins-only only: the F1 Red fill of the primary action and selected tab is a fill, not text (its white label is the
             // declared pair `white on F1 Red`, 4.97:1), and the 1 pt seam on a plate is a UI boundary held to 3:1 by
-            // GridCommuterContrastTests. Line's cases keep the stricter measure.
-            // Change 248: at the largest size Line gives way (Grid caps it at accessibility1) to Grid's own Commuter skins in
-            // one column, so the Commuter measure applies there too.
+            // GridSkinsOnlyContrastTests. Line's cases keep the stricter measure.
+            // Change 248: at the largest size Line gives way (Grid caps it at accessibility1) to Grid's own shared skin renderers in
+            // one column, so the skins-only measure applies there too.
             let red = GridTokens.f1Red
             let commuter = c.template == "commuter" || c.largest
             // Day only: each panel sits in a soft neon-blue glow (a blurred offsetShadow of the neon fill at 35%, stacked panels a
@@ -401,10 +401,10 @@ struct GridFitTests {
         }
     }
 
-    /// Commuter x Grid's board header: the station name (Michroma `title`, two lines at most) shares its row with the
-    /// mode glyph and the 44 pt search button inside a padded panel. Up to Commuter's cap (`maxDynamicType`; above it the
+    /// skins-only x Grid's board header: the station name (Michroma `title`, two lines at most) shares its row with the
+    /// mode glyph and the 44 pt search button inside a padded panel. Up to skins-only's cap (`maxDynamicType`; above it the
     /// Chassis accessible layout draws), every long word fits that room at the role's smallest scale, so it never breaks.
-    @Test func theCommuterHeaderNameFitsBesideTheGlyphAndSearchUpToTheCap() throws {
+    @Test func theSkinsOnlyHeaderNameFitsBesideTheGlyphAndSearchUpToTheCap() throws {
         let cap = try #require(ThemeGrid.theme.maxDynamicType)
         let role = tokens.type.title
         for size in GridType.sizes where size <= cap {

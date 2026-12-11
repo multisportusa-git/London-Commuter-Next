@@ -24,7 +24,7 @@ public struct DebugLaunch: Sendable {
         case qaBoardId, qaBoardName, qaBoardLat, qaBoardLon
         // New in the app layer (read from S3 on).
         case theme, themeLab, themeLabExport, replay, themeSafeMode, now, situation
-        // P0 (ADR-032): `-template <id>` starts in a template (DEBUG; unknown → Commuter).
+        // P0 (ADR-032): `-template <id>` starts in a template (DEBUG; unknown → the default, Line).
         case template
         // Change 170: `-qaScreen <QAScreen> -qaState <QAState>` opens Theme Lab on that screen x state (DEBUG).
         case qaScreen, qaState

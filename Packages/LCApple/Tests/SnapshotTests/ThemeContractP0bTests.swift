@@ -186,7 +186,7 @@ struct TokenDefaultTests {
             #expect(t.shape.cutCorner == 0 && t.shape.arch == 0 && t.shape.outline == nil && t.shape.offsetShadow == nil, "\(theme.id)")
             let roles = [t.type.display, t.type.title, t.type.body, t.type.caption, t.type.numerals, t.type.board]
             #expect(roles.allSatisfy { $0.effect == nil && $0.minimumScale == nil }, "\(theme.id)")
-            // Wayfinder declares the Commuter renderers' two plate roles (Change 218) and nothing else.
+            // Wayfinder declares the shared skin renderers' two plate roles (Change 218) and nothing else.
             let plateRoles: Set<ThemeColorKey> = theme.id.rawValue == "wayfinder" ? [.plateText, .plateSecondary] : []
             #expect(t.colors.glow == nil && Set(t.colors.extra.keys) == plateRoles && t.motion == ThemeMotion(), "\(theme.id)")
             #expect(theme.fonts.isEmpty, "\(theme.id)")

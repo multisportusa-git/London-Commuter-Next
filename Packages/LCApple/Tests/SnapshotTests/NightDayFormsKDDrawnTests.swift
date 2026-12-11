@@ -13,7 +13,7 @@ import Testing
 @testable import ThemeWayfinder
 
 // KD-1 drawn (JB, 21 Oct): the board edge a night form declares is drawn round the board panel, and nowhere when undeclared;
-// a trip control's label is drawn as large as title3 text in the Commuter renderers (Commuter, Traveler) and in Line.
+// a trip control's label is drawn as large as title3 text in the shared skin renderers (skins-only, Traveler) and in Line.
 // Unit side: NightDayFormsKDWiringTests.
 
 @MainActor
@@ -87,9 +87,9 @@ struct NightDayFormsKDDrawnTests {
         #expect(plain == 0, "no edge where none is declared (\(plain) px)")
     }
 
-    @Test func theCommuterRenderersDrawTheTripControlsLabelAtTitle3() throws {
+    @Test func theSkinRenderersDrawTheTripControlsLabelAtTitle3() throws {
         let c = SlotContext(tokens: WayfinderTokens.tokens, send: { _ in })
-        // The Commuter renderers fill the rider's step (I'm on) in orange; End trip is an outlined pill of the same face.
+        // The shared skin renderers fill the rider's step (I'm on) in orange; End trip is an outlined pill of the same face.
         let img = try KDDrawn.pill(SkinTripActions(actions: [.imOn], c: c), name: "kd4-pill-commuter")
         let label = try #require(KDDrawn.labelHeightInOrangePill(img), "the orange I'm on pill and its white words")
         let ref = try KDDrawn.referenceHeight(.imOn)

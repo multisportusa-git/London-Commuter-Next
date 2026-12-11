@@ -15,7 +15,7 @@ import Testing
 // drawn in is reported by the renderer (`role(_:reporting:)`), since a PNG can't prove a weight. The comparison is with
 // the destination as drawn, not the theme's raw title role: a theme may draw its cards' titles in another role (Grid's
 // sentence role), and the stop letter follows it.
-// Wireframe x Commuter is the QA field printer (every field in one style, field names printed): not a rider's screen.
+// Wireframe x skins-only is the QA field printer (every field in one style, field names printed): not a rider's screen.
 
 @Suite("Change 266: the stop letter is as prominent as the destination, in every template and theme")
 @MainActor

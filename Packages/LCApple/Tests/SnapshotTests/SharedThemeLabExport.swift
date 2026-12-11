@@ -8,15 +8,15 @@ import Foundation
 import TemplateLine
 @testable import TemplateTraveler
 
-// Change 235 (B3): four Line suites each ran the same full Theme Lab export (every theme, Commuter + Line, at GoldenRender's
+// Change 235 (B3): four Line suites each ran the same full Theme Lab export (every theme, skins-only + Line, at GoldenRender's
 // fixed clock) into their own temporary folder, then only READ the reports and PNG names from it. That export is ~200 s in a
 // debug build, on the main actor, so the four cost ~800 s of every snapshot run. They now share one export per process.
-// Lane G (C8): the Commuter board + trip matrix was still rendered again for Theme Lab (ThemeLabTests, ThemeLabTripTests),
+// Lane G (C8): the skins-only board + trip matrix was still rendered again for Theme Lab (ThemeLabTests, ThemeLabTripTests),
 // for Traveler and for Convoy (themes: [convoy]) and twice by ThemeLabTemplateTests. The one shared export now also holds
 // Traveler, and those suites read it (same clock: GoldenRender.now == TripFixtures.referenceNow == ConvoyProbe.now).
 // Every assertion is kept. Where a test used to run its own export, it reads the same values from this one; ConvoyThemeLabTests
 // reads Convoy's slice (SharedThemeLabExport.totals: drawn == required, the report's own definition of complete) and
-// ThemeLabTemplateTests compares this export's Commuter report with a live Commuter + probe run. The folder is read-only for
+// ThemeLabTemplateTests compares this export's skins-only report with a live skins-only + probe run. The folder is read-only for
 // the tests, and removed when the test process exits.
 
 @MainActor
@@ -30,7 +30,7 @@ enum SharedThemeLabExport {
     private static var cached: Result<Export, Error>?
 
     /// `ThemeLabExport.run(into:templates: [.skinsOnly, TemplateLine.template, TemplateTraveler.template], now: GoldenRender.now)`,
-    /// run once. `root` is Commuter's report; `template-line/` and `template-traveler/` hold the other two.
+    /// run once. `root` is skins-only's report; `template-line/` and `template-traveler/` hold the other two.
     static func skinsLineAndTraveler() throws -> Export {
         if let c = cached { return try c.get() }
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("ThemeLabShared-\(UUID())")

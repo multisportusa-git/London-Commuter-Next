@@ -63,7 +63,7 @@ struct OfficialBadgeStyleTests {
     }
 }
 
-@Suite("Official colours: the host's source reaches the Commuter screens")
+@Suite("Official colours: the host's source reaches the skins-only screens")
 @MainActor
 struct OfficialBadgeRenderTests {
     typealias S = RenderersSupport

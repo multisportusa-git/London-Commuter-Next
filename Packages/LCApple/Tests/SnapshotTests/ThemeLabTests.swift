@@ -13,7 +13,7 @@ import Testing
 struct ThemeLabTests {
     // F4 on the Mac: the same export the phone runs must report 100%.
     @Test func exportDrawsEveryRequiredSlot() throws {
-        // Commuter's own export (the P0 numbers), read from the shared export's root; Line's is checked in LineThemeLabTests.
+        // skins-only's own export (the P0 numbers), read from the shared export's root; Line's is checked in LineThemeLabTests.
         let shared = try SharedThemeLabExport.skinsLineAndTraveler()
         let folder = shared.dir, report = shared.root
         let missing = report.results.flatMap { theme, fixtures in
@@ -54,7 +54,7 @@ struct ThemeLabTests {
         }
         #expect(Set(report.results.keys) == ["wayfinder", "wireframe", "convoy", "grid"])
         #expect(report.results["wayfinder"]?.keys.count == LabFixture.allCases.count * LabVariant.allCases.count)
-        // Commuter's PNGs only: the other templates' are in template-<id>/ folders of the shared export.
+        // skins-only's PNGs only: the other templates' are in template-<id>/ folders of the shared export.
         let pngs = FileManager.default.enumerator(atPath: folder.path)?.compactMap { $0 as? String }
             .filter { $0.hasSuffix(".png") && !$0.hasPrefix("template-") } ?? []
         // Trip rows (PR-B) are in `tripResults`; their PNGs are in the same folder.
@@ -70,7 +70,7 @@ struct ThemeLabTests {
 struct ThemeLabTripTests {
     // The trip screen's rows: every TripFixture (and no trip) x variant x theme, slot by slot and the whole screen.
     @Test func exportCoversTheTripScreen() throws {
-        // Commuter's trip rows, from the shared export's root: the same `runTrips` call (every theme, Commuter, this clock) once.
+        // skins-only's trip rows, from the shared export's root: the same `runTrips` call (every theme, skins-only, this clock) once.
         let now = TripFixtures.referenceNow
         #expect(now == GoldenRender.now, "the shared export is drawn at this test's clock")
         let root = try SharedThemeLabExport.skinsLineAndTraveler().root
@@ -99,7 +99,7 @@ struct ThemeLabTripTests {
         #expect(wayfinder["trip-onBoard"]?["tripNow"] == "drawn")
         #expect(wayfinder["trip-onBoard"]?["screen-trip"] == "drawn")
         #expect(wayfinder["trip-onBoard-F17"]?["screen-trip"] == "drawn (one-column layout)")
-        // Convoy draws the trip with the shared Commuter renderers since P5 (Change 219); Grid (until P6) has none.
+        // Convoy draws the trip with the shared shared skin renderers since P5 (Change 219); Grid (until P6) has none.
         let convoy = try #require(tripResults["convoy"])
         #expect(convoy["trip-onBoard"]?["tripNow"] == "drawn")
         #expect(convoy["trip-onBoard"]?["screen-trip"] == "drawn")

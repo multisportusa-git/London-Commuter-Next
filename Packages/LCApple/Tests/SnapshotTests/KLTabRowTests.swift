@@ -123,11 +123,11 @@ struct KLTabRowTests {
         func height(_ v: some View, _ w: CGFloat, theme: Theme = ThemeWayfinder.theme, template: Template) -> CGFloat {
             host(v.look(Look(theme: theme, template: template)), width: w).fittingSize.height
         }
-        // Commuter (segmented and capsules) and Line, one line at a normal width, more than one line when narrow.
+        // skins-only (segmented and capsules) and Line, one line at a normal width, more than one line when narrow.
         for variant in [SkinVariants.Tabs.segmented, .capsules] {
             let one = height(SkinTabs(m: m, c: ctx, variant: variant), 390, template: .skinsOnly)
             let narrow = height(SkinTabs(m: m, c: ctx, variant: variant), 120, template: .skinsOnly)
-            #expect(narrow > one * 1.8, "Commuter \(variant): \(narrow) at 120 pt vs \(one) at 390: squeezed onto one line")
+            #expect(narrow > one * 1.8, "skins-only \(variant): \(narrow) at 120 pt vs \(one) at 390: squeezed onto one line")
         }
         let one = height(LineBoardTabs(model: m, ctx: ctx), 390, template: TemplateLine.template)
         let narrow = height(LineBoardTabs(model: m, ctx: ctx), 190, template: TemplateLine.template)

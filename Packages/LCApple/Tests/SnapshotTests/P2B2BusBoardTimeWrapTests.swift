@@ -12,7 +12,7 @@ import SwiftUI
 import Testing
 import ThemeWayfinder
 
-// P2-B-2 (J11 phone check, 2026-10-21; J12 saw the same on the rail board): on Commuter x Wayfinder at JB's text size
+// P2-B-2 (J11 phone check, 2026-10-21; J12 saw the same on the rail board): on skins-only x Wayfinder at JB's text size
 // (xxxLarge) the departure time in a board sign row wraps in the middle of the number: "03:3" over "6" on the bus board
 // (Charlton Park Road), "08:1" over "9" on the rail board (Charlton, Departures). Line x Wayfinder, same boards, is fine.
 //
@@ -25,7 +25,7 @@ import ThemeWayfinder
 // time is one line, whole, never split. Ink is read from the render: the first line's leftmost run of ink (the time, then
 // a gap before the platform and status) must be as wide as five characters, not four.
 
-@Suite("P2-B-2: the board sign row's time never wraps mid-number (bus and rail, Commuter x Wayfinder, JB's size)")
+@Suite("P2-B-2: the board sign row's time never wraps mid-number (bus and rail, skins-only x Wayfinder, JB's size)")
 @MainActor
 struct P2B2BusBoardTimeWrapTests {
     /// The board role's face at JB's size: 20 pt monospaced (Menlo; its digits are 0.602 em).

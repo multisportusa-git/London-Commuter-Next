@@ -116,7 +116,7 @@ struct AppearanceLookP1APTests {
                 #expect(tinted != nil, "\(tag) \(name)")
                 hits += stats(tinted, hex: hex).accent - stats(plain, hex: hex).accent
             }
-            // Wireframe is the internal test skin (it prints its field names): its Commuter screens draw no accent fill, so only real themes are held to this.
+            // Wireframe is the internal test skin (it prints its field names): its skins-only screens draw no accent fill, so only real themes are held to this.
             let fieldPrinter = theme.tokens.printsFieldNames
             #expect(fieldPrinter || hits > 0, "\(tag): no pixel of the palette accent on board, find, trip or commute")
         }

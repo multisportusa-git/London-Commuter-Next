@@ -10,7 +10,7 @@ import SwiftUI
 import Testing
 @testable import ThemeWireframe
 
-// Cycle 1 PR-B: the Commuter template trip screen (Chassis host, Chassis default layout, Wireframe skins) and its
+// Cycle 1 PR-B: the skins-only template trip screen (Chassis host, Chassis default layout, Wireframe skins) and its
 // Theme Lab rows. Snapshot-free: the host is spied on for slot order; fields come from the same lists the views draw;
 // what VoiceOver says is the model's own `spoken(_:now:)`.
 

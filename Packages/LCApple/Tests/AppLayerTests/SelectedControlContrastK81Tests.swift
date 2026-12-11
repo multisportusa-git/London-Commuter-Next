@@ -13,8 +13,8 @@ import TestSupport
 // because it was the better of the two by ratio, about 6:1). Rule (one, in the token layer, `ThemeTokens.applying`): the words on a
 // selected fill derive from the fill by contrast and are never black on a mid-tone: white on a fill darkened until it reads 4.5:1,
 // or black only on a light fill (7:1). This matrix covers every theme x scheme x High Contrast x palette; each selected control of
-// every template reads its words from `textOnAccent` on `accent` (Near Me toggle and chips, Line tabs and primary actions, Commuter's
-// primary action) or `selectedText` on `selectedFill` (Commuter's segmented tabs and capsules).
+// every template reads its words from `textOnAccent` on `accent` (Near Me toggle and chips, Line tabs and primary actions, skins-only's
+// primary action) or `selectedText` on `selectedFill` (skins-only's segmented tabs and capsules).
 //
 // Failure modes, each with its test:
 //  F1 black on a mid-tone palette fill (the defect)             -> noBlackOnMidTone, jbDefectWayfinderMonochromeIsWhiteOnDarkGrey
