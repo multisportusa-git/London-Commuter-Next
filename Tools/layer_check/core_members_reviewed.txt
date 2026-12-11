@@ -73,7 +73,6 @@ Foundation.Calendar.SearchDirection
 Foundation.Calendar.SearchDirection.Type
 Foundation.Calendar.SearchDirection.forward(Foundation.Calendar.SearchDirection.Type)
 Foundation.Calendar.component(_: Foundation.Calendar.Component, from: Foundation.Date)
-Foundation.Calendar.date(byAdding: Foundation.Calendar.Component, value: Swift.Int, to: Foundation.Date, wrappingComponents: Swift.Bool)
 Foundation.Calendar.date(bySettingHour: Swift.Int, minute: Swift.Int, second: Swift.Int, of: Foundation.Date, matchingPolicy: Foundation.Calendar.MatchingPolicy, repeatedTimePolicy: Foundation.Calendar.RepeatedTimePolicy, direction: Foundation.Calendar.SearchDirection)
 Foundation.Calendar.date(from: Foundation.DateComponents)
 Foundation.Calendar.dateComponents(_: Swift.Set<Foundation.Calendar.Component>, from: Foundation.Date)

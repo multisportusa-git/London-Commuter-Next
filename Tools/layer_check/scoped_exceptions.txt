@@ -5,12 +5,9 @@
 # Format: <Target>/<object> <name>[ ; <name>...] # reason        `X*` admits every name of that object that starts with X
 AppFeature/Commute objc.NSDateFormatter # D3 (J28): formats a day or time for display, as v4
 AppFeature/CommuteRoutes SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
-AppFeature/ContentView Foundation.Date.timeIntervalSinceNow # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 AppFeature/ContentView Foundation.FloatingPointFormatStyle* ; Foundation.FormatStyle* ; Foundation.MeasurementFormatUnitUsage* ; Foundation.NumberFormatStyleConfiguration* ; static Foundation.NumberFormatStyleConfiguration* ; (extension in Foundation):Foundation.Measurement* ; static (extension in Foundation):Foundation.* # D3 (J28): a temperature in the rider's unit and locale, as v4
-AppFeature/ContentView SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
-AppFeature/ContentView objc.NSDateFormatter # D3 (J28): formats a day or time for display, as v4
 AppFeature/ContentView static Foundation.Locale.autoupdatingCurrent # D3 (J28): rider's locale/calendar for display formatting, as v4
-AppFeature/JourneyView Foundation.Date.timeIntervalSinceNow ; SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.PeriodicTimelineSchedule* ; SwiftUI.AnimationTimelineSchedule* # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+AppFeature/JourneyView SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.PeriodicTimelineSchedule* ; SwiftUI.AnimationTimelineSchedule* # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 AppFeature/LandingPage SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 AppFeature/SplashScreenView SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.AnimationTimelineSchedule* # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 AppFeature/StationSearchView SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through ambient.openURL
