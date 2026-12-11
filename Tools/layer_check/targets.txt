@@ -1,8 +1,8 @@
 # Every target of LC Next and its layer class: the ONE table both checkers read (closed_world.py on built objects,
 # LayerRules on source folders). A target not listed here fails both. Structure file: code-owner review (P2 S5).
 # Format: <target> <class> [<group>]
-#   core    Domain, Application: member-level closed world (core_members_reviewed.txt)
-#   ui      views and view state: SwiftUI/SwiftUICore/CoreGraphics type level, everything else member level (ui_members_reviewed.txt)
+#   core    Domain, Application: library_rules.txt (Swift's library) and, member level, core_members_reviewed.txt
+#   ui      views and view state: library_rules.txt (Swift's library, SwiftUI) and, member level, ui_members_reviewed.txt
 #   device  adapters: may reach the device, never UI (device_ui_names_reviewed.txt)
 #   root    the composition root: builds the graph once and sets AppAmbient. It names Device and UI by design, so its
 #           objects are not name-checked; LayerRules limits its imports and is the only place AppAmbient is assigned;

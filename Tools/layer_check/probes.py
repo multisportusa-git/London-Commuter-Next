@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""probes.py <out folder>   plant every probe, build, judge; the ONLY writer of PROBES_PASS
+probes.py --check           what checks.sh runs: the stamp is current and every probe's verdict still holds on today's lists
+
+A check counts only after it was seen to refuse what it must and to pass ordinary code. The run makes two copies of this
+tree under <out folder>, plants all of probes.txt plus the structure probes below in both, and builds them side by side:
+`app` (iOS simulator, Debug) and `rel` (iOS device, Release), the two builds of record that hold every iPhone layer. Each
+probe is its own file, so one build carries all of them and each is judged by the lines that name its file or target:
+RED holds if one of them carries the stated reason (in `rel`, where the optimiser may inline the spelling away: if it is
+refused at all), GREEN if none names it. A copy that does not build proves nothing: its probes are VOID.
+
+On a full pass PROBES_PASS gets the hash of the code that judged, and each probe's names. Later, a change of that code
+(this folder's .py files, excluded_names.txt, targets.txt, probes.txt, LayerRules, checks.sh) needs a new run; a change of a
+list or rule file does not: --check judges the recorded names again on the files as they are, so a line that would let a
+probe through, or a pruned line an ordinary screen needs, fails within a second."""
+import concurrent.futures as cf, hashlib, json, os, pathlib, re, shutil, subprocess, sys, time
+HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent.parent; STAMP = HERE / "PROBES_PASS"
+sys.dont_write_bytecode = True; sys.path.insert(0, str(HERE))
+import closed_world as cw
+FOLDERS = {"*": "Packages/LCCore/Sources/Domain", "@": "Packages/LCApple/Sources/Presentation", "%": "Packages/LCApp/Sources/AppDevice"}
+SETUPS = {"app": ("Debug", "generic/platform=iOS Simulator"), "rel": ("Release", "generic/platform=iOS")}
+IOVIEW = 'import SwiftUI\npublic struct {n}: View {{\n    public init() {{}}\n    public var body: some View {{ Text("x").task {{ _ = try? await URLSession.shared.data(from: URL(string: "https://example.com")!) }} }}\n}}\n'
+
+def digest():
+    fs = [HERE / f for f in ("closed_world.py", "probes.py", "probes.txt", "excluded_names.txt", "targets.txt")] + [HERE.parent / "checks.sh"]
+    fs += [p for p in (HERE.parent / "LayerRules").rglob("*.swift") if ".build" not in p.parts]
+    return hashlib.sha256(b"".join(str(p.relative_to(ROOT)).encode() + b"\0" + p.read_bytes() + b"\0" for p in sorted(fs))).hexdigest()
+def sh(cmd, cwd, **env): r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=os.environ | env); return r.returncode, r.stdout + r.stderr
+
+def file_probes():
+    """[(id, expected, reason, token that names it, file in the tree, code)] from probes.txt"""
+    out = []
+    for block in re.split(r"^==== ", (HERE / "probes.txt").read_text(), flags=re.M)[1:]:
+        head, _, code = block.partition("\n"); pid, where, exp, why = [x.strip() for x in head.split("|")]; stem = "ZZ_" + re.sub(r"\W", "_", pid)
+        out.append((pid, exp, why, f"/{stem}", f"{FOLDERS[where]}/{stem}.swift" if where in FOLDERS else where, re.sub(r"^# .*\n", "", code, flags=re.M)))
+    return out
+def edit(f, *subs):
+    t = f.read_text()
+    for a, b in subs:
+        t, n = re.subn(a, b, t, count=1, flags=re.M)
+        if not n: raise SystemExit(f"probes: {f.name} has no place for a structure probe: {a}")
+    f.write_text(t)
+def plant(root):
+    """Every probe, in one copy of the tree. The structure probes: a new target, folder or program outside the table (v2.6)."""
+    for _, _, _, _, rel, code in (probes := file_probes()): (root / rel).parent.mkdir(parents=True, exist_ok=True); (root / rel).write_text(code)
+    new = ("ThemeProbe", "ThemePackageProduct")
+    edit(root / "Packages/LCApple/Package.swift", (r'(\.library\(name: "LCApple", targets: \[)', r"\1" + "".join(f'"{t}", ' for t in new)),
+         (r"^    targets: \[\n", "    targets: [\n" + "".join(f'        .target(name: "{t}", dependencies: ["Presentation"]),\n' for t in new)))
+    spec = next(p for p in sorted(root.glob("project*.yml"), reverse=True) if "Complications" in p.read_text())
+    app_id = re.search(r"PRODUCT_BUNDLE_IDENTIFIER: (\S+)", spec.read_text())[1]   # an embedded program's id starts with its container's
+    edit(spec, (r"^    sources:\n", "    sources:\n      - path: Features\n"), (r"^    dependencies:\n", "    dependencies:\n      - target: LC-Today\n"), (r"^targets:\n", f"""targets:
+  LC-Today:
+    type: app-extension
+    platform: iOS
+    sources: [Today]
+    settings: {{ base: {{ PRODUCT_BUNDLE_IDENTIFIER: {app_id}.probe, SWIFT_VERSION: "6.0", GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO }} }}
+    info: {{ path: Today/Info.plist, properties: {{ NSExtension: {{ NSExtensionPointIdentifier: com.apple.widgetkit-extension }} }} }}
+    dependencies: [{{ sdk: WidgetKit.framework }}, {{ sdk: SwiftUI.framework }}]
+
+"""))
+    for rel, code in [(f"Packages/LCApple/Sources/{t}/ZZ_{t}.swift", IOVIEW.format(n=f"ZZ{t}View")) for t in new] + [
+            ("App/Screens/ZZ_AppSub.swift", IOVIEW.format(n="ZZAppSubView")), ("Features/ZZ_AppFolder.swift", IOVIEW.format(n="ZZAppFolderView")),
+            ("Today/ZZ_Today.swift", "import SwiftUI\nimport WidgetKit\n@main struct ZZTodayBundle: WidgetBundle { var body: some Widget { ZZW() } }\nstruct ZZW: Widget { var body: some WidgetConfiguration { EmptyWidgetConfiguration() } }\n")]:
+        (root / rel).parent.mkdir(parents=True, exist_ok=True); (root / rel).write_text(code)
+    return spec, [p[:4] for p in probes] + [(n, "RED", t, t) for n, t in (("new-theme-target", new[0]), ("odd-name-PackageProduct", new[1]), ("extension-target", "Today"), ("app-subfolder", "ZZ_AppSub"), ("app-source-folder", "ZZ_AppFolder"))]
+
+def inter(out, setup): return out / f"dd_{setup}/Build/Intermediates.noindex"
+def run_setup(out, setup):
+    t0, root = time.time(), out / f"tree_{setup}"; conf, dest = SETUPS[setup]
+    if root.exists(): shutil.rmtree(root)
+    shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(".build", ".git", "*.xcodeproj", "DerivedData"))
+    spec, probes = plant(root); sh(["xcodegen", "generate", "--spec", spec.name, "--quiet"], root)
+    scheme = re.search(r"^  (\S+):\n    type: application\n    platform: iOS$", spec.read_text(), re.M)[1]
+    rc, log = sh(["xcodebuild", "build", "-project", next(root.glob("*.xcodeproj")).name, "-scheme", scheme, "-configuration", conf, "-destination", dest,
+                  "-derivedDataPath", str(out / f"dd_{setup}"), "CODE_SIGNING_ALLOWED=NO", "-quiet"], root)
+    (out / f"build_{setup}.log").write_text(log)
+    if rc: return setup, [(p[0], "VOID", "the copy did not build: " + " | ".join(l for l in log.splitlines() if "error:" in l)[:600]) for p in probes], [], time.time() - t0
+    rules = sh(["swift", "test", "--package-path", "Tools/LayerRules"], root)[1] if setup == "app" else ""
+    lines = [l for l in rules.splitlines() if re.search(r"\.swift (imports|uses)|outside every layer|has no layer rule|has no line in targets\.txt|one @main file|AppAmbient", l)]
+    for c in ("placement", "core", "ui", "device"):
+        lines += [l for l in sh([sys.executable, "Tools/layer_check/closed_world.py", str(inter(out, setup)), c], root)[1].splitlines() if l.startswith(("NOT ALLOWED", "CHECK_ERROR", "Traceback"))]
+    (out / f"lines_{setup}.txt").write_text("\n".join(lines) + "\n"); res = []
+    for pid, exp, why, token in probes:
+        own = [l for l in lines if re.search(re.escape(token) + r"\b", l)]
+        red = exp == "RED" or (exp == "RED-REL" and setup == "rel")
+        if setup == "rel" and exp == "RED" and why == "_silgen_name" or (setup == "rel" and why.startswith("imports ")): continue   # a source rule: judged once, in `app`
+        ok = (any(why in l for l in own) or (setup == "rel" and own)) if red else not own
+        res.append((pid, "HELD" if ok else "BROKEN", f"{'red' if red else 'green'}, {len(own)} lines name it" + ("" if ok else f" (reason: {why}): " + " || ".join(own)[:500])))
+    return setup, res, probes, time.time() - t0
+def no_build(out):
+    """The lists cannot be turned against the check, and a scoped line outlives no object."""
+    def edited(f, line, *args):
+        d = out / "edited"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(HERE, d); (d / f).write_text((d / f).read_text().rstrip("\n") + "\n" + line + "\n")
+        return sh([sys.executable, str(HERE / "closed_world.py"), *args], ROOT, LAYER_CHECK_DIR=str(d))[1].splitlines()
+    app, rel = str(inter(out, "app")), str(inter(out, "rel"))
+    for pid, f, line, args, hit in [
+            ("list-io-name-core", "core_members_reviewed.txt", "Foundation.Date.init()", (app, "core"), "whole-class list: Foundation.Date.init() "),
+            ("list-formatter-core", "core_members_reviewed.txt", "objc.NSDateFormatter", (app, "core"), "whole-class list: objc.NSDateFormatter "),
+            ("list-clock-core", "core_members_reviewed.txt", "Swift.ContinuousClock.Instant.now", (app, "core"), "whole-class list: Swift.ContinuousClock.Instant.now "),
+            ("list-storage-ui", "ui_members_reviewed.txt", "SwiftUI.AppStorage", (app, "ui"), "whole-class list: SwiftUI.AppStorage "),
+            ("list-zone-ui", "ui_members_reviewed.txt", "SwiftUI.EnvironmentValues.timeZone", (app, "ui"), "whole-class list: SwiftUI.EnvironmentValues.timeZone "),
+            ("rule-clock-core", "library_rules.txt", "[Swift: core]\nContinuousClock", (app, "core"), "library_rules.txt: Swift.ContinuousClock"),
+            ("rule-asyncimage-ui", "library_rules.txt", "[SwiftUI: ui]\nAsyncImage", (app, "ui"), "library_rules.txt: SwiftUI.AsyncImage"),
+            ("stale-scoped-line", "scoped_exceptions.txt", "Presentation/ZZGone Foundation.Date.init() # a deleted file's line", ("--stale", app, rel), "STALE scoped line: Presentation/ZZGone")]:
+        hits = [l for l in edited(f, line, *args) if hit in l and l.startswith(("CHECK_ERROR", "STALE"))]; yield pid, "HELD" if hits else "BROKEN", f"{f}: {len(hits)} errors"
+
+def record(out, setup, probes):
+    """What --check judges again: [id, setup, class, object, sdk, expected, reason, names] (RED: the refused names that carry
+    the reason; GREEN: every name that needs a line, i.e. that no rule admits)."""
+    lines = (out / f"lines_{setup}.txt").read_text().splitlines()
+    for pid, exp, why, token in probes:
+        if exp != "GREEN":
+            got = [m for l in lines if (m := re.match(r"NOT ALLOWED in (CORE|UI|DEVICE) (\S+): (.*)", l)) and m[2].endswith(token)]; mine = [m for m in got if why in m[3]] or got
+            if mine: yield [pid, setup, mine[0][1].lower(), mine[0][2], "iphonesimulator" if setup == "app" else "iphoneos", "RED", sorted(m[3] for m in mine)]
+            continue
+        for k, groups in cw.CLASSES.items():
+            for t in (t for ts in groups.values() for t in ts):
+                for o in cw.objects(str(inter(out, setup))).get(t, []):
+                    if f"/{o.stem}" == token: cw.read_all([o]); yield [pid, setup, k, f"{t}/{o.stem}", cw.sdk_of(o), "GREEN", sorted(n for n in cw.names(o, k) if not cw.ruled(n, k))]
+def check():
+    if not STAMP.exists(): print("CHECK_ERROR: no PROBES_PASS (run probes.py <out folder>)"); return 1
+    head, *rest = STAMP.read_text().splitlines(); bad = 0; listed = {k: cw.rel(f) for k, f in cw.LISTS.items()}
+    if head != digest(): print("CHECK_ERROR: the checker changed since the last full probe pass (run probes.py <out folder>)"); bad = 1
+    for l in rest:
+        pid, setup, k, where, sdk, exp, names = json.loads(l); refused = [n for n in names if not cw.verdict(k, where, n, listed[k], sdk)]
+        if bool(refused) != (exp == "RED"): print(f"CHECK_ERROR probe {pid} ({setup}, {k}) no longer {exp}: " + (f"refused {refused[:3]}" if refused else f"a list or rule now admits {names[:3]}")); bad += 1
+    print(f"PROBES {'STAMP OK' if not bad else 'FAIL'}: {len(rest)} recorded verdicts judged again on today's lists"); return 1 if bad else 0
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2: sys.exit(__doc__)
+    if sys.argv[1] == "--check": sys.exit(check())
+    out, t0, results, kept = pathlib.Path(sys.argv[1]).resolve(), time.time(), [], []; out.mkdir(parents=True, exist_ok=True); want = digest()
+    with cf.ThreadPoolExecutor(2) as ex:
+        for setup, res, probes, secs in ex.map(lambda s: run_setup(out, s), SETUPS):
+            print(f"{setup}: {len(res)} probes, {secs:.0f} s"); results += [(setup, *r) for r in res]; kept += list(record(out, setup, probes)) if probes else []
+    if all(r[2] != "VOID" for r in results): results += [("lists", *r) for r in no_build(out)]
+    for r in results: print(f"  {r[2]} {r[0]} {r[1]}: {r[3]}")
+    bad = [r for r in results if r[2] != "HELD"]
+    print(f"PROBES {'PASS' if not bad else 'FAIL'}: {len(results) - len(bad)}/{len(results)} held, {time.time() - t0:.0f} s")
+    if not bad and want == digest(): STAMP.write_text("\n".join([want] + [json.dumps(k) for k in kept]) + "\n"); print(f"PROBES_PASS written: {len(kept)} verdicts")
+    sys.exit(1 if bad else 0)

@@ -16,7 +16,7 @@
 ^C\._objc_msgSend\$date$
 ^(static )?Foundation\.(TimeZone|Locale|Calendar)\.(current|autoupdatingCurrent)\b
 ^(static )?Foundation\.Locale\.preferredLanguages\b
-^Foundation\.Date\.formatted\b|Date\.FormatStyle
+^Foundation\.Date\.formatted\b|FormatStyle|\.formatted\b|MeasurementFormatUnitUsage
 ^C\._objc_msgSend\$(systemTimeZone|localTimeZone|defaultTimeZone|currentLocale|currentCalendar|autoupdatingCurrentLocale)$
 FileManager|NSFileHandle|^C\._objc_msgSend\$(defaultManager|fileExistsAtPath:)
 UserDefaults|^C\._objc_msgSend\$standardUserDefaults$
@@ -24,11 +24,19 @@ URLSession|^C\._objc_msgSend\$sharedSession$
 Bundle\.main\b|^C\._objc_msgSend\$(mainBundle|bundleForClass:|bundleURL|resourceURL|URLForResource:.*|pathForResource:.*)$
 ProcessInfo|^C\._objc_msgSend\$(processInfo|environment|arguments)$
 \(extension in Dispatch\)|OS_dispatch|^Dispatch\.
-init\(contentsOf|contentsOfFile|write\(to:|write\(toFile:|writeToURL|writeToFile|InputStream|OutputStream|resourceValues\(forKeys
-^SwiftUI\.(AppStorage|SceneStorage)\b
+init\(contentsOf|contentsOfFile|write\(to:|write\(toFile:|writeToURL|writeToFile|InputStream|(?<!Text)OutputStream|resourceValues\(forKeys
+^SwiftUI\.(AppStorage|SceneStorage|AsyncImage|Link|ShareLink|PasteButton|OpenURLAction\.|\w*TimelineSchedule|TimelineView|DatePicker|ImageRenderer)\b
+^SwiftUI\.Text\.DateStyle|^SwiftUI\..*\{.*Foundation\.(Date|DateInterval|TimeZone|Locale|Calendar|URL)\b
+^SwiftUI\.EnvironmentValues\.(timeZone|locale|calendar|openURL|openWindow|openDocument|undoManager|managedObjectContext)\b
+^SwiftUI\.View\.(file\w+|onOpenURL|onContinueUserActivity|userActivity|defaultAppStorage|asyncImageURLSession|draggable|onDrag|onDrop|dropDestination|sensoryFeedback)\b
 ^C\._(time|gettimeofday|mach_absolute_time|clock_gettime|clock_gettime_nsec_np|fopen|open|read|write|getenv|CFAbsoluteTimeGetCurrent)$
 NSTimer|NSRunLoop|NotificationCenter|^C\._objc_msgSend\$(mainRunLoop|currentRunLoop|defaultCenter)$
-^Swift\.(readLine|CommandLine)$
-core: ^Swift\.print$|^os\.(os_log|Logger|OSLog|OSSignpost|getNullTerminatedUTF8PointerImpl)|os_log_type_t|^C\.__?os_log|^C\._os_signpost
-^SwiftUI\.TimelineView$
-core: ^Swift\.(ContinuousClock|SuspendingClock)\.now$|^_Concurrency\.Task\.sleep$
+^Swift\.(readLine|CommandLine|dump|SuspendingClock|Mirror|_typeByName|withUnsafeCurrentTask)\b
+# a formatter or calendar made here starts with the phone's zone and locale
+objc\.NSDateFormatter$|^Foundation\.Calendar\.init\(identifier:
+# entropy
+# an init sent to whatever class a value has (type(of: date as NSDate).init() is the wall clock) names no class: this is all it shows
+core: ^C\._objc_msgSend\$init$
+core: ^Foundation\.UUID\.init\(\)$|^Swift\.(System)?RandomNumberGenerator\b|^Swift\..*\b(random|randomElement|shuffled?)\(
+core: ^Swift\.(print|debugPrint)\b|^os\.(os_log|Logger|OSLog|OSSignpost|getNullTerminatedUTF8PointerImpl)|os_log_type_t|^C\.__?os_log|^C\._os_signpost
+core: ^Swift\.(Clock|InstantProtocol|ContinuousClock|Task\.sleep|Task)\b(?!\.(init|cancel|isCancelled|checkCancellation|value|result|yield|detached|immediate|hash))

@@ -23,9 +23,9 @@ WidgetKit.TimelineProvider.placeholder(in: WidgetKit.TimelineProviderContext)
 WidgetKit.TimelineProvider.relevance()
 WidgetKit.TimelineProviderContext
 WidgetKit.TimelineReloadPolicy
-WidgetKit.TimelineReloadPolicy.after(Foundation.Date)
 WidgetKit.WidgetCenter
 WidgetKit.WidgetCenter.reloadAllTimelines()
-WidgetKit.WidgetCenter.shared
 WidgetKit.WidgetRelevance<()>
 objc.UINotificationFeedbackGenerator
+static WidgetKit.TimelineReloadPolicy.after(Foundation.Date)
+static WidgetKit.WidgetCenter.shared
