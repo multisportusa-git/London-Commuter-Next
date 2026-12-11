@@ -116,6 +116,11 @@ def no_build(out):
     free = [n for n in DEVICE_WORK.split() for k in ("core", "ui") if not cw.excluded(n, k)]; yield "device-work-guard", "BROKEN" if free else "HELD", f"{len(DEVICE_WORK.split())} names, not guarded: {free}"
     pace = [(w, n) for w in cw.SCOPED if w.startswith("Application/") for n in ("ContinuousClock.now", "ContinuousClock.Instant.now", "Clock.measure(_:)", "InstantProtocol.duration(to:)") if cw.verdict("core", w, "Swift." + n, set(), "")]
     yield "pacing-lines", "BROKEN" if pace else "HELD", f"a store that waits may not read or measure the clock: {pace}"
+    # A scoped line holds for its own file in the simulator (Debug) build and for its whole target in the device (Release) build only
+    rel_ok = cw.verdict("core", "Application/ZZOtherFile", "Foundation.UUID.init()", set(), "iphoneos")
+    dbg_no = not cw.verdict("core", "Application/ZZOtherFile", "Foundation.UUID.init()", set(), "iphonesimulator")
+    other = not cw.verdict("core", "Domain/ZZOtherFile", "Foundation.UUID.init()", set(), "iphoneos")
+    yield "release-module-scope", "HELD" if rel_ok and dbg_no and other else "BROKEN", f"Release same target {rel_ok}, Debug other file refused {dbg_no}, Release other target refused {other}"
     def edited(f, line, *args):
         d = out / "edited"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(HERE, d); (d / f).write_text((d / f).read_text().rstrip("\n") + "\n" + line + "\n")
         return sh([sys.executable, str(HERE / "closed_world.py"), *args], ROOT, LAYER_CHECK_DIR=str(d))[1].splitlines()

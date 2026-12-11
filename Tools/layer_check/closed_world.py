@@ -33,8 +33,9 @@ owner reads the line. checks.sh then replays the probes' names on the new lists 
 probe build is needed for a list line, only for a change of the code and tables named there.
 
 Read both iPhone builds. A Release build compiles a module whole: it inlines small functions into their callers and puts
-code files share (a key path such as \\.openURL) into the module's first object, so a name may be refused on another file
-of the same module, or pass on a scoped line of that object. The Debug build names the file that wrote it."""
+code files share (a key path such as \\.openURL) into whichever object it likes, so there a file says nothing about who
+wrote the code. So a scoped line holds for its own file in the Debug build and for its whole target in the Release build
+(scoped_lines); the Debug build names the file that wrote it, and both must pass."""
 import functools, json, os, pathlib, re, subprocess, sys
 HERE = pathlib.Path(os.environ.get("LAYER_CHECK_DIR") or pathlib.Path(__file__).resolve().parent)   # the runner points it at an edited copy
 def rows(f): return [l.split(" #", 1)[0].strip() for l in (HERE / f).read_text().splitlines() if l.strip() and not l.startswith("#")]
@@ -222,11 +223,21 @@ def objects(build):
         if inner and o.parent.name != "Binary": out.setdefault(re.sub(r"-t$", "", inner[-1]), []).append(o)
     return out
 
+DEVICE_SDKS = ("iphoneos", "watchos")
+def scoped_lines(where, sdk):
+    """The scoped lines that may admit a name in this object. In the Debug (simulator) build every file is its own object, so a line
+    holds for its own file only. A Release (device) build compiles a module whole and moves code its files share into whichever object
+    it likes (a property's initial value, a key path), so a file there says nothing about who wrote the code: a line of any file of the
+    same target holds. The Debug build of record still judges each file exactly, and both builds must pass."""
+    if sdk not in DEVICE_SDKS: return SCOPED.get(where, ())
+    target = where.split("/", 1)[0]
+    return [l for w, ls in SCOPED.items() if w.split("/", 1)[0] == target for l in ls]
+
 def verdict(klass, where, n, listed, sdk):
-    """Admitted? by a rule, a whole-class line, or this object's own line. The one place a name is judged."""
+    """Admitted? by a rule, a whole-class line, or a scoped line (scoped_lines). The one place a name is judged."""
     if klass == "device" and not is_ui_name(n, sdk): return True
     if klass != "device" and ruled(n, klass): return True
-    return ((n in listed or n.startswith(tuple(l[:-1] for l in listed if l.endswith("*")) or ("\0",))) and not excluded(n, klass)) or any(covers(l, n) for l in SCOPED.get(where, ()))
+    return ((n in listed or n.startswith(tuple(l[:-1] for l in listed if l.endswith("*")) or ("\0",))) and not excluded(n, klass)) or any(covers(l, n) for l in scoped_lines(where, sdk))
 
 def placement(build):
     bad = 0; per = objects(build)
@@ -264,10 +275,17 @@ def used_names(builds):
             out[k] |= {(f"{t}/{o.stem}", n, sdk_of(o)) for t, o in objs for n in names(o, k, t)}
     return out
 def stale(used):
-    here = {}
+    """Scoped lines no object needs: none uses the name there, or only a Release object does while a line of another file of the
+    same target already holds it there (scoped_lines)."""
+    here, debug = {}, {}
     for k in CLASSES:
-        for w, n, _ in used[k]: here.setdefault(w, set()).add(n)
-    return [(w, l) for w, ls in sorted(SCOPED.items()) for l in sorted(ls) if not any(covers(l, n) for n in here.get(w, ()))]
+        for w, n, sdk in used[k]:
+            here.setdefault(w, set()).add(n)
+            if sdk not in DEVICE_SDKS: debug.setdefault(w, set()).add(n)
+    needed = {(w, l) for w, ls in SCOPED.items() for l in ls if any(covers(l, n) for n in debug.get(w, ()))}   # the Debug build uses it there
+    def elsewhere(w, l): return any(l == m and v != w and v.split("/", 1)[0] == w.split("/", 1)[0] for v, m in needed)
+    return [(w, l) for w, ls in sorted(SCOPED.items()) for l in sorted(ls)
+            if not any(covers(l, n) for n in here.get(w, ())) or ((w, l) not in needed and elsewhere(w, l))]
 def regen(builds, add):
     """Give it every build of record at once: a name only a missing build uses would be pruned. Takes out member lines no
     object uses or that a rule or a scoped line must carry (a pattern `X*` is written by hand and stays), and stale scoped

@@ -3,11 +3,9 @@
 # The Release build inlines small functions into their callers: a line may name an object whose source only holds or calls the
 # thing (marked "inlined").
 # Format: <Target>/<object> <name>[ ; <name>...] # reason        `X*` admits every name of that object that starts with X
-AppFeature/CommuteRoutes SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 AppFeature/ContentView Foundation.FloatingPointFormatStyle* ; Foundation.FormatStyle* ; Foundation.MeasurementFormatUnitUsage* ; Foundation.NumberFormatStyleConfiguration* ; static Foundation.NumberFormatStyleConfiguration* ; Foundation.Measurement.FormatStyle* ; Foundation.Measurement.formatted(_:) ; static Foundation.FormatStyle.measurement(width:usage:hidesScaleName:numberFormatStyle:) ; static Foundation.Measurement.FormatStyle.UnitWidth* ; static Foundation.MeasurementFormatUnitUsage.weather # D3 (J28): a temperature in the rider's unit and locale, as v4
 AppFeature/ContentView static Foundation.Locale.autoupdatingCurrent # D3 (J28): rider's locale/calendar for display formatting, as v4
 AppFeature/JourneyView SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.PeriodicTimelineSchedule* ; SwiftUI.AnimationTimelineSchedule* # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
-AppFeature/LandingPage SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 AppFeature/SplashScreenView SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.AnimationTimelineSchedule* # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 AppFeature/StationSearchView SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through ambient.openURL
 AppFeature/WeatherView Foundation.FloatingPointFormatStyle* ; Foundation.FormatStyle* ; Foundation.MeasurementFormatUnitUsage* ; Foundation.NumberFormatStyleConfiguration* ; static Foundation.NumberFormatStyleConfiguration* ; Foundation.Measurement.FormatStyle* ; Foundation.Measurement.formatted(_:) ; static Foundation.FormatStyle.measurement(width:usage:hidesScaleName:numberFormatStyle:) ; static Foundation.Measurement.FormatStyle.UnitWidth* ; static Foundation.MeasurementFormatUnitUsage.weather # D3 (J28): a temperature in the rider's unit and locale, as v4
@@ -15,13 +13,11 @@ AppFeature/WeatherView SwiftUI.AsyncImage* # Apple Weather's mark, loaded from t
 AppFeature/WeatherView SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through ambient.openURL
 AppFeature/WeatherView objc.NSDateFormatter # D3 (J28): formats a day or time for display, as v4
 AppFeature/WeatherView static Foundation.Locale.autoupdatingCurrent # D3 (J28): rider's locale/calendar for display formatting, as v4
-Application/AppPrefs C._objc_msgSend$init # makes an NSLock (MemoryKeyValueStore's, inlined)
 Application/BoardFeed Foundation.UUID.init() # a fresh identity for a request or a trip; no meaning is read from it
 Application/BoardFeed Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(for:tolerance:) ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
 Application/BoardStore Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(for:tolerance:) ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
 Application/ChassisMapFeed C._objc_msgSend$init # makes an NSLock
 Application/CommuteRoute Foundation.UUID.init() # a fresh identity for a leg or a saved route; no meaning is read from it
-Application/AppPrefs Foundation.UUID.init() # Release only: CommuteLeg.id's initial value (CommuteRoute.swift), which the optimiser puts in the module's first object
 Application/CommuteTabStore C._objc_msgSend$init # makes an NSLock
 Application/CommuteTabStore Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.ContinuousClock.Instant ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
 Application/FindBoardStore Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(for:tolerance:) ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
@@ -30,28 +26,18 @@ Application/NearMeStore Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuo
 Application/TripBridge Foundation.UUID.init() # a fresh identity for a request or a trip; no meaning is read from it
 Application/TripSession C._objc_msgSend$init # makes an NSLock
 Application/TripSession Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(for:tolerance:) ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
-Application/TripSessionProviding C._objc_msgSend$init # makes an NSLock (MemoryKeyValueStore's, inlined)
 Domain/Clock Foundation.Calendar.init(identifier:) ; objc.NSDateFormatter ; C._objc_msgSend$init ; C._objc_msgSend$setLocale: ; C._objc_msgSend$setTimeZone: # the one file of the core that makes a calendar or a formatter; each gets its zone and locale before use (London by default)
-LookFeature/AppLook Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 LookFeature/AppearanceLookPreview Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 LookFeature/LookSettingsPage Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
-Presentation/A11yID SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
-Presentation/BoardChassisView Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 Presentation/ChassisBanner objc.NSDateFormatter # D3 (J28): formats a day or time for display, as v4
 Presentation/ChassisClock Foundation.Date.init() ; SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.PeriodicTimelineSchedule* ; static Foundation.Date.now # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 Presentation/ChassisMapHost C._NSRunLoopCommonModes ; C._objc_msgSend$mainRunLoop ; objc.NSRunLoop # map display link scheduled on the main run loop (UI drawing), as v4
-Presentation/ChassisMapHost Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 Presentation/DiagnosticsView Foundation.Date.FormatStyle.DateStyle ; Foundation.Date.FormatStyle.TimeStyle ; Foundation.Date.formatted(date:time:) ; static Foundation.Date.FormatStyle.DateStyle.omitted ; static Foundation.Date.FormatStyle.TimeStyle.standard # D3 (J28): rider's locale/calendar for display formatting, as v4
 Presentation/FontRegistry C._objc_msgSend$URLForResource:withExtension:subdirectory: ; C._objc_msgSend$defaultManager ; C._objc_msgSend$fileExistsAtPath: ; objc.NSFileManager # fonts of the UI's own bundles (rehearsal J): registration checks the face file is in the bundle
 Presentation/NearMeSheet SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.PeriodicTimelineSchedule* ; static Foundation.Date.now # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 Presentation/OverlayWindow C._objc_msgSend$addObserverForName:object:queue:usingBlock: ; C._objc_msgSend$defaultCenter ; objc.NSNotificationCenter # UIKit window/keyboard notifications of the overlay window (UI), as v4
-Presentation/ScreenHosts Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
-Presentation/ScreenHosts Swift.SuspendingClock* # UIUptime's animation time base (inlined)
-Presentation/ScrollAnchor Swift.SuspendingClock* # UIUptime's animation time base (inlined)
 Presentation/ServiceNoticeSlot SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through ambient.openURL
 Presentation/StationMapHost Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
-Presentation/StopExpansionHost Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
-Presentation/TripChassisView Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 Presentation/TripPreviewScreen Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 Presentation/UIUptime Swift.SuspendingClock* # animation time base of the UI (no wall clock), as v4
 TemplateLine/LineBoardScreen Foundation.Date.init() # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
@@ -61,9 +47,6 @@ ThemeConvoy/resource_bundle_accessor C._objc_msgSend$bundleForClass: ; C._objc_m
 ThemeGrid/resource_bundle_accessor C._objc_msgSend$bundleForClass: ; C._objc_msgSend$bundleURL ; C._objc_msgSend$environment ; C._objc_msgSend$mainBundle ; C._objc_msgSend$processInfo ; C._objc_msgSend$resourceURL ; objc.NSProcessInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
 AppFeature/JourneyTrackerMap C._NSRunLoopCommonModes ; C._objc_msgSend$mainRunLoop ; objc.NSRunLoop # map display link scheduled on the main run loop (UI drawing), as v4
 AppFeature/CommuteTab Foundation.Date.init() # the default clock of TripPreviewScreen(now:), which Swift emits in the caller; D3 (J28), as v4
-AppFeature/CommuteTab SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
-AppFeature/ContentView SwiftUI.EnvironmentValues.openURL # Release only: the key path of StationSearchView and WeatherView, which the optimiser puts in the module's first object
-AppFeature/PlacesScreen SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 TokenSkins/SkinBoard Foundation.Date.init() # ChassisClock.now(), inlined; D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 TokenSkins/SkinTrip Foundation.Date.init() # ChassisClock.now(), inlined; D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 AppFeature/WeatherView C._objc_msgSend$setLocale: # its own NSDateFormatter (above), given a fixed locale
