@@ -15,8 +15,8 @@ build() {  # <package> <label>: build tests; a failure stops the run
   if [ $rc -ne 0 ]; then say "$2 TEST BUILD FAILED (exit $rc, $(( $(date +%s)-t0 ))s): no test of it runs; see $2_build.log"; exit 1; fi
   say "$2 test build ok $(( $(date +%s)-t0 ))s"
 }
-run() {  # <package> <label> <zone> <filter> [skip]
-  local t0 rc; t0=$(date +%s); (cd "$here/$1" && TZ=$3 swift test --skip-build --filter "$4" ${5:+--skip "$5"}) > "$O/$2.log" 2>&1; rc=$?
+run() {  # <package> <label> <zone> <filter> [swift test option]...
+  local t0 rc; t0=$(date +%s); (cd "$here/$1" && TZ=$3 swift test --skip-build --filter "$4" "${@:5}") > "$O/$2.log" 2>&1; rc=$?
   say "$2 exit $rc $(( $(date +%s)-t0 ))s: $(sed 's/\x1b\[[0-9;]*m//g' "$O/$2.log" | grep -E 'Test run with' | tail -1)"
   [ $rc -eq 0 ] || fail=1
   grep -qE 'Test run with [1-9]' "$O/$2.log" || { say "$2 RAN NO TEST: a filter that matches nothing is a failure"; fail=1; }
@@ -29,8 +29,11 @@ if wants apple || wants snapshot; then build Packages/LCApple apple; fi
 if wants apple; then
   run Packages/LCApple DataTests Europe/London '^DataTests\.'
   run Packages/LCApple DeviceTests Europe/London '^DeviceTests\.'
-  run Packages/LCApple AppLayerTests Europe/London '^AppLayerTests\.'
-  run Packages/LCApple ReplayTests Europe/London '^ReplayTests\.' fullCorpusReport
+  # One test at a time: these tests share the main actor, so side by side they only queue for it, and a test that comes back
+  # to it a few times waits a whole queue each time. A 1 or 2 min limit then measured the other 1882 tests (10 Dec: 5 to 7
+  # red on a busy Mac; the same suites by themselves on the same busy Mac: 1.2 s).
+  run Packages/LCApple AppLayerTests Europe/London '^AppLayerTests\.' --no-parallel
+  run Packages/LCApple ReplayTests Europe/London '^ReplayTests\.' --skip fullCorpusReport
 fi
 if wants snapshot; then run Packages/LCApple SnapshotTests Europe/London '^SnapshotTests\.'; fi
 [ $fail -eq 0 ] && say "SUITES PASS" || say "SUITES FAIL"; exit $fail
