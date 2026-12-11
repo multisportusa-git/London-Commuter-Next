@@ -27,7 +27,7 @@ public final class AppServices {
     }
 
     /// Change 227: the line statuses behind the trip screen's service notices (one cache for the app).
-    public private(set) lazy var notices = ServiceNoticeFeed(provider: provider, now: { Clock.wall.now() })  // the wall clock, as v4 (not `-now`)
+    public private(set) lazy var notices = ServiceNoticeFeed(provider: provider, deadlines: GCDDeadlineScheduler(), now: { Clock.wall.now() })  // the wall clock, as v4 (not `-now`)
 
     /// The transport every provider call goes through: the app's one transport (`AppTransport.shared`: KG `-replay`,
     /// `-qaOffline`), or under DEBUG `-qaUnavailable` one over it that adds

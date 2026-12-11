@@ -20,8 +20,11 @@ public final class ServiceNoticeFeed {
     @ObservationIgnored private var loading: Set<String> = []
     @ObservationIgnored private let provider: any TransitProvider
     @ObservationIgnored private let now: () -> Date
-    /// The wait between two asks while a screen follows its lines (tests inject theirs).
-    @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
+    /// The timer of a screen that follows its lines (the app's deadline port; nil: a feed that never follows, as the board's own).
+    @ObservationIgnored private let deadlines: (any DeadlineScheduler)?
+    @ObservationIgnored private var follow: DeadlineHandle?
+    /// Bumped whenever following starts or stops, so a deadline of an earlier one does nothing.
+    @ObservationIgnored private var following = 0
 
     /// A line is asked for again after this long; after a failure, sooner.
     static let refreshAfter: TimeInterval = 120
@@ -33,18 +36,32 @@ public final class ServiceNoticeFeed {
     /// Lines kept; the oldest go first.
     static let maxKept = 200
 
-    public init(provider: any TransitProvider, now: @escaping () -> Date,
-                sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) {
+    public init(provider: any TransitProvider, deadlines: (any DeadlineScheduler)? = nil, now: @escaping () -> Date) {
         self.provider = provider
+        self.deadlines = deadlines
         self.now = now
-        self.sleep = sleep
     }
 
-    /// While a screen is up: asks for its lines, then again every `askEvery`, until the caller's task is cancelled.
-    public func follow(_ ids: [String]) async {
-        while !Task.isCancelled {
-            await load(ids)
-            do { try await sleep(Self.askEvery) } catch { return } // cancelled: the screen went away
+    /// A screen came up with these lines (or its lines changed): asks now, then every `askEvery` until `unfollow()`.
+    public func follow(_ ids: [String]) {
+        following += 1
+        follow?.cancel()
+        follow = nil
+        ask(ids, following)
+    }
+
+    /// The screen went away: nothing more is asked for it.
+    public func unfollow() {
+        following += 1
+        follow?.cancel()
+        follow = nil
+    }
+
+    private func ask(_ ids: [String], _ token: Int) {
+        guard token == following else { return }
+        Task { await load(ids) }
+        follow = deadlines?.schedule(after: Self.askEvery) { [weak self] in
+            Task { @MainActor in self?.ask(ids, token) }
         }
     }
 

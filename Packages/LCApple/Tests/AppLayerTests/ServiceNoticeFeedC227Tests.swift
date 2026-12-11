@@ -169,20 +169,36 @@ struct ServiceNoticeFeedC227Tests {
 
     // MARK: Trip screen
 
-    /// 11 Dec 2026: the trip screen's minute cadence is the feed's (it was a loop in the view): asked, then a minute's wait,
-    /// for as long as the screen follows; a cancelled wait ends it.
+    /// 11 Dec 2026: the trip screen's minute cadence is the feed's (it was a loop in the view), on the app's deadline port
+    /// (an Application store does not sleep): asked at once, then each minute while the screen follows; unfollow stops it.
     @Test func theFeedAsksAgainEveryMinuteWhileTheScreenFollows() async {
-        actor Waits {
-            private(set) var all: [Duration] = []
-            func note(_ d: Duration) throws { all.append(d); if all.count == 3 { throw CancellationError() } }
-        }
-        let clock = Clock(), waits = Waits()
+        let clock = Clock(), deadlines = HeldDeadlines()
         let p = NoticeProvider(diverted)
-        let feed = ServiceNoticeFeed(provider: p, now: { clock.t }, sleep: { d in try await waits.note(d); clock.t += 121 })
-        await feed.follow(["380"])
-        #expect(await waits.all == [.seconds(60), .seconds(60), .seconds(60)])
-        #expect(await p.asked.count == 3, "each minute past the two-minute hold asks again")
+        let feed = ServiceNoticeFeed(provider: p, deadlines: deadlines, now: { clock.t })
+        feed.follow(["380"])
+        await settle { await p.asked.count == 1 }
+        #expect(deadlines.pending == [.seconds(60)], "the next ask a minute on")
+        clock.t += 121; deadlines.fireNext()
+        await settle { await p.asked.count == 2 }
+        #expect(deadlines.pending == [.seconds(60)])
+        feed.unfollow()
+        #expect(deadlines.pending.isEmpty, "the screen went away: nothing more is asked")
+        clock.t += 121; deadlines.fireNext()
+        #expect(await p.asked.count == 2)
         #expect(ServiceNoticeFeed.askEvery == .seconds(60))
+    }
+
+    /// The board's own feed has no deadline port: following asks once and arms nothing.
+    @Test func aFeedWithoutDeadlinesAsksOnce() async {
+        let p = NoticeProvider(diverted)
+        let feed = ServiceNoticeFeed(provider: p, now: { Date() })
+        feed.follow(["380"])
+        await settle { await p.asked.count == 1 }
+        #expect(await p.asked.count == 1)
+    }
+
+    private func settle(_ done: @escaping () async -> Bool) async {
+        for _ in 0..<200 where !(await done()) { await Task.yield() }
     }
 
     @Test func theTripScreenCarriesTheNoticesForItsRides() async {
