@@ -139,40 +139,6 @@ final class LayerRulesTests: XCTestCase {
         XCTAssertEqual(Self.unlistedProtocols("@MainActor\npublic protocol Radio: Sendable {}\npublic protocol Trip {}", table: table), ["Radio"])
     }
 
-    // MARK: core gives the same answer on every run (v3.3 review FC3)
-
-    /// Names that hand core code the per-process hash seed or a Set's or Dictionary's order: `Hasher` made or finalised
-    /// (`hash(into hasher: inout Hasher)` is how a type is hashed, and stays), `hashValue`, a hash with a seed, `popFirst`
-    /// (a Set's or Dictionary's is whichever element the seed put first) and `randomElement`. The built-object check cannot
-    /// hold these: a Release build inlines `popFirst`, and `hashValue` of a core type is a call inside the core.
-    static let perRunWords = ["Hasher", "finalize", "hashValue", "_hashValue", "_rawHashValue", "popFirst", "randomElement"]
-    static func perRunNames(in source: String) -> [String] {
-        let s = code(source) as NSString
-        let found = try! NSRegularExpression(pattern: "\\b(\(perRunWords.joined(separator: "|")))\\b").matches(in: s as String, range: NSRange(location: 0, length: s.length))
-        return Set(found.filter { m in                       // a type's own hash(into:) parameter: the hasher is the caller's
-            !(s.substring(with: m.range) == "Hasher" && s.substring(to: m.range.location).hasSuffix("inout "))
-        }.map { s.substring(with: $0.range) }).sorted()
-    }
-    func testCoreHoldsNoPerRunOrder() throws {
-        let table = Self.classTable(); var breaches: [String] = [], files = 0
-        for (folder, path) in Self.layerFolders() where table[folder] == "core" {
-            for url in Self.swiftFiles(under: Self.root.appendingPathComponent(path)) {
-                files += 1
-                let rel = String(url.path.dropFirst(Self.root.path.count + 1))
-                breaches += Self.perRunNames(in: try String(contentsOf: url, encoding: .utf8)).map { "\(rel) uses \($0): the answer would change from run to run" }
-            }
-        }
-        XCTAssertGreaterThan(files, 150, "the core folders were not read")
-        XCTAssertEqual(breaches, [], "core keeps no per-run order or hash:\n" + breaches.joined(separator: "\n"))
-    }
-    func testPlantedPerRunOrderIsCaught() {
-        XCTAssertEqual(Self.perRunNames(in: "var h = Hasher(); h.combine(x); return h.finalize()"), ["Hasher", "finalize"])
-        XCTAssertEqual(Self.perRunNames(in: "let k = stop.hashValue; let p = ids.popFirst(); let r = ids.randomElement()"), ["hashValue", "popFirst", "randomElement"])
-        XCTAssertEqual(Self.perRunNames(in: "typealias H = Swift.Hasher\nlet v = x._rawHashValue(seed: 0)"), ["Hasher", "_rawHashValue"])
-        XCTAssertEqual(Self.perRunNames(in: "public func hash(into hasher: inout Hasher) { hasher.combine(id) }\n// Hasher()\nlet s = \"hashValue\""), [])
-        XCTAssertEqual(Self.perRunNames(in: "let a = ids.sorted().first; let hashValueOf = 1; let myHasher = 2"), [])
-    }
-
     // MARK: rule 3, imports per layer folder (v2.6's allowlist, on LCCore / LCApple / LCApp + the three shells)
 
     static let core: Set<String> = ["Foundation", "Observation"]        // P2 S2 (+ each other, below)

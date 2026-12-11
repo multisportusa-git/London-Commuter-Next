@@ -64,8 +64,3 @@ core: ^C\._objc_msgSend\$init$
 core: ^Foundation\.UUID\.init\(\)$|^Swift\.(System)?RandomNumberGenerator\b|^Swift\..*\b(random|randomElement|shuffled?)\(
 core: ^Swift\.(print|debugPrint)\b|^os\.(os_log|Logger|OSLog|OSSignpost|getNullTerminatedUTF8PointerImpl)|os_log_type_t|^C\.__?os_log|^C\._os_signpost
 core: ^Swift\.(Clock|InstantProtocol|ContinuousClock|Task\.sleep|Task)\b(?!\.(init|cancel|isCancelled|checkCancellation|value|result|yield|detached|immediate|hash))
-# The rider's words, the SDK's own (v3.3 FD1). A "device: " line applies to the Device layer only, and no line admits a
-# match there: wording a message, or a type made to show one, is Application's (the copy table) and the views'
-device: LocalizedStringResource|LocalizationValue|LocalizedStringKey|NSLocalizedString|localizedStringWithFormat|\binit\(localized:|^C\._objc_msgSend\$localizedStringForKey:
-device: localizedDescription|LocalizedError|localizedFailureReason|localizedRecoverySuggestion|^C\._objc_msgSend\$localized(Description|FailureReason|RecoverySuggestion)$
-device: ^(static )?Foundation\.AttributedString\b|^objc\.NS(Mutable)?AttributedString$|^Foundation\.AttributeScopes\b

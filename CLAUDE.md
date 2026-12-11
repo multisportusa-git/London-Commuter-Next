@@ -36,9 +36,7 @@ Adding a feature: Domain type, Application store and port, Device adapter, Prese
 5. Lists, checks, `project.yml`, `Package.swift`, shells, the root, `.github/` and this file are JB's to approve
    (`.github/CODEOWNERS`): change them in their own pull request and say so in its first line.
 
-A Device adapter may not name the rider's words (the copy table's types, `String(localized:)`, an error's `localizedDescription`,
-`AttributedString`): the DEVICE check refuses them, and no line admits one; Application words it and passes the String.
-No check sees a Device adapter that decides a rule: names cannot show it, the review of the PR must.
+No check sees a Device adapter that words a message for the rider or decides a rule: names cannot show it, the review of the PR must.
 A new protocol in Application needs a line in `targets.txt`: `port` (asks the outside world) or `given` (what a view is handed).
 
 ## Always

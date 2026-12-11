@@ -6,8 +6,8 @@
 #   SwiftUI  layout, drawing, controls, navigation, gestures, state. Never here: network (AsyncImage), links, sharing,
 #            pasteboard, drag and drop, files and documents, storage, timelines and date pickers, haptics, scenes and
 #            windows, and the environment's zone, locale, calendar and openURL.
-# Admitting by type admits only the members recorded for the pinned SDK (sdk_members.txt); a member a later SDK adds is refused
-# until `closed_world.py --sdk-record --write` takes it in and its diff is reviewed. Where one reads the device it must be on excluded_names.txt.
+# The limit of admitting by type: a member of an admitted type passes unseen, also one a later SDK adds. Where one reads the
+# device it must be on excluded_names.txt; a new SDK means reading the new members of the types under [Foundation].
 # Grammar: "[family prefix: classes]" then words. `Array` admits Swift.Array and what is declared in it; a capitalised
 # name nested in a SwiftUI type needs its own word; `=Task` admits the name alone, its members need their own words;
 # `!x(in:)` refuses a member whatever the type. A SwiftUI member whose signature (arguments, result, property type) names

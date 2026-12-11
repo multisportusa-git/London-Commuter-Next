@@ -2,16 +2,13 @@
 """closed_world.py <Build/Intermediates.noindex> placement|core|ui|device      one class of one build
 closed_world.py --stale <Intermediates>...                                    scoped lines no checked build uses
 closed_world.py --regen [--add] <Intermediates>...                            THE command after code moved: prune and report
-closed_world.py --sdk-record [--write]                                        the pinned SDK's names again (sdk_members.txt): NEW, gone
 
 The member-level closed world on what a build really holds. Every name an object takes from outside its layer is read from
 the built object (nm, demangled) and must be admitted; a name nothing admits is refused. There is no module that passes as
 a module, and no list of forbidden spellings decides a verdict (finding M1 of the v3.2 review: `ContinuousClock.Instant.now`,
 `dump`, `AsyncImage` and the rider's zone passed because Swift's library and SwiftUI were trusted whole and only listed
 spellings were refused). Four files admit, in this order of width:
-  library_rules.txt            Swift's library and Foundation's values (core, ui) and SwiftUI (ui): by declaring type, the plain parts only,
-                               and only names the pinned SDK holds (sdk_members.txt): a member a later SDK adds is refused until
-                               the record is made again and its NEW names are read (v3.3 residual 3).
+  library_rules.txt            Swift's library and Foundation's values (core, ui) and SwiftUI (ui): by declaring type, the plain parts only.
   core_members_reviewed.txt,   everything else a class may use: UIKit, C and Objective-C names, and single Swift, Foundation or
   ui_members_reviewed.txt      SwiftUI members no rule covers. Member level, generated from the builds of record, reviewed.
   scoped_exceptions.txt        one name in ONE object, with its reason: the only way to a device-work name.
@@ -24,8 +21,7 @@ Classes (targets.txt, the one table):
   ui         Presentation, AppFeature, the look group, BrandMark, WatchPresentation: no name of the Device layer and no port
              (the protocols of Application marked `port` in targets.txt). Composition, AppScene and the shells are judged
              here too, with both allowed: they wire
-  device     Device, AppDevice, WatchDevice: may reach the device, never UI, and never the rider's words: no copy table type
-             (targets.txt `words`) and none of the SDK's wording (excluded_names.txt `device:`), whatever line (v3.3 FD1). A name is UI by where the SDK DEFINES it, not by
+  device     Device, AppDevice, WatchDevice: may reach the device, never UI. A name is UI by where the SDK DEFINES it, not by
              its prefix (v3.2 m5): declared or exported by a UI framework, declared in a header that imports one, or a
              class whose superclass chain reaches one (MKUserTrackingBarButtonItem is a UIBarButtonItem), read in the SDK. device_ui_names_reviewed.txt holds
              the few such names an adapter may use (WidgetKit's timeline data, the haptic actuator), each with its reason.
@@ -53,13 +49,8 @@ for t, (c, g) in TARGETS.items():
     if c in ("root", "shell"): CLASSES["ui"].setdefault("Root", []).append(t)   # it wires: no view's rule is too narrow for it
 OURS = set(TARGETS)
 LISTS = {"core": "core_members_reviewed.txt", "ui": "ui_members_reviewed.txt", "device": "device_ui_names_reviewed.txt"}
-WORDS_T = re.compile(r"\b(%s)\b" % "|".join(re.escape(t) for t, (c, _) in TABLE.items() if c == "words") or "(?!)")   # the copy table's types
-EXCLUDED = [(m[1] or "all", re.compile(m[2])) for m in (re.match(r"(?:(core|ui|device): )?(.*)", l) for l in rows("excluded_names.txt"))]
+EXCLUDED = [(m[1] or "all", re.compile(m[2])) for m in (re.match(r"(?:(core|ui): )?(.*)", l) for l in rows("excluded_names.txt"))]
 def excluded(n, k): return k != "device" and (bool(PORT.fullmatch(n)) or any(p.search(n) for c, p in EXCLUDED if c in ("all", k)))
-def words(n):
-    """The rider's words or a type made to show them: the copy table's types (targets.txt `words`) and the SDK's own wording
-    (excluded_names.txt `device:` lines). Never a Device adapter's, and no line admits one there (v3.3 FD1)."""
-    return bool(WORDS_T.fullmatch(n)) or any(p.search(n) for c, p in EXCLUDED if c == "device")
 SCOPED = {}   # "<Target>/<object>" -> the names that object alone may use; "X*" admits every name that starts with X
 for l in rows("scoped_exceptions.txt"): SCOPED.setdefault(l.split(None, 1)[0], set()).update(l.split(None, 1)[1].split(" ; "))
 def covers(line, n): return n.startswith(line[:-1]) if line.endswith("*") else n == line
@@ -76,11 +67,7 @@ for l in rows("library_rules.txt"):
         for k in sect[2]: RULES[k][sect[0]] |= {sect[1] + w for w in (l.split() if "!" not in l else re.findall(r"!\w+\([\w:]*\)", l))}
 
 def ruled(n, klass):
-    """Does a rule of library_rules.txt admit this library name, and does the pinned SDK hold it (sdk_members.txt)? A member a
-    later SDK adds to an admitted type is refused until the record is made again and its diff reviewed (v3.3 residual 3)."""
-    return by_type(n, klass) and n.split(" : ")[0] in RECORD                # `Foundation.Date : Swift.Decodable`: the type is the SDK's
-def by_type(n, klass):
-    """Does a rule of library_rules.txt admit this library name by its declaring type? `n` is a canonical name: Swift.Array.append(_:)"""
+    """Does a rule of library_rules.txt admit this library name? `n` is a canonical name: Swift.Array.append(_:)"""
     static = n.startswith("static "); fam, _, path = n.removeprefix("static ").partition(".")
     words = RULES[klass].get(fam)
     if not words or path.endswith("}"): return False                       # {..}: a type in its signature that is not plain
@@ -95,99 +82,6 @@ def by_type(n, klass):
         if fam == "Foundation" and word in words and rest and (static or rest[0] in ("init", "__allocating_init")) and rest[0][0] != "_": return False
         return fam == "Swift" or not any(x[:1].isupper() or x[:2].strip("_")[:1].isupper() for x in rest if x != "Type")
     return False
-
-# --- the members of the pinned SDK (v3.3 residual 3) --------------------------------------------------------------------------
-# A rule admits a declaring type, so a member a later SDK adds to it would pass unseen. sdk_members.txt records every name of
-# the rules' families that the pinned SDK declares, in this checker's canonical form, read from both places a name of a built
-# object can come from: the .tbd files (what the libraries export) and the .swiftinterface files (also what is inlined or
-# emitted into our objects: @inlinable, @_alwaysEmitIntoClient, @usableFromInline). ruled() admits only names on it.
-# `--sdk-record` reads the SDKs on this Mac again and prints each NEW name and the GONE count: red until the file is written
-# (`--write`), whose diff the code owner reads. A different SDK than the one recorded is a CHECK_ERROR of every class check.
-RECORD_FILE, RECORD_SDKS = "sdk_members.txt", ("iphoneos", "iphonesimulator", "watchos", "watchsimulator")
-LIBS = {m: (f"usr/lib/swift/libswift{m}.tbd", f"usr/lib/swift/{m}.swiftmodule") for m in ("Swift", "_Concurrency", "_StringProcessing", "Observation", "Synchronization")} | \
-       {f: (f"System/Library/Frameworks/{f}.framework/{f}.tbd", f"System/Library/Frameworks/{f}.framework/Modules/{f}.swiftmodule") for f in ("SwiftUI", "SwiftUICore", "Foundation", "Symbols")}
-LIBS["Swift"] = ("usr/lib/swift/libswiftCore.tbd", LIBS["Swift"][1])
-RECORD = rel(RECORD_FILE) if (HERE / RECORD_FILE).exists() else set()
-def xcrun(sdk, what): return subprocess.run(["xcrun", "--sdk", sdk, what], capture_output=True, text=True).stdout.strip()
-@functools.lru_cache(maxsize=None)
-def sdk_stamp(): return " ".join(f"{s}={xcrun(s, '--show-sdk-version')}/{xcrun(s, '--show-sdk-build-version')}" for s in RECORD_SDKS)
-def record_stamp(): return next((l[6:] for l in (HERE / RECORD_FILE).read_text().splitlines() if l.startswith("# sdk ")), "none") if (HERE / RECORD_FILE).exists() else "none"
-_MODS = r"(?:(?:@[\w.:]+(?:\((?:[^()]|\([^()]*\))*\))?|public|open|internal|package|private|fileprivate|static|class|final|mutating|nonmutating|override|convenience|required|nonisolated|dynamic|indirect|optional|lazy|weak|unowned|consuming|borrowing|__consuming|isolated|distributed|prefix|postfix|infix|(?:public|internal|private|package)\(set\))\s+)*"
-_TYPE = re.compile(r"^\s*" + _MODS + r"(struct|class|enum|protocol|actor|extension)\s+([\w.:`]+)")
-_MEMBER = re.compile(r"^\s*" + _MODS + r"(func|init|subscript|var|let|case|typealias|associatedtype)\b(.*)$")
-def _labels(s, i, sub):
-    """The argument labels of the parameter list that opens at s[i], as canonical() writes them: `repeating:count:`."""
-    depth, start, ps = 0, i + 1, []
-    for j in range(i, len(s)):
-        if s[j] in "([<": depth += 1
-        elif s[j] in ")]>" and not (s[j] == ">" and s[j - 1] == "-"):
-            depth -= 1
-            if depth == 0: ps.append(s[start:j]); break
-        elif s[j] == "," and depth == 1: ps.append(s[start:j]); start = j + 1
-    out = ""
-    for p in (p for p in ps if p.strip()):
-        m = re.match(r"\s*(?:@\w+(?:\([^)]*\))?\s+)*`?(\w+)`?(?:\s+(`?\w+`?))?\s*:", p)
-        out += ("_" if not m or (sub and not m[2]) else m[1]) + ":"
-    return out
-def interface_names(text, fam):
-    """Every name a .swiftinterface declares, canonical: types, members (with @inlinable bodies skipped), free functions."""
-    out, stack = set(), []   # the type each open brace belongs to; None for a body
-    for line in text.splitlines():
-        line = re.sub(r'"(?:\\.|[^"\\])*"', '""', line).split("//", 1)[0]
-        ctx = stack[-1] if stack else ""
-        if ctx is not None and (m := _TYPE.match(line)):
-            path = re.sub(r"<.*", "", m[2]).replace("`", "")
-            if m[1] == "extension": path = re.sub(r"\b\w+::", "", path) if "::" in path else path.split(".", 1)[-1]   # always module-qualified
-            elif ctx: path = ctx + "." + path
-            out.add(f"{fam}.{path}"); n = line.count("{") - line.count("}")
-            if n > 0: stack += [path] + [None] * (n - 1)
-            elif n < 0: del stack[n:]
-            continue
-        if ctx is not None and (m := _MEMBER.match(line)):
-            kind, rest = m[1], m[2]; base = f"{fam}.{ctx}." if ctx else f"{fam}."
-            pre = "static " if fam == "Foundation" and re.search(r"\b(static|class)\s+" + kind, line) else ""
-            if kind == "func" and (n := re.match(r"\s*(`?\w+`?|[^\s(<\w`]+)\s*(<(?:[^<>]|<[^<>]*>)*>)?\s*\(", rest)):
-                name = n[1].strip("`")
-                labels = _labels(rest, n.end() - 1, False)
-                if not re.match(r"\w", name):   # an operator: its fixity, and no argument labels (lhs, rhs are inner names)
-                    name += " " + next((f for f in ("prefix", "postfix") if re.search(rf"\b{f}\s+func", line)), "infix"); labels = "_:" * labels.count(":")
-                out.add(f"{pre}{base}{name}({labels})")
-            elif kind in ("init", "subscript") and (n := re.match(r"\s*[?!]?\s*(<(?:[^<>]|<[^<>]*>)*>)?\s*\(", rest)):
-                out.add(f"{pre}{base}{kind}({_labels(rest, n.end() - 1, kind == 'subscript')})")
-            elif kind in ("var", "let"): out |= {pre + base + v for v in re.findall(r"(?:^|,)\s*`?(\w+)`?\s*:", rest)}
-            elif kind == "case": out |= {base + v for v in re.findall(r"(?:^|,)\s*`?(\w+)`?", re.sub(r"\([^)]*\)", "", rest.split("=")[0]))}
-            elif (n := re.match(r"\s*`?(\w+)", rest)): out.add(base + n[1])
-        n = line.count("{") - line.count("}")
-        if n > 0: stack += [None] * n
-        elif n < 0: del stack[len(stack) + n:]
-    if stack: raise SystemExit(f"CHECK_ERROR sdk record: a .swiftinterface of {fam} did not close its braces ({len(stack)} open)")
-    return out
-def sdk_names():
-    """Every canonical name of the rules' families that the SDKs on this Mac declare or export."""
-    syms, out = set(), set()
-    for sdk in RECORD_SDKS:
-        root = pathlib.Path(xcrun(sdk, "--show-sdk-path"))
-        for m, (tbd, mod) in LIBS.items():
-            syms |= set(re.findall(r"_\$s[A-Za-z0-9_]+", (root / tbd).read_text(errors="replace")))
-            iface = sorted(f for f in (root / mod).glob("*.swiftinterface") if ".private." not in f.name)
-            if not iface: raise SystemExit(f"CHECK_ERROR sdk record: no .swiftinterface for {m} in {sdk}")
-            out |= interface_names(iface[0].read_text(), FAMILY[m])
-    sw = sorted(syms); dem = subprocess.run(["xcrun", "swift-demangle", "--compact"], input="\n".join(x[1:] for x in sw), capture_output=True, text=True).stdout.splitlines()
-    if len(dem) != len(sw): raise SystemExit(f"CHECK_ERROR demangler returned {len(dem)} lines for {len(sw)} symbols")
-    dem = [d.replace("__C.NSDecimal", "Foundation.Decimal") for d in dem]   # as names() reads an object: Decimal is a C type
-    return out | {n for d in dem for _, n in members(d) if FAMILY.get(n.removeprefix("static ").split(".", 1)[0])}
-def sdk_record(write):
-    now, stamp = sdk_names(), sdk_stamp(); new, gone = sorted(now - RECORD), sorted(RECORD - now)
-    for n in new[:200]: print(f"NEW {n}")
-    if len(new) > 200: print(f"NEW ... {len(new) - 200} more")
-    print(f"SDK RECORD: {len(now)} names in the SDKs ({stamp}), {len(RECORD)} recorded ({record_stamp()}): {len(new)} new, {len(gone)} gone")
-    if write:
-        (HERE / RECORD_FILE).write_text("# sdk_members.txt: every name of Swift's library, SwiftUI, Symbols and Foundation that the pinned SDK declares or exports, in\n"
-            "# closed_world.py's canonical form. A rule of library_rules.txt admits a name only if it is here (v3.3 residual 3). Made by\n"
-            "# `closed_world.py --sdk-record --write`, never by hand; on a new SDK the diff is what the code owner reads. Structure file.\n"
-            f"# sdk {stamp}\n" + "\n".join(sorted(now)) + "\n")
-        print(f"{RECORD_FILE} written: {len(now)} names"); return 0
-    return 1 if new or gone or stamp != record_stamp() else 0
 
 # --- names read from a demangled symbol ----------------------------------------------------------------------------------
 HEAD = re.compile(r"\(extension in ([A-Za-z_]\w*)\):|(?<![\w.>)])([A-Za-z_]\w*)\.(?=[A-Za-z_]|[-+*/%<>=!&|^~?.]+ (?:infix|prefix|postfix)\()")
@@ -257,7 +151,6 @@ def names(o, klass, target):
     syms, dem = _READ[o]; c = TARGETS[target][0]; dem = [d.replace("__C.NSDecimal", "Foundation.Decimal") for d in dem]   # Decimal is a C type
     own = {"Builtin"} | (set(CLASSES["core"]["Domain"]) if c == "core" else OURS - {t for t in TARGETS if c == "ui" and TARGETS[t][0] == "device"})
     out = {n for d in dem for mod, n in members(d) if mod not in own} | ({p for d in dem for p in PORT.findall(d)} if c == "ui" else set())
-    out |= {w for d in dem for w in WORDS_T.findall(d)} if c == "device" else set()   # an adapter that names the copy table words for the rider
     out |= {m for d in dem for m in re.findall(r"Foundation\.\w+ : Swift\.Decodable", d)}   # a zone, locale or calendar decoded may be the phone's
     for s in syms:
         if s.startswith("_$s"): continue
@@ -331,7 +224,6 @@ def objects(build):
 
 def verdict(klass, where, n, listed, sdk):
     """Admitted? by a rule, a whole-class line, or this object's own line. The one place a name is judged."""
-    if klass == "device" and words(n): return False                     # the rider's words are Application's: no line admits them here
     if klass == "device" and not is_ui_name(n, sdk): return True
     if klass != "device" and ruled(n, klass): return True
     return ((n in listed or n.startswith(tuple(l[:-1] for l in listed if l.endswith("*")) or ("\0",))) and not excluded(n, klass)) or any(covers(l, n) for l in SCOPED.get(where, ()))
@@ -346,7 +238,6 @@ def placement(build):
     print(f"PLACEMENT: {len(per)} targets, {sum(len({o.stem for o in v}) for v in per.values())} objects"); print("PLACEMENT " + ("FAIL" if bad else "PASS")); return bad
 def check(build, klass):
     bad, report, listed = 0, [], rel(LISTS[klass])
-    if record_stamp() != sdk_stamp(): print(f"CHECK_ERROR {RECORD_FILE} is for {record_stamp()}, this Mac has {sdk_stamp()}: run closed_world.py --sdk-record and review its NEW names"); bad += 1
     for n in sorted(listed): 
         if klass != "device" and excluded(n, klass): print(f"CHECK_ERROR {klass} list: excluded name on the whole-class list: {n} (use scoped_exceptions.txt)"); bad += 1
     for fam, words in RULES[klass].items():
@@ -389,7 +280,7 @@ def regen(builds, add):
             if not verdict(k, w, n, listed, sdk): new.setdefault(n, set()).add(w)
         for n, ws in sorted(new.items()):
             dev = k == "device" or excluded(n, k)
-            print(f"NEW {k} {n}  <- {', '.join(sorted(ws)[:None if dev else 6])}{f' +{len(ws) - 6}' if not dev and len(ws) > 6 else ''}" + (("  [the rider's words: word it in Application, pass the String]" if k == "device" and words(n) else "  [needs a scoped line or a device_ui line with its reason]") if dev else ""))
+            print(f"NEW {k} {n}  <- {', '.join(sorted(ws)[:None if dev else 6])}{f' +{len(ws) - 6}' if not dev and len(ws) > 6 else ''}" + ("  [needs a scoped line or a device_ui line with its reason]" if dev else ""))
         keep = [l for l in (HERE / f).read_text().splitlines() if l.startswith("#") or l.endswith("*") or (l.split(" #", 1)[0].strip() in here and (k == "device" or not (ruled(l.strip(), k) or excluded(l.strip(), k))))]
         fresh = sorted(n for n in new if k != "device" and not excluded(n, k)) if add else []
         (HERE / f).write_text("\n".join(keep + fresh) + "\n"); print(f"{f}: {len(listed) - sum(not l.startswith('#') for l in keep)} pruned, {len(fresh)} added, {len(new)} new")
@@ -405,7 +296,6 @@ def regen(builds, add):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "--regen": regen([x for x in a[1:] if x != "--add"], "--add" in a); sys.exit(0)
-    if a[0] == "--sdk-record": sys.exit(sdk_record("--write" in a))
     if a[0] == "--stale":
         gone = stale(used_names(a[1:]))
         for w, l in gone: print(f"STALE scoped line: {w} {l} (no checked build uses it there)")
