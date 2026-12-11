@@ -3,6 +3,16 @@ import Device
 import StoreKitTest
 import XCTest
 
+/// Puts the local product list in place and asks nothing of StoreKit. `Tools/ci.sh store` runs it alone, in a process of its own,
+/// before the purchase tests: StoreKit settles a process's store (Apple's or the local one) when that process first connects, so
+/// on a new simulator a process that starts before the list is there stays on Apple's sandbox.
+final class StoreListSetup: XCTestCase {
+    func testTheListIsPutInPlace() throws {
+        let products = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "LCNext", withExtension: "storekit"))
+        _ = try SKTestSession(contentsOf: products)
+    }
+}
+
 /// Goal 3 against Apple's own StoreKit, with a local product list (StoreTests/LCNext.storekit, in this test bundle only).
 /// It runs inside the app on a simulator: buying is refused to a process with no app.
 final class StoreKitPurchasesTests: XCTestCase {
