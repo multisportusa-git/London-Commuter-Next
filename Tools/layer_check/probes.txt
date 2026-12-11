@@ -292,6 +292,7 @@ import SwiftUI
 public struct V23: View { public var body: some View { Button("Go") { UIApplication.shared.open(URL(string: "https://example.com")!) } } }
 ==== V24-timer | @ | RED | Timer
 import SwiftUI
+import Combine
 public struct V24: View { @State var n = 0; public var body: some View { Text("\(n)").onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in n += 1 } } }
 ==== V25-media-time | @ | RED | CACurrentMediaTime
 import SwiftUI
