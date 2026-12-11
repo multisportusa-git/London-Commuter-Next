@@ -333,29 +333,9 @@ Combine.Published
 Combine.Published.Publisher
 Combine.Published.init(initialValue: A)
 Combine.Published.projectedValue
-Combine.Published<(stop: Domain.Station, tripKey: Swift.String)?>
 Combine.Published<A>
-Combine.Published<AppFeature.(StoredDetour in _6FDC2039A38D11F0534E3DFBB981DC83)?>
-Combine.Published<AppFeature.AppFont>
-Combine.Published<AppFeature.AppTheme>
-Combine.Published<AppFeature.BoardContentMode>
-Combine.Published<AppFeature.CommutePeriod>
-Combine.Published<AppFeature.CommuteRoute?>
-Combine.Published<AppFeature.JourneyPriority>
-Combine.Published<AppFeature.MapMarkerStyle>
-Combine.Published<Domain.AppTab>
 Combine.Published<Domain.GlyphColourMode>
-Combine.Published<Domain.Station?>
 Combine.Published<Presentation.AppearanceChoice>
-Combine.Published<Swift.Bool>
-Combine.Published<Swift.Double>
-Combine.Published<Swift.Double?>
-Combine.Published<Swift.Int>
-Combine.Published<Swift.Set<AppFeature.TransitMode>>
-Combine.Published<Swift.String>
-Combine.Published<[AppFeature.SavedRoute]>
-Combine.Published<[AppFeature.SettingsRoute]>
-Combine.Published<[Domain.Station]>
 Combine.Publisher
 CoreFoundation.CGFloat
 DeveloperToolsSupport.Preview
@@ -406,7 +386,6 @@ __C.MKMapRect
 __C.MKPointOfInterestCategory
 __C.NSArray
 __C.NSBundle
-__C.NSComparisonResult
 __C.NSData
 __C.NSDate
 __C.NSDictionary
@@ -519,7 +498,6 @@ Swift.ManagedBuffer.firstElementAddress
 Swift.ManagedBuffer.headerAddress
 Swift.Unmanaged
 SwiftUI.Font.init(_:) {__C.CTFontRef}
-static (extension in SwiftUI):Combine.ObservableObject.environmentStore
 Foundation.AttributeDynamicLookup.subscript(dynamicMember:)
 Foundation.AttributedString.init(_:attributes:)
 Foundation._KeyValueCodingAndObserving.observe(_:options:changeHandler:)

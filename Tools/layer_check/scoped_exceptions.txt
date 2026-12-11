@@ -21,6 +21,7 @@ Application/BoardFeed Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous
 Application/BoardStore Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(for:tolerance:) ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
 Application/ChassisMapFeed C._objc_msgSend$init # makes an NSLock
 Application/CommuteRoute Foundation.UUID.init() # a fresh identity for a leg or a saved route; no meaning is read from it
+Application/AppPrefs Foundation.UUID.init() # Release only: CommuteLeg.id's initial value (CommuteRoute.swift), which the optimiser puts in the module's first object
 Application/CommuteTabStore C._objc_msgSend$init # makes an NSLock
 Application/CommuteTabStore Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.ContinuousClock.Instant ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
 Application/FindBoardStore Swift.Clock ; Swift.Clock.Instant ; Swift.Clock.continuous ; Swift.Clock.now ; Swift.Clock.sleep(for:tolerance:) ; Swift.Clock.sleep(until:tolerance:) ; Swift.ContinuousClock ; Swift.InstantProtocol ; Swift.InstantProtocol.advanced(by:) # pacing wait (poll interval, typing delay, one retry), as v4; a deadline goes through DeadlineScheduler (P2). What Task.sleep(for:) compiles to; no reading of the clock by name, no measure
@@ -61,6 +62,7 @@ ThemeGrid/resource_bundle_accessor C._objc_msgSend$bundleForClass: ; C._objc_msg
 AppFeature/JourneyTrackerMap C._NSRunLoopCommonModes ; C._objc_msgSend$mainRunLoop ; objc.NSRunLoop # map display link scheduled on the main run loop (UI drawing), as v4
 AppFeature/CommuteTab Foundation.Date.init() # the default clock of TripPreviewScreen(now:), which Swift emits in the caller; D3 (J28), as v4
 AppFeature/CommuteTab SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
+AppFeature/ContentView SwiftUI.EnvironmentValues.openURL # Release only: the key path of StationSearchView and WeatherView, which the optimiser puts in the module's first object
 AppFeature/PlacesScreen SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 TokenSkins/SkinBoard Foundation.Date.init() # ChassisClock.now(), inlined; D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 TokenSkins/SkinTrip Foundation.Date.init() # ChassisClock.now(), inlined; D3 (J28): wall clock read in a view for display, as v4; Core refuses it
