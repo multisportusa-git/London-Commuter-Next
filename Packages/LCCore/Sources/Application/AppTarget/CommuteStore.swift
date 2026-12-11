@@ -48,8 +48,12 @@ public final class CommuteStore {
         guard let boarding, boarding.tripKey == Self.tripKey(trip) else { return nil }
         return boarding.stop
     }
-    public var home: Station? { didSet { save(home, "commute.home") } }
-    public var work: Station? { didSet { save(work, "commute.work") } }
+    /// Home and Work always have the position the app knows for them (`placed`): the direction is worked out from the
+    /// distance to each, and one without a position left it to the clock, so a rider at work was told "To work".
+    public var home: Station? { get { placedHome } set { placedHome = newValue.map(places.placed) } }
+    public var work: Station? { get { placedWork } set { placedWork = newValue.map(places.placed) } }
+    private var placedHome: Station? { didSet { save(placedHome, "commute.home") } }
+    private var placedWork: Station? { didSet { save(placedWork, "commute.work") } }
     private var manualDirection: CommuteDirection?
     private var manualSetAt: Date?
     private var detour: StoredDetour? { didSet { save(detour, "commute.detour") } }
@@ -63,8 +67,8 @@ public final class CommuteStore {
 
     @ObservationIgnored private let defaults: any KeyValueStore
     @ObservationIgnored private let launch: DebugLaunch
-    /// The app's own station list (nil when unreadable): where a place is when the picked row did not say.
-    @ObservationIgnored private let gazetteer: StationGazetteer?
+    /// The app's own station list (empty when unreadable): where a place is when the picked row did not say.
+    @ObservationIgnored private let places: StationGazetteer
     /// The app clock (follows `-now` / `-qaHour`): the direction alone reads it. Ages of what was set read `wallClock`.
     @ObservationIgnored private let clock: Clock
     @ObservationIgnored private let wallClock: Clock
@@ -80,13 +84,13 @@ public final class CommuteStore {
     public init(defaults: any KeyValueStore, launch: DebugLaunch, gazetteer: StationGazetteer?, clock: Clock, wallClock: Clock) {
         self.defaults = defaults
         self.launch = launch
-        self.gazetteer = gazetteer
+        places = gazetteer ?? StationGazetteer(entries: [])
         self.clock = clock
         self.wallClock = wallClock
-        // Into the storage itself (`_home`): its didSet, which saves, does not run here, so what was loaded is never
+        // Into the storage itself (`_placedHome`): its didSet, which saves, does not run here, so what was loaded is never
         // written straight back - which would make a QA launch argument (-qa.commute.work) permanent.
-        _home = Self.load(Station.self, "commute.home", defaults, launch)
-        _work = Self.load(Station.self, "commute.work", defaults, launch)
+        _placedHome = Self.load(Station.self, "commute.home", defaults, launch).map(places.placed)
+        _placedWork = Self.load(Station.self, "commute.work", defaults, launch).map(places.placed)
         _detour = Self.load(StoredDetour.self, "commute.detour", defaults, launch)
         _morningRoute = Self.load(CommuteRoute.self, "commute.morningRoute", defaults, launch)
         _eveningRoute = Self.load(CommuteRoute.self, "commute.eveningRoute", defaults, launch)
