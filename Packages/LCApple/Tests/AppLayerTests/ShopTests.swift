@@ -96,6 +96,17 @@ struct ShopStoreTests {
         store.end(); await running.value
     }
 
+    /// The same for an app that stays in front: opening the page that sells reads it.
+    @Test func aChangeNobodyReportedIsReadWhenTheLookPageOpens() async throws {
+        store.ownedNow = [plus]
+        let d = try prefs(paid), shop = shop(), live = look(d, shop)
+        await shop.refresh()
+        store.ownedNow = []
+        #expect(shop.owned == [plus] && live.look.theme.id.rawValue == "grid")
+        await shop.pageOpened()
+        #expect(shop.owned == [] && live.look.theme.id.rawValue == "convoy")
+    }
+
     /// 11 Dec: StoreKit can lose a report (a refund that meets another change). The look is right again when the app is in front.
     @Test func aChangeNobodyReportedIsReadWhenTheAppIsInFrontAgain() async throws {
         store.ownedNow = [plus]

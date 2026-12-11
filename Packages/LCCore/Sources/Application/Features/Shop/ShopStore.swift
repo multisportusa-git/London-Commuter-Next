@@ -35,6 +35,12 @@ public final class ShopStore {
         if active, owned != nil { await refresh() }
     }
 
+    /// The page that sells is open: prices, and what is owned once more. An app that never left the front has had no other read.
+    public func pageOpened() async {
+        if owned != nil { await refresh() }
+        await loadPrices()
+    }
+
     public func refresh() async {
         let now = await purchases.owned()
         guard now != owned else { return }

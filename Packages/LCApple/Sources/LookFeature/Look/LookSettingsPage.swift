@@ -99,7 +99,7 @@ public struct LookSettingsPage: View {
             }
         }
         .navigationTitle(CopyKey.lookTitle.text())
-        .task { await model.shop?.loadPrices() }
+        .task { await model.shop?.pageOpened() }
         .onChange(of: model.shop?.owned) { model.reload() }
     }
 
