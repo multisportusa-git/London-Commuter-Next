@@ -1,4 +1,3 @@
-import Combine
 import Application
 import Presentation
 import Domain
@@ -9,11 +8,10 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     /// Settings > Weather tab. Off by default.
-    @State private var banner = BannerWeather()
-    @Environment(\.weatherSource) private var weatherSource
+    @State private var banner = ambient.stores.bannerWeather()
     /// v4 BannerWeather's format ("14°"), now the screen's job.
     static func bannerTemperature(_ celsius: Double) -> String {
         Measurement(value: celsius, unit: UnitTemperature.celsius).formatted(.measurement(width: .narrow, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))))
@@ -22,7 +20,7 @@ struct ContentView: View {
     /// Cycle 1 PR-C: the trip overlay's root (nil outside the app). Used only by the inert overlay hook below.
     @Environment(\.tripRoot) private var tripRoot
     /// The planner's journeys from the board's station to the trip's destination, for the Watch's planned journeys.
-    @State private var journeyRoutes: [JourneyRoute] = []
+    @State private var journeys = ambient.stores.boardJourneys()
     @State private var selectedStation = Station(id: "940GZZLUEUS", name: "Euston")
     /// Set once `startBoard()` has replaced the Euston placeholder above with
     /// the saved station and commute. Until then nothing refreshes, so the
@@ -43,19 +41,18 @@ struct ContentView: View {
     @State private var showSmartStart = false
     @State private var smartStation: Station?
     @State private var smartDirection: CommuteDirection?
-    @State private var smartCheckedAt = Date.distantPast
-    @State private var smartAsked: [String: Date] = [:]
+    @State private var smartStart = ambient.stores.smartStart()
     /// Q5: the tabs left behind, newest last; the upper-left arrow pops it.
     @State private var tabHistory: [AppTab] = []
     @State private var lastTab: AppTab = .commute
     @State private var goingBack = false
     @Environment(AppPrefs.self) private var prefs
     private var tabOrder: String { prefs.tabOrder }
-    @State private var isRefreshing = false
     /// The journey projection's refresh while the app is in the foreground: every this many nanoseconds.
     private static let refreshEvery: UInt64 = 8_000_000_000
 
     var body: some View {
+        @Bindable var commute = commute
         // Build 10: the app opens on the commute, not on a station board.
         TabView(selection: tabSelection) {
             // Q5: the standard bar's order is the rider's (Settings > Button bar order; default Near Me, Planner, Commute, Board,
@@ -75,13 +72,13 @@ struct ContentView: View {
         .sheet(isPresented: $commute.wantsCustomLegs) { customLegsSheet }
         .sheet(isPresented: $showSmartStart) {
             if let smartStation {
-                SmartStartSheet(station: smartStation, knownDirection: smartDirection) { showSmartStart = false }
-                SmartStartSheet(station: smartStation, knownDirection: smartDirection) { showSmartStart = false }
+                SmartStartSheet(station: smartStation, knownDirection: smartDirection, store: smartStart) { showSmartStart = false }
+                SmartStartSheet(station: smartStation, knownDirection: smartDirection, store: smartStart) { showSmartStart = false }
                     .liveLook(ambient.liveLook)
             }
         }
         .onChange(of: location.location) { fix in smartCheck(fix) }
-        .task(id: bannerTaskKey) { await banner.refresh(home: commute.home, location: location.location, source: weatherSource, now: { ambient.now() }) }
+        .task(id: bannerTaskKey) { await banner.refresh(home: commute.home, location: location.location) }
         .onAppear { selectionChanged(commute.selectedTab) }
         // Leaving for another tab before "I'm on" ends a trip started from a new-Board row (R89; the same rule as Back).
         .onChange(of: commute.selectedTab) { tab in
@@ -141,22 +138,11 @@ struct ContentView: View {
 
     /// Q5: at a TfL or rail stop the app ASKS whether to start; no position, at home, at work or anywhere, starts a journey.
     private func smartCheck(_ fix: LocationFix?) {
-        guard let fix, SmartStart.mayCheck(enabled: SmartStart.isEnabled, locked: smartLocked, onBoard: smartOnBoard,
-                                           sheetOpen: showSmartStart, horizontalAccuracy: fix.horizontalAccuracy,
-                                           speed: fix.speed, secondsSinceCheck: ambient.now().timeIntervalSince(smartCheckedAt))
-        else { return }
-        smartCheckedAt = ambient.now()
         Task {
-            guard let near = try? await ambient.broker.fetchNearbyStations(lat: fix.coordinate.latitude, lon: fix.coordinate.longitude,
-                                                                                radius: Int(SmartStart.atStopMetres)),
-                  let here = DetourOrigin.nearest(to: fix, among: near),
-                  let c = here.coordinate,
-                  RoutePath.metres(fix.coordinate, Coordinate(latitude: c.latitude, longitude: c.longitude)) <= SmartStart.atStopMetres,
-                  SmartStart.mayAsk(lastAsked: smartAsked[here.id], now: ambient.now()),
-                  !showSmartStart, !smartLocked, !smartOnBoard else { return }
-            smartAsked[here.id] = ambient.now()
-            let trip = commute.trip(location: location.directionFix(now: ambient.now()))
-            smartDirection = (trip?.direction != nil && trip?.origin.id == here.id) ? trip?.direction : nil
+            guard let here = await smartStart.station(at: fix, rider: {
+                .init(enabled: prefs.smartStart, locked: smartLocked, onBoard: smartOnBoard, sheetOpen: showSmartStart)
+            }) else { return }
+            smartDirection = SmartStartStore.knownDirection(commute.trip(location: location.directionFix(now: ambient.now())), at: here)
             smartStation = here
             showSmartStart = true
         }
@@ -228,7 +214,7 @@ struct ContentView: View {
         if let near = CommuteResolver.nearestPlace(location: location.location, home: commute.home, work: commute.work) {
             place = "\(near.isHome ? "at home" : "at work"), \(lcDisplayName(near.station.name))"
         }
-        return ChassisBannerInfo(place: place, temperature: banner.shownCelsius(now: ambient.now()).map(Self.bannerTemperature), weatherSymbol: banner.shownSymbol(now: ambient.now()))
+        return ChassisBannerInfo(place: place, temperature: banner.shownCelsius.map(Self.bannerTemperature), weatherSymbol: banner.shownSymbol)
     }
 
     /// Q1: the Planner tab is an action, and `commute`/`weather` (QA launch arguments, older call sites) map onto the
@@ -264,7 +250,7 @@ struct ContentView: View {
         .task { startBoard() }
         .onChange(of: boardTripKey) { _ in followCommute() }
         .onChange(of: commute.boardingStopID) { _ in followCommute() }
-        .onChange(of: journeyRoutes.map(\.id)) { _ in ambient.watch?.setJourneys(journeyRoutes) }
+        .onChange(of: journeys.routes.map(\.id)) { _ in ambient.watch?.setJourneys(journeys.routes) }
         .onChange(of: selectedStation) { newStation in
             settings.lastStationId = newStation.id
             settings.lastStationName = newStation.name
@@ -356,9 +342,7 @@ struct ContentView: View {
 
     private func makeFindStore() {
         guard findStore == nil else { return }
-        let store = FindBoardStore(provider: ambient.provider, favourites: settings.savedStations, search: ambient.search, recents: ambient.recents,
-                                       now: { ambient.now() })
-        store.modesParam = settings.enabledModesQueryParam
+        let store = ambient.stores.find(favourites: settings.savedStations, modes: settings.enabledModesQueryParam)
         store.onOpen = { station in
             selectedStation = station
             showStationSearch = false
@@ -390,11 +374,7 @@ struct ContentView: View {
             name = ambient.launch.string(.qaBoardName) ?? qaID
         }
         #endif
-        let store = BoardStore(
-            hub: ambient.hub, provider: ambient.provider,
-            stationID: id, stationName: name,
-            modes: settings.enabledModesQueryParam, gazetteer: ambient.gazetteer, milestones: ambient.boardMilestones,
-            now: { ambient.now() })
+        let store = ambient.stores.board(Station(id: id, name: name), modes: settings.enabledModesQueryParam)
         store.stationModes = selectedStation.modes
         store.routeScope = boardRouteScope
         store.onSearch = { showStationSearch = true }
@@ -427,9 +407,7 @@ struct ContentView: View {
             #endif
         }
         let departure = request.departure
-        var lineID = LineColors.tflLineID(for: departure.line)
-        if lineID == nil, departure.mode.lowercased() == "bus" { lineID = departure.line.lowercased() }
-        tripRoot?.bridge.trackFromBoard(station: station, departure: departure, lineID: lineID, direction: request.direction)
+        tripRoot?.bridge.trackFromBoard(station: station, departure: departure, lineID: TfLLine.id(for: departure), direction: request.direction)
     }
     /// Pick up the last station used (also what the Watch app's
     /// WatchConnectivity relay request will be served) and the commute, then
@@ -453,8 +431,8 @@ struct ContentView: View {
         Group {
             if let nearMeStore {
                 NearMeSheet(store: nearMeStore, appleTransit: settings.mapAppleTransit, walkPills: settings.mapMarkerStyle == .walkPills, saved: settings.savedStations, modesParam: settings.nearMeModesQueryParam,
-                            detours: { nearMeDetours(from: $0) },
-                            onDetour: { detour, station in setNearMeDetour(detour, from: station) },
+                            detours: { commute.detours(from: $0, location: location.directionFix(now: ambient.now())) },
+                            onDetour: { detour, station in commute.setDetour(detour, from: station) },
                             onRemoveSaved: { id in
                                 if let i = settings.savedStations.firstIndex(where: { $0.id == id }) { settings.removeSavedStations(at: IndexSet(integer: i)) }
                             },
@@ -485,33 +463,13 @@ struct ContentView: View {
                              stationTypes: settings.nearbyStationTypesQueryParam)
     }
 
-    /// Home or Work from a station that is not that place.
-    private func nearMeDetours(from station: Station) -> [NearMeCard.Detour] {
-        guard let home = commute.home, let work = commute.work else { return [] }
-        let heading = commute.trip(location: location.directionFix(now: ambient.now()))?.direction ?? .toHome
-        let preferred = heading == .toWork ? work : home
-        let target = preferred.id == station.id ? (heading == .toWork ? home : work) : preferred
-        guard target.id != station.id else { return [] }
-        return [target.id == home.id ? .home : .work]
-    }
-
-    private func setNearMeDetour(_ detour: NearMeCard.Detour, from station: Station) {
-        guard let target = detour == .home ? commute.home : commute.work else { return }
-        commute.setDetour(origin: station, destination: target)
-        commute.selectedTab = .commute
-    }
-
     /// The store is made on first use (its rows stay, marked old if a lookup fails, rather than flashing empty); coming back
     /// to the tab asks again, with the phone's permission and fix. Asking for location here is the rider opening Near me.
     private func refreshNearMe() {
         if nearMeStore == nil {
-            let find = FindBoardStore(provider: ambient.provider, favourites: settings.savedStations, search: ambient.search, recents: ambient.recents,
-                                       now: { ambient.now() })
-            find.modesParam = settings.enabledModesQueryParam
-            let store = NearMeStore(provider: ambient.provider, find: find, cache: ambient.nearbyCache,
-                                    settings: nearMeSettings(), boardModes: { [settings] in settings.boardModesQueryParam(for: $0) },
-                                    now: { ambient.now() })
-            store.modesParam = settings.nearMeModesQueryParam
+            let find = ambient.stores.find(favourites: settings.savedStations, modes: settings.enabledModesQueryParam)
+            let store = ambient.stores.nearMe(find: find, settings: nearMeSettings(), modes: settings.nearMeModesQueryParam,
+                                              boardModes: { [settings] in settings.boardModesQueryParam(for: $0) })
             let open: (Station) -> Void = { station in
                 selectedStation = station
                 commute.selectedTab = .board
@@ -591,35 +549,10 @@ struct ContentView: View {
                                                 to: lcDisplayName(trip.destination.name))
     }
 
-    /// The journey projection (best-effort). `silent` (timer, foreground) keeps the current journeys and skips a refresh
-    /// already under way; a full load (launch, station change) clears them first.
+    /// The journey projection (best-effort): see `BoardJourneys.load`.
     private func refreshJourneys(silent: Bool = false) {
-        Task { await loadJourneys(silent: silent) }
-    }
-
-    @MainActor
-    private func loadJourneys(silent: Bool) async {
-        if silent && isRefreshing { return }
-        let station = selectedStation
-        isRefreshing = true
-        defer { isRefreshing = false }
-        if !silent { journeyRoutes = [] }
-
-        guard let destination = settings.route.destination else {
-            journeyRoutes = []
-            return
-        }
-        // .preferredMode restricts to Settings' enabled modes, same as the board's own arrivals call.
-        let isPreferredMode = settings.journeyPriority == .preferredMode
-        if let routes = try? await ambient.broker.fetchJourneyRoutes(
-            from: station.id, to: destination.id,
-            modes: isPreferredMode ? settings.enabledModesQueryParam : nil,
-            priority: isPreferredMode ? nil : settings.journeyPriority.rawValue
-        ) {
-            journeyRoutes = routes
-        } else if !silent {
-            journeyRoutes = []
+        Task {
+            await journeys.load(from: selectedStation, to: settings.route.destination, preference: settings.plannerPreference, silent: silent)
         }
     }
 }
-

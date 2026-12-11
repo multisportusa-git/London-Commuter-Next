@@ -15,12 +15,15 @@ public final class BannerWeather {
     private var lastFailed = false
     private var lastPlace: String?
 
-    public init() {}
+    @ObservationIgnored private let source: any WeatherSource
+    @ObservationIgnored private let now: () -> Date
 
-    public func shownCelsius(now: Date) -> Double? { BannerWeatherPolicy.isShowable(readAt: readAt, now: now) ? celsius : nil }
-    public func shownSymbol(now: Date) -> String? { BannerWeatherPolicy.isShowable(readAt: readAt, now: now) ? symbol : nil }
+    public init(source: any WeatherSource, now: @escaping () -> Date) { self.source = source; self.now = now }
 
-    public func refresh(home: Station?, location: LocationFix?, source: any WeatherSource, now: @MainActor () -> Date) async {
+    public var shownCelsius: Double? { BannerWeatherPolicy.isShowable(readAt: readAt, now: now()) ? celsius : nil }
+    public var shownSymbol: String? { BannerWeatherPolicy.isShowable(readAt: readAt, now: now()) ? symbol : nil }
+
+    public func refresh(home: Station?, location: LocationFix?) async {
         let target: Coordinate?
         if let location { target = location.coordinate }
         else if let c = home?.coordinate { target = Coordinate(latitude: c.latitude, longitude: c.longitude) }

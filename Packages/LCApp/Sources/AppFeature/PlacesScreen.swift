@@ -8,7 +8,7 @@ import SwiftUI
 /// first-run screen and on its own pushed screen.
 struct PlacesEditor: View {
     let style: LCStyle
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(CommuteStore.self) var commute
     @State private var pickingHome = false
     @State private var pickingWork = false
 
@@ -46,7 +46,7 @@ struct PlacesEditor: View {
 
 struct PlacesScreen: View {
     @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(CommuteStore.self) var commute
     @Environment(\.colorScheme) private var scheme
     @State private var editing: CommuteRouteEditor.Purpose?
     /// R276 (Change 201): one tap only asks; the saved routes go from the confirmation alone (Cancel is the default).

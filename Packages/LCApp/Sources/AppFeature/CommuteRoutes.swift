@@ -33,13 +33,12 @@ struct JourneyChooserView: View {
     var beforeUse: () -> Void = {}
 
     @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.tripBridge) private var tripBridge
-    @State private var options: [JourneyRoute] = []
-    @State private var loading = true
+    @State private var store = ambient.stores.journeyChooser()
     @State private var chosen: JourneyRoute?
     @State private var editing: EditorTarget?
     @State private var showing: JourneyRoute?
@@ -63,7 +62,7 @@ struct JourneyChooserView: View {
                 TextField("Name", text: $savingRouteName)
                 Button("Save") {
                     if let route = savingRoute, !savingRouteName.trimmingCharacters(in: .whitespaces).isEmpty {
-                        settings.addSavedRoute(SavedRoute(name: savingRouteName, route: CommuteRoute(journey: route, trip: trip)))
+                        settings.addSavedRoute(SavedRoute(name: savingRouteName, route: CommuteRoute(journey: route, trip: trip), createdAt: ambient.now()))
                     }
                     savingRoute = nil
                 }
@@ -158,13 +157,13 @@ struct JourneyChooserView: View {
 
     @ViewBuilder
     private func leavingNowSection(_ style: LCStyle) -> some View {
-        if loading {
+        if store.loading {
             ProgressView().frame(maxWidth: .infinity).padding(.vertical, 20)
-        } else if options.isEmpty {
+        } else if store.options.isEmpty {
             Text(plannerSearch && ModeSelection.isNone(param: modes) ? Phrase(.stateModesOff).text() : "No journeys found right now.")
                 .font(style.f(14)).foregroundColor(style.tokens.muted)
         }
-        ForEach(Array(options.enumerated()), id: \.offset) { _, route in
+        ForEach(Array(store.options.enumerated()), id: \.offset) { _, route in
             Button { chosen = route } label: { JourneyOptionCard(route: route, style: style, showFares: settings.showFares) }
                 .buttonStyle(.plain)
         }
@@ -270,30 +269,8 @@ struct JourneyChooserView: View {
     }
 
     private func load() async {
-        loading = true
-        let preferred = settings.journeyPriority == .preferredMode
-        let walkOff = !WalkTimeSetting.read(ambient.standard)   // SR-84: walk-time OFF offers what leaves now, without the walk to the stop
-        let modesOff = plannerSearch && ModeSelection.isNone(param: modes)   // the broker reads modes=none as no filter: not sent
-        let from = CommuteRouteResolver.placeID(trip.origin)
-        let to = CommuteRouteResolver.placeID(trip.destination)
-        let requestModes = plannerSearch ? (modes ?? (preferred ? settings.enabledModesQueryParam : nil)) : nil
-        let priority = plannerSearch && !preferred ? settings.journeyPriority.rawValue : nil
-        let routes = modesOff ? [] : (try? await ambient.broker.fetchJourneyRoutes(
-            from: from, to: to, modes: requestModes, priority: priority)) ?? []
-        // Walk OFF: a second look from the longest walk earlier, so a vehicle the rider would catch by leaving now is there.
-        var extra: [JourneyRoute] = []
-        if walkOff, !modesOff, let earlier = WalkTimeSetting.earlierRequestTime(for: routes, now: ambient.now()) {
-            extra = (try? await ambient.broker.fetchJourneyRoutes(
-                from: from, to: to, modes: requestModes, priority: priority, time: earlier.time, date: earlier.date)) ?? []
-        }
-        // The saved route as an option too, when the planner didn't offer it.
-        var all = routes + extra
-        if let saved = commute.commuteRoute(for: trip), let resolved = await CommuteRouteResolver.resolve(saved),
-           !all.contains(where: { $0.legs.filter { !$0.isWalking }.map(\.label) == resolved.legs.filter { !$0.isWalking }.map(\.label) }) {
-            all.insert(resolved, at: 0)
-        }
-        options = walkOff ? WalkTimeSetting.offOptions(all, now: ambient.now()) : all
-        loading = false
+        await store.load(trip, preference: plannerSearch ? settings.plannerPreference : nil, modes: modes,
+                         followed: { commute.commuteRoute(for: trip) })
     }
 
     private func openAppleMaps() {
@@ -428,7 +405,7 @@ struct CommuteRouteEditor: View {
     private var popsToRoot: Bool { trip != nil }
 
     @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(CommuteStore.self) var commute
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
     @State private var legs: [CommuteLeg]
@@ -604,8 +581,6 @@ struct LegEditorCard: View {
 
     @State private var suggestions: [String] = []
 
-    static let modes = ["tube", "elizabeth-line", "overground", "dlr", "tram", "national-rail", "bus", "river-bus"]
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -624,7 +599,7 @@ struct LegEditorCard: View {
             ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    ForEach(Self.modes, id: \.self) { mode in
+                    ForEach(CommuteLeg.modes, id: \.self) { mode in
                         let badge = ModeBadge.forMode(mode)
                         let on = leg.mode == mode
                         Button {
@@ -654,7 +629,7 @@ struct LegEditorCard: View {
                         ForEach(suggestions, id: \.self) { name in
                             Button {
                                 leg.line = name
-                                if let mode = Self.mode(forLine: name) { leg.mode = mode }
+                                if let mode = CommuteLeg.mode(forLine: name) { leg.mode = mode }
                             } label: {
                                 Text(name).font(style.f(12, .bold))
                                     .foregroundColor(leg.line == name ? style.tokens.onFill : style.tokens.ink)
@@ -683,7 +658,7 @@ struct LegEditorCard: View {
     private var lineField: some View {
         HStack(spacing: 10) {
             Text("LINE").font(style.f(11, .bold)).kerning(0.6).foregroundColor(style.tokens.muted).frame(width: 44, alignment: .leading)
-            let fixed = Self.lines(for: leg.mode)
+            let fixed = CommuteLeg.lines(for: leg.mode)
             if fixed.isEmpty {
                 TextField("", text: $leg.line, prompt: Text(leg.mode == "bus" ? "Route, e.g. 180 (blank = any)" : (leg.mode == "national-rail" ? "Operator, e.g. Southeastern (blank = any)" : "Any")).foregroundColor(style.tokens.muted))
                     .font(style.f(16, .semibold)).foregroundColor(style.tokens.ink)
@@ -725,45 +700,11 @@ struct LegEditorCard: View {
         .accessibilityLabel("\(title.capitalized): \(station.map { lcDisplayName($0.name) } ?? "not set")")
     }
 
-    static func lines(for mode: String) -> [String] {
-        switch mode {
-        case "tube": return ["Bakerloo", "Central", "Circle", "District", "Hammersmith & City", "Jubilee",
-                             "Metropolitan", "Northern", "Piccadilly", "Victoria", "Waterloo & City"]
-        case "elizabeth-line": return ["Elizabeth line"]
-        case "dlr": return ["DLR"]
-        case "tram": return ["Tram"]
-        case "overground": return ["Liberty", "Lioness", "Mildmay", "Suffragette", "Weaver", "Windrush"]
-        case "river-bus": return ["RB1", "RB2", "RB4", "RB6"]
-        default: return []
-        }
-    }
-
-    static func mode(forLine name: String) -> String? {
-        for mode in modes where lines(for: mode).contains(name) { return mode }
-        if name.allSatisfy({ $0.isNumber || $0.isUppercase }) && name.first?.isNumber == true || name.hasPrefix("SL") || name.hasPrefix("N") && name.count <= 4 {
-            return "bus"
-        }
-        return nil
-    }
-
     /// Lines the planner actually uses between the two stations.
     private func suggest() async {
-        guard leg.from != nil, leg.to != nil else { suggestions = []; return }
-        var probe = leg
-        probe.line = ""
-        let options = await CommuteRouteResolver.options(for: probe, at: ambient.now())
-        var seen = Set<String>()
-        suggestions = options.flatMap { $0.legs.filter { !$0.isWalking } }
-            .map { $0.lineName?.isEmpty == false ? $0.lineName! : $0.label }
-            .filter { seen.insert($0).inserted }
-            .prefix(8).map { $0 }
-        // Mode-filtered planner found nothing on this mode? Try any mode.
-        if suggestions.isEmpty {
-            probe.mode = ""
-        }
+        suggestions = await ambient.stores.legs.linesRunning(on: leg, at: ambient.now())
     }
 }
-
 
 // MARK: - Planner tab (Q3)
 
@@ -772,22 +713,16 @@ struct LegEditorCard: View {
 /// preference), whose tap opens "Use this journey".
 struct PlannerView: View {
     @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(\.colorScheme) private var scheme
-    @State private var origin: Station?
-    @State private var originEdited = false
-    @State private var destination: Station?
+    @State private var store = ambient.stores.planner()
     @State private var modeFilter: Set<StationModeFilter> = []
     @State private var picking: Field?
     @State private var results: Trip?
     @State private var returnTab: AppTab = .toWork
-    @State private var prefillNotice: String?
 
     private enum Field: Identifiable { case origin, destination; var id: Int { self == .origin ? 0 : 1 } }
-
-    private static let prefillKey = "planner.prefillDestination"
-    private static let prefillStartKey = "planner.prefillStart"
 
     var body: some View {
         let style = LCStyle(settings: settings, scheme: scheme)
@@ -798,10 +733,10 @@ struct PlannerView: View {
                         if modeFilter.contains(mode) { modeFilter.remove(mode) } else { modeFilter.insert(mode) }
                     }
                     .padding(.horizontal, -16)
-                    fieldRow("From", value: origin.map { lcDisplayName($0.name) } ?? fromPlaceholder, id: A11yID.plannerFrom, style: style) { picking = .origin }
-                    fieldRow("To", value: destination.map { lcDisplayName($0.name) } ?? "Where to?", id: A11yID.plannerTo, style: style) { picking = .destination }
-                    if let prefillNotice {
-                        Text(prefillNotice).font(style.f(13)).foregroundColor(style.tokens.muted)
+                    fieldRow("From", value: store.origin.map { lcDisplayName($0.name) } ?? fromPlaceholder, id: A11yID.plannerFrom, style: style) { picking = .origin }
+                    fieldRow("To", value: store.destination.map { lcDisplayName($0.name) } ?? "Where to?", id: A11yID.plannerTo, style: style) { picking = .destination }
+                    if let notice = store.notice {
+                        Text(notice).font(style.f(13)).foregroundColor(style.tokens.muted)
                     }
                     if PlannerModes.isUnplannable(modeFilter) {
                         Text("Ferry and Cable car can't be planned yet, so this search uses every mode.")
@@ -809,7 +744,7 @@ struct PlannerView: View {
                     }
                     Text("Planned by \(settings.journeyPriority.label.lowercased()). Change it in Settings.")
                         .font(style.f(13)).foregroundColor(style.tokens.muted)
-                    let canSearch = origin != nil && destination != nil
+                    let canSearch = store.trip != nil
                     let colours = PlannerSearchButtonColours.resolve(accentHex: style.tokens.accent.hexString ?? "", groundHex: style.tokens.background.hexString ?? "", enabled: canSearch)
                     Button { search() } label: {
                         Text("Search").font(style.f(17, .bold)).frame(maxWidth: .infinity, minHeight: 44)
@@ -838,20 +773,15 @@ struct PlannerView: View {
             }
             .sheet(item: $picking) { field in
                 StationSearchView { station in
-                    if field == .origin { origin = station; originEdited = true } else { destination = station }
+                    if field == .origin { store.chooseOrigin(station) } else { store.chooseDestination(station) }
                 }
                 .liveLook(ambient.liveLook)
             }
         }
-        .onChange(of: location.location) { _, _ in Task { await fillOriginFromLocation() } }
+        .onChange(of: location.location) { _, fix in store.follow(fix) }
         .onAppear {
-            Task {
-                let hadPrefill = ambient.standard.string(forKey: Self.prefillKey) != nil
-                await fillOriginFromLocation()
-                await takePrefillStart()
-                await takePrefill()
-                if hadPrefill, origin != nil, destination != nil { search() }
-            }
+            // A place the landing page left is searched for by itself, once both ends are known.
+            Task { if await store.open(at: location.location) { search() } }
         }
     }
 
@@ -882,44 +812,13 @@ struct PlannerView: View {
     /// The pills' selection as the broker's `modes` param; nothing selected (or only modes the broker has no token for) = all.
     private var modesParam: String? { PlannerModes.param(for: modeFilter, enabled: settings.enabledModesQueryParam) }
 
-    /// The start is the phone's position until the rider edits it.
-    private func fillOriginFromLocation() async {
-        guard !originEdited, let fix = location.location else { return }
-        origin = Station(id: "", name: "Current location", lat: fix.coordinate.latitude, lon: fix.coordinate.longitude)
-    }
+    private func search() { results = store.trip }
+}
 
-    /// Q4's landing page leaves a place name here. It is looked up; the key is cleared only once a place is found, and a
-    /// destination the rider has already chosen is never overwritten.
-    private func takePrefill() async {
-        let defaults = ambient.standard
-        guard let name = defaults.string(forKey: Self.prefillKey), !name.isEmpty else { return }
-        guard let found = try? await ambient.broker.searchStations(query: name), !found.isEmpty else {
-            prefillNotice = "Couldn't look up \(name). Search for it in To."
-            return
-        }
-        defaults.removeObject(forKey: Self.prefillKey)
-        prefillNotice = nil
-        let pick = found.first { $0.name.caseInsensitiveCompare(name) == .orderedSame } ?? found.first
-        if destination == nil { destination = pick }
-    }
-
-    /// Q4's landing page may also leave a start place name; same rules as the destination, and it replaces the GPS start.
-    private func takePrefillStart() async {
-        let defaults = ambient.standard
-        guard let name = defaults.string(forKey: Self.prefillStartKey), !name.isEmpty else { return }
-        guard let found = try? await ambient.broker.searchStations(query: name), !found.isEmpty else {
-            prefillNotice = "Couldn't look up \(name). Search for it in From."
-            return
-        }
-        defaults.removeObject(forKey: Self.prefillStartKey)
-        if !originEdited {
-            origin = found.first { $0.name.caseInsensitiveCompare(name) == .orderedSame } ?? found.first
-            originEdited = true
-        }
-    }
-
-    private func search() {
-        guard let origin, let destination else { return }
-        results = Trip(origin: origin, destination: destination, direction: nil, reason: "One-off trip")
+extension AppSettings {
+    /// Settings > Journey priority, as the planner is asked.
+    var plannerPreference: PlannerPreference {
+        PlannerPreference(enabledModes: enabledModesQueryParam, priority: journeyPriority.rawValue,
+                          byPreferredMode: journeyPriority == .preferredMode)
     }
 }

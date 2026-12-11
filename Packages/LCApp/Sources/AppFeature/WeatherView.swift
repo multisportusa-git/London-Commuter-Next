@@ -10,36 +10,14 @@ import SwiftUI
 
 struct WeatherView: View {
     @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
-    @Environment(\.weatherSource) private var source
+    @State private var forecast = ambient.stores.forecast()
 
-    @State private var weather: WeatherReport?
-    @State private var attribution: WeatherCredit?
-    @State private var errorMessage: String?
-    @State private var loadedAt: Date?
-    @State private var loadedFor: Coordinate?
-    /// The place the shown forecast is for (a saved one may be from earlier).
-    @State private var loadedName: String?
-    /// Failed calls in a row since the last good one (F6), and when the last call was made.
-    @State private var failures = 0
-    /// The last failure was Apple refusing the app (401), not the network.
-    @State private var refused = false
-    @State private var lastAttempt: Date?
-    #if DEBUG
-    @State private var qaFailuresLeft = ambient.launch.int(.qaWeatherFail) ?? 0
-    #endif
-
-    private var place: (location: Coordinate, name: String) {
-        if let here = location.location { return (here.coordinate, "Where you are") }
-        if let home = commute.home, let c = home.coordinate {
-            return (Coordinate(latitude: c.latitude, longitude: c.longitude), lcDisplayName(home.name))
-        }
-        return (Coordinate(latitude: 51.5074, longitude: -0.1278), "Central London")
-    }
+    private var place: ForecastStore.Place { ForecastStore.place(location: location.location, home: commute.home) }
 
     private func temp(_ celsius: Double) -> String {
         Measurement(value: celsius, unit: UnitTemperature.celsius).formatted(.measurement(width: .abbreviated, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))))
@@ -59,14 +37,14 @@ struct WeatherView: View {
         let style = LCStyle(settings: settings, scheme: scheme)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                if let weather {
-                    if failures > 0, let loadedAt { staleNote(loadedAt, style) }
+                if let weather = forecast.weather {
+                    if forecast.failures > 0, let loadedAt = forecast.loadedAt { staleNote(loadedAt, style) }
                     current(weather, style)
                     advice(weather, style)
                     hourly(weather, style)
                     daily(weather, style)
                     attributionRow(style)
-                } else if let errorMessage {
+                } else if let errorMessage = forecast.errorMessage {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Weather isn't available").font(style.f(22, .bold)).foregroundColor(style.tokens.ink)
                         Text(errorMessage).font(style.f(14)).foregroundColor(style.tokens.muted)
@@ -85,13 +63,13 @@ struct WeatherView: View {
         .task(id: "\(scenePhase == .active)|\(location.location?.timestamp.timeIntervalSince1970 ?? 0)") {
             guard scenePhase == .active else { return }
             location.requestIfNeeded()
-            if weather == nil { restoreSaved() }
+            restoreSaved()
             await load(force: false)
             // F6: a failed call (no signal underground) is tried again by
             // itself while the tab is on screen: 15 s, 30 s, 60 s, then every
             // 2 minutes. Leaving the tab or the app cancels this task.
-            while failures > 0, !Task.isCancelled {
-                let wait = WeatherRefresh.retryDelay(afterFailures: failures, refused: refused) - ambient.now().timeIntervalSince(lastAttempt ?? .distantPast)
+            while forecast.failures > 0, !Task.isCancelled {
+                let wait = forecast.retryIn
                 if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
                 guard !Task.isCancelled else { return }
                 await load(force: true)
@@ -120,7 +98,7 @@ struct WeatherView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Self.dayName.string(from: ambient.now())).font(style.f(20, .bold)).foregroundColor(style.tokens.muted)
                 Text(Self.dayDate.string(from: ambient.now())).font(style.f(34, .bold)).foregroundColor(style.tokens.ink)
-                Text(loadedName ?? place.name).font(style.f(13)).foregroundColor(style.tokens.muted)
+                Text(forecast.loadedName ?? place.name).font(style.f(13)).foregroundColor(style.tokens.muted)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
@@ -142,16 +120,15 @@ struct WeatherView: View {
 
     /// The commuter's question: will I get wet in the next few hours?
     private func advice(_ weather: WeatherReport, _ style: LCStyle) -> some View {
-        let next = weather.hours.filter { $0.date > ambient.now().addingTimeInterval(-1800) }.prefix(10)
-        let wet = next.first { $0.chance >= 0.4 }
         let text: String
         let symbol: String
-        if let wet {
+        switch forecast.advice(weather) {
+        case .wet(let wet):
             let chance = Int((wet.chance * 100).rounded())
             text = "\(wet.condition) likely around \(DepartureFormatting.clockTime(from: wet.date)) (\(chance)%). Take a coat."
             symbol = "umbrella.fill"
-        } else {
-            text = "Dry for the next \(max(1, next.count)) hours."
+        case .dry(let hours):
+            text = "Dry for the next \(hours) hours."
             symbol = "checkmark.circle.fill"
         }
         return HStack(spacing: 12) {
@@ -215,7 +192,7 @@ struct WeatherView: View {
     /// Apple requires the Weather mark and a link to its data sources.
     private func attributionRow(_ style: LCStyle) -> some View {
         HStack(spacing: 10) {
-            if let attribution {
+            if let attribution = forecast.credit {
                 AsyncImage(url: style.isDark ? attribution.markDark : attribution.markLight) { image in
                     image.resizable().scaledToFit()
                 } placeholder: {
@@ -228,85 +205,28 @@ struct WeatherView: View {
                 Text("\u{F8FF} Weather").font(style.f(12, .semibold)).foregroundColor(style.tokens.muted)
             }
             Spacer()
-            if let loadedAt {
+            if let loadedAt = forecast.loadedAt {
                 Text("Updated \(DepartureFormatting.clockTime(from: loadedAt))").font(style.f(12)).foregroundColor(style.tokens.muted)
             }
         }
         .frame(minHeight: 44)
     }
 
-    // MARK: Data
-
-    @MainActor
     private func load(force: Bool) async {
-        let target = place.location
-        // WeatherKit calls are metered: at most every 10 minutes unless
-        // you have moved a kilometre or pulled to refresh.
-        if !force, weather != nil, let loadedAt, let loadedFor,
-           ambient.now().timeIntervalSince(loadedAt) < 600, RoutePath.metres(loadedFor, target) < 1000 {
-            return
-        }
-        // After a failure, a new location fix waits for the retry like everything else.
-        if !force, failures > 0, let lastAttempt,
-           ambient.now().timeIntervalSince(lastAttempt) < WeatherRefresh.retryDelay(afterFailures: failures, refused: refused) {
-            return
-        }
-        lastAttempt = ambient.now()
-        do {
-            #if DEBUG
-            if qaFailuresLeft > 0 {
-                qaFailuresLeft -= 1
-                throw URLError(.notConnectedToInternet)
-            }
-            #endif
-            let fresh = try await source.report(at: target)
-            weather = fresh
-            loadedAt = ambient.now()
-            loadedFor = target
-            loadedName = place.name
-            failures = 0
-            refused = false
-            errorMessage = nil
-            save(fresh, at: loadedAt!, for: target, name: place.name)
-            if attribution == nil { attribution = await source.credit() }
-            #if DEBUG
-            print("[LC-VERIFY] weather OK")
-            #endif
-        } catch {
-            failures += 1
-            // WeatherKit refuses the app's token (401 invalidAuthorization,
-            // or the older WDSJWTAuthenticator error) until the service is
-            // switched on for the App ID: say exactly that (F6, seen on JB's
-            // iPhone on 14 Oct at home, so not a signal problem).
-            refused = WeatherRefresh.isRefusal("\(error)")
-            if weather == nil {
-                errorMessage = refused
-                    ? "Apple hasn't authorised WeatherKit for this app yet. In the Apple Developer portal open Identifiers, com.coresf.londoncommuter.next, App Services, tick WeatherKit and save. It can take up to 30 minutes to start working."
-                    : "Apple Weather didn't respond. Trying again by itself; pull down to try now."
-            }
-            #if DEBUG
-            print("[LC-VERIFY] weather FAILED \(failures) \(error)")
-            #endif
-        }
-    }
-
-    // MARK: Last good forecast (F6): kept by Device
-
-    private func save(_ weather: WeatherReport, at: Date, for target: Coordinate, name: String) {
-        source.save(SavedWeather(savedAt: at, latitude: target.latitude, longitude: target.longitude, name: name, report: weather))
-    }
-
-    /// The last good forecast, shown at once while a fresh one loads, and
-    /// kept on screen if that call fails.
-    private func restoreSaved() {
-        guard let saved = source.lastSaved(),
-              WeatherRefresh.isUsable(savedAt: saved.savedAt, now: ambient.now()) else { return }
-        weather = saved.report
-        loadedAt = saved.savedAt
-        loadedFor = Coordinate(latitude: saved.latitude, longitude: saved.longitude)
-        loadedName = saved.name
+        let outcome = await forecast.load(place, force: force)
         #if DEBUG
-        print("[LC-VERIFY] weather restored from \(saved.savedAt)")
+        switch outcome {
+        case .notDue: break
+        case .loaded: print("[LC-VERIFY] weather OK")
+        case .failed(let why): print("[LC-VERIFY] weather FAILED \(why)")
+        }
+        #endif
+    }
+
+    private func restoreSaved() {
+        let savedAt = forecast.restoreSaved()
+        #if DEBUG
+        if let savedAt { print("[LC-VERIFY] weather restored from \(savedAt)") }
         #endif
     }
 }

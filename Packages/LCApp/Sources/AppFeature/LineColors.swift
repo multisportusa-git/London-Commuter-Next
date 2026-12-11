@@ -9,8 +9,7 @@ import SwiftUI
 // TransitPalette (the ONE colour table — spec TRANSIT_GLYPH_SYSTEM.md
 // §3), kept separately in sync with the broker's own
 // internal/planner.lineColors table for the Watch/complications
-// consumer (spec §3.6). This file keeps only the TfL line-id lookup,
-// which has no equivalent in the palette.
+// consumer (spec §3.6). TfL's line ids: `TfLLine` (Domain).
 enum LineColors {
     /// Looks up a line/mode name case-insensitively, falling back to a
     /// neutral gray for anything not recognized (an unrecognized bus
@@ -31,35 +30,5 @@ enum LineColors {
     /// one fallback color for "don't know what this is" across the app.
     static func color(forMode mode: String?) -> Color {
         Color(hex: hex(for: mode ?? ""))
-    }
-
-    /// TfL's own line id (what `/Line/{id}/Route/Sequence` and other
-    /// Line-family endpoints expect), for a display line name. `nil` for
-    /// anything that isn't a TfL rail/tube/tram line (National Rail
-    /// operator names, bus routes) — those have no line topology to
-    /// fetch, so the Line Timeline screen shows "not available" rather
-    /// than guessing an id.
-    private static let tflIdByName: [String: String] = [
-        "elizabeth line": "elizabeth",
-        "dlr": "dlr",
-        "bakerloo": "bakerloo",
-        "central": "central",
-        "circle": "circle",
-        "district": "district",
-        "hammersmith & city": "hammersmith-city",
-        "jubilee": "jubilee",
-        "metropolitan": "metropolitan",
-        "northern": "northern",
-        "piccadilly": "piccadilly",
-        "victoria": "victoria",
-        "waterloo & city": "waterloo-city",
-        "london overground": "london-overground",
-        "overground": "london-overground",
-        "tram": "tram",
-        "trams": "tram",
-    ]
-
-    static func tflLineID(for lineName: String) -> String? {
-        tflIdByName[lineName.lowercased()]
     }
 }

@@ -28,18 +28,9 @@ struct StationSearchView: View {
     @Environment(\.colorScheme) private var systemScheme
     @Environment(\.openURL) private var openURL
     @State private var query = ""
-    @State private var results: [Station] = []
-    @State private var isLoading = false
-    @State private var errorMessage: String?
-    /// One line under the list when the broker could not add its rows (Change 229): the stations shown are all there is.
-    @State private var listNotice: String?
-    /// Whether Return may open the first result (not a guess at a typo).
-    @State private var topIsSure = false
-    /// Change 244 (R277): a QA launch records into the scratch, never the rider's prefs.
-    private let recents: RecentStations = ambient.recents
+    @State private var store = ambient.stores.stationSearch()
     @State private var searchTask: Task<Void, Never>?
     @State private var mode: ViewMode = .list
-    @State private var nearby: [Station] = []
     /// One-time visual cue for the List|Map toggle — product audit
     /// 2026-10-06, fix B: the Map mode (and the Nearby-stations feature
     /// behind it) had no affordance anywhere else in the app pointing to
@@ -62,7 +53,7 @@ struct StationSearchView: View {
     /// location access isn't available yet — never a crash, just no
     /// pins (the denied/restricted banner explains why).
     private var mapStations: [Station] {
-        query.isEmpty ? nearby : results
+        query.isEmpty ? store.nearby : store.results
     }
     private static let londonFallback = MKCoordinateRegion(
         center: CLLocationCoordinate2D(latitude: 51.5074, longitude: -0.1278),
@@ -131,7 +122,7 @@ struct StationSearchView: View {
         .searchable(text: $query, prompt: "Station name")
         // Change 229: Return opens the first result (one thumb, no reach for the row).
         .onSubmit(of: .search) {
-            if let first = ReturnKey.target(rows: results, topIsSure: topIsSure) { selectStation(first) }
+            if let first = ReturnKey.target(rows: store.results, topIsSure: store.topIsSure) { selectStation(first) }
         }
         .onChange(of: query) { newValue in
             scheduleSearch(for: newValue)
@@ -149,12 +140,12 @@ struct StationSearchView: View {
 
     private var listBody: some View {
         Group {
-            if isLoading {
+            if store.isLoading {
                 ProgressView()
                     .tint(tokens.accent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(tokens.background)
-            } else if let errorMessage {
+            } else if let errorMessage = store.errorMessage {
                 VStack(spacing: 8) {
                     Image(systemName: "exclamationmark.circle.fill")
                         .font(.system(size: 36))
@@ -167,7 +158,7 @@ struct StationSearchView: View {
                 .padding()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(tokens.background)
-            } else if results.isEmpty {
+            } else if store.results.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 36))
@@ -179,7 +170,7 @@ struct StationSearchView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(tokens.background)
             } else {
-                List(results) { station in
+                List(store.results) { station in
                     Button {
                         selectStation(station)
                     } label: {
@@ -201,7 +192,7 @@ struct StationSearchView: View {
                 .background(tokens.background)
                 .safeAreaInset(edge: .bottom) {
                     // Change 229: the broker could not add its rows (bus stops): the stations above are all there is.
-                    if let listNotice {
+                    if let listNotice = store.listNotice {
                         Text(listNotice)
                             .font(.footnote)
                             .foregroundColor(tokens.muted)
@@ -251,90 +242,29 @@ struct StationSearchView: View {
     }
 
     private func selectStation(_ station: Station) {
-        recents.record(station)
+        store.picked(station)
         onSelect(station)
         dismiss()
     }
 
-    @MainActor
     private func refreshNearbyIfNeeded() async {
         guard mode == .map, query.isEmpty, let fix = location.location else { return }
-        do {
-            nearby = try await ambient.broker.fetchNearbyStations(
-                lat: fix.coordinate.latitude, lon: fix.coordinate.longitude,
-                radius: settings.nearbyRadiusM, types: settings.nearbyTypesQueryParam)
-        } catch {
-            // Nearby is supplementary to search, not the screen's main
-            // function — a failed fetch here leaves the map showing no
-            // pins rather than replacing the whole Map tab with an error
-            // state the way a failed *search* does in listBody.
-        }
+        await store.loadNearby(fix, radius: settings.nearbyRadiusM, types: settings.nearbyTypesQueryParam)
     }
 
-    /// What the ranker knows (Change 229): saved and recent stations, and where the phone is.
-    private var searchContext: StationSearchContext {
-        let here = location.location?.coordinate
-        return StationSearchContext(favouriteIDs: Set(settings.savedStations.map(\.id)),
-                                    recentIDs: recents.load().map(\.id), lat: here?.latitude, lon: here?.longitude)
-    }
+    private var enabledModes: Set<String> { Set(settings.enabledModes.map(\.rawValue)) }
 
-    /// Change 229 (JB: "route the legacy Stations search through the new ranker"): from two letters the app's own
-    /// station list answers at once, typos and short names included, ranked; the broker's answer (bus stops, and
-    /// anything the list lacks) follows below it, debounced so every keystroke doesn't fire a broker request, and
-    /// asked for the name the query was read as.
+    /// The app's own list answers at once; the broker is asked once the typing stops (300 ms), so every keystroke
+    /// doesn't fire a broker request.
     private func scheduleSearch(for text: String) {
         searchTask?.cancel()
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        guard SearchText.isSearchable(trimmed) else {
-            results = []
-            errorMessage = nil
-            isLoading = false
-            return
-        }
-        let answer = ambient.search?.local(trimmed, context: searchContext)
-        let local = answer?.stations ?? []
-        results = StationSearchCleanup.clean(local, enabledModes: settings.enabledModes)
-        errorMessage = nil
-        isLoading = results.isEmpty
-        topIsSure = answer?.topIsSure ?? false
-        listNotice = nil
-        let ask = answer?.brokerQuery ?? trimmed
+        guard let ask = store.begin(text, favourites: settings.savedStations, here: location.location?.coordinate,
+                                    enabledModes: enabledModes) else { return }
         searchTask = Task {
             try? await Task.sleep(nanoseconds: 300_000_000) // 300ms debounce
             guard !Task.isCancelled else { return }
-            await performSearch(ask, also: answer?.alsoAsk, ifEmpty: answer?.askIfEmpty, query: trimmed, local: local)
+            await store.finish(ask, enabledModes: enabledModes)
         }
-    }
-
-    @MainActor
-    private func performSearch(_ ask: String, also: String?, ifEmpty: String?, query text: String, local: [Station]) async {
-        // The tidy-up applies to the local rows first, so a hub the settings hide is not also dropped from the broker's.
-        let shown = StationSearchCleanup.clean(local, enabledModes: settings.enabledModes)
-        do {
-            var stations = try await ambient.broker.searchStations(query: ask)
-            // The query as typed, always; then the name it was read as, for an alias too, or when the typed query finds
-            // nothing (TfL's search has no typo tolerance). A failure of the second leaves the first's answer.
-            if let name = also ?? (stations.isEmpty ? ifEmpty : nil), !Task.isCancelled,
-               let more = try? await ambient.broker.searchStations(query: name) {
-                let have = Set(stations.map(\.id))
-                stations += more.filter { !have.contains($0.id) }
-            }
-            guard !Task.isCancelled else { return }
-            // The local rows stay first, as they were; the broker's own copies of them are dropped.
-            let merged = ambient.search.map { $0.merge(local: shown, broker: stations, query: text).map { $0.station } } ?? stations
-            results = StationSearchCleanup.clean(merged, enabledModes: settings.enabledModes)
-            listNotice = nil
-        } catch {
-            guard !Task.isCancelled else { return }
-            if shown.isEmpty {
-                errorMessage = (error as? BrokerError)?.errorDescription ?? "Unknown error: \(error.localizedDescription)"
-            } else {
-                // Stations from the app's own list stay, said to be all there is (data honesty: bus stops are missing).
-                let offline = (error as? URLError)?.code == .notConnectedToInternet || (error as? URLError)?.code == .networkConnectionLost
-                listNotice = (offline ? CopyKey.stateOfflineStationsOnly : CopyKey.stateSearchFailed).text()
-            }
-        }
-        if !Task.isCancelled { isLoading = false }
     }
 }
 
@@ -346,38 +276,8 @@ enum ViewMode: String, CaseIterable, Identifiable {
 }
 
 
-/// Station search tidy-up: the pure part (names, which results have a
-/// board) is in CommuterCore; the Settings-dependent filtering stays here.
+/// A result's second line: what serves it, in words.
 extension StationSearchCleanup {
-    /// TransitMode's rawValue vocabulary ("rail") differs from the
-    /// broker's own mode strings in Station.modes ("national-rail") —
-    /// this is the one place that difference needs bridging, to compare
-    /// a result's modes against Settings' enabled set.
-    private static func brokerToken(for mode: TransitMode) -> String {
-        mode == .rail ? "national-rail" : mode.rawValue
-    }
-
-    /// Whether a result matches Settings' enabled transit-mode toggles.
-    /// nil `enabledModes` (no filter requested — e.g. a preview, or a
-    /// future caller that doesn't have Settings handy) always matches.
-    /// A result with no `modes` field at all (older broker) also always
-    /// matches, the same lenient fallback `isBoardStation` above takes —
-    /// there's nothing here to filter against.
-    static func matchesEnabledModes(_ s: Station, enabledModes: Set<TransitMode>?) -> Bool {
-        guard let enabledModes else { return true }
-        let enabledTokens = Set(enabledModes.map(brokerToken))
-        if isNationalRailCRS(s.id) { return enabledTokens.contains("national-rail") }
-        guard let modes = s.modes else { return true }
-        return !Set(modes).isDisjoint(with: enabledTokens)
-    }
-
-    /// Change 229: the tidy-up is CommuterCore's `tidy`, which keeps each bus stop's letter and "towards" and both
-    /// sides of a road (rebuilding rows from id, name and modes lost the side, and dropped the second side as a
-    /// duplicate of the first, so the one left could be the wrong way).
-    static func clean(_ raw: [Station], enabledModes: Set<TransitMode>? = nil) -> [Station] {
-        tidy(raw) { matchesEnabledModes($0, enabledModes: enabledModes) }
-    }
-
     /// e.g. "Underground · Elizabeth line · Overground", "National Rail".
     static func label(for s: Station) -> String {
         // A bus stop says which side of the road it is (Change 96).

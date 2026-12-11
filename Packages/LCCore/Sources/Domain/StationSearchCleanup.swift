@@ -104,6 +104,26 @@ public enum StationSearchCleanup: Sendable {
     }
 }
 
+/// The Find a Station sheet's rows under Settings > Transit Modes.
+extension StationSearchCleanup {
+    /// Whether a result matches Settings' enabled transit modes (`enabledModes`, the app's tokens: "rail" is the broker's
+    /// "national-rail"). A result with no `modes` field at all (older broker) always matches, the same lenient fallback
+    /// `isBoardStation` above takes: there's nothing here to filter against.
+    static func matches(_ s: Station, enabledModes: Set<String>) -> Bool {
+        let enabledTokens = Set(enabledModes.map { $0 == "rail" ? "national-rail" : $0 })
+        if isNationalRailCRS(s.id) { return enabledTokens.contains("national-rail") }
+        guard let modes = s.modes else { return true }
+        return !Set(modes).isDisjoint(with: enabledTokens)
+    }
+
+    /// Change 229: `tidy`, which keeps each bus stop's letter and "towards" and both sides of a road (rebuilding rows
+    /// from id, name and modes lost the side, and dropped the second side as a duplicate of the first, so the one left
+    /// could be the wrong way).
+    public static func clean(_ raw: [Station], enabledModes: Set<String>) -> [Station] {
+        tidy(raw) { matches($0, enabledModes: enabledModes) }
+    }
+}
+
 extension Station {
     /// The same station under another name, every other field kept.
     func named(_ name: String) -> Station {
