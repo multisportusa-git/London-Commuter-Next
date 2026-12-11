@@ -59,3 +59,8 @@ TemplateLine/LineTripScreen Foundation.Date.init() # D3 (J28): wall clock read i
 ThemeConvoy/resource_bundle_accessor C._objc_msgSend$bundleForClass: ; C._objc_msgSend$bundleURL ; C._objc_msgSend$environment ; C._objc_msgSend$mainBundle ; C._objc_msgSend$processInfo ; C._objc_msgSend$resourceURL ; objc.NSProcessInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
 ThemeGrid/resource_bundle_accessor C._objc_msgSend$bundleForClass: ; C._objc_msgSend$bundleURL ; C._objc_msgSend$environment ; C._objc_msgSend$mainBundle ; C._objc_msgSend$processInfo ; C._objc_msgSend$resourceURL ; objc.NSProcessInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
 AppFeature/JourneyTrackerMap C._NSRunLoopCommonModes ; C._objc_msgSend$mainRunLoop ; objc.NSRunLoop # map display link scheduled on the main run loop (UI drawing), as v4
+AppFeature/CommuteTab Foundation.Date.init() # the default clock of TripPreviewScreen(now:), which Swift emits in the caller; D3 (J28), as v4
+AppFeature/CommuteTab SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
+AppFeature/PlacesScreen SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
+TokenSkins/SkinBoard Foundation.Date.init() # ChassisClock.now(), inlined; D3 (J28): wall clock read in a view for display, as v4; Core refuses it
+TokenSkins/SkinTrip Foundation.Date.init() # ChassisClock.now(), inlined; D3 (J28): wall clock read in a view for display, as v4; Core refuses it
