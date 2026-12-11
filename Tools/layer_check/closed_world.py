@@ -27,8 +27,12 @@ A group with no objects in the build is an error; a target absent from one build
 
 What a first use costs. Ordinary screens and core code need no line. A name outside the rules fails with its exact text:
 add that text to the class's member list (or, for device work, a scoped line with the reason) in the same PR; the code
-owner reads the line. checks.sh then replays the probes' names on the new lists in under a second (probes.py --check): no
-probe build is needed for a list line, only for a change of this file or of the rules of LayerRules."""
+owner reads the line. checks.sh then replays the probes' names on the new lists in about a second (probes.py --check): no
+probe build is needed for a list line, only for a change of the code and tables named there.
+
+Read both iPhone builds. A Release build compiles a module whole: it inlines small functions into their callers and puts
+code files share (a key path such as \\.openURL) into the module's first object, so a name may be refused on another file
+of the same module, or pass on a scoped line of that object. The Debug build names the file that wrote it."""
 import functools, json, os, pathlib, re, subprocess, sys
 HERE = pathlib.Path(os.environ.get("LAYER_CHECK_DIR") or pathlib.Path(__file__).resolve().parent)   # the runner points it at an edited copy
 def rows(f): return [l.split(" #", 1)[0].strip() for l in (HERE / f).read_text().splitlines() if l.strip() and not l.startswith("#")]

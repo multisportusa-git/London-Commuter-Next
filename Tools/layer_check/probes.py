@@ -12,7 +12,7 @@ refused at all), GREEN if none names it. A copy that does not build proves nothi
 On a full pass PROBES_PASS gets the hash of the code that judged, and each probe's names. Later, a change of that code
 (this folder's .py files, excluded_names.txt, targets.txt, probes.txt, LayerRules, checks.sh) needs a new run; a change of a
 list or rule file does not: --check judges the recorded names again on the files as they are, so a line that would let a
-probe through, or a pruned line an ordinary screen needs, fails within a second."""
+probe through, or a pruned line an ordinary screen needs, fails in about a second."""
 import concurrent.futures as cf, hashlib, json, os, pathlib, re, shutil, subprocess, sys, time
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent.parent; STAMP = HERE / "PROBES_PASS"
 sys.dont_write_bytecode = True; sys.path.insert(0, str(HERE))
