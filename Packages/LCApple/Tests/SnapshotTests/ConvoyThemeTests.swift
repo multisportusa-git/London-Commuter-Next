@@ -25,7 +25,8 @@ enum ConvoyProbe {
     static let now = GoldenRender.now
 
     /// The faces Convoy's roles name, by PostScript name (named instances of the two variable files).
-    static let faces = ["Baloo2-ExtraBold", "Baloo2-Bold", "Nunito-Regular", "Nunito-Bold", "Nunito-SemiBold"]
+    /// Nunito-ExtraBold is the board's face for the rider's own route ("Bold your route", N45).
+    static let faces = ["Baloo2-ExtraBold", "Baloo2-Bold", "Nunito-Regular", "Nunito-Bold", "Nunito-SemiBold", "Nunito-ExtraBold"]
     static let files = ["Baloo2-wght.ttf", "Nunito-wght.ttf", "OFL-Baloo2.txt", "OFL-Nunito.txt"]
 
     /// sRGB components of a token colour (the tokens are declared as sRGB hex).
