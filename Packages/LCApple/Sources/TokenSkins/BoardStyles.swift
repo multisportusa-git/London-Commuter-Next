@@ -1,6 +1,7 @@
 import Application
 import Presentation
 import SwiftUI
+import Domain
 
 // The board styles (Settings › Boards › Board style; v4's Split-flap, Minimal and Widget boards): other drawings of the
 // DEPARTURES list alone, for both templates. Each is a row's drawing inside the shared `SkinRows` / `SkinRowShell` /

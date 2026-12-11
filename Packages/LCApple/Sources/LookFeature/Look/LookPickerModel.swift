@@ -4,6 +4,7 @@ import Domain
 import Application
 import CommuterThemes
 import Foundation
+import Combine
 
 /// Settings › Look (Change 217; JB, 16 Oct: "A PICKER FOR TEMPLATES AND A PICKER FOR THEMES"). Offers what
 /// `LookCatalogue` offers (the registries, nothing hard-coded), keeps the choice a built pair, and saves it through

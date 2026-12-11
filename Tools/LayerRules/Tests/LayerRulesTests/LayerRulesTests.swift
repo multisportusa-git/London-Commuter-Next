@@ -175,7 +175,7 @@ final class LayerRulesTests: XCTestCase {
         case "TemplateTraveler": return ui.union(["Presentation", "TokenSkins"])
         case _ where folder.hasPrefix("Theme"): return ui.union(["Presentation", "TokenSkins"])
         case "CommuterThemes": return ui.union(["Presentation"]).union(themeAndTemplateTargets())
-        case "LookFeature": return ui.union(["Presentation", "CommuterThemes"])
+        case "LookFeature": return ui.union(["Presentation", "CommuterThemes", "Combine"])   // ObservableObject (LookPickerModel): Combine's, written out since MemberImportVisibility
         case "AppFeature": return ui.union(["Presentation", "CommuterThemes", "LookFeature", "BrandMark", "Combine", "CoreLocation",
                                             "MapKit", "QuartzCore", "UIKit"])
         // Shells: build the graph once (P2)
@@ -292,6 +292,39 @@ final class LayerRulesTests: XCTestCase {
                        ["Packages/LCApple/Sources/ThemeProbe: target ThemeProbe has no line in targets.txt"])
         XCTAssertEqual(Self.shellBreaches(["App": ["App/LondonCommuterApp.swift", "App/Screens/X.swift"], "Watch": ["Watch/W.swift"]]),
                        ["shell App holds 2 Swift files (App/LondonCommuterApp.swift, App/Screens/X.swift); a shell is one @main file"])
+    }
+
+    /// A file sees a module's members only if it imports that module (SE-0444, `MemberImportVisibility`). Without it one file's
+    /// import reaches the members of every file of its target: on 11 Dec a view file that imported Device silently moved another
+    /// view's `Coordinate.cl` from Presentation's to Device's (probes.py, no-stray-refusal). Every target of every package says so.
+    static func targetsWithoutMemberVisibility(_ manifest: String, package: String) -> [String] {
+        let call = try! NSRegularExpression(pattern: #"\.(?:target|testTarget|executableTarget)\(\s*name:\s*"([^"]+)"((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)"#)
+        let ns = manifest as NSString
+        return call.matches(in: manifest, range: NSRange(location: 0, length: ns.length)).compactMap { m in
+            ns.substring(with: m.range(at: 2)).contains(#".enableUpcomingFeature("MemberImportVisibility")"#) ? nil
+                : "\(package)/Package.swift: target \(ns.substring(with: m.range(at: 1))) does not enable MemberImportVisibility"
+        }
+    }
+
+    func testEveryTargetSeesOnlyTheMembersItImports() throws {
+        var checked = 0, breaches: [String] = []
+        for package in ["LCCore", "LCApple", "LCApp", "LCTestSupport"] {
+            let manifest = try String(contentsOf: Self.root.appendingPathComponent("Packages/\(package)/Package.swift"), encoding: .utf8)
+            checked += manifest.components(separatedBy: "name:").count - 1
+            breaches += Self.targetsWithoutMemberVisibility(manifest, package: package)
+        }
+        XCTAssertGreaterThanOrEqual(checked, 25, "the manifests were not read")
+        XCTAssertEqual(breaches, [])
+    }
+
+    func testPlantedTargetWithoutMemberVisibilityIsCaught() {
+        let m = #"""
+        .target(name: "A", dependencies: ["B"], swiftSettings: [.enableUpcomingFeature("MemberImportVisibility"), .swiftLanguageMode(.v5)]),
+        .target(name: "ThemeNew", dependencies: ui + ["TokenSkins"], resources: [.process("Fonts")]),
+        .testTarget(name: "T", dependencies: [.product(name: "X", package: "Y")], swiftSettings: [.swiftLanguageMode(.v5)])
+        """#
+        XCTAssertEqual(Self.targetsWithoutMemberVisibility(m, package: "P"),
+                       ["P/Package.swift: target ThemeNew does not enable MemberImportVisibility", "P/Package.swift: target T does not enable MemberImportVisibility"])
     }
 
     /// Planted breaches: each must be caught (the rule is not passing by reading nothing); P2's lines hold in the lists.

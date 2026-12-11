@@ -1,6 +1,7 @@
 import Presentation
 import Application
 import SwiftUI
+import Domain
 
 // The shared skins' Station Board, Platform Board and Find a board slot renderers (P5 refactor, Change 218): what
 // Wayfinder's skins were (r2 p.8, r3 s12: a night plate with the station, the LED mirror of the board, then tap through

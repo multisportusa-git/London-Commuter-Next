@@ -1,3 +1,4 @@
+import Device
 @testable import Domain
 @testable import Application
 @testable import Presentation

@@ -1,6 +1,7 @@
 import Domain
 import MapKit
 import SwiftUI
+import Presentation
 
 /// The map region that holds a set of points, with room around them.
 enum MapFit {

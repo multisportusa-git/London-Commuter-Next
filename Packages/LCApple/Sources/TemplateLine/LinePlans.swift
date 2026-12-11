@@ -1,6 +1,7 @@
 import Presentation
 import Application
 import Foundation
+import Domain
 
 // The Line template's data: what each screen draws, worked out from the screen models as plain values, so the rules
 // (the rider's dot, row identity, clock times) are tested without drawing anything. Words come from Copy; nothing here

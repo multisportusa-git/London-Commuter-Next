@@ -1,6 +1,7 @@
 import Presentation
 import Application
 import SwiftUI
+import Domain
 
 // Line's Station Board (brief 4.1; Change 265, K19): the station heads a list of departures, each with its time in a column
 // (struck through when cancelled), destination and direction, status, operator, coaches and the delay or cancellation

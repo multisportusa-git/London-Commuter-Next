@@ -1,4 +1,5 @@
 import Foundation
+import Domain
 
 /// Counts what the providers did, per endpoint, for the Diagnostics page
 /// (S3.4) and S3 acceptance 7 (fewer requests than the legacy board).

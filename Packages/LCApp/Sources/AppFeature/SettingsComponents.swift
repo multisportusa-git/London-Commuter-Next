@@ -2,6 +2,7 @@ import Presentation
 import Application
 import Domain
 import SwiftUI
+import LookFeature
 
 // Settings S0 (2026-10-07): shared building blocks for the new Settings
 // hub (SettingsHubView.swift) and its six pages (SettingsPages.swift).

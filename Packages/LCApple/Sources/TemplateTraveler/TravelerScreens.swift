@@ -2,6 +2,7 @@ import Application
 import Presentation
 import SwiftUI
 import TokenSkins
+import Domain
 
 // The four Traveler arrangements. Each takes the slot views the Chassis built (each nil when the visibility rules hide
 // it), places them on the sheet host and adds nothing but the ground: no word, no control, no state.

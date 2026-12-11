@@ -1,6 +1,7 @@
 import Presentation
 import Application
 import SwiftUI
+import Domain
 
 // The shared trip screen slot skins (P4's Wayfinder skins, made token-driven in the P5 refactor, Change
 // 218; round 2/3 "On board" and "Route tracker": docs/design/London_Commuter_Commuter-Wayfinder.pdf and its Convoy and

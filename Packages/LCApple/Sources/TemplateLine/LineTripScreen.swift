@@ -1,6 +1,7 @@
 import Presentation
 import Application
 import SwiftUI
+import Domain
 
 // Line's trip screen (brief 4.1): a header (glyph, where to, direction, "Leg n of m"), what to do now, how to
 // recognise the vehicle, then the strip: the stops on a time rail with the rider's dot, "Next: {stop} · {n} stops",

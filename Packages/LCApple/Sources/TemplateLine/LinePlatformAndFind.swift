@@ -1,6 +1,7 @@
 import Presentation
 import Application
 import SwiftUI
+import Domain
 
 // Line's Platform Board and Find a board (brief 4.1).
 //

@@ -1,5 +1,6 @@
 // R-INT (10 Dec): v4 CommuterCoreTests' device tests (files, logs, diagnostics, CLLocation), parked by T3 in
 // LCCore/Device_moved/Tests where no target compiled them; carried here onto the Device layer they test.
+import os
 import Foundation
 import Testing
 @testable import Domain

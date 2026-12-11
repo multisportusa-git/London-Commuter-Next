@@ -10,8 +10,8 @@ let package = Package(
     products: [.library(name: "LCApp", targets: ["AppFeature", "AppDevice", "AppScene"])],
     dependencies: [.package(path: "../LCCore"), .package(path: "../LCApple")],
     targets: [
-        .target(name: "AppDevice", dependencies: ui, swiftSettings: [.swiftLanguageMode(.v5)]),
-        .target(name: "AppFeature", dependencies: ui + [.product(name: "BrandMark", package: "LCApple")], swiftSettings: [.swiftLanguageMode(.v5)]),
-        .target(name: "AppScene", dependencies: ui + ["AppFeature", "AppDevice"]),
+        .target(name: "AppDevice", dependencies: ui, swiftSettings: [.enableUpcomingFeature("MemberImportVisibility"), .swiftLanguageMode(.v5)]),
+        .target(name: "AppFeature", dependencies: ui + [.product(name: "BrandMark", package: "LCApple")], swiftSettings: [.enableUpcomingFeature("MemberImportVisibility"), .swiftLanguageMode(.v5)]),
+        .target(name: "AppScene", dependencies: ui + ["AppFeature", "AppDevice"], swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]),
     ]
 )
