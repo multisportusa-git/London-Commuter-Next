@@ -115,7 +115,7 @@ struct BoardJourneysTests {
     @Test func aSilentFailureKeepsThemAndAFullLoadClearsThem() async {
         let up = C237Flag()
         let broker = ScriptedBroker(journeys: { _, _, _, _ in if up.isSet { throw URLError(.timedOut) }; return [ride("Jubilee", at: now)] })
-        let s = BoardJourneys(broker: broker)
+        let s = BoardJourneys(broker: broker, deadlines: HeldDeadlines())
         await s.load(from: C237.home, to: C237.work, preference: fastest, silent: false)
         #expect(s.routes.count == 1 && broker.asks == ["journey CTN 940GZZLUCYF - fastest - -"])
         up.set()

@@ -15,7 +15,7 @@ struct WeatherView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
-    @State private var forecast = ambient.stores.forecast()
+    @State private var forecast = ambient.stores.forecast(verify: { print($0) })
 
     private var place: ForecastStore.Place { ForecastStore.place(location: location.location, home: commute.home) }
 
@@ -48,7 +48,7 @@ struct WeatherView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Weather isn't available").font(style.f(22, .bold)).foregroundColor(style.tokens.ink)
                         Text(errorMessage).font(style.f(14)).foregroundColor(style.tokens.muted)
-                        Button("Try again now") { Task { await load(force: true) } }
+                        Button("Try again now") { Task { await forecast.refresh(place) } }
                             .font(style.f(15, .bold)).foregroundColor(style.tokens.accent)
                     }
                     .padding(.top, 40)
@@ -59,22 +59,14 @@ struct WeatherView: View {
             .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 28)
         }
         .background(style.tokens.background.ignoresSafeArea())
-        .refreshable { await load(force: true) }
+        .refreshable { await forecast.refresh(place) }
+        // F6: on screen the store loads and, after a failed call, tries again by itself; leaving the tab or the app stops it.
         .task(id: "\(scenePhase == .active)|\(location.location?.timestamp.timeIntervalSince1970 ?? 0)") {
-            guard scenePhase == .active else { return }
+            guard scenePhase == .active else { forecast.hidden(); return }
             location.requestIfNeeded()
-            restoreSaved()
-            await load(force: false)
-            // F6: a failed call (no signal underground) is tried again by
-            // itself while the tab is on screen: 15 s, 30 s, 60 s, then every
-            // 2 minutes. Leaving the tab or the app cancels this task.
-            while forecast.failures > 0, !Task.isCancelled {
-                let wait = forecast.retryIn
-                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
-                guard !Task.isCancelled else { return }
-                await load(force: true)
-            }
+            await forecast.shown { place }
         }
+        .onDisappear { forecast.hidden() }
     }
 
     // MARK: Sections
@@ -143,7 +135,7 @@ struct WeatherView: View {
     }
 
     private func hourly(_ weather: WeatherReport, _ style: LCStyle) -> some View {
-        let hours = Array(weather.hours.filter { $0.date > ambient.now().addingTimeInterval(-3600) }.prefix(12))
+        let hours = forecast.hours(weather)
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 0) {
                 ForEach(hours, id: \.date) { hour in
@@ -210,23 +202,5 @@ struct WeatherView: View {
             }
         }
         .frame(minHeight: 44)
-    }
-
-    private func load(force: Bool) async {
-        let outcome = await forecast.load(place, force: force)
-        #if DEBUG
-        switch outcome {
-        case .notDue: break
-        case .loaded: print("[LC-VERIFY] weather OK")
-        case .failed(let why): print("[LC-VERIFY] weather FAILED \(why)")
-        }
-        #endif
-    }
-
-    private func restoreSaved() {
-        let savedAt = forecast.restoreSaved()
-        #if DEBUG
-        if let savedAt { print("[LC-VERIFY] weather restored from \(savedAt)") }
-        #endif
     }
 }

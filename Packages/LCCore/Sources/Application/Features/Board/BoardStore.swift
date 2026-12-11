@@ -31,11 +31,32 @@ public struct BoardOpenRequest: Sendable {
     public let stationName: String
     /// The row's direction as the board drew it (R163, Change 179): the trip opened from the row shows the same.
     public let direction: DirectionLabel?
-    public init(departure: Departure, stationID: String, stationName: String, direction: DirectionLabel? = nil) {
+    /// Where the station is, when the board knows it (a QA pin's place); nil: the host's station says.
+    public let lat: Double?, lon: Double?
+    public init(departure: Departure, stationID: String, stationName: String, direction: DirectionLabel? = nil,
+                lat: Double? = nil, lon: Double? = nil) {
         self.departure = departure
         self.stationID = stationID
         self.stationName = stationName
         self.direction = direction
+        self.lat = lat; self.lon = lon
+    }
+}
+
+/// DEBUG QA: `-qaBoardId LBG -qaBoardName "London Bridge"` (and `-qaBoardLat`/`-qaBoardLon`) pins the board to that station
+/// for one run. The saved station is not changed, the board follows no other station, and the rider's Watch is not fed.
+public struct BoardPin: Sendable, Equatable {
+    public let id: String, name: String
+    public let lat: Double?, lon: Double?
+    public init(id: String, name: String, lat: Double?, lon: Double?) { self.id = id; self.name = name; self.lat = lat; self.lon = lon }
+
+    /// The run's pin, from its launch arguments; nil when there is none.
+    public static func qa(_ launch: DebugLaunch) -> BoardPin? {
+        guard let id = launch.string(.qaBoardId) else { return nil }
+        // A place only with both halves.
+        let lat = launch.double(.qaBoardLat), lon = launch.double(.qaBoardLon)
+        let both = lat != nil && lon != nil
+        return BoardPin(id: id, name: launch.string(.qaBoardName) ?? id, lat: both ? lat : nil, lon: both ? lon : nil)
     }
 }
 
@@ -101,24 +122,29 @@ public final class BoardStore {
     static let sameDepartureWithin: TimeInterval = 90
     /// Change 227: the line statuses behind the board's service notices.
     @ObservationIgnored let notices: ServiceNoticeFeed
+    /// A QA run's pinned station (`BoardPin`); nil in every rider's run.
+    @ObservationIgnored private let pin: BoardPin?
 
+    /// `pin`: a QA run's pinned station, shown instead of `stationID`/`stationName`.
     public init(hub: BoardFeedHub, provider: any TransitProvider, stationID: String, stationName: String, modes: String?,
-                notices: ServiceNoticeFeed? = nil, gazetteer: StationGazetteer?, milestones: any BoardMilestones = NoBoardMilestones(),
-                now: @escaping () -> Date) {
+                pin: BoardPin? = nil, notices: ServiceNoticeFeed? = nil, gazetteer: StationGazetteer?,
+                milestones: any BoardMilestones = NoBoardMilestones(), now: @escaping () -> Date) {
+        let id = pin?.id ?? stationID, name = pin?.name ?? stationName
+        self.pin = pin
         self.gazetteer = gazetteer
         self.hub = hub
         self.provider = provider
         self.firstBoard = milestones.firstBoardBegan()
         self.notices = notices ?? ServiceNoticeFeed(provider: provider, now: now)
-        self.stationID = stationID
+        self.stationID = id
         // A raw id is never a name (KL5): the station list names a place the caller named by its id.
-        let shownName = StationDisplayName.shown(name: stationName, id: stationID, gazetteer: gazetteer)
+        let shownName = StationDisplayName.shown(name: name, id: id, gazetteer: gazetteer)
         self.stationName = shownName
         self.modes = modes
         self.model = BoardModel.make(
-            stationName: shownName, isNationalRail: BoardRequest(stationID: stationID).isNationalRail,
+            stationName: shownName, isNationalRail: BoardRequest(stationID: id).isNationalRail,
             state: .loading, capabilities: .baseline, tab: .departures, filter: .all, expandedRowID: nil,
-            stationGlyph: Self.glyph(forStationID: stationID), modesOff: ModeSelection.isNone(param: modes))
+            stationGlyph: Self.glyph(forStationID: id), modesOff: ModeSelection.isNone(param: modes))
     }
 
     /// What the station's id says it is (a bus stop, a Tube station), for the header while the rows say nothing; nil when the id
@@ -175,7 +201,15 @@ public final class BoardStore {
     /// Changes within 250 ms of each other collapse into the last one: at
     /// launch the app sets the saved station and then the commute's at
     /// once, and only the second should cost a request.
+    /// The host's station changed: the board follows it (and what it serves), unless a QA run pinned it.
+    public func follow(_ station: Station, modes: String?) {
+        guard pin == nil else { return }
+        stationModes = station.modes
+        setStation(id: station.id, name: station.name, modes: modes)
+    }
+
     public func setStation(id: String, name: String, modes: String?) {
+        guard pin == nil else { return }
         pendingStation?.cancel()
         pendingStation = Task { [weak self] in
             do {
@@ -188,6 +222,7 @@ public final class BoardStore {
     }
 
     func applyStation(id: String, name rawName: String, modes: String?) {
+        guard pin == nil else { return }
         let name = StationDisplayName.shown(name: rawName, id: id, gazetteer: gazetteer)
         guard id != stationID || modes != self.modes || name != stationName else { return }
         let newBoard = id != stationID || modes != self.modes
@@ -315,7 +350,7 @@ public final class BoardStore {
     /// The row as the trip opens it: its departure, and its direction as the board drew it (R163).
     private func request(_ row: BoardRowWire) -> BoardOpenRequest {
         BoardOpenRequest(departure: row.departure, stationID: stationID, stationName: stationName,
-                         direction: row.shownDirection(destination: row.shownDestination))
+                         direction: row.shownDirection(destination: row.shownDestination), lat: pin?.lat, lon: pin?.lon)
     }
 
     public func refresh() async {
@@ -375,7 +410,8 @@ public final class BoardStore {
         if case .loaded(let d) = s {
             firstBoard?(d.board.rows.count)
             firstBoard = nil
-            if req.kind == .departures { onLiveBoard?(d, stationName) }
+            // A QA run pinned to another station must not change the rider's Watch.
+            if req.kind == .departures, pin == nil { onLiveBoard?(d, stationName) }
         }
     }
 

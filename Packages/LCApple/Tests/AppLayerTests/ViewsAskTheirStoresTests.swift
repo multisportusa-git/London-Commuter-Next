@@ -1,4 +1,5 @@
 @testable import Application
+@testable import Device
 @testable import Domain
 @testable import TestSupport
 import Foundation
@@ -222,7 +223,7 @@ struct TripRideRecordingReadsItsSettingTests {
 struct JobAViewsDrawOnlyTests {
     @Test func theWeatherTabNamesNoScheduleOrClock() throws {
         let view = try SourceTree.read("WeatherView.swift")
-        for decision in ["retryIn", "Task.sleep", "failures > 0", "ambient.now().addingTimeInterval", "-3600"] {
+        for decision in ["retryIn", "Task.sleep", "while forecast.failures", "ambient.now().addingTimeInterval", "-3600"] {
             #expect(!view.contains(decision), "the view decides: \(decision)")
         }
         #expect(view.contains("forecast.shown") && view.contains("forecast.hidden()") && view.contains("forecast.hours("))
@@ -231,7 +232,7 @@ struct JobAViewsDrawOnlyTests {
     @Test func theTabsNameNoPollQAPinOrClockForTheFix() throws {
         let view = try SourceTree.read("ContentView.swift")
         for decision in ["refreshEvery", "Task.sleep", "qaBoardId", "qaBoardName", "qaBoardLat", "qaBoardLon", "qaBoardOverride",
-                         "directionFix(", "location: location"] {
+                         "directionFix("] {
             #expect(!view.contains(decision), "the view decides: \(decision)")
         }
         #expect(view.contains("journeys.keepLive") && view.contains("journeys.boardShown("))

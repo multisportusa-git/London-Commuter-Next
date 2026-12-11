@@ -91,8 +91,7 @@ public struct AppRootView: View {
         // new-layer screen in both windows: each draws through `.look`, which follows `ChassisAppearance.shared`.
         // RR: a trip starts or ends (a resumed one at launch too): the ride recorder follows it.
         .onChange(of: tripRoot.root.activeTripID, initial: true) { _, id in
-            ambient.tripRecording.tripChanged(id: id, autoStart: ambient.recorder.autoStart,
-                                                 meta: TripRideRecordingPolicy.meta(for: tripRoot.root.session?.current))
+            ambient.tripRecording.tripChanged(id: id, now: tripRoot.root.session?.current)
         }
         .onChange(of: settings.appearanceChoice) { _, _ in syncAppearance() }
         .onChange(of: commute.reopenLanding) { _, ask in
@@ -106,8 +105,7 @@ public struct AppRootView: View {
         .preferredColorScheme(Look.windowScheme(pinned: windowPin, qaOverride: qaScheme))
         .onAppear {
             syncAppearance()
-            // R280 (P12): bound Documents/Rides at launch.
-            ambient.recorder.prune()
+            // The root's launch work (R280: Documents/Rides bounded first).
             onLaunch()
             // Quick, dynamic splash — gone within ~2.5s total.
             Task { @MainActor in

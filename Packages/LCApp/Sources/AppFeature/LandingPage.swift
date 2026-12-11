@@ -457,9 +457,9 @@ struct LandingTabBar: View {
         }
         .disabled(settings.isLocked)
         .confirmationDialog("Commute", isPresented: $askDirection, titleVisibility: .visible) {
-            Button("To Work") { commute.choose(.toWork, location: location.directionFix(now: ambient.now())); onDone() }
-            Button("To Home") { commute.choose(.toHome, location: location.directionFix(now: ambient.now())); onDone() }
-            Button("To Custom Leg(s)") { commute.openCustomLegs(location: location.directionFix(now: ambient.now())); onDone() }
+            Button("To Work") { commute.choose(.toWork); onDone() }
+            Button("To Home") { commute.choose(.toHome); onDone() }
+            Button("To Custom Leg(s)") { commute.openCustomLegs(); onDone() }
             Button("Cancel", role: .cancel) {}
         }
     }
@@ -552,7 +552,7 @@ struct SmartStartSheet: View {
             Text("You are at \(lcDisplayName(station.name))").font(.title3.weight(.bold)).foregroundColor(tokens.ink)
             if let knownDirection, !showBubbles {
                 Text("Start your commute \(knownDirection == .toWork ? "to work" : "to home")?").foregroundColor(tokens.ink)
-                bubble("Yes, start") { commute.choose(knownDirection, location: location.directionFix(now: ambient.now())); onClose() }
+                bubble("Yes, start") { commute.choose(knownDirection); onClose() }
                 bubble("Somewhere else") { showBubbles = true }
             } else if store.departures == nil {
                 ProgressView()

@@ -68,8 +68,63 @@ public final class BoardJourneys {
     public private(set) var routes: [JourneyRoute] = []
     @ObservationIgnored private var isRefreshing = false
     @ObservationIgnored private let broker: any BrokerAPI
+    /// The poll's timer (its own threads: see `DeadlineScheduler`).
+    @ObservationIgnored private let deadlines: any DeadlineScheduler
+    @ObservationIgnored private var poll: DeadlineHandle?
+    /// Bumped whenever the poll starts or stops, so a tick for an earlier one does nothing.
+    @ObservationIgnored private var polling = 0
+    /// What to ask, read at each refresh; nil until the board has started (Change 39: never the placeholder station).
+    @ObservationIgnored private var ask: (@MainActor () -> Ask)?
+    /// The app is in front.
+    @ObservationIgnored private var active = true
+    /// The projection's refresh while the board is on screen and the app in front.
+    public static let refreshEvery: Duration = .seconds(8)
 
-    public init(broker: any BrokerAPI) { self.broker = broker }
+    /// The board's station, the trip's destination and the planner preference, as the board has them now.
+    public struct Ask {
+        public let from: Station, to: Station?, preference: PlannerPreference
+        public init(from: Station, to: Station?, preference: PlannerPreference) { self.from = from; self.to = to; self.preference = preference }
+    }
+
+    public init(broker: any BrokerAPI, deadlines: any DeadlineScheduler) { self.broker = broker; self.deadlines = deadlines }
+
+    // MARK: Kept live
+
+    /// The board has started: from now on the projection is kept live with what `ask` says.
+    public func keepLive(_ ask: @escaping @MainActor () -> Ask) { self.ask = ask }
+
+    /// The board came on screen (polls every `refreshEvery`) or left it (stops).
+    public func boardShown(_ shown: Bool) {
+        polling += 1
+        poll?.cancel()
+        poll = nil
+        if shown { arm() }
+    }
+
+    /// The app came to the front (a refresh at once) or left it (the poll asks nothing meanwhile).
+    public func setActive(_ active: Bool) {
+        self.active = active
+        if active { refreshSilently() }
+    }
+
+    private func arm() {
+        let token = polling
+        poll = deadlines.schedule(after: Self.refreshEvery) { [weak self] in
+            Task { @MainActor in self?.pollDue(token) }
+        }
+    }
+
+    func pollDue(_ token: Int) {
+        guard token == polling else { return }
+        arm()
+        refreshSilently()
+    }
+
+    private func refreshSilently() {
+        guard active, let ask else { return }
+        let a = ask()
+        Task { await load(from: a.from, to: a.to, preference: a.preference, silent: true) }
+    }
 
     /// Best effort. `silent` (timer, foreground) keeps the current journeys and skips a refresh already under way; a full
     /// load (launch, station change) clears them first. No destination: none.

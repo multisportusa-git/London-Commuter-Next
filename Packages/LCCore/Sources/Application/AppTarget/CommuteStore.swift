@@ -72,6 +72,8 @@ public final class CommuteStore {
     /// The app clock (follows `-now` / `-qaHour`): the direction alone reads it. Ages of what was set read `wallClock`.
     @ObservationIgnored private let clock: Clock
     @ObservationIgnored private let wallClock: Clock
+    /// The rider's position: the direction reads its fix (`directionFix`) on the wall clock.
+    @ObservationIgnored private let location: RiderLocation
 
     /// A manual flip sticks for this long, then the app goes back to
     /// working the direction out itself.
@@ -81,8 +83,10 @@ public final class CommuteStore {
 
     /// `defaults`: the store the composition root chose (R277: a QA run works on Device's scratch copy of the commute
     /// keys; `-qaResume` keeps the run's scratch).
-    public init(defaults: any KeyValueStore, launch: DebugLaunch, gazetteer: StationGazetteer?, clock: Clock, wallClock: Clock) {
+    public init(defaults: any KeyValueStore, launch: DebugLaunch, gazetteer: StationGazetteer?, location: RiderLocation,
+                clock: Clock, wallClock: Clock) {
         self.defaults = defaults
+        self.location = location
         self.launch = launch
         places = gazetteer ?? StationGazetteer(entries: [])
         self.clock = clock
@@ -157,13 +161,20 @@ public final class CommuteStore {
     /// route picked "for this trip only" runs between other places, that route's own two places (Change 158, R99).
     /// A one-off is keyed by its own places, so the commute's direction flipping (location, clock) never drops it.
     /// Change 166: made from the one journey context, so every screen names the same trip.
-    public func trip(location: LocationFix?) -> Trip? {
-        context(location: location).map(Trip.init)
+    public func trip() -> Trip? { trip(at: fix) }
+
+    /// The fix that may decide the direction now (permission, precise, recent: `CommuteResolver.directionFix`), else nil.
+    private var fix: LocationFix? { location.directionFix(now: wallClock.now()) }
+
+    private func trip(at location: LocationFix?) -> Trip? {
+        context(at: location).map(Trip.init)
     }
 
     /// Change 166: which trip the Commute tab answers and which route it follows (CommuterCore's one rule). Its
     /// `following` is `.planning` until the view applies the planner's answer.
-    public func context(location: LocationFix?) -> JourneyContext? {
+    public func context() -> JourneyContext? { context(at: fix) }
+
+    private func context(at location: LocationFix?) -> JourneyContext? {
         let base = baseContext(location: location)
         let saved: JourneyContext.ChosenRoute? = {
             guard case .commute(let direction, _, _, _) = base else { return nil }
@@ -208,8 +219,9 @@ public final class CommuteStore {
     }
 
     /// One tap: go the other way. Clears any detour.
-    public func flip(location: LocationFix?) {
-        let current = trip(location: location)?.direction
+    public func flip() {
+        let location = fix
+        let current = trip(at: location)?.direction
         endPin(.flipped)
         detour = nil
         let next = (current ?? autoDirection(location).0).flipped
@@ -402,25 +414,26 @@ private struct PinnedJourney: Codable {
 extension CommuteStore {
     /// Q5: To Work is the commute from Home to Work and To Home the way back, per the saved places: any one-off trip or
     /// detour is ended first (it made the Commute screen read "ONE-OFF TRIP"), then the direction is set.
-    public func choose(_ want: CommuteDirection, location: LocationFix?) {
+    public func choose(_ want: CommuteDirection) {
         if hasDetour { clearDetour() }
-        if CommuteChoice.flipNeeded(current: trip(location: location)?.direction, want: want) { flip(location: location) }
+        if CommuteChoice.flipNeeded(current: trip()?.direction, want: want) { flip() }
         selectedTab = want == .toWork ? .toWork : .toHome
     }
 
     /// R303: the one-off ("Going somewhere else today?") was planned from the commute's origin (Charlton) even with the
     /// rider standing at Aldgate. The origin is the station nearest the rider's usable fix; with no fix, or no station
     /// within `DetourOrigin.maxMetres`, or the lookup failing, the commute's own origin as before.
-    public func startDetour(to station: Station, at fix: LocationFix?, nearest: NearestStation) async {
-        var from = trip(location: fix)?.origin ?? home
+    public func startDetour(to station: Station, nearest: NearestStation) async {
+        let fix = fix
+        var from = trip(at: fix)?.origin ?? home
         if let fix, let here = await nearest.at(fix, within: DetourOrigin.maxMetres) { from = here }
         if let from { setDetour(origin: from, destination: station) }
     }
 
     /// Where a Near Me card may send the rider: Home or Work, from a station that is not that place.
-    public func detours(from station: Station, location: LocationFix?) -> [NearMeCard.Detour] {
+    public func detours(from station: Station) -> [NearMeCard.Detour] {
         guard let home, let work else { return [] }
-        let heading = trip(location: location)?.direction ?? .toHome
+        let heading = trip()?.direction ?? .toHome
         let preferred = heading == .toWork ? work : home
         let target = preferred.id == station.id ? (heading == .toWork ? home : work) : preferred
         guard target.id != station.id else { return [] }
@@ -434,9 +447,9 @@ extension CommuteStore {
     }
 
     /// Q5: "To Custom Leg(s)": the Commute screen in the current direction with the leg editor open on it.
-    public func openCustomLegs(location: LocationFix?) {
+    public func openCustomLegs() {
         if hasDetour { clearDetour() }
-        let current = trip(location: location)?.direction ?? .toWork
+        let current = trip()?.direction ?? .toWork
         selectedTab = current == .toWork ? .toWork : .toHome
         wantsCustomLegs = true
     }

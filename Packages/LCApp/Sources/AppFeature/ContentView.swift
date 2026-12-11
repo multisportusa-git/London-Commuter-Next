@@ -48,8 +48,6 @@ struct ContentView: View {
     @State private var goingBack = false
     @Environment(AppPrefs.self) private var prefs
     private var tabOrder: String { prefs.tabOrder }
-    /// The journey projection's refresh while the app is in the foreground: every this many nanoseconds.
-    private static let refreshEvery: UInt64 = 8_000_000_000
 
     var body: some View {
         // Build 10: the app opens on the commute, not on a station board.
@@ -59,9 +57,9 @@ struct ContentView: View {
             ForEach(TabBarItem.parse(tabOrder), id: \.self) { item in tabContent(item).environment(\.chassisFloatingBar, true) }
         }
         .confirmationDialog("Commute", isPresented: $askCommuteDirection, titleVisibility: .visible) {
-            Button("To Work") { commute.choose(.toWork, location: location.directionFix(now: ambient.now())) }
-            Button("To Home") { commute.choose(.toHome, location: location.directionFix(now: ambient.now())) }
-            Button("To Custom Leg(s)") { commute.openCustomLegs(location: location.directionFix(now: ambient.now())) }
+            Button("To Work") { commute.choose(.toWork) }
+            Button("To Home") { commute.choose(.toHome) }
+            Button("To Custom Leg(s)") { commute.openCustomLegs() }
             Button("Cancel", role: .cancel) {}
         }
         .environment(\.chassisBannerInfo, bannerInfo)
@@ -141,7 +139,7 @@ struct ContentView: View {
             guard let here = await smartStart.station(at: fix, rider: {
                 .init(enabled: prefs.smartStart, locked: smartLocked, onBoard: smartOnBoard, sheetOpen: showSmartStart)
             }) else { return }
-            smartDirection = SmartStartStore.knownDirection(commute.trip(location: location.directionFix(now: ambient.now())), at: here)
+            smartDirection = SmartStartStore.knownDirection(commute.trip(), at: here)
             smartStation = here
             showSmartStart = true
         }
@@ -220,8 +218,8 @@ struct ContentView: View {
     /// Commute screen; the mapping is `TabSelection.plan` (CommuterCore, tested). To Work / To Home set the direction through
     /// the same flip the Commute screen's own control uses.
     private func selectionChanged(_ tab: AppTab) {
-        let plan = TabSelection.plan(tab: tab, current: commute.trip(location: location.directionFix(now: ambient.now()))?.direction)
-        if plan.flip { commute.flip(location: location.directionFix(now: ambient.now())) }
+        let plan = TabSelection.plan(tab: tab, current: commute.trip()?.direction)
+        if plan.flip { commute.flip() }
         if plan.openPlanner { commute.plannerPending = true }
         if plan.selected != tab { commute.selectedTab = plan.selected }
     }
@@ -232,15 +230,6 @@ struct ContentView: View {
         Label { Text(title) } icon: { Image(systemName: symbol).accessibilityHidden(true) }
             .accessibilityLabel(title)
             .a11yID(id)
-    }
-
-    /// DEBUG: a `-qaBoardId` run pins the board to that station.
-    private var qaBoardOverride: Bool {
-        #if DEBUG
-        return ambient.launch.string(.qaBoardId) != nil
-        #else
-        return false
-        #endif
     }
 
     private var boardTab: some View {
@@ -256,10 +245,7 @@ struct ContentView: View {
             settings.lastStationLat = newStation.lat
             settings.lastStationLon = newStation.lon
             ambient.watch?.currentStation = newStation
-            if !qaBoardOverride {
-                boardStore?.stationModes = newStation.modes
-                boardStore?.setStation(id: newStation.id, name: newStation.name, modes: settings.enabledModesQueryParam)
-            }
+            boardStore?.follow(newStation, modes: settings.enabledModesQueryParam)
             refreshJourneys()
         }
         .onChange(of: settings.enabledModes) { _ in
@@ -270,9 +256,7 @@ struct ContentView: View {
             findStore?.modesParam = settings.enabledModesQueryParam
             nearMeStore?.find.modesParam = settings.enabledModesQueryParam
             nearMeStore?.modesParam = settings.nearMeModesQueryParam
-            if !qaBoardOverride {
-                boardStore?.setStation(id: selectedStation.id, name: selectedStation.name, modes: settings.enabledModesQueryParam)
-            }
+            boardStore?.setStation(id: selectedStation.id, name: selectedStation.name, modes: settings.enabledModesQueryParam)
             refreshJourneys()
         }
         .onChange(of: boardRouteShow) { _ in boardStore?.routeScope = boardRouteScope }
@@ -282,19 +266,13 @@ struct ContentView: View {
             // Re-fetch the journey projection under the newly chosen priority.
             refreshJourneys()
         }
-        // Keep the projection live while open, and at once on returning to the foreground.
-        .task {
-            // A UI wait (Task.sleep), not a run-loop timer; cancelled when the board leaves the screen.
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: Self.refreshEvery)
-                if Task.isCancelled { break }
-                if scenePhase == .active, boardStarted { refreshJourneys(silent: true) }
-            }
-        }
+        // The projection is kept live by its store while the board is on screen, and at once on returning to the foreground.
+        .onAppear { journeys.boardShown(true) }
+        .onDisappear { journeys.boardShown(false) }
         .onChange(of: scenePhase) { phase in
             // The board's feeds poll only while the app is in front.
             ambient.setActive(phase == .active)
-            if phase == .active, boardStarted { refreshJourneys(silent: true) }
+            journeys.setActive(phase == .active)
         }
     }
 
@@ -363,24 +341,13 @@ struct ContentView: View {
     /// mode changes go to it (see the onChange handlers below).
     private func makeBoardStore() {
         guard boardStore == nil else { return }
-        var id = selectedStation.id
-        var name = selectedStation.name
-        #if DEBUG
-        // QA: `-qaBoardId LBG -qaBoardName "London Bridge"` opens the board on that station for one run; the saved
-        // station is not changed (see qaBoardOverride).
-        if qaBoardOverride, let qaID = ambient.launch.string(.qaBoardId) {
-            id = qaID
-            name = ambient.launch.string(.qaBoardName) ?? qaID
-        }
-        #endif
-        let store = ambient.stores.board(Station(id: id, name: name), modes: settings.enabledModesQueryParam)
+        // A QA run's board pin (`BoardPin`) is the store's: it shows the pinned station and follows no other.
+        let store = ambient.stores.board(selectedStation, modes: settings.enabledModesQueryParam)
         store.stationModes = selectedStation.modes
         store.routeScope = boardRouteScope
         store.onSearch = { showStationSearch = true }
         // The Watch gets the same rows the board shows: no request of its own.
         store.onLiveBoard = { data, name in
-            // A QA run pinned to another station must not change JB's Watch.
-            guard !qaBoardOverride else { return }
             // R186: the board's own time (a board already stale at the fetch is sent as old).
             ambient.watch?.pushApplicationContext(departures: data.watchDepartures, stationName: name, dataAsOf: data.dataAsOf)
         }
@@ -394,17 +361,8 @@ struct ContentView: View {
     /// Nothing happens while the app is locked.
     private func openBoardDeparture(_ request: BoardOpenRequest) {
         if settings.isLocked || tripRoot?.environmentLock.isLocked == true { return }
-        var station = Station(id: request.stationID, name: request.stationName)
-        if selectedStation.id == request.stationID {
-            station = selectedStation
-        } else {
-            #if DEBUG
-            if qaBoardOverride, let lat = ambient.launch.double(.qaBoardLat), let lon = ambient.launch.double(.qaBoardLon) {
-                station.lat = lat
-                station.lon = lon
-            }
-            #endif
-        }
+        let station = selectedStation.id == request.stationID ? selectedStation
+            : Station(id: request.stationID, name: request.stationName, lat: request.lat, lon: request.lon)
         let departure = request.departure
         tripRoot?.bridge.trackFromBoard(station: station, departure: departure, lineID: TfLLine.id(for: departure), direction: request.direction)
     }
@@ -422,6 +380,7 @@ struct ContentView: View {
         // The board's feed feeds the Watch from launch (Change 39), even while the app opens on Commute.
         makeBoardStore()
         boardStore?.start()
+        journeys.keepLive { .init(from: selectedStation, to: settings.route.destination, preference: settings.plannerPreference) }
         refreshJourneys()
     }
 
@@ -430,7 +389,7 @@ struct ContentView: View {
         Group {
             if let nearMeStore {
                 NearMeSheet(store: nearMeStore, appleTransit: settings.mapAppleTransit, walkPills: settings.mapMarkerStyle == .walkPills, saved: settings.savedStations, modesParam: settings.nearMeModesQueryParam,
-                            detours: { commute.detours(from: $0, location: location.directionFix(now: ambient.now())) },
+                            detours: { commute.detours(from: $0) },
                             onDetour: { detour, station in commute.setDetour(detour, from: station) },
                             onRemoveSaved: { id in
                                 if let i = settings.savedStations.firstIndex(where: { $0.id == id }) { settings.removeSavedStations(at: IndexSet(integer: i)) }
@@ -516,7 +475,7 @@ struct ContentView: View {
     /// The commute the Board tab is showing, from the same store as the
     /// Commute tab.
     /// Change 214 (R25): the same direction fix as the Commute tab (Change 166: every screen names the same trip).
-    private var boardTrip: Trip? { commute.trip(location: location.directionFix(now: ambient.now())) }
+    private var boardTrip: Trip? { commute.trip() }
     private var boardTripKey: String { boardTrip.map { "\($0.origin.id)>\($0.destination.id)" } ?? "none" }
 
     /// Point the board at the commute's current origin, with the window
@@ -549,9 +508,9 @@ struct ContentView: View {
     }
 
     /// The journey projection (best-effort): see `BoardJourneys.load`.
-    private func refreshJourneys(silent: Bool = false) {
+    private func refreshJourneys() {
         Task {
-            await journeys.load(from: selectedStation, to: settings.route.destination, preference: settings.plannerPreference, silent: silent)
+            await journeys.load(from: selectedStation, to: settings.route.destination, preference: settings.plannerPreference, silent: false)
         }
     }
 }
