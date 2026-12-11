@@ -22,7 +22,7 @@ import UIKit
 struct StationSearchView: View {
     let onSelect: (Station) -> Void
 
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(RiderLocation.self) var location
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var systemScheme

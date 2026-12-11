@@ -50,7 +50,7 @@ private struct LandingFlow: Layout {
 // MARK: - The page
 
 struct LandingView: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(LandingConfig.self) var config
@@ -168,11 +168,11 @@ struct LandingView: View {
             StationSearchView(onSelect: { station in
                 withAnimation { destination = station.name }
             })
-            .environmentObject(settings).environment(location).environment(commute)
+            .environment(settings).environment(location).environment(commute)
         }
         .sheet(isPresented: $showStartSearch) {
             StationSearchView(onSelect: { station in startName = station.name })
-                .environmentObject(settings).environment(location).environment(commute)
+                .environment(settings).environment(location).environment(commute)
         }
         .sheet(isPresented: $showFavourites) {
             LandingPlacePicker(title: "Favourites", places: settings.savedStations.map(\.name),
@@ -269,7 +269,7 @@ private struct LandingPlacePicker: View {
 
 /// Settings > Landing page: the greeting, each bubble's name and places, and the bubbles' order.
 struct LandingSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(LandingConfig.self) var config
     @Environment(\.colorScheme) private var colorScheme
 
@@ -343,7 +343,7 @@ struct LandingSettingsPage: View {
 /// One bubble's name and places.
 struct LandingBubbleEditor: View {
     let bubbleID: String
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(LandingConfig.self) var config
     @Environment(\.colorScheme) private var colorScheme
     @State private var newPlace = ""
@@ -437,7 +437,7 @@ extension TabBarItem {
 /// The same bar drawn on the landing page: a tap leaves the landing and opens that tab (Commute asks To Work / To Home).
 /// M0-K81-theme-3: drawn by `FloatingTabBar` (CommuterFeatures) in the live look, like the main tabs.
 struct LandingTabBar: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(AppPrefs.self) private var prefs
@@ -468,7 +468,7 @@ struct LandingTabBar: View {
 
 /// Settings > Button bar order: move a button up or down, or reset to the default order.
 struct TabBarSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(AppPrefs.self) private var prefs
     private var stored: String { get { prefs.tabOrder } nonmutating set { prefs.tabOrder = newValue } }
     @Environment(\.colorScheme) private var colorScheme
@@ -529,7 +529,7 @@ struct SmartStartSheet: View {
     let store: SmartStartStore
     let onClose: () -> Void
 
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(\.tripRoot) private var tripRoot

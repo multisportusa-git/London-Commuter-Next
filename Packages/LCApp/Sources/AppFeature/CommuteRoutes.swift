@@ -32,7 +32,7 @@ struct JourneyChooserView: View {
     /// Q3: runs just before "Use for this trip" pins (the Planner stores its one-off trip then, never at Search).
     var beforeUse: () -> Void = {}
 
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(\.colorScheme) private var scheme
@@ -404,7 +404,7 @@ struct CommuteRouteEditor: View {
     /// Opened from Choose journey: onDone already returns to the Commute tab.
     private var popsToRoot: Bool { trip != nil }
 
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
@@ -712,7 +712,7 @@ struct LegEditorCard: View {
 /// mode pills the Near Me map carries, and Search; the results are the Choose journey page (planned under Settings' routing
 /// preference), whose tap opens "Use this journey".
 struct PlannerView: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(\.colorScheme) private var scheme
@@ -813,12 +813,4 @@ struct PlannerView: View {
     private var modesParam: String? { PlannerModes.param(for: modeFilter, enabled: settings.enabledModesQueryParam) }
 
     private func search() { results = store.trip }
-}
-
-extension AppSettings {
-    /// Settings > Journey priority, as the planner is asked.
-    var plannerPreference: PlannerPreference {
-        PlannerPreference(enabledModes: enabledModesQueryParam, priority: journeyPriority.rawValue,
-                          byPreferredMode: journeyPriority == .preferredMode)
-    }
 }

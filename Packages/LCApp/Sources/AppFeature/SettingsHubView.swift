@@ -15,10 +15,10 @@ import SwiftUI
 // exact controls SettingsView.swift already had, just regrouped.
 
 struct SettingsHubView: View {
-    @EnvironmentObject var commute: CommuteStore
-    @EnvironmentObject var settings: AppSettings
+    @Environment(CommuteStore.self) var commute
+    @Environment(AppSettings.self) var settings
     @Environment(RiderLocation.self) var location
-    @EnvironmentObject var landing: LandingConfig
+    @Environment(LandingConfig.self) var landing
     @Environment(\.colorScheme) var colorScheme
     /// Settings › Look (Change 217): the saved template · theme, re-read each time the hub appears (the Look page
     /// saves through CommuterData's `LabsLook` and reloads `LiveLook`, so a template or theme change applies at once).
@@ -97,7 +97,7 @@ struct SettingsHubView: View {
             }
             .a11yID(A11yID.settingsRow("modes"))
             // Change 228 (JB 17 Oct): fares on the route cards, off by default.
-            Toggle(isOn: $settings.showFares) {
+            Toggle(isOn: Bindable(settings).showFares) {
                 SettingsRow(icon: "sterlingsign.circle", iconColor: Color(hex: "#1F8A4C"),
                             title: "Show fares", tokens: tokens)
             }
@@ -200,7 +200,7 @@ struct SettingsHubView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $commute.settingsPath) {
+        NavigationStack(path: Bindable(commute).settingsPath) {
             List {
                 sectionA
                 sectionB

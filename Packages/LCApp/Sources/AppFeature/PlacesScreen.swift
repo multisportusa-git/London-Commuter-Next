@@ -45,7 +45,7 @@ struct PlacesEditor: View {
 }
 
 struct PlacesScreen: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute
     @Environment(\.colorScheme) private var scheme
     @State private var editing: CommuteRouteEditor.Purpose?

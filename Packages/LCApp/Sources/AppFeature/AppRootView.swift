@@ -9,7 +9,7 @@ import SwiftUI
 /// view the composition root shows. What it needs from the device comes in: the shared objects, the trip wiring, and
 /// `onLaunch` (Device's launch work: diagnostics, the watch link).
 public struct AppRootView: View {
-    @ObservedObject private var settings: AppSettings
+    private let settings: AppSettings
     private let commute: CommuteStore
     private let location: RiderLocation
     private let landing: LandingConfig
@@ -63,19 +63,17 @@ public struct AppRootView: View {
     public var body: some View {
         ZStack {
             ContentView()
-                .environmentObject(settings)
+                .environment(settings)
                 .environment(location)
                 .environment(commute)
                 .environment(landing)
-                .environmentObject(commute)   // the Settings pages: see AwaitingSettings
-                .environmentObject(landing)
                 .environment(prefs)
                 .tripRoot(tripRoot.root)
                 .environment(\.tripScreenFactory, tripRoot.screen)
 
             if showLanding {
                 LandingView(onDone: { withAnimation(.easeInOut(duration: 0.3)) { showLanding = false } })
-                    .environmentObject(settings)
+                    .environment(settings)
                     .environment(location)
                     .environment(commute)
                     .environment(landing)
@@ -85,7 +83,7 @@ public struct AppRootView: View {
 
             if showSplash {
                 SplashScreenView()
-                    .environmentObject(settings)
+                    .environment(settings)
                     .transition(.opacity)
             }
         }

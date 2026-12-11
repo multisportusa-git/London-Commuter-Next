@@ -125,6 +125,8 @@ public enum SourceTree {
                                     "AppScene/AppServicesApp.swift", "AppFeature/AppRootView.swift"],
         // v4's RideRecorder.swift: the file writer (device) and RideRecorder state + TripRideRecording owner (Application).
         "RideRecorder.swift": ["AppDevice/RideRecorder.swift", "Application/AppTarget/RideRecording.swift"],
+        // v4's AppSettings.swift: the stored settings (Application), their words and the fonts' faces (the views).
+        "AppSettings.swift": ["Application/AppTarget/AppSettings.swift", "AppFeature/SettingsWords.swift"],
         // v4's CommuterFeatures/Trip/LocationSource.swift: the protocol and policy (Application), the CoreLocation source (Device).
         "LocationSource.swift": ["Application/Features/Trip/LocationSource.swift", "Device/SystemLocationSource.swift"],
     ]

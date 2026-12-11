@@ -7,7 +7,7 @@ import CoreLocation
 import SwiftUI
 
 struct ContentView: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     /// Settings > Weather tab. Off by default.
@@ -95,7 +95,7 @@ struct ContentView: View {
         // (only a page scrolls up and down; nothing else responds), the On board pill and the trip screen are every rider's.
         .overlay {
             if let tripRoot {
-                TripRootHook(root: tripRoot, legacyLocked: $settings.isLocked)
+                TripRootHook(root: tripRoot, legacyLocked: Bindable(settings).isLocked)
             }
         }
         #if DEBUG

@@ -75,10 +75,10 @@ final class AppGraph {
                                                                   resume: launch.resumesQASession, once: true))
         commute = CommuteStore(defaults: SavedPrefs.commuteStore(for: standard, qaSession: launch.isQASession,
                                                                  resume: launch.resumesQASession),
-                               launch: launch, clock: clock, wallClock: wallClock)
+                               launch: launch, gazetteer: .bundled, clock: clock, wallClock: wallClock)
         #else
         settings = AppSettings(defaults: standard)
-        commute = CommuteStore(defaults: standard, launch: launch, clock: clock, wallClock: wallClock)
+        commute = CommuteStore(defaults: standard, launch: launch, gazetteer: .bundled, clock: clock, wallClock: wallClock)
         #endif
         landing = LandingConfig(defaults: standard)
         prefs = AppPrefs(app: AppDefaults.current, standard: standard)

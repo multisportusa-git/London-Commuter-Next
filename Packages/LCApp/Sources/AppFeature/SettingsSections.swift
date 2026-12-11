@@ -5,7 +5,7 @@ import SwiftUI
 import CoreLocation
 
 // The Settings pages' sections (SettingsPages.swift), each a real child view that takes `tokens: ThemeTokens` explicitly and
-// declares its own @EnvironmentObject/@Environment, so it gets the environment the standard SwiftUI way.
+// declares its own @Environment, so it gets the environment the standard SwiftUI way.
 
 func settingsSectionLabel(_ text: String, color: Color) -> some View {
     Text(text.uppercased())
@@ -55,7 +55,7 @@ struct SettingsToggleRow: View {
 }
 
 struct SettingsThemeSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -125,7 +125,7 @@ struct SettingsChoiceRow: View {
 
 /// How the board draws its departures (11 Dec): the theme's own list first, then v4's styles, in the theme's colours.
 struct SettingsBoardStyleSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -142,7 +142,7 @@ struct SettingsBoardStyleSection: View {
 }
 
 struct SettingsBoardContentSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -157,9 +157,9 @@ struct SettingsBoardContentSection: View {
             if settings.boardContentMode == .all {
                 VStack(spacing: 8) {
                     SettingsToggleRow(title: "Bold your route", detail: "Departures on your commuter route are shown in bold.",
-                                      isOn: $settings.highlightRouteBold, tokens: tokens)
+                                      isOn: Bindable(settings).highlightRouteBold, tokens: tokens)
                     SettingsToggleRow(title: "Gray everything else", detail: "Departures not on your commuter route are shown in gray.",
-                                      isOn: $settings.dimNonRouteGray, tokens: tokens)
+                                      isOn: Bindable(settings).dimNonRouteGray, tokens: tokens)
                 }
                 .padding(.top, 2)
                 if !settings.hasSavedRoute {
@@ -173,7 +173,7 @@ struct SettingsBoardContentSection: View {
 }
 
 struct SettingsTransitModesSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
 
     private func binding(_ mode: TransitMode) -> Binding<Bool> {
@@ -215,7 +215,7 @@ struct SettingsTransitModesSection: View {
 /// Settings S1.3: how the Stations map draws each stop. Two
 /// OptionCards drawn with `StationMarker`, and a Walk-pill illustration for the other style.
 struct SettingsMapMarkerStyleSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
 
     private let sampleBadges = [ModeBadge.forMode("tube"), ModeBadge.forMode("elizabeth-line")]
@@ -268,20 +268,20 @@ struct SettingsMapMarkerStyleSection: View {
 }
 
 struct SettingsAppleTransitSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             settingsSectionLabel("Apple transit labels", color: tokens.muted)
             SettingsToggleRow(title: "Show Apple's transit lines underneath",
                              detail: "Apple Maps' own roundels and line marks show through the map, under our markers.",
-                             isOn: $settings.mapAppleTransit, tokens: tokens)
+                             isOn: Bindable(settings).mapAppleTransit, tokens: tokens)
         }
     }
 }
 
 struct SettingsNearbyMapSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -292,15 +292,15 @@ struct SettingsNearbyMapSection: View {
                 .padding(.bottom, 4)
             VStack(spacing: 8) {
                 SettingsToggleRow(title: "Rail", detail: "National Rail, Overground, Elizabeth line",
-                                isOn: $settings.nearbyIncludeRail, tokens: tokens)
+                                isOn: Bindable(settings).nearbyIncludeRail, tokens: tokens)
                 SettingsToggleRow(title: "Underground", detail: "Tube, DLR and tram stops",
-                                isOn: $settings.nearbyIncludeUnderground, tokens: tokens)
+                                isOn: Bindable(settings).nearbyIncludeUnderground, tokens: tokens)
                 SettingsToggleRow(title: "Bus", detail: "Individual bus/tram stops near you",
-                                isOn: $settings.nearbyIncludeBus, tokens: tokens)
+                                isOn: Bindable(settings).nearbyIncludeBus, tokens: tokens)
                 SettingsToggleRow(title: "National Rail", detail: "Southeastern/Thameslink stations",
-                                isOn: $settings.nearbyIncludeNationalRail, tokens: tokens)
+                                isOn: Bindable(settings).nearbyIncludeNationalRail, tokens: tokens)
                 SettingsToggleRow(title: "River Bus & Ferry", detail: "Uber Boat piers and the Woolwich Ferry",
-                                isOn: $settings.nearbyIncludeRiver, tokens: tokens)
+                                isOn: Bindable(settings).nearbyIncludeRiver, tokens: tokens)
             }
             HStack {
                 Text("Search radius")
@@ -322,7 +322,7 @@ struct SettingsNearbyMapSection: View {
 }
 
 struct SettingsFontSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -365,7 +365,7 @@ struct SettingsFontSection: View {
 }
 
 struct SettingsTextSizeSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
 
     private struct SizePreset: Identifiable {
@@ -409,7 +409,7 @@ struct SettingsTextSizeSection: View {
 
             HStack(spacing: 10) {
                 Text("A").font(.system(size: 12)).foregroundColor(tokens.muted)
-                Slider(value: $settings.textScale, in: 85...135, step: 1)
+                Slider(value: Bindable(settings).textScale, in: 85...135, step: 1)
                     .tint(tokens.accent)
                 Text("A").font(.system(size: 20)).foregroundColor(tokens.muted)
             }
@@ -418,7 +418,7 @@ struct SettingsTextSizeSection: View {
 }
 
 struct SettingsRouteLabelsSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {

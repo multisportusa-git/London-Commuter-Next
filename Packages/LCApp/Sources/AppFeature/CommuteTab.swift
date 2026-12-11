@@ -11,7 +11,7 @@ import SwiftUI
 /// journey, Home and Work, the detour picker) and the flip and end write through `CommuteStore`. Track starts the trip
 /// (`TripBridge`).
 struct CommuteTab: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(\.scenePhase) private var scenePhase

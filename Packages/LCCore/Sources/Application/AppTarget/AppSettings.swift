@@ -1,39 +1,16 @@
-import Presentation
-import Application
 import Domain
-import SwiftUI
+import Foundation
+import Observation
 
-// Settings model ported from the Design canvas's Settings.dc.html
-// (Appearance screen). Keys, options, labels, and descriptions match
-// the mockup's defs one-for-one; values persist via @AppStorage.
+// MARK: - Option enums (the raw values are stored: never rename one)
 
-// MARK: - Option enums (keys match the mockup's data-props)
-
-enum AppTheme: String, CaseIterable, Identifiable {
+public enum AppTheme: String, CaseIterable, Identifiable, Sendable {
     case auto, day, night, highContrast
 
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .auto: return "AUTO"
-        case .day: return "DAY"
-        case .night: return "NIGHT"
-        case .highContrast: return "HIGH CONTRAST"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .auto: return "Follows sunrise/sunset for the route's time window."
-        case .day: return "Light surfaces, vibrant orange / black mark."
-        case .night: return "True-black surfaces for low-light platforms and lock screens."
-        case .highContrast: return "Pure black/white with no mid-tones, for maximum legibility in bright sun or low vision."
-        }
-    }
+    public var id: String { rawValue }
 }
 
-enum AppFont: String, CaseIterable, Identifiable {
+public enum AppFont: String, CaseIterable, Identifiable, Sendable {
     // Change 01 (2026-10-09): added arial, courierNew, ebGaramond,
     // montserrat, roboto to the previously-shipped seven, taking the
     // picker to the 12 names JB approved. No removals, no re-ordering
@@ -41,143 +18,7 @@ enum AppFont: String, CaseIterable, Identifiable {
     case system, rounded, serif, atkinson, mono, lexend, arialNarrow
     case arial, courierNew, ebGaramond, montserrat, roboto
 
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .system: return "Theme default"
-        case .rounded: return "Rounded"
-        case .serif: return "Serif"
-        case .atkinson: return "Atkinson Hyperlegible"
-        case .mono: return "Terminal Mono"
-        case .lexend: return "Lexend"
-        case .arialNarrow: return "Arial Narrow"
-        case .arial: return "Arial"
-        case .courierNew: return "Courier New"
-        case .ebGaramond: return "EB Garamond"
-        case .montserrat: return "Montserrat"
-        case .roboto: return "Roboto"
-        }
-    }
-
-    var hint: String {
-        switch self {
-        case .system: return "Each theme's own lettering"
-        case .rounded: return "Softer, friendlier numerals"
-        case .serif: return "Printed-timetable feel"
-        case .atkinson: return "Designed for low vision"
-        case .mono: return "Literal departure-board feel"
-        case .lexend: return "Tuned for reading proficiency"
-        case .arialNarrow: return "Compact condensed classic"
-        case .arial: return "Familiar, neutral sans"
-        case .courierNew: return "Typewriter monospace"
-        case .ebGaramond: return "Classic old-style serif"
-        case .montserrat: return "Geometric, poster-style sans"
-        case .roboto: return "Android's default sans"
-        }
-    }
-
-    /// PostScript name of this font's bundled Regular-weight file
-    /// (Fonts/*.ttf, registered via Info.plist's UIAppFonts) — the
-    /// exact web fonts the canvas named (Space Grotesk, Nunito, Source
-    /// Serif 4, Atkinson Hyperlegible, Space Mono, Lexend, in that
-    /// order), not a system-design approximation. `.system` ("the app
-    /// default") is Space Grotesk, the canvas's own base typeface —
-    /// not iOS's San Francisco.
-    ///
-    /// Note: a font's PostScript name (what SwiftUI's `Font.custom`
-    /// matches on) isn't always its file name — Space Grotesk's and
-    /// Nunito's static exports carry odd internal family names
-    /// (`SpaceGroteskLight-*`, `NunitoExtraLight-*`) left over from
-    /// their source variable fonts. Verified with fontTools against
-    /// the actual bundled files, not assumed from the file name.
-    ///
-    /// Change 01's five additions follow the same rule: `.arial` and
-    /// `.courierNew` are built-in iOS system fonts (no bundled file,
-    /// same as `.arialNarrow`); `.ebGaramond` and `.roboto` bundle
-    /// clean Regular/SemiBold files; `.montserrat`'s static export
-    /// carries the same kind of leftover variable-font family name as
-    /// Space Grotesk/Nunito (`MontserratThin-*`), verified with
-    /// fontTools against the actual bundled file, not assumed.
-    fileprivate var regularPostScriptName: String {
-        switch self {
-        case .system: return "SpaceGroteskLight-Regular"
-        case .rounded: return "NunitoExtraLight-Regular"
-        case .serif: return "SourceSerif4-Regular"
-        case .atkinson: return "AtkinsonHyperlegible-Regular"
-        case .mono: return "SpaceMono-Regular"
-        case .lexend: return "Lexend-Regular"
-        // Not bundled files — these four ship as built-in iOS system
-        // fonts, so these PostScript names resolve against the system
-        // font catalog instead of Info.plist's UIAppFonts, same
-        // Font.custom call either way.
-        case .arialNarrow: return "ArialNarrow"
-        case .arial: return "ArialMT"
-        case .courierNew: return "CourierNewPSMT"
-        case .ebGaramond: return "EBGaramond-Regular"
-        case .montserrat: return "MontserratThin-Regular"
-        case .roboto: return "Roboto-Regular"
-        }
-    }
-
-    /// PostScript name of the bundled emphasized-weight file (SemiBold
-    /// where available, Bold for the families that only ship
-    /// Regular/Bold: Atkinson Hyperlegible, Space Mono, and — among
-    /// Change 01's additions — Arial and Courier New, both built-in
-    /// system fonts with no SemiBold weight).
-    fileprivate var emphasizedPostScriptName: String {
-        switch self {
-        case .system: return "SpaceGroteskLight-SemiBold"
-        case .rounded: return "NunitoExtraLight-SemiBold"
-        case .serif: return "SourceSerif4-SemiBold"
-        case .atkinson: return "AtkinsonHyperlegible-Bold"
-        case .mono: return "SpaceMono-Bold"
-        case .lexend: return "Lexend-SemiBold"
-        case .arialNarrow: return "ArialNarrow-Bold"
-        case .arial: return "Arial-BoldMT"
-        case .courierNew: return "CourierNewPS-BoldMT"
-        case .ebGaramond: return "EBGaramond-SemiBold"
-        case .montserrat: return "MontserratThin-SemiBold"
-        case .roboto: return "Roboto-SemiBold"
-        }
-    }
-
-    /// Weights at or above this are rendered with the bundled
-    /// emphasized file rather than the regular one — custom
-    /// (non-variable) fonts don't synthesize bold the way system
-    /// fonts do, so the weight has to pick an actual bundled file.
-    private static let emphasizedWeights: Set<Font.Weight> = [.semibold, .bold, .heavy, .black]
-
-    /// Resolves this font choice to a concrete bundled `Font` at the
-    /// given size/weight — regular or emphasized file depending on
-    /// `weight`. Every case (including `.system`) uses a bundled
-    /// custom font; there is no system-font fallback branch.
-    func font(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        let name = Self.emphasizedWeights.contains(weight) ? emphasizedPostScriptName : regularPostScriptName
-        return .custom(name, size: size)
-    }
-
-    /// X4: the bundled face `font(size:weight:)` draws, named, so the worked-out bound can be drawn in a slant of it (the bundled
-    /// files have no italic).
-    func boundFace(size: CGFloat, weight: Font.Weight = .regular) -> LegacyBoundFace {
-        let name = Self.emphasizedWeights.contains(weight) ? emphasizedPostScriptName : regularPostScriptName
-        return LegacyBoundFace(postScriptName: name, size: size)
-    }
-
-    /// The new layer's Font (JB D3, 21 Oct): this face replaces every text role of the theme. `.system` is "the app default",
-    /// which on the new layer is the theme's own faces, so it applies nothing (nil). The fallback design is the system font
-    /// the role is drawn in if the bundled face cannot be loaded.
-    var appearanceFont: AppearanceFont? {
-        guard self != .system else { return nil }
-        let design: Font.Design
-        switch self {
-        case .serif, .ebGaramond: design = .serif
-        case .rounded: design = .rounded
-        case .mono, .courierNew: design = .monospaced
-        default: design = .default
-        }
-        return AppearanceFont(regular: regularPostScriptName, emphasized: emphasizedPostScriptName, fallback: design)
-    }
+    public var id: String { rawValue }
 }
 
 /// Settings S1.3 / Glyph spec §4a: how station markers render on the
@@ -186,61 +27,26 @@ enum AppFont: String, CaseIterable, Identifiable {
 /// `map.stationMarkers` per HANDOVER_INDEX.md's "decisions already
 /// made" table — must match the glyph workstream's key exactly if it
 /// lands first.
-enum MapMarkerStyle: String, CaseIterable, Identifiable {
+public enum MapMarkerStyle: String, CaseIterable, Identifiable, Sendable {
     case glyphs, walkPills
 
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .glyphs: return "Glyph markers"
-        case .walkPills: return "Walk pills"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .glyphs: return "Each stop shows its transit mode and line."
-        case .walkPills: return "A plain walk-time pill, closer to Apple's own style."
-        }
-    }
+    public var id: String { rawValue }
 }
 
 /// Which commute is current: the morning's or the evening's.
-enum CommutePeriod: String, CaseIterable, Identifiable {
+public enum CommutePeriod: String, CaseIterable, Identifiable, Sendable {
     case morning, evening
 
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .morning: return "Morning commute"
-        case .evening: return "Evening commute"
-        }
-    }
+    public var id: String { rawValue }
 }
 
 /// What the board shows: every departure at the station, or
 /// only the ones that match the saved commuter route (destination and/or
 /// line — see AppSettings.isOnRoute).
-enum BoardContentMode: String, CaseIterable, Identifiable {
+public enum BoardContentMode: String, CaseIterable, Identifiable, Sendable {
     case all, routeOnly
 
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .all: return "All transits & platforms"
-        case .routeOnly: return "Your commuter route only"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .all: return "Shows every departure at the station."
-        case .routeOnly: return "Shows only departures on your saved route."
-        }
-    }
+    public var id: String { rawValue }
 }
 
 /// One toggleable transportation mode in Settings' new "Transit modes"
@@ -250,7 +56,7 @@ enum BoardContentMode: String, CaseIterable, Identifiable {
 /// on the broker side) — "rail" covers both Southeastern and Thameslink,
 /// which the broker's raildata package treats as one National Rail mode
 /// since neither operator is independently selectable through LDBSVWS.
-enum TransitMode: String, CaseIterable, Identifiable {
+public enum TransitMode: String, CaseIterable, Identifiable, Sendable {
     case underground = "tube"
     case overground = "overground"
     case dlr = "dlr"
@@ -259,100 +65,45 @@ enum TransitMode: String, CaseIterable, Identifiable {
     case bus = "bus"
     case rail = "rail"
 
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .underground: return "Underground"
-        case .overground: return "Overground"
-        case .dlr: return "DLR"
-        case .elizabethLine: return "Elizabeth line"
-        case .tram: return "Tram"
-        case .bus: return "Bus"
-        case .rail: return "National Rail"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .underground: return "Tube lines"
-        case .overground: return "London Overground"
-        case .dlr: return "Docklands Light Railway"
-        case .elizabethLine: return "Elizabeth line"
-        case .tram: return "London Trams"
-        case .bus: return "TfL bus routes"
-        case .rail: return "Southeastern & Thameslink"
-        }
-    }
+    public var id: String { rawValue }
 }
 
 /// How the Journey Planner should rank route options — maps
 /// to the broker's `priority` query param (internal/planner.
 /// journeyPreferenceFor) one-for-one by rawValue.
-enum JourneyPriority: String, CaseIterable, Identifiable {
+public enum JourneyPriority: String, CaseIterable, Identifiable, Sendable {
     case fastest, leastTransfers, shortest, leastExpensive, preferredMode
 
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .fastest: return "Fastest"
-        case .leastTransfers: return "Fewest changes"
-        case .shortest: return "Shortest walking"
-        case .leastExpensive: return "Cheapest"
-        case .preferredMode: return "Preferred mode"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .fastest: return "TfL's quickest route by total time."
-        case .leastTransfers: return "Minimizes the number of changes."
-        case .shortest: return "Minimizes walking between stops."
-        // TfL's public Journey Planner API has no fare-comparison
-        // parameter, so this can't actually rank by cost — stated
-        // plainly here rather than silently substituting another
-        // ranking and calling it "cheapest" (see the broker's
-        // journeyPreferenceFor doc comment for the same limitation on
-        // that side).
-        case .leastExpensive: return "Not available from TfL's public API — falls back to Fastest."
-        case .preferredMode: return "Restricts routes to your enabled transit modes above, falling back to all modes if none is found."
-        }
-    }
+    public var id: String { rawValue }
 }
 
 // MARK: - Persisted settings
 
-/// Persisted via UserDefaults with @Published mirrors (an @AppStorage
-/// property inside an ObservableObject would not publish changes, so
-/// observing views would never refresh).
-public final class AppSettings: ObservableObject {
-    private let defaults: any KeyValueStore
+/// The rider's settings, kept under v4's keys: each change is written as it is made, and every view that reads one redraws.
+/// Their words on screen, and the faces of the fonts, are the views' (`SettingsWords.swift`).
+@Observable
+@MainActor
+public final class AppSettings {
+    @ObservationIgnored private let defaults: any KeyValueStore
 
-    /// Settings › Appearance and Boards as the new layer takes them (`ChassisAppearance.shared.update`): High Contrast / Day /
-    /// Night, Text size, Font (every role) and the board style.
-public     var appearanceChoice: AppearanceChoice {
-        AppearanceChoice(storedMode: theme.rawValue, textScale: textScale, font: font.appearanceFont, boardStyle: boardStyle)
-    }
-
-    @Published var theme: AppTheme {
+    public var theme: AppTheme {
         didSet { defaults.set(theme.rawValue, forKey: "appearance.theme") }
     }
-    @Published var font: AppFont {
+    public var font: AppFont {
         didSet { defaults.set(font.rawValue, forKey: "appearance.font") }
     }
     /// 85–135, percent. 100 = default. Through `appearanceChoice`, Dynamic Type on every screen.
-    @Published var textScale: Double {
+    public var textScale: Double {
         didSet { defaults.set(textScale, forKey: "appearance.textScale") }
     }
     /// The currently selected station, persisted so the Watch app (via
     /// `PhoneConnectivityManager`'s WatchConnectivity relay) has
     /// something to fetch even on its very first request, before the
     /// phone app's own UI has been touched this launch.
-    @Published var lastStationId: String {
+    public var lastStationId: String {
         didSet { defaults.set(lastStationId, forKey: "lastStation.id") }
     }
-    @Published var lastStationName: String {
+    public var lastStationName: String {
         didSet { defaults.set(lastStationName, forKey: "lastStation.name") }
     }
     /// Origin coordinates (Apple Maps integration follow-up, 2026-10-06):
@@ -365,13 +116,13 @@ public     var appearanceChoice: AppearanceChoice {
     /// never had coordinates (search-only result, or an install from
     /// before this field existed) — `defaults.object(forKey:) as? Double`
     /// distinguishes "never set" from a legitimately-stored 0.0.
-    @Published var lastStationLat: Double? {
+    public var lastStationLat: Double? {
         didSet {
             if let lastStationLat { defaults.set(lastStationLat, forKey: "lastStation.lat") }
             else { defaults.removeObject(forKey: "lastStation.lat") }
         }
     }
-    @Published var lastStationLon: Double? {
+    public var lastStationLon: Double? {
         didSet {
             if let lastStationLon { defaults.set(lastStationLon, forKey: "lastStation.lon") }
             else { defaults.removeObject(forKey: "lastStation.lon") }
@@ -383,57 +134,57 @@ public     var appearanceChoice: AppearanceChoice {
     /// route's arrival projection. `lastStationId`/`lastStationName`
     /// above remain the origin, unrenamed to avoid touching the Watch
     /// relay's existing contract.
-    @Published var destinationStationId: String {
+    public var destinationStationId: String {
         didSet { defaults.set(destinationStationId, forKey: "route.destination.id") }
     }
-    @Published var destinationStationName: String {
+    public var destinationStationName: String {
         didSet { defaults.set(destinationStationName, forKey: "route.destination.name") }
     }
     /// Destination coordinates — same persistence-gap fix as
     /// `lastStationLat`/`lastStationLon` above, for the destination side
     /// of the route.
-    @Published var destinationStationLat: Double? {
+    public var destinationStationLat: Double? {
         didSet {
             if let destinationStationLat { defaults.set(destinationStationLat, forKey: "route.destination.lat") }
             else { defaults.removeObject(forKey: "route.destination.lat") }
         }
     }
-    @Published var destinationStationLon: Double? {
+    public var destinationStationLon: Double? {
         didSet {
             if let destinationStationLon { defaults.set(destinationStationLon, forKey: "route.destination.lon") }
             else { defaults.removeObject(forKey: "route.destination.lon") }
         }
     }
     /// The commute's direction as a period (`CommuteChoice.boardPeriodName`): the custom legs are the morning's or the evening's.
-    @Published var commutePeriod: CommutePeriod {
+    public var commutePeriod: CommutePeriod {
         didSet { defaults.set(commutePeriod.rawValue, forKey: "route.commutePeriod") }
     }
     /// What the board shows — see BoardContentMode.
-    @Published var boardContentMode: BoardContentMode {
+    public var boardContentMode: BoardContentMode {
         didSet { defaults.set(boardContentMode.rawValue, forKey: "board.contentMode") }
     }
     /// Only in `.all` content mode: the rows on the saved commuter route are drawn bold.
-    @Published var highlightRouteBold: Bool {
+    public var highlightRouteBold: Bool {
         didSet { defaults.set(highlightRouteBold, forKey: "board.highlightRouteBold") }
     }
     /// Only in `.all` content mode: the rows not on the saved commuter route are drawn in grey.
-    @Published var dimNonRouteGray: Bool {
+    public var dimNonRouteGray: Bool {
         didSet { defaults.set(dimNonRouteGray, forKey: "board.dimNonRouteGray") }
     }
     /// How the board draws its departures (11 Dec): the theme's own list, or a style. A new key (`BoardStyle.key`).
-    @Published var boardStyle: BoardStyle {
+    public var boardStyle: BoardStyle {
         didSet { defaults.set(boardStyle.rawValue, forKey: BoardStyle.key) }
     }
     /// The line an older build saved for the route (e.g. "Elizabeth line") — empty means none chosen. Feeds
     /// `isOnRoute(_:)`, so "Your commuter route only" can filter by line
     /// as well as by destination.
-    @Published var selectedLineName: String {
+    public var selectedLineName: String {
         didSet { defaults.set(selectedLineName, forKey: "route.selectedLine") }
     }
     /// The app-wide lock as the settings know it (one lock, `TripRoot` keeps the two as one).
     /// Intentionally not persisted: a fresh launch always starts
     /// unlocked.
-    @Published var isLocked: Bool = false
+    public var isLocked: Bool = false
 
     /// Which transit modes count toward a departure board and Journey
     /// Planner search (Settings' "Transit modes" toggles). Defaults to
@@ -442,7 +193,7 @@ public     var appearanceChoice: AppearanceChoice {
     /// suddenly goes empty. Stored as a comma-joined list of rawValues
     /// (UserDefaults has no native Set<String> type); order doesn't
     /// matter since this is used as a Set everywhere.
-    @Published var enabledModes: Set<TransitMode> {
+    public var enabledModes: Set<TransitMode> {
         didSet {
             defaults.set(enabledModes.map(\.rawValue).joined(separator: ","), forKey: "transit.enabledModes")
         }
@@ -450,7 +201,7 @@ public     var appearanceChoice: AppearanceChoice {
     /// The Journey Planner's trip priority. Defaults to
     /// `.fastest`, matching the broker's own TfL default when no
     /// `priority` param is sent.
-    @Published var journeyPriority: JourneyPriority {
+    public var journeyPriority: JourneyPriority {
         didSet { defaults.set(journeyPriority.rawValue, forKey: "journey.priority") }
     }
 
@@ -460,7 +211,7 @@ public     var appearanceChoice: AppearanceChoice {
     // Persisted as JSON (UserDefaults has no native array-of-struct
     // type); an unreadable entry is skipped (not the whole list) and the
     // stored data backed up first, rather than crashing the app on launch.
-    @Published var savedStations: [Station] {
+    public var savedStations: [Station] {
         didSet {
             if let data = try? JSONEncoder().encode(savedStations) {
                 defaults.set(data, forKey: "savedStations")
@@ -468,15 +219,15 @@ public     var appearanceChoice: AppearanceChoice {
         }
     }
 
-    func removeSavedStations(at offsets: IndexSet) {
-        savedStations.remove(atOffsets: offsets)
+    public func removeSavedStations(at offsets: IndexSet) {
+        savedStations = savedStations.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
     }
 
     // Change 02 (2026-10-09): a general list of saved routes, same
     // persistence pattern as `savedStations` just above - independent
     // of the morning/evening commute slots (Commute.swift's
     // `morningRoute`/`eveningRoute`), which stay exactly as they were.
-    @Published var savedRoutes: [SavedRoute] {
+    public var savedRoutes: [SavedRoute] {
         didSet {
             if let data = try? JSONEncoder().encode(savedRoutes) {
                 defaults.set(data, forKey: "savedRoutes")
@@ -484,15 +235,15 @@ public     var appearanceChoice: AppearanceChoice {
         }
     }
 
-    func addSavedRoute(_ route: SavedRoute) {
+    public func addSavedRoute(_ route: SavedRoute) {
         savedRoutes.insert(route, at: 0)
     }
 
-    func removeSavedRoutes(at offsets: IndexSet) {
-        savedRoutes.remove(atOffsets: offsets)
+    public func removeSavedRoutes(at offsets: IndexSet) {
+        savedRoutes = savedRoutes.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
     }
 
-    func renameSavedRoute(_ id: UUID, to name: String) {
+    public func renameSavedRoute(_ id: UUID, to name: String) {
         guard let index = savedRoutes.firstIndex(where: { $0.id == id }) else { return }
         savedRoutes[index].name = name
     }
@@ -506,41 +257,41 @@ public     var appearanceChoice: AppearanceChoice {
     // the person change both from Settings; `nil`/default values mean
     // "ask the broker for its own defaults", so an app that's never
     // touched these settings behaves exactly as before.
-    @Published var nearbyRadiusM: Int {
+    public var nearbyRadiusM: Int {
         didSet { defaults.set(nearbyRadiusM, forKey: "nearby.radiusM") }
     }
-    @Published var nearbyIncludeRail: Bool {
+    public var nearbyIncludeRail: Bool {
         didSet { defaults.set(nearbyIncludeRail, forKey: "nearby.includeRail") }
     }
-    @Published var nearbyIncludeUnderground: Bool {
+    public var nearbyIncludeUnderground: Bool {
         didSet { defaults.set(nearbyIncludeUnderground, forKey: "nearby.includeUnderground") }
     }
-    @Published var nearbyIncludeBus: Bool {
+    public var nearbyIncludeBus: Bool {
         didSet { defaults.set(nearbyIncludeBus, forKey: "nearby.includeBus") }
     }
-    @Published var nearbyIncludeNationalRail: Bool {
+    public var nearbyIncludeNationalRail: Bool {
         didSet { defaults.set(nearbyIncludeNationalRail, forKey: "nearby.includeNationalRail") }
     }
     /// Route maps (journey and line trackers): a name on every stop, or
     /// only the next one. The start and finish are always named.
-    @Published var routeLabelsAllStops: Bool {
+    public var routeLabelsAllStops: Bool {
         didSet { defaults.set(routeLabelsAllStops, forKey: "route.labelsAllStops") }
     }
-    @Published var nearbyIncludeRiver: Bool {
+    public var nearbyIncludeRiver: Bool {
         didSet { defaults.set(nearbyIncludeRiver, forKey: "nearby.includeRiver") }
     }
     /// Settings S1.3: Stations map marker style and whether Apple's own
     /// transit POI layer shows underneath the app's markers.
-    @Published var mapMarkerStyle: MapMarkerStyle {
+    public var mapMarkerStyle: MapMarkerStyle {
         didSet { defaults.set(mapMarkerStyle.rawValue, forKey: "map.stationMarkers") }
     }
-    @Published var mapAppleTransit: Bool {
+    public var mapAppleTransit: Bool {
         didSet { defaults.set(mapAppleTransit, forKey: "map.appleTransit") }
     }
 
     /// Settings › Show fares (Change 228): off by default; kept through CommuterData's `FareDisplay` (absent or
     /// corrupt → off). Every route card asks `FareDisplay.shown(_:showFares:)` with this.
-    @Published var showFares: Bool {
+    public var showFares: Bool {
         didSet { FareDisplay.write(showFares, to: defaults) }
     }
 
@@ -549,7 +300,7 @@ public     var appearanceChoice: AppearanceChoice {
     /// "national-rail". `nil` when every toggle is off, which the
     /// broker treats the same as "param omitted" (its own documented
     /// default), so turning everything off doesn't 400 the request.
-    var nearbyTypesQueryParam: String? {
+    public var nearbyTypesQueryParam: String? {
         var parts: [String] = []
         if nearbyIncludeRail { parts.append("rail") }
         if nearbyIncludeUnderground { parts.append("underground") }
@@ -567,16 +318,14 @@ public     var appearanceChoice: AppearanceChoice {
     /// The same selection without bus stops - the wide-radius stations
     /// request on the Stations map. Never nil (bus stations are always
     /// asked for), so it never falls back to the broker's own default.
-    var nearbyStationTypesQueryParam: String {
+    public var nearbyStationTypesQueryParam: String {
         (nearbyTypesQueryParam ?? "").split(separator: ",").filter { $0 != "bus" }.joined(separator: ",")
     }
 
     /// `defaults`: the store the composition root chose (R277: in a QA run, Device's scratch copy of these prefs, never
     /// JB's; `-qaResume` keeps the run's scratch).
-public     init(defaults: any KeyValueStore) {
+    public init(defaults: any KeyValueStore) {
         self.defaults = defaults
-        // Everything below reads and writes that store, never the parameter.
-        let defaults = self.defaults
 
         func load<T: RawRepresentable>(_ key: String, _ fallback: T) -> T where T.RawValue == String {
             guard let raw = defaults.string(forKey: key), let value = T(rawValue: raw) else {
@@ -597,12 +346,13 @@ public     init(defaults: any KeyValueStore) {
         // name. Correct the stored label for that id.
         let storedName = defaults.string(forKey: "lastStation.name") ?? "Euston"
         lastStationName = (storedId == "940GZZLUEUS" && storedName == "Ealing Broadway") ? "Euston" : storedName
-        lastStationLat = defaults.object(forKey: "lastStation.lat") as? Double
-        lastStationLon = defaults.object(forKey: "lastStation.lon") as? Double
+        // The four positions into the storage itself: an optional's didSet would write what was just read.
+        _lastStationLat = defaults.object(forKey: "lastStation.lat") as? Double
+        _lastStationLon = defaults.object(forKey: "lastStation.lon") as? Double
         destinationStationId = defaults.string(forKey: "route.destination.id") ?? ""
         destinationStationName = defaults.string(forKey: "route.destination.name") ?? ""
-        destinationStationLat = defaults.object(forKey: "route.destination.lat") as? Double
-        destinationStationLon = defaults.object(forKey: "route.destination.lon") as? Double
+        _destinationStationLat = defaults.object(forKey: "route.destination.lat") as? Double
+        _destinationStationLon = defaults.object(forKey: "route.destination.lon") as? Double
         commutePeriod = load("route.commutePeriod", CommutePeriod.morning)
         boardContentMode = load("board.contentMode", BoardContentMode.all)
         highlightRouteBold = defaults.object(forKey: "board.highlightRouteBold") as? Bool ?? true
@@ -653,33 +403,33 @@ public     init(defaults: any KeyValueStore) {
     /// as "on route" — the same departures "All transits" would show,
     /// since there's nothing yet to filter or highlight by.
     /// A line is saved for the route.
-    var hasSavedLine: Bool { !selectedLineName.isEmpty }
+    public var hasSavedLine: Bool { !selectedLineName.isEmpty }
 
     /// There is a route to judge a departure against: a destination, a line, or both.
-    var hasSavedRoute: Bool { hasSavedLine || !destinationStationName.isEmpty }
+    public var hasSavedRoute: Bool { hasSavedLine || !destinationStationName.isEmpty }
 
     /// Whether a departure is on that saved line (the line half of `isOnRoute`).
-    func isOnSavedLine(_ departure: Departure) -> Bool {
-        departure.line.localizedCaseInsensitiveCompare(selectedLineName) == .orderedSame
+    public func isOnSavedLine(_ departure: Departure) -> Bool {
+        departure.line.caseInsensitiveCompare(selectedLineName) == .orderedSame
     }
 
-    func isOnRoute(_ departure: Departure) -> Bool {
+    public func isOnRoute(_ departure: Departure) -> Bool {
         let hasDestination = !destinationStationName.isEmpty
         let hasLine = !selectedLineName.isEmpty
         guard hasSavedRoute else { return true }
         var matches = true
         if hasDestination {
-            matches = matches && departure.destination.localizedCaseInsensitiveContains(destinationStationName)
+            matches = matches && departure.destination.lowercased().contains(destinationStationName.lowercased())
         }
         if hasLine {
-            matches = matches && departure.line.localizedCaseInsensitiveCompare(selectedLineName) == .orderedSame
+            matches = matches && departure.line.caseInsensitiveCompare(selectedLineName) == .orderedSame
         }
         return matches
     }
 
     /// The current Route (origin always set; destination only when one
     /// has been chosen).
-    var route: Route {
+    public var route: Route {
         get {
             let origin = Station(id: lastStationId, name: lastStationName, lat: lastStationLat, lon: lastStationLon)
             let destination = destinationStationId.isEmpty ? nil : Station(id: destinationStationId, name: destinationStationName, lat: destinationStationLat, lon: destinationStationLon)
@@ -697,12 +447,6 @@ public     init(defaults: any KeyValueStore) {
         }
     }
 
-    var textScaleLabel: String {
-        let scale = Int(textScale.rounded())
-        if scale == 100 { return "Default" }
-        return scale > 100 ? "+\(scale - 100)%" : "−\(100 - scale)%"
-    }
-
     /// Value for the broker's `modes` query param (arrivals and journey
     /// endpoints), or nil to omit the param entirely when every mode is
     /// enabled — the broker's own "no filter" behavior (see
@@ -716,7 +460,7 @@ public     init(defaults: any KeyValueStore) {
     /// be read as "no filter — show everything" instead of the "show
     /// nothing" the person actually asked for. "none" matches no real
     /// mode, so the broker's filter still correctly excludes everything.
-    var enabledModesQueryParam: String? {
+    public var enabledModesQueryParam: String? {
         if enabledModes.count == TransitMode.allCases.count { return nil }
         if enabledModes.isEmpty { return "none" }
         return enabledModes.map(\.rawValue).joined(separator: ",")
@@ -725,7 +469,7 @@ public     init(defaults: any KeyValueStore) {
     /// The Stations lists' mode param (M0-FIX1, P2-M-3): Settings > Transit Modes as `enabledModesQueryParam` says, with Maps >
     /// Underground nearby counted as Underground off for those lists. The lists then never offer a place under an Underground
     /// pill (or as an Underground place) that either switch has turned off. nil = every mode on; "none" = every mode off.
-    var nearMeModesQueryParam: String? {
+    public var nearMeModesQueryParam: String? {
         ModeSelection.nearbyParam(enabled: enabledModes.map(\.rawValue), undergroundNearby: nearbyIncludeUnderground)
     }
 
@@ -734,7 +478,7 @@ public     init(defaults: any KeyValueStore) {
     /// station, but never empty a board outright - a bus stop or pier
     /// always shows its buses/boats, and a station none of whose modes
     /// are switched on shows everything rather than "No departures".
-    func boardModesQueryParam(for station: Station) -> String? {
+    public func boardModesQueryParam(for station: Station) -> String? {
         guard let param = enabledModesQueryParam else { return nil }
         if station.kind == "bus-stop" || station.kind == "pier" || station.id.hasPrefix("490") || station.id.hasPrefix("930") {
             return nil
@@ -742,5 +486,11 @@ public     init(defaults: any KeyValueStore) {
         let enabled = Set(param.split(separator: ",").map(String.init))
         if let modes = station.modes, !modes.isEmpty, !modes.contains(where: enabled.contains) { return nil }
         return param
+    }
+
+    /// The journey priority, as the planner is asked.
+    public var plannerPreference: PlannerPreference {
+        PlannerPreference(enabledModes: enabledModesQueryParam, priority: journeyPriority.rawValue,
+                          byPreferredMode: journeyPriority == .preferredMode)
     }
 }

@@ -14,8 +14,8 @@ import SwiftUI
 }
 
 struct CommuteSettingsPage: View {
-    @EnvironmentObject var commute: CommuteStore
-    @EnvironmentObject var settings: AppSettings
+    @Environment(CommuteStore.self) var commute
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
 
@@ -99,7 +99,7 @@ extension CommuteSettingsPage {
 }
 
 struct BoardsSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
 
@@ -121,7 +121,7 @@ struct BoardsSettingsPage: View {
 }
 
 struct AppearanceSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
     private var resolvedTheme: AppTheme { ThemeManager.resolvedTheme(settings.theme, systemScheme: colorScheme) }
@@ -146,7 +146,7 @@ struct AppearanceSettingsPage: View {
 }
 
 struct MapsSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
 
@@ -168,7 +168,7 @@ struct MapsSettingsPage: View {
 }
 
 struct TransitModesSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
 
@@ -187,7 +187,7 @@ struct TransitModesSettingsPage: View {
 }
 
 struct AboutSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
 

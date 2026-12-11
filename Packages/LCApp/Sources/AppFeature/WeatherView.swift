@@ -9,7 +9,7 @@ import SwiftUI
 // rain on the walk.
 
 struct WeatherView: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(\.colorScheme) private var scheme

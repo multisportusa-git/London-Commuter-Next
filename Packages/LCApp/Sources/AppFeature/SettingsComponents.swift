@@ -55,8 +55,8 @@ struct SettingsRow: View {
 /// (tap targets into the picker/editor, travel windows) lands in Settings
 /// Phase S2; for S0 this is a read-only preview of what's already saved.
 struct CommuteHeroCard: View {
-    @EnvironmentObject var commute: CommuteStore
-    @EnvironmentObject var settings: AppSettings
+    @Environment(CommuteStore.self) var commute
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     let tokens: ThemeTokens
     /// Q5: tapping the card opens the leg editor, where the rider saves it as the morning or the evening commute.

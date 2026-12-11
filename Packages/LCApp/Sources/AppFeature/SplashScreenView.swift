@@ -93,7 +93,7 @@ struct Wordmark: View {
 // MARK: - Splash screen
 
 struct SplashScreenView: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = ambient.now()
 

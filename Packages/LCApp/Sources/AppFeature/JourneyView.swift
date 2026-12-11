@@ -22,7 +22,7 @@ struct JourneyView: View {
     /// J1: triggers proximity check on appear and shows "Looks like you're at the station?" alert.
     var isOnBoardFlow: Bool = false
 
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(RiderLocation.self) var location
     @Environment(\.colorScheme) private var scheme
     @State private var mapRegion: MKCoordinateRegion?
