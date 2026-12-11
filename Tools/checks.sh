@@ -2,7 +2,7 @@
 # checks.sh <DerivedData>...: the layer checks of record (R-INT, 10 Dec). Tier 1 (seconds): the copy table is current and
 # LayerRules is green. Tier 2 (per checked build, minutes): CORE / UI / DEVICE closed world on each build's objects.
 # After a move or removal of code: layer_check/closed_world.py --regen <Intermediates of all the builds of record>.
-# Builds of record: iOS simulator Debug, iOS device Release (generic/platform=iOS, CODE_SIGNING_ALLOWED=NO), watchOS sim Debug.
+# Builds of record: iOS simulator Debug and iOS device Release, each holding the Watch app and its complication (ci.sh layers).
 set -u -o pipefail
 here=$(cd "$(dirname "$0")" && pwd); rc=0
 python3 "$here/gen_copy_table.py" --check || rc=1

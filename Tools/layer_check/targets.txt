@@ -31,8 +31,8 @@ BrandMark ui Watch
 WatchPresentation ui Watch
 Composition root
 AppScene root
-LondonCommuterT6 shell
-LondonCommuterT6Watch shell
-LondonCommuterT6Complications shell
+LCNext shell
+LCNextWatch shell
+LCNextComplications shell
 TestSupport test
 SourceTreeSupport test

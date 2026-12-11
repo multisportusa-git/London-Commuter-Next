@@ -18,7 +18,7 @@ HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent.parent; STAMP
 sys.dont_write_bytecode = True; sys.path.insert(0, str(HERE))
 import closed_world as cw
 # The project's names, in this one place (the merge renames them: project.yml, LCNext.xcodeproj, LCNext, LCNextWatch)
-SPEC, PROJECT, APP, WATCH = "project_t6w.yml", "LondonCommuterT6W.xcodeproj", "LondonCommuterT6", "LondonCommuterT6Watch"
+SPEC, PROJECT, APP, WATCH = "project.yml", "LCNext.xcodeproj", "LCNext", "LCNextWatch"
 FOLDERS = {"*": "Packages/LCCore/Sources/Domain", "@": "Packages/LCApple/Sources/Presentation", "%": "Packages/LCApp/Sources/AppDevice"}
 SETUPS = {"app": ("Debug", "generic/platform=iOS Simulator", []), "rel": ("Release", "generic/platform=iOS", ["BROKER_API_KEY=ci-dummy"])}   # a Release build without a key fails on purpose; nothing here is shipped
 IOVIEW = 'import SwiftUI\npublic struct {n}: View {{\n    public init() {{}}\n    public var body: some View {{ Text("x").task {{ _ = try? await URLSession.shared.data(from: URL(string: "https://example.com")!) }} }}\n}}\n'
