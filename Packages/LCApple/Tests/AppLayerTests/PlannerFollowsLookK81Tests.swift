@@ -13,9 +13,9 @@ import TestSupport
 // window was pinned to the look's scheme. `Look.screenColours(choice:scheme:)` is the palette they now draw with.
 // Failure modes, each below:
 //  - F1 a dark-only look draws a dark ground under every system scheme and Appearance mode; a light-only look a light one
-//  - F2 every theme x Appearance mode x system scheme x palette: ink, secondary text and accent text read (4.5:1) on ground and surface
+//  - F2 every theme x Appearance mode x system scheme: ink, secondary text and accent text read (4.5:1) on ground and surface
 //  - F3 the ground is the scheme the look pins for the window (no light page under a dark chrome, no dark page under a light one)
-//  - F4 High Contrast is the solid white-on-black pair with a border; F5 broken Appearance values (NaN size, bad accent) still read
+//  - F4 High Contrast is the solid white-on-black pair with a border; F5 a broken Appearance value (NaN size) still reads
 //  - F7 a theme whose secondary text or accent does not read on its own ground falls back to primary text (never an unreadable word)
 //  - F6 the app wiring: PlannerView draws in the live look, the sheet and LCStyle take the look's colours (source checks)
 
@@ -55,10 +55,10 @@ struct PlannerFollowsLookK81Tests {
         #expect(WCAGContrast.ratio(c.ink, c.background) >= 4.5)
     }
 
-    struct Case: Sendable { let theme: String; let mode: AppearanceChoice.Mode; let dark: Bool; let hex: String? }
+    struct Case: Sendable { let theme: String; let mode: AppearanceChoice.Mode; let dark: Bool }
     nonisolated static let cases: [Case] = ["wayfinder", "convoy", "grid", "wireframe"].flatMap { t in
         AppearanceChoice.Mode.allCases.flatMap { m in
-            [false, true].flatMap { d in [nil, "#E2667A", "#C9A227", "#39B36E", "#C9C9C1"].map { Case(theme: t, mode: m, dark: d, hex: $0) } }
+            [false, true].map { Case(theme: t, mode: m, dark: $0) }
         }
     }
 
@@ -66,9 +66,9 @@ struct PlannerFollowsLookK81Tests {
     func reads(_ k: Case) {
         let look = lookOf(k.theme)
         let system: ColorScheme = k.dark ? .dark : .light
-        let choice = AppearanceChoice(mode: k.mode, accentHex: k.hex)
+        let choice = AppearanceChoice(mode: k.mode)
         let c = look.screenColours(choice: choice, scheme: system)
-        let tag = "\(k.theme) \(k.mode) \(system) \(k.hex ?? "-")"
+        let tag = "\(k.theme) \(k.mode) \(system)"
         for (name, fg) in [("ink", c.ink), ("muted", c.muted), ("accentText", c.accentText), ("accent", c.accent)] {
             #expect(WCAGContrast.ratio(fg, c.background) >= 4.5, "\(name) on ground, \(tag)")
             #expect(WCAGContrast.ratio(fg, c.surface) >= 4.5, "\(name) on surface, \(tag)")
@@ -91,9 +91,9 @@ struct PlannerFollowsLookK81Tests {
         }
     }
 
-    @Test("F5: broken Appearance values (NaN size, bad accent) still give a readable palette")
+    @Test("F5: a broken Appearance value (NaN size) still gives a readable palette")
     func brokenChoices() {
-        let broken = AppearanceChoice(mode: .night, textScale: .nan, accentHex: "not-a-colour")
+        let broken = AppearanceChoice(mode: .night, textScale: .nan)
         for entry in TestThemes.entries {
             let c = Look(theme: entry.theme).screenColours(choice: broken, scheme: .light)
             #expect(WCAGContrast.ratio(c.ink, c.background) >= 4.5, "\(entry.theme.id.rawValue)")

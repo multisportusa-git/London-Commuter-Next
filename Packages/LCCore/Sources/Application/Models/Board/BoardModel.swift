@@ -116,6 +116,8 @@ public struct BoardRowModel: Sendable, Equatable, Identifiable {
     /// R241: the phone's clock is too far from the broker's to correct (`BoardData.clockUnknown`): the countdown says it
     /// does not know (the dash) rather than count a guess.
     public var clockUnknown: Bool = false
+    /// How the row is drawn against the saved route (Settings › Boards); nil: as ever. Never spoken.
+    public var routeMark: RouteMark?
     /// What a scrolling screen holds the rider's place by: stable across polls (the id may carry a moving time, R150).
     public var anchorID: String { scrollKey.isEmpty ? id : scrollKey }
 

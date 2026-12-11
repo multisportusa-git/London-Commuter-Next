@@ -6,8 +6,7 @@ import SwiftUI
 
 // Theme token resolution, ported from the Design canvas:
 // surfaces from Settings.dc.html's surfaceByTheme, the app shell
-// background from Main.dc.html (#1C1C1E), accents from the palette
-// table, and the logo mark colors from Logo.dc.html /
+// background from Main.dc.html (#1C1C1E), accents from the look, and the logo mark colors from Logo.dc.html /
 // LogoDayNight.dc.html.
 
 struct ThemeTokens {
@@ -19,7 +18,7 @@ struct ThemeTokens {
     let ink: Color
     /// Secondary text.
     let muted: Color
-    /// Palette accent (the look's, or the rider's Palette).
+    /// The look's accent in its text-safe form (4.5:1 on ground and surface: `LookScreenColours`).
     let accent: Color
     /// Surface border — only High Contrast draws one.
     let surfaceBorder: Color?

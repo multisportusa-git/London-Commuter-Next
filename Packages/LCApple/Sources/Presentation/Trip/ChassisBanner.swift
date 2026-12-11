@@ -76,7 +76,7 @@ struct ChassisBanner: View {
             ChassisTick { now in
                 HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                     Text(Self.line(info: info, now: now))
-                        .font(.caption.weight(.medium))
+                        .chassisFont(.caption, .medium)
                         // Wraps to two lines, then shrinks; never pushes the lock out.
                         .lineLimit(2)
                         .minimumScaleFactor(0.7)
@@ -86,7 +86,7 @@ struct ChassisBanner: View {
                         if let symbol = info.weatherSymbol { Image(systemName: symbol).accessibilityHidden(true) }
                         Text(info.temperature ?? "--°").monospacedDigit()
                     }
-                    .font(.caption.weight(.medium))
+                    .chassisFont(.caption, .medium)
                     .lineLimit(1)
                     .fixedSize()
                     .accessibilityLabel(info.temperature.map { "Weather \($0)" } ?? "Weather not available")

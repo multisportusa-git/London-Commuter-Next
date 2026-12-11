@@ -37,7 +37,7 @@ struct WiredTripScreen: View {
             HStack {
                 Button(action: close) {
                     // R94 (Change 157): in the theme's control tint, not the system blue (4.0:1 on white).
-                    Label(CopyKey.actionBack.text(.full), systemImage: "chevron.down").foregroundStyle(.tint)
+                    Label(CopyKey.actionBack.text(.full), systemImage: "chevron.down").chassisFont(.body).foregroundStyle(.tint)
                 }
                 .chassisControlTint()
                 .disabled(lock.isLocked)
@@ -55,7 +55,7 @@ struct WiredTripScreen: View {
             .padding(.vertical, 8)
             if pausesWhenLocked {
                 Label(CopyKey.tripTrackingPausesLocked.text(.full), systemImage: "location.slash")
-                    .font(.footnote)
+                    .chassisFont(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
@@ -65,7 +65,7 @@ struct WiredTripScreen: View {
             }
             ForEach(notes, id: \.self) { note in
                 Label(note.text(.full), systemImage: "exclamationmark.circle")
-                    .font(.footnote)
+                    .chassisFont(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
@@ -162,7 +162,7 @@ public struct TripInProgressRow: View {
                 HStack(spacing: 8) {
                     Image(systemName: "point.topleft.down.to.point.bottomright.curvepath").accessibilityHidden(true)
                     Text(CopyKey.tripInProgressOpen.text(.full))
-                        .font(.subheadline.weight(.semibold))
+                        .chassisFont(.subheadline, .semibold)
                         .lineLimit(2)
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)

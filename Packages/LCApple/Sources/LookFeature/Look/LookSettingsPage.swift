@@ -142,7 +142,7 @@ private extension View {
 
 /// One option: an optional colour swatch, the name (a theme's in its own title face), an optional detail line
 /// ("Light only") and a checkmark on the chosen one.
-private struct LookOptionRow: View {
+struct LookOptionRow: View {
     let name: Text
     let detail: String?
     let isSelected: Bool
@@ -153,12 +153,12 @@ private struct LookOptionRow: View {
         HStack(spacing: 12) {
             if let swatch { LookSwatch(tokens: swatch) }
             VStack(alignment: .leading, spacing: 2) {
-                name.foregroundStyle(.primary)
-                if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
-                if isLocked { Text(CopyKey.shopLocked.text()).font(.footnote).foregroundStyle(.secondary) }
+                name.foregroundStyle(Color.primary)
+                if let detail { Text(detail).font(.footnote).foregroundStyle(ChassisSystemText.secondary) }
+                if isLocked { Text(CopyKey.shopLocked.text()).font(.footnote).foregroundStyle(ChassisSystemText.secondary) }
             }
             Spacer(minLength: 8)
-            if isLocked { Image(systemName: "lock.fill").foregroundStyle(.secondary).accessibilityHidden(true) }
+            if isLocked { Image(systemName: "lock.fill").foregroundStyle(ChassisSystemText.secondary).accessibilityHidden(true) }
             if isSelected { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
         }
         .contentShape(Rectangle())

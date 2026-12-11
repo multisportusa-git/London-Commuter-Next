@@ -26,12 +26,6 @@ struct SettingsToggleRow: View {
     var disabled: Bool = false
     var hint: String? = nil
 
-    /// The accent, unless it is too close to the card to read as "on" (Monochrome's pale grey on white; P1-E-3).
-    private var onTint: Color {
-        guard let accent = tokens.accent.hexString, let surface = tokens.surface.hexString else { return tokens.accent }
-        return Color(hex: SwitchTint.onHex(accent: accent, surface: surface))
-    }
-
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             if let badge {
@@ -48,7 +42,7 @@ struct SettingsToggleRow: View {
             Spacer()
             Toggle("", isOn: $isOn)
                 .labelsHidden()
-                .tint(onTint)
+                .tint(tokens.accent)
                 .disabled(disabled)
                 .accessibilityHint(hint ?? "")
         }
@@ -92,54 +86,56 @@ struct SettingsThemeSection: View {
     }
 }
 
-struct SettingsPaletteSection: View {
-    @EnvironmentObject var settings: AppSettings
+/// One of a list of choices, as a card: its name, what it does, a checkmark on the chosen one.
+struct SettingsChoiceRow: View {
+    let title: String
+    let detail: String
+    let isSelected: Bool
     let tokens: ThemeTokens
-    /// KY (Change 297, JB 22 Oct): non-nil when the running look keeps its own colours (Convoy, Grid): the Palette is
-    /// greyed out, cannot be tapped, and this line (the look's own reason) sits under it. The stored Palette is untouched.
-    var lockedNote: String? = nil
+    let pick: () -> Void
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            settingsSectionLabel("Color palette", color: tokens.muted)
-            HStack(alignment: .top, spacing: 12) {
-                ForEach(AppPalette.allCases) { palette in
-                    Button {
-                        settings.palette = palette
-                    } label: {
-                        VStack(spacing: 7) {
-                            ZStack {
-                                Circle()
-                                    .fill(Color(hex: "#1C1C1E"))
-                                    .frame(width: 46, height: 46)
-                                Circle()
-                                    .fill(Color(hex: palette.swatchHex))
-                                    .frame(width: 18, height: 18)
-                            }
-                            .overlay(
-                                Circle().stroke(
-                                    settings.palette == palette
-                                        ? Color(hex: palette.swatchHex)
-                                        : .clear,
-                                    lineWidth: 3
-                                )
-                            )
-                            Text(palette.name)
-                                .font(.system(size: 10.5,
-                                              weight: settings.palette == palette ? .heavy : .semibold))
-                                .foregroundColor(settings.palette == palette ? tokens.ink : tokens.muted)
-                                .multilineTextAlignment(.center)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .disabled(lockedNote != nil)
-                    .accessibilityHint(lockedNote ?? "")
+        Button(action: pick) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 13.5, weight: .bold))
+                        .foregroundColor(tokens.ink)
+                    Text(detail)
+                        .font(.system(size: 11))
+                        .foregroundColor(tokens.muted)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(tokens.accent)
                 }
             }
-            .opacity(lockedNote == nil ? 1 : 0.35)
-            if let lockedNote {
-                Text(lockedNote)
-                    .font(.system(size: 11))
-                    .foregroundColor(tokens.muted)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(tokens.surface)
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(isSelected ? tokens.accent : tokens.divider, lineWidth: 1.5))
+            .cornerRadius(12)
+        }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// How the board draws its departures (11 Dec): the theme's own list first, then v4's styles, in the theme's colours.
+struct SettingsBoardStyleSection: View {
+    @EnvironmentObject var settings: AppSettings
+    let tokens: ThemeTokens
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            settingsSectionLabel(CopyKey.boardStyleHeader.text(), color: tokens.muted)
+            VStack(spacing: 8) {
+                ForEach(BoardStyle.allCases, id: \.self) { style in
+                    SettingsChoiceRow(title: style.name.text(), detail: style.detail.text(), isSelected: settings.boardStyle == style, tokens: tokens) {
+                        settings.boardStyle = style
+                    }
+                }
             }
         }
     }
@@ -153,35 +149,23 @@ struct SettingsBoardContentSection: View {
             settingsSectionLabel("Board content", color: tokens.muted)
             VStack(spacing: 8) {
                 ForEach(BoardContentMode.allCases) { mode in
-                    Button {
+                    SettingsChoiceRow(title: mode.label, detail: mode.detail, isSelected: settings.boardContentMode == mode, tokens: tokens) {
                         settings.boardContentMode = mode
-                    } label: {
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(mode.label)
-                                    .font(.system(size: 13.5, weight: .bold))
-                                    .foregroundColor(tokens.ink)
-                                Text(mode.detail)
-                                    .font(.system(size: 11))
-                                    .foregroundColor(tokens.muted)
-                            }
-                            Spacer()
-                            if settings.boardContentMode == mode {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundColor(tokens.accent)
-                            }
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
-                        .background(tokens.surface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(settings.boardContentMode == mode ? tokens.accent : tokens.divider,
-                                        lineWidth: 1.5)
-                        )
-                        .cornerRadius(12)
                     }
+                }
+            }
+            if settings.boardContentMode == .all {
+                VStack(spacing: 8) {
+                    SettingsToggleRow(title: "Bold your route", detail: "Departures on your commuter route are shown in bold.",
+                                      isOn: $settings.highlightRouteBold, tokens: tokens)
+                    SettingsToggleRow(title: "Gray everything else", detail: "Departures not on your commuter route are shown in gray.",
+                                      isOn: $settings.dimNonRouteGray, tokens: tokens)
+                }
+                .padding(.top, 2)
+                if !settings.hasSavedRoute {
+                    Text(CopyKey.boardRouteNone.text())
+                        .font(.system(size: 11))
+                        .foregroundColor(tokens.muted)
                 }
             }
         }

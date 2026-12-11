@@ -33,5 +33,5 @@ public enum ThemeConvoy {
 
     @MainActor public static let theme = Theme(
         id: .convoy, light: ConvoyTokens.tokens, dark: ConvoyTokens.night, skins: TokenSkins.board(variants: variants), maxDynamicType: .xxxLarge,
-        trip: TokenSkins.trip(variants: variants), fonts: ConvoyTokens.fonts, keepsOwnColours: true)
+        trip: TokenSkins.trip(variants: variants), fonts: ConvoyTokens.fonts)
 }

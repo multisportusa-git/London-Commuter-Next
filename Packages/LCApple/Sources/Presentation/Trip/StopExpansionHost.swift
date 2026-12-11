@@ -162,7 +162,7 @@ public struct StopDetailPanel: View {
             }
             if let honesty { Text(honesty.text()).foregroundStyle(secondary) }
         }
-        .font(.footnote)
+        .chassisFont(.footnote)
         .foregroundStyle(primary)
         .padding(.leading, Space.l)
         .padding(.bottom, Space.xs)

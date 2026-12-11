@@ -10,14 +10,13 @@ import Testing
 
 // P1-AP-1, P1-AP-2 (L1 click-through, 21 Oct): Settings › Appearance changed only Settings; no template x theme pair followed it.
 // JB 21 Oct 02:18: D1 Night / Day looks per theme (separate lane KD; this lane plumbs the choice so a theme's second form
-// drops in), D2 Palette = the theme's accent ONLY, D3 Font = every text role. High Contrast and Text size reach every
+// drops in), D3 Font = every text role. High Contrast and Text size reach every
 // new-layer screen. Failure modes (each has a test below, and each failed first):
-//  - R1 NaN / infinite / 0 / out-of-range text scale   - R2 unknown or missing stored mode   - R3 bad accent hex
+//  - R1 NaN / infinite / 0 / out-of-range text scale   - R2 unknown or missing stored mode
 //  - R4 missing font file (fallback, never a crash)    - R5 a look inside a look scales the text twice (snapshot suite)
 //  - R6 Theme Lab's forced High Contrast wins          - R7 light-only / dark-only themes keep their one form
 //  - R8 an unrelated settings write redraws every screen (no-op publish)  - R9 the app forgets to hand the choice over
 
-private let palettes = ["#E2667A", "#C9A227", "#39B36E", "#C9C9C1"]
 private let pair = AppearanceChoice.highContrastPair
 
 private func roles(_ t: ThemeTypography) -> [TypeRole] { [t.display, t.title, t.body, t.caption, t.numerals, t.board] }
@@ -164,94 +163,18 @@ struct AppearanceModeP1APTests {
     }
 }
 
-@Suite("P1-AP: Palette replaces the accent only (JB D2)")
+@Suite("P1-AP: a Chassis screen's controls take the theme's own tint")
 @MainActor
-struct AppearancePaletteP1APTests {
-    @Test("the accent is the palette's; text-on-accent and accent-text read; nothing else about the theme changes")
-    func accentOnly() {
-        for hex in palettes {
-            let choice = AppearanceChoice(accentHex: hex)
-            let accent = try! #require(choice.accentColor)
-            for (tag, base) in allTokens() {
-                let t = base.applying(choice)
-                // The palette's own hue holds wherever it already reads as a shape (3:1); where it does not, the next test.
-                // K81: ... and the fill is not darkened for white words (the palette's own already reads white 4.5:1 or black 7:1).
-                if [base.colors.background, base.colors.surface].allSatisfy({ WCAGContrast.ratio(accent, $0) >= 3 }),
-                   WCAGContrast.ratio(.black, accent) >= 7 || WCAGContrast.ratio(.white, accent) >= 4.5 {
-                    #expect(t.colors.accent == accent, "\(tag) \(hex)")
-                }
-                #expect(WCAGContrast.ratio(t.colors.textOnAccent, t.colors.accent) >= 4.5, "\(tag) \(hex) text on accent")
-                #expect(WCAGContrast.ratio(t.colors.accentText, base.colors.background) >= 4.5, "\(tag) \(hex) accent text on background")
-                #expect(WCAGContrast.ratio(t.colors.accentText, base.colors.surface) >= 4.5, "\(tag) \(hex) accent text on surface")
-                // Everything else is the theme's own: put the three accent fields back and the tokens are identical.
-                var rest = t
-                rest.colors.accent = base.colors.accent
-                rest.colors.textOnAccent = base.colors.textOnAccent
-                rest.colors.accentText = base.colors.accentText
-                #expect(rest == base, "\(tag) \(hex): only the accent colours may change")
-            }
-        }
-    }
-
-    @Test("review MEDIUM 2: the accent (here dot, next-stop ring, status icons) reads 3:1 on the ground and the surface, in every pair")
-    func accentFloor() {
-        for hex in palettes {
-            let choice = AppearanceChoice(accentHex: hex)
-            for (tag, base) in allTokens() {
-                let t = base.applying(choice)
-                #expect(WCAGContrast.ratio(t.colors.accent, base.colors.background) >= 3, "\(tag) \(hex) accent on background")
-                #expect(WCAGContrast.ratio(t.colors.accent, base.colors.surface) >= 3, "\(tag) \(hex) accent on surface")
-            }
-        }
-    }
-
-    @Test("review MEDIUM 2: Monochrome and Thames on a light ground are moved toward the text colour, not dropped for the theme's own")
-    func lightGroundKeepsHueFamily() {
-        let light = ThemeWireframe.theme.tokens(for: .light)
-        for hex in ["#C9C9C1", "#C9A227"] {
-            let accent = try! #require(AppearanceChoice(accentHex: hex).accentColor)
-            #expect(WCAGContrast.ratio(accent, light.colors.background) < 3, "\(hex): the premise, below 3:1 on the light ground")
-            let t = light.applying(AppearanceChoice(accentHex: hex))
-            #expect(t.colors.accent != accent, "\(hex) is below 3:1 on a light ground and must be darkened")
-            #expect(t.colors.accent != light.colors.textPrimary, "\(hex): the nearest passing shade, not the text colour itself")
-        }
-    }
-
-    @Test("review MEDIUM 1: a Chassis screen's controls take the palette's text-safe accent; no palette leaves the theme's own")
-    func controlTintFollowsPalette() {
-        let heritage = AppearanceChoice(accentHex: "#E2667A")
+struct AppearanceControlTintP1APTests {
+    @Test("the theme's text-safe accent; High Contrast wins; no theme: the system's")
+    func controlTint() {
         for entry in TestThemes.entries {
             for scheme in [ColorScheme.light, .dark] {
-                let tokens = entry.theme.tokens(for: Appearance(scheme))
-                let tag = "\(entry.theme.id.rawValue)/\(scheme)"
-                #expect(ChassisControlTint.tint(theme: entry.theme, scheme: scheme, choice: .system, solid: nil) == tokens.controlTint, "\(tag) no palette")
-                #expect(ChassisControlTint.tint(theme: entry.theme, scheme: scheme, choice: heritage, solid: nil) == tokens.applying(entry.theme.effective(heritage)).controlTint, "\(tag) palette")
-                #expect(ChassisControlTint.tint(theme: entry.theme, scheme: scheme, choice: heritage, solid: AppearanceChoice.highContrastPair) == AppearanceChoice.highContrastPair.foreground, "\(tag) High Contrast wins")
-                #expect(ChassisControlTint.tint(theme: nil, scheme: scheme, choice: heritage, solid: nil) == nil, "\(tag) no theme: the system's tint")
+                let tokens = entry.theme.tokens(for: Appearance(scheme)), tag = "\(entry.theme.id.rawValue)/\(scheme)"
+                #expect(ChassisControlTint.tint(theme: entry.theme, scheme: scheme, solid: nil) == tokens.controlTint, "\(tag)")
+                #expect(ChassisControlTint.tint(theme: entry.theme, scheme: scheme, solid: pair) == pair.foreground, "\(tag) High Contrast wins")
+                #expect(ChassisControlTint.tint(theme: nil, scheme: scheme, solid: nil) == nil, "\(tag) no theme: the system's tint")
             }
-        }
-        // Wayfinder follows the Palette (the default, Convoy, keeps its own colours).
-        let own = TestThemes.theme("wayfinder").tokens(for: .light).controlTint
-        #expect(ChassisControlTint.tint(theme: TestThemes.theme("wayfinder"), scheme: .light, choice: heritage, solid: nil) != own, "the palette must change the tint")
-    }
-
-    @Test("R3: no palette, or a hex that is not six digits, leaves the tokens unchanged")
-    func badHex() {
-        for hex in [nil, "", "#", "#12", "#12345", "#1234567", "zzzzzz", "#GGHHII", " E2667A"] as [String?] {
-            let choice = AppearanceChoice(accentHex: hex)
-            #expect(choice.accentColor == nil, "\(hex ?? "nil")")
-            for (tag, base) in allTokens() { #expect(base.applying(choice) == base, "\(tag) \(hex ?? "nil")") }
-        }
-        #expect(AppearanceChoice(accentHex: "E2667A").accentColor != nil)
-    }
-
-    @Test("High Contrast wins over a palette accent (the solid pair is the only colour)")
-    func highContrastBeatsPalette() {
-        let choice = AppearanceChoice(mode: .highContrast, accentHex: "#E2667A")
-        for entry in TestThemes.entries {
-            let t = entry.theme.drawnTokens(.dark, solid: pair, reduceMotion: false, typeSize: .large, appearance: choice)
-            #expect(t.colors.accent == .white)
-            #expect(t.colors.background == .black)
         }
     }
 }
@@ -290,7 +213,7 @@ struct AppearanceFontP1APTests {
             let big = entry.theme.drawnTokens(.light, solid: nil, reduceMotion: false, typeSize: .accessibility5, appearance: choice)
             for r in roles(big.type) { #expect(r.family == Self.face.family(weight: r.weight), "\(entry.theme.id.rawValue)") }
             let hc = entry.theme.drawnTokens(.dark, solid: pair, reduceMotion: false, typeSize: .large,
-                                             appearance: AppearanceChoice(mode: .highContrast, accentHex: "#39B36E", font: Self.face))
+                                             appearance: AppearanceChoice(mode: .highContrast, font: Self.face))
             for r in roles(hc.type) { #expect(r.family == Self.face.family(weight: r.weight)) }
             #expect(hc.colors.accent == .white)
         }
@@ -312,18 +235,18 @@ struct AppearanceAppWiringP1APTests {
         try SourceTree.read((relative as NSString).lastPathComponent)
     }
 
-    @Test("LondonCommuterApp syncs on theme, text size, palette and font")
+    @Test("the app root hands over every change of the whole choice: a new setting cannot be left out")
     func appSync() throws {
         let s = try source("LondonCommuter/LondonCommuterApp.swift")
         #expect(s.contains("ChassisAppearance.shared.update(settings.appearanceChoice)"))
-        for key in ["theme", "textScale", "palette", "font"] { #expect(s.contains(".onChange(of: settings.\(key))"), "\(key)") }
+        #expect(s.contains(".onChange(of: settings.appearanceChoice)"))
     }
 
-    @Test("AppSettings builds the choice from the four stored settings")
+    @Test("AppSettings builds the choice from the stored mode, text size, font and board style")
     func settings() throws {
         let s = try source("LondonCommuter/AppSettings.swift")
         #expect(s.contains("case auto, day, night, highContrast"))
-        for needle in ["appearanceAccentHex", "appearanceFont", "var appearanceChoice"] { #expect(s.contains(needle), "\(needle)") }
+        for needle in ["font: font.appearanceFont", "boardStyle: boardStyle", "var appearanceChoice"] { #expect(s.contains(needle), "\(needle)") }
     }
 
     @Test("the Appearance page previews the running look on the new layer")

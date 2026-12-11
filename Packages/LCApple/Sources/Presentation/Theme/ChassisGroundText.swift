@@ -144,17 +144,15 @@ struct ChassisControlTint: ViewModifier {
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var scheme
     @Environment(\.solidContrast) private var solid
-    @Environment(\.chassisAppearanceChoice) private var choice
 
-    /// The tint to draw: the solid foreground under High Contrast, else the theme's control tint (with the rider's
-    /// Palette applied); nil with neither (the system's tint stays).
+    /// The tint to draw: the solid foreground under High Contrast, else the theme's control tint; nil with neither (the system's tint stays).
     @MainActor
-    static func tint(theme: Theme?, scheme: ColorScheme, choice: AppearanceChoice, solid: SolidContrast?) -> Color? {
-        solid?.foreground ?? theme.map { $0.tokens(for: Appearance(scheme)).applying($0.effective(choice)).controlTint }
+    static func tint(theme: Theme?, scheme: ColorScheme, solid: SolidContrast?) -> Color? {
+        solid?.foreground ?? theme.map { $0.tokens(for: Appearance(scheme)).controlTint }
     }
 
     func body(content: Content) -> some View {
-        if let tint = Self.tint(theme: theme, scheme: scheme, choice: choice, solid: solid) {
+        if let tint = Self.tint(theme: theme, scheme: scheme, solid: solid) {
             content.tint(tint)
         } else {
             content

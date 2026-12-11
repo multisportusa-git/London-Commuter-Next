@@ -1,4 +1,4 @@
-# library_rules.txt: which names of Swift's own library and of SwiftUI pass WITHOUT a line of their own (finding M1, v3.2
+# library_rules.txt: which names of Swift's own library, of SwiftUI and of Foundation's plain values pass WITHOUT a line of their own (finding M1, v3.2
 # review). Everything else in those modules is refused, also names a later SDK adds, until a reviewed line admits it.
 # The choice is made by the DECLARING TYPE, read in the SDK's .swiftinterface files:
 #   Swift    values, collections, text, numbers, coding, errors and the structure of concurrency. Never here: clocks, sleep,
@@ -261,7 +261,8 @@ transformEnvironment transformPreference transition truncationMode typesettingLa
 init subscript textContentType _lineHeightMultiple accentColor accessibilityDifferentiateWithoutColor accessibilityDimFlashingLights accessibilityEnabled
 accessibilityInvertColors accessibilityLargeContentViewerEnabled accessibilityPlayAnimatedImages accessibilityPrefersCrossFadeTransitions
 accessibilityPrefersHeadAnchorAlternative accessibilityQuickActionsEnabled accessibilityReduceHighlightingEffects accessibilityReduceMotion
-accessibilityReduceTransparency accessibilityShowBorders accessibilityShowButtonShapes allowedDynamicRange allowsTightening autocorrectionDisabled
+accessibilityReduceTransparency accessibilityShowBorders accessibilityShowButtonShapes accessibilityVoiceOverEnabled accessibilitySwitchControlEnabled
+accessibilityAssistiveAccessEnabled allowedDynamicRange allowsTightening autocorrectionDisabled
 backgroundMaterial backgroundProminence backgroundStyle badgeProminence buttonRepeatBehavior buttonSizing colorScheme colorSchemeContrast
 contentTransition contentTransitionAddsDrawingGroup controlSize defaultMinListHeaderHeight defaultMinListRowHeight disableAutocorrection dismiss
 dismissSearch displayScale dynamicTypeSize editMode font fontResolutionContext foregroundColor headerProminence horizontalScrollBounceBehavior
@@ -277,3 +278,27 @@ toolbarTitleAlignment truncationMode verticalScrollBounceBehavior verticalScroll
 SymbolEffect SymbolEffectOptions SymbolEffectConfiguration DiscreteSymbolEffect IndefiniteSymbolEffect ContentTransitionSymbolEffect TransitionSymbolEffect
 AppearSymbolEffect AutomaticSymbolEffect BounceSymbolEffect BreatheSymbolEffect DisappearSymbolEffect PulseSymbolEffect ReplaceSymbolEffect RotateSymbolEffect
 ScaleSymbolEffect VariableColorSymbolEffect WiggleSymbolEffect
+[Foundation: core ui]
+# Plain values by declaring type. `X`: what a given X can do, and its operators; making one, or a member of the type itself, needs
+# its own word, because that is where these types read the device (now, current, init()). `+X`: all of X, no part of it reads
+# the device. excluded_names.txt is refused here too, whatever a word says (isDateInToday, timeIntervalSinceNow, contentsOf).
+Calendar +Calendar.Component +Calendar.Identifier +Calendar.MatchingPolicy +Calendar.RepeatedTimePolicy +Calendar.SearchDirection +DateComponents
+Date Date.init(timeIntervalSince1970:) Date.init(timeIntervalSinceReferenceDate:) Date.init(timeInterval:since:) Date.distantPast Date.distantFuture
+DateInterval DateInterval.init(start:end:) DateInterval.init(start:duration:) Locale Locale.init(identifier:)
+# a zone by its members: asked about daylight saving with no date, it answers for now
+=TimeZone TimeZone.identifier TimeZone.init TimeZone.gmt TimeZone.localizedName TimeZone._bridgeToObjectiveC TimeZone._unconditionallyBridgeFromObjectiveC
+URL URL.init(string:) URL.init(string:relativeTo:) URL.init(string:encodingInvalidCharacters:) +URLComponents +URLQueryItem UUID UUID.init(uuidString:) UUID.init(uuid:)
+Data Data.init Data._Representation __DataStorage +CharacterSet +Decimal +IndexPath +IndexSet +Measurement
++JSONDecoder +JSONDecoder.DataDecodingStrategy +JSONDecoder.DateDecodingStrategy +JSONDecoder.KeyDecodingStrategy
++JSONEncoder +JSONEncoder.DataEncodingStrategy +JSONEncoder.DateEncodingStrategy +JSONEncoder.KeyEncodingStrategy +JSONEncoder.OutputFormatting
+LocalizedError +URLError +URLError.Code +_BridgedStoredNSError _convertNSErrorToError
+# what Foundation adds to Swift's own types
+Array Dictionary Set String String.init(format:_:) String.init(format:locale:_:) String.init(data:encoding:) String.init(bytes:encoding:) +String.Encoding Error.localizedDescription
+[Foundation StringProtocol.: core ui]
+addingPercentEncoding capitalized caseInsensitiveCompare commonPrefix compare components contains data enumerateLines folding lineRange padding paragraphRange range removingPercentEncoding
+replacingCharacters replacingOccurrences substring trimmingCharacters
+[Foundation: ui]
+# text in the rider's language order; a fresh identity; the file of a theme's own font
+StringProtocol.localizedCompare StringProtocol.localizedCaseInsensitiveCompare StringProtocol.localizedCaseInsensitiveContains StringProtocol.localizedLowercase
+StringProtocol.localizedUppercase StringProtocol.localizedCapitalized StringProtocol.localizedStandardCompare StringProtocol.localizedStandardContains
+StringProtocol.localizedStandardRange UUID.init() URL.init(fileURLWithPath:)

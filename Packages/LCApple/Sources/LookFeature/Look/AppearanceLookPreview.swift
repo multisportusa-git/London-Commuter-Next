@@ -6,7 +6,7 @@ import SwiftUI
 
 /// Settings › Appearance's Preview on the new layer (P1-AP-1, P1-AP-2; JB D1-D3, 21 Oct): the running look (template and theme)
 /// drawing the sample board through `.look(_:)`, so it shows every Appearance choice as the app screens do: Day / Night, High
-/// Contrast, Text size, Palette accent and Font. Same card as the Look page's (static, "Sample, not live", never a live answer).
+/// Contrast, Text size, Font and Board style. Same card as the Look page's (static, "Sample, not live", never a live answer).
 /// A sample that does not decode draws nothing; it never traps.
 public struct AppearanceLookPreview: View {
     private let look: Look

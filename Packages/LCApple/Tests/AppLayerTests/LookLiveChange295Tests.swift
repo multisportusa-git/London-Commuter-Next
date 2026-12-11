@@ -210,16 +210,4 @@ struct LookLiveChange295Tests {
         #expect(m.safeMode)
         #expect(m.appliesLine == nil, "only the safe-mode line shows: \(String(describing: m.appliesLine))")
     }
-
-    /// Review P2-3 (with #449): the Palette lock note follows the live theme after a pick, not the launch theme.
-    @Test func k295PaletteNoteFollowsTheLiveTheme() throws {
-        let d = try fresh()
-        let l = live(d)
-        let m = model(d, l)
-        m.choose(template: .line)
-        m.choose(theme: convoy)
-        #expect(l.look.theme.id == convoy && l.look.theme.paletteNote != nil, "Convoy keeps its own colours: \(pair(l))")
-        m.choose(theme: wayfinder)
-        #expect(l.look.theme.id == wayfinder && l.look.theme.paletteNote == nil, "Wayfinder has no note: \(pair(l))")
-    }
 }

@@ -11,8 +11,8 @@ import SwiftUI
 @testable import TokenSkins
 import Testing
 
-// P1-AP-1, P1-AP-2 (L1 click-through, 21 Oct): Settings › Appearance changed only Settings. JB 21 Oct 02:18: Palette is the
-// theme's accent only (D2), Font is every text role (D3), High Contrast and Text size reach every screen. These render
+// P1-AP-1, P1-AP-2 (L1 click-through, 21 Oct): Settings › Appearance changed only Settings. JB 21 Oct 02:18: Font is every
+// text role (D3), High Contrast and Text size reach every screen. These render
 // every template x theme pair through `.look(_:appearance:)` with a fixed choice and check what the pixels and the
 // environment say. (The Mac renderer does not scale text with Dynamic Type; the size is read from the environment.)
 
@@ -94,34 +94,6 @@ struct AppearanceLookP1APTests {
         }
     }
 
-    @Test("Palette: the chosen accent reaches every pair and is drawn on at least one of its screens; official colours stay out of it")
-    func paletteEverywhere() {
-        let choice = AppearanceChoice(accentHex: "#E2667A")
-        for (tag, theme, template) in pairs() {
-            // The accent drawn is the palette's, moved toward the text colour only as far as the 3:1 floor on the theme's
-            // own ground asks (Heritage is 2.9:1 on Wayfinder's paper and Convoy's sky), so the pixels to look for are the applied ones.
-            // KY (Change 297): a theme that keeps its own colours takes no Palette, so its screens must draw identically with one.
-            if theme.keepsOwnColours {
-                for (name, view) in screens() {
-                    #expect(draw(view, theme, template, .system) == draw(view, theme, template, choice), "\(tag) \(name): palette must change nothing")
-                }
-                continue
-            }
-            let applied = theme.tokens(for: Appearance(theme.scheme(for: .light))).applying(choice).colors.accent.resolve(in: EnvironmentValues())
-            let hex = String(format: "#%02X%02X%02X", Int((applied.red * 255).rounded()), Int((applied.green * 255).rounded()),
-                             Int((applied.blue * 255).rounded()))
-            var hits = 0
-            for (name, view) in screens() {
-                let plain = draw(view, theme, template, .system), tinted = draw(view, theme, template, choice)
-                #expect(tinted != nil, "\(tag) \(name)")
-                hits += stats(tinted, hex: hex).accent - stats(plain, hex: hex).accent
-            }
-            // Wireframe is the internal test skin (it prints its field names): its skins-only screens draw no accent fill, so only real themes are held to this.
-            let fieldPrinter = theme.tokens.printsFieldNames
-            #expect(fieldPrinter || hits > 0, "\(tag): no pixel of the palette accent on board, find, trip or commute")
-        }
-    }
-
     @Test("Font: a face changes every pair's text on every screen (the fallback design draws when the file is absent)")
     func fontEverywhere() {
         let serif = AppearanceChoice(font: AppearanceFont(regular: "NoSuchFace-Regular", emphasized: "NoSuchFace-Bold", fallback: .serif))
@@ -154,7 +126,7 @@ struct AppearanceLookP1APTests {
     @Test("a screen inside a look reads the look's choice (the hosts hand it to the theme)")
     func hostsSeeTheChoice() {
         let box = EnvBox()
-        let choice = AppearanceChoice(mode: .night, accentHex: "#39B36E")
+        let choice = AppearanceChoice(mode: .night, boardStyle: .minimal)
         _ = GoldenRender.png(EnvProbe(box: box).look(Look(theme: ThemeRegistry.defaultTheme), appearance: choice))
         #expect(box.choice == choice)
         let outside = EnvBox()

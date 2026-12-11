@@ -51,7 +51,7 @@ struct SettingsHubView: View {
     }
 
     private var boardsSummary: String {
-        settings.boardContentMode.label
+        "\(settings.boardStyle.name.text()) · \(settings.boardContentMode.label)"
     }
 
     private var mapsSummary: String {
@@ -66,11 +66,7 @@ struct SettingsHubView: View {
 
     private var appearanceSummary: String {
         let themeLabel = resolvedTheme.label.capitalized
-        let scalePart = "\(Int(settings.textScale))%"
-        if resolvedTheme == .highContrast {
-            return "\(themeLabel) · \(scalePart)"
-        }
-        return "\(themeLabel) · \(settings.palette.name) · \(scalePart)"
+        return "\(themeLabel) · \(Int(settings.textScale))%"
     }
 
     @ViewBuilder private var sectionA: some View {

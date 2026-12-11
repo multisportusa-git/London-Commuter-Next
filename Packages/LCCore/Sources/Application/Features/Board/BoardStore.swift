@@ -2,13 +2,22 @@ import Domain
 import Foundation
 import Observation
 
-/// "Your commuter route only" for the new Board (M0-P1-settings-1): how a departure is judged against the saved route. The host
-/// builds it from Settings (`isOnRoute`, `hasSavedLine`, `isOnSavedLine`); the store only applies `RouteFilter`.
+/// The saved route on the new Board (M0-P1-settings-1): how a departure is judged against it, and what Settings › Boards does
+/// with the answer. The host builds it from Settings (`isOnRoute`, `hasSavedLine`, `isOnSavedLine`) when there is a saved
+/// route; the store only applies `RouteFilter`.
 public struct BoardRouteScope {
+    public enum Show: Equatable, Sendable {
+        /// "Your commuter route only".
+        case routeOnly
+        /// "All transits & platforms", with the rows on the route bold and the others grey, each when its toggle is on.
+        case all(bold: Bool, gray: Bool)
+    }
+    public let show: Show
     public let isOnRoute: (Departure) -> Bool
     public let hasSavedLine: Bool
     public let isOnLine: (Departure) -> Bool
-    public init(isOnRoute: @escaping (Departure) -> Bool, hasSavedLine: Bool, isOnLine: @escaping (Departure) -> Bool) {
+    public init(show: Show = .routeOnly, isOnRoute: @escaping (Departure) -> Bool, hasSavedLine: Bool, isOnLine: @escaping (Departure) -> Bool) {
+        self.show = show
         self.isOnRoute = isOnRoute
         self.hasSavedLine = hasSavedLine
         self.isOnLine = isOnLine
@@ -73,7 +82,7 @@ public final class BoardStore {
     @ObservationIgnored private var rawState: LoadState<BoardData> = .loading
     /// What the board shows: the answer, narrowed to the saved route when Settings > Boards says "Your commuter route only".
     private var state: LoadState<BoardData> { rawState.map(routeScoped) }
-    /// M0-P1-settings-1: Settings > Boards "Your commuter route only" on the new Board. nil shows every row. Set by the host,
+    /// M0-P1-settings-1: the saved route and what Settings > Boards does with it. nil (no saved route) shows every row, unmarked. Set by the host,
     /// which calls `routeScopeChanged()` when the saved route changes.
     @ObservationIgnored public var routeScope: BoardRouteScope? {
         didSet { routeScopeChanged() }
@@ -145,9 +154,15 @@ public final class BoardStore {
     }
 
     private func routeResult(_ data: BoardData) -> (rows: [BoardRowWire], note: String?)? {
-        guard let scope = routeScope, !data.board.isArrivals else { return nil }
+        guard let scope = routeScope, scope.show == .routeOnly, !data.board.isArrivals else { return nil }
         return RouteFilter.apply(data.board.rows, isOnRoute: { scope.isOnRoute($0.departure) }, hasSavedLine: scope.hasSavedLine,
                                  isOnLine: { scope.isOnLine($0.departure) })
+    }
+
+    /// What "Bold your route" and "Gray everything else" ask of each row of the departures board; empty when nothing is marked.
+    private func routeMarks(_ data: BoardData) -> [RouteMark?] {
+        guard let scope = routeScope, case .all(let bold, let gray) = scope.show, !data.board.isArrivals else { return [] }
+        return RouteFilter.marks(data.board.rows, isOnRoute: { scope.isOnRoute($0.departure) }, bold: bold, gray: gray)
     }
 
     public func stop() {
@@ -371,7 +386,8 @@ public final class BoardStore {
             stationName: stationName, isNationalRail: isNR, state: state, capabilities: capabilities,
             tab: tab, filter: filter, expandedRowID: expanded, stationGlyph: Self.glyph(forStationID: stationID, modes: stationModes),
             modesOff: ModeSelection.isNone(param: modes),
-            hiddenModes: ModeSelection.hiddenModes(stationID: stationID, stationModes: stationModes, param: modes))
+            hiddenModes: ModeSelection.hiddenModes(stationID: stationID, stationModes: stationModes, param: modes),
+            routeMarks: state.value.map(routeMarks) ?? [])
         model.notices = notices.notices(noticeRides)
         if let data = rawState.value, let note = routeResult(data)?.note {
             model.notices.insert(ShownNotice(kind: .routeFallback, id: "board-route-fallback", lineID: "", lineName: "", status: "",

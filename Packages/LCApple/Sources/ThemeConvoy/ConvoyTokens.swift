@@ -51,11 +51,12 @@ enum ConvoyTokens {
     static let nunitoRegular = "Nunito-Regular"
     static let nunitoBold = "Nunito-Bold"
     static let nunitoSemiBold = "Nunito-SemiBold"
+    static let nunitoHeavy = "Nunito-ExtraBold"
 
     static let fonts: [ThemeFont] = [
         ThemeFont(balooHeavy, file: "Baloo2-wght", in: .module), ThemeFont(balooBold, file: "Baloo2-wght", in: .module),
         ThemeFont(nunitoRegular, file: "Nunito-wght", in: .module), ThemeFont(nunitoBold, file: "Nunito-wght", in: .module),
-        ThemeFont(nunitoSemiBold, file: "Nunito-wght", in: .module),
+        ThemeFont(nunitoSemiBold, file: "Nunito-wght", in: .module), ThemeFont(nunitoHeavy, file: "Nunito-wght", in: .module),
     ]
 
     static let tokens = ThemeTokens(
@@ -100,11 +101,12 @@ enum ConvoyTokens {
             accentText: Color(hex: "#1F4CB8")),
         type: ThemeTypography(
             display: TypeRole(.custom(balooHeavy, fallback: .rounded), .heavy, .largeTitle, lineHeightEm: Self.balooLineHeight),
-            title: TypeRole(.custom(balooBold, fallback: .rounded), .bold, .title3, lineHeightEm: Self.balooLineHeight),
-            body: TypeRole(.custom(nunitoRegular, fallback: .rounded), .regular, .subheadline),
+            title: TypeRole(.custom(balooBold, fallback: .rounded), .bold, .title3, lineHeightEm: Self.balooLineHeight,
+                            boldFamily: .custom(balooHeavy, fallback: .rounded)),
+            body: TypeRole(.custom(nunitoRegular, fallback: .rounded), .regular, .subheadline, boldFamily: .custom(nunitoBold, fallback: .rounded)),
             caption: TypeRole(.custom(nunitoBold, fallback: .rounded), .bold, .caption2, uppercase: true),
             numerals: TypeRole(.custom(balooHeavy, fallback: .rounded), .heavy, .title3, lineHeightEm: Self.balooLineHeight),
-            board: TypeRole(.custom(nunitoSemiBold, fallback: .rounded), .semibold, .footnote, uppercase: true)),
+            board: TypeRole(.custom(nunitoSemiBold, fallback: .rounded), .semibold, .footnote, uppercase: true, boldFamily: .custom(nunitoHeavy, fallback: .rounded))),
         shape: ThemeShape(radiusS: 10, radiusM: 16, radiusL: 22, stroke: 2.5,
                           outline: ShapeOutline(width: 2.5, color: ink),
                           offsetShadow: OffsetShadow(x: 0, y: 3, color: ink)),

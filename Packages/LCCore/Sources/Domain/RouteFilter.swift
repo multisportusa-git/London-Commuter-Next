@@ -4,7 +4,18 @@ import Foundation
 // matches the saved destination's text against a departure's terminus, which matches nothing at many stops, so a board
 // that filtered on it alone said "No departures" while trains ran.
 
+/// How Settings › Boards asks a row to be drawn while every departure is shown: "Bold your route", "Gray everything else".
+public enum RouteMark: Sendable, Equatable { case bold, gray }
+
 public enum RouteFilter {
+    /// The mark of each row, in order (v4's rule): a row on the route is bold, another is grey. With no row on the route there is
+    /// nothing to tell them apart by, so none is marked.
+    public static func marks<T>(_ rows: [T], isOnRoute: (T) -> Bool, bold: Bool, gray: Bool) -> [RouteMark?] {
+        let onRoute = rows.map(isOnRoute)
+        guard onRoute.contains(true) else { return rows.map { _ in nil } }
+        return onRoute.map { $0 ? (bold ? .bold : nil) : (gray ? .gray : nil) }
+    }
+
     /// Shown above a board that fell back to every row because the saved destination text matched none of them. It
     /// does not say "none match": `isOnRoute` reads only the terminus text, so that could itself mislead.
     public static let fallbackNote = "Can't tell which of these are on your route \u{00B7} showing all"

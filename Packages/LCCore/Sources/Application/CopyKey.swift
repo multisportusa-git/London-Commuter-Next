@@ -47,6 +47,30 @@ public enum CopyKey: String, Sendable, CaseIterable {
     case boardHintFollow = "board.hintFollow"
     /// Tap a bus to follow it  ·  used by boardFooter at a bus-only board whose rows have no calling points (R89)
     case boardHintBusFollow = "board.hintBusFollow"
+    /// Board style  ·  used by Settings › Boards (11 Dec)
+    case boardStyleHeader = "board.style.header"
+    /// Theme  ·  used by Settings › Boards, the default board style
+    case boardStyleTheme = "board.style.theme"
+    /// The theme's own departures list.  ·  used by Settings › Boards
+    case boardStyleThemeDetail = "board.style.theme.detail"
+    /// Split-flap  ·  used by Settings › Boards
+    case boardStyleSplitFlap = "board.style.splitFlap"
+    /// A station departures sign in columns. The flaps show while the font is Theme default.  ·  used by Settings › Boards
+    case boardStyleSplitFlapDetail = "board.style.splitFlap.detail"
+    /// Minimal  ·  used by Settings › Boards
+    case boardStyleMinimal = "board.style.minimal"
+    /// Big times on the page, nothing around them.  ·  used by Settings › Boards
+    case boardStyleMinimalDetail = "board.style.minimal.detail"
+    /// Widget  ·  used by Settings › Boards
+    case boardStyleWidget = "board.style.widget"
+    /// The next departure on one card, the few after it below.  ·  used by Settings › Boards
+    case boardStyleWidgetDetail = "board.style.widget.detail"
+    /// All {n} departures  ·  used by the Widget board style, under the first four departures
+    case boardShowAll = "board.showAll"
+    /// Show fewer  ·  used by the Widget board style, when every departure is shown
+    case boardShowFewer = "board.showFewer"
+    /// No route is saved yet, so nothing is bold or gray. Set Home and Work on the Commute tab.  ·  used by Settings › Boards, under Bold your route and Gray everything else
+    case boardRouteNone = "board.route.none"
     /// Stops  ·  used by board (R89: the small control that opens a row's calling points, no tracking)
     case boardStops = "board.stops"
     /// Show calling points (spoken label of the Stops control while the row is closed)  ·  used by board (R89)

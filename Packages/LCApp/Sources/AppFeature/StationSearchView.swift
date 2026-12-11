@@ -12,7 +12,7 @@ import UIKit
 /// Unified onto ThemeManager.tokens (JB, 2026-10-05): this sheet used
 /// to render in plain system colors (.primary/.secondary/.gray) with
 /// no app branding at all, so it felt like a different app from
-/// whichever screen presented it (already theme-reactive). It now tracks the live Theme/Palette and
+/// whichever screen presented it (already theme-reactive). It now tracks the live Theme and
 /// carries the same CommuterMark wordmark used elsewhere.
 ///
 /// List|Map toggle added (Apple Maps integration, build 7 — see

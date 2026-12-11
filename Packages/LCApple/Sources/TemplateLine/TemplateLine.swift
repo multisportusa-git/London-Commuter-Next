@@ -12,13 +12,14 @@ import SwiftUI
 // the template's largest text size (every size: `maxDynamicType`), and the lock gate.
 //
 // Resolution order (ADR-032 consequences): Line's renderers draw every slot themselves; a theme's own slot skins are
-// not consulted for Line. A theme's per-template slot variant (P0b onwards) would be asked first.
+// not consulted for Line, with one exception: when the rider chose a board style (Settings › Boards), the departures list is
+// the `board` slot the host built, which draws that style, so a style is drawn once for both templates.
 
 public enum TemplateLine {
     @MainActor public static let template = Template(
         id: .line,
-        board: ScreenTemplate(screen: { model, ctx, _ in
-            AnyView(LineBoardView(model: model, ctx: ctx))
+        board: ScreenTemplate(screen: { model, ctx, slots in
+            AnyView(LineBoardView(model: model, ctx: ctx, styled: slots.board))
         }),
         platform: ScreenTemplate(screen: { models, ctx, _ in
             AnyView(LinePlatformView(models: models, ctx: ctx))

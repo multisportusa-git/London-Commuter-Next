@@ -16,13 +16,18 @@ final class LayerRulesTests: XCTestCase {
 
     /// Folders whose Swift files are shipped code (every package's Sources, and each program's one-file shell).
     static let codeFolders = ["Packages/LCCore/Sources", "Packages/LCApple/Sources", "Packages/LCApp/Sources", "App", "Watch", "Complications"]
+    /// Comments and string literals in one pattern, read left to right: whichever starts first owns its text, so `"https://x"`
+    /// opens no comment and a quote in a comment opens no string.
+    static let commentOrString = try! NSRegularExpression(pattern:
+        ##"/\*[\s\S]*?\*/|//[^\n]*|(#+)"[\s\S]*?"\1|"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*""##)
     /// Source with comments and string literals blanked (a rule never matches text in either).
     static func code(_ source: String) -> String {
-        var s = source
-        for pattern in [#"/\*[\s\S]*?\*/"#, #"//[^\n]*"#, #"\"\"\"[\s\S]*?\"\"\""#, #"\"(?:\\.|[^\"\\\n])*\""#] {
-            s = s.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
-        }
-        return s
+        commentOrString.stringByReplacingMatches(in: source, range: NSRange(source.startIndex..., in: source), withTemplate: " ")
+    }
+    /// The string literals of a source.
+    static func strings(_ source: String) -> [String] {
+        commentOrString.matches(in: source, range: NSRange(source.startIndex..., in: source))
+            .map { (source as NSString).substring(with: $0.range) }.filter { !$0.hasPrefix("/") }
     }
 
     static func swiftFiles(under dir: URL) -> [URL] {
@@ -80,6 +85,58 @@ final class LayerRulesTests: XCTestCase {
         XCTAssertEqual(Self.linkerAttributes(in: "@_cdecl(\"x\") public func g() {}"), ["@_cdecl"])
         XCTAssertEqual(Self.linkerAttributes(in: "@_extern(c, \"open\") func h()"), ["@_extern"])
         XCTAssertEqual(Self.linkerAttributes(in: "// @_silgen_name in a comment\nlet s = \"@_cdecl\""), [])
+    }
+
+    // MARK: links and ports: what a view can do with no name for the built-object check to see
+
+    /// A link written in words (`[x](https://...)`, `<https://...>`, `[x]: https://...`): a `Text` made from a literal opens it on a tap.
+    /// Judged in every layer: the generated copy table is a source file, so a word of the catalogue cannot carry one either.
+    static func links(in source: String) -> [String] {
+        strings(source).filter { $0.range(of: #"\]\(|<[A-Za-z][A-Za-z0-9+.-]*:|\]:\s*\S+:"#, options: .regularExpression) != nil }
+    }
+    func testNoWordsCarryALink() throws {
+        let breaches = try Self.codeFiles().flatMap { f in try Self.links(in: String(contentsOf: f.url, encoding: .utf8)).map { "\(f.rel) uses a link in its words: \($0)" } }
+        XCTAssertEqual(breaches, [], "a link goes through ambient.openURL:\n" + breaches.joined(separator: "\n"))
+    }
+    func testPlantedLinksAreCaught() {
+        for s in [#"Text("Read our [privacy page](https://example.com/privacy) first.")"#, #"Text("See <https://example.com>")"#, #"Text("""\n[a][1]\n[1]: https://x\n""")"#,
+                  #"Text("[a](\(url))")"#, ##"Text(#"[a](tel:1)"#)"##, #"    "about.privacy": "Our [page](https://x)","#] { XCTAssertEqual(Self.links(in: s).count, 1, s) }
+        for s in ["let a = rows[0](x) // [x](https://y)", #"URL(string: "https://example.com")"#, #"Text("Stops [A] (north) <b>")"#] { XCTAssertEqual(Self.links(in: s), [], s) }
+    }
+
+    /// No file of a ui target names a port (targets.txt): not held, not passed, not declared. The built-object check refuses the
+    /// names a compiled view uses, but a call through a protocol's own member (`ambient.broker.search(...)`) leaves none.
+    static func portNames(in source: String, table: [String: String]) -> [String] {
+        let ports = table.filter { $0.value == "port" }.keys.map { $0.split(separator: ".").last! }.sorted().joined(separator: "|"), s = code(source) as NSString
+        let found = try! NSRegularExpression(pattern: "\\b(\(ports))\\b").matches(in: s as String, range: NSRange(location: 0, length: s.length))
+        return Set(found.map { s.substring(with: $0.range) }).sorted()
+    }
+    func testNoViewNamesAPort() throws {
+        let table = Self.classTable(); var breaches: [String] = []
+        for (folder, path) in Self.layerFolders() where table[folder] == "ui" {
+            for url in Self.swiftFiles(under: Self.root.appendingPathComponent(path)) {
+                let rel = String(url.path.dropFirst(Self.root.path.count + 1))
+                breaches += Self.portNames(in: try String(contentsOf: url, encoding: .utf8), table: table).map { "\(rel) uses port \($0)" }
+            }
+        }
+        XCTAssertEqual(breaches, [], "a port in a view (a store of Application asks it):\n" + breaches.joined(separator: "\n"))
+    }
+    /// A protocol of Application is a port or is given to views: one with no line in the table fails, so a new port cannot pass unseen.
+    static func unlistedProtocols(_ source: String, table: [String: String]) -> [String] {
+        let s = code(source) as NSString
+        return try! NSRegularExpression(pattern: #"\bpublic\s+protocol\s+(\w+)"#).matches(in: s as String, range: NSRange(location: 0, length: s.length))
+            .map { s.substring(with: $0.range(at: 1)) }.filter { !["port", "given"].contains(table["Application.\($0)"]) }
+    }
+    func testEveryApplicationProtocolIsAPortOrGiven() throws {
+        let files = Self.swiftFiles(under: Self.root.appendingPathComponent("Packages/LCCore/Sources/Application")), table = Self.classTable()
+        XCTAssertEqual(try files.flatMap { Self.unlistedProtocols(try String(contentsOf: $0, encoding: .utf8), table: table) }, [], "no line in targets.txt")
+    }
+    func testPlantedPortsAreCaught() {
+        let table = ["Application.Purchases": "port", "Application.Trip": "given"]
+        XCTAssertEqual(Self.portNames(in: "let shop: any Purchases", table: table), ["Purchases"])
+        XCTAssertEqual(Self.portNames(in: "protocol Out { var shop: any Application.Purchases { get } }; func f<P: Purchases>(_ p: P) {}", table: table), ["Purchases"])
+        XCTAssertEqual(Self.portNames(in: "let t: any Trip // Purchases\nlet myPurchasesRow = \"Purchases\"", table: table), [])
+        XCTAssertEqual(Self.unlistedProtocols("@MainActor\npublic protocol Radio: Sendable {}\npublic protocol Trip {}", table: table), ["Radio"])
     }
 
     // MARK: rule 3, imports per layer folder (v2.6's allowlist, on LCCore / LCApple / LCApp + the three shells)
@@ -149,7 +206,7 @@ final class LayerRulesTests: XCTestCase {
     static func imports(in source: String) -> [String] {
         let s = code(source)
         let re = try! NSRegularExpression(pattern:
-            #"(?:^|[;{}\s])(?:@\w+(?:\([^)]*\))?\s+)*import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?([A-Za-z_][A-Za-z0-9_]*)"#)
+            #"(?:^|[;{}\s])(?:@\w+(?:\([^)]*\))?\s+)*import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?`?([A-Za-z_][A-Za-z0-9_]*)"#)
         let ns = s as NSString
         return re.matches(in: s, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range(at: 1)) }
     }
@@ -202,15 +259,15 @@ final class LayerRulesTests: XCTestCase {
 
     /// The one class table (`Tools/layer_check/targets.txt`, read by the built-object check too): every target folder of every
     /// package has a line in it, so a new target fails here and in the closed world until it is given a class (v2.6 E43).
-    static func classTable() -> Set<String> {
+    static func classTable() -> [String: String] {
         let text = (try? String(contentsOf: root.appendingPathComponent("Tools/layer_check/targets.txt"), encoding: .utf8)) ?? ""
-        return Set(text.split(separator: "\n").compactMap { line -> String? in
+        return Dictionary(text.split(separator: "\n").compactMap { line -> (String, String)? in
             let fields = line.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first?.split(separator: " ") ?? []
-            return fields.count >= 2 ? String(fields[0]) : nil
-        })
+            return fields.count >= 2 ? (String(fields[0]), String(fields[1])) : nil
+        }, uniquingKeysWith: { first, _ in first })
     }
-    static func unclassifiedFolders(_ folders: [(String, String)], table: Set<String>) -> [String] {
-        folders.filter { $0.1.hasPrefix("Packages/") && !table.contains($0.0) }.map { "\($0.1): target \($0.0) has no line in targets.txt" }
+    static func unclassifiedFolders(_ folders: [(String, String)], table: [String: String]) -> [String] {
+        folders.filter { $0.1.hasPrefix("Packages/") && table[$0.0] == nil }.map { "\($0.1): target \($0.0) has no line in targets.txt" }
     }
     /// A program's shell folder is its one `@main` file (v2.6 E44): a second file, at any depth, fails.
     static func shellBreaches(_ counts: [String: [String]]) -> [String] {
@@ -231,7 +288,7 @@ final class LayerRulesTests: XCTestCase {
 
     func testPlantedTargetAndShellBreachesAreCaught() {
         XCTAssertEqual(Self.unclassifiedFolders([("ThemeProbe", "Packages/LCApple/Sources/ThemeProbe"), ("Domain", "Packages/LCCore/Sources/Domain")],
-                                                table: ["Domain"]),
+                                                table: ["Domain": "core"]),
                        ["Packages/LCApple/Sources/ThemeProbe: target ThemeProbe has no line in targets.txt"])
         XCTAssertEqual(Self.shellBreaches(["App": ["App/LondonCommuterApp.swift", "App/Screens/X.swift"], "Watch": ["Watch/W.swift"]]),
                        ["shell App holds 2 Swift files (App/LondonCommuterApp.swift, App/Screens/X.swift); a shell is one @main file"])
@@ -242,6 +299,8 @@ final class LayerRulesTests: XCTestCase {
         XCTAssertEqual(Self.imports(in: "import CoreLocation\n@testable import Device\nimport struct SwiftUI.Color\n  import UIKit.UIGestureRecognizerSubclass"),
                        ["CoreLocation", "Device", "SwiftUI", "UIKit"])
         XCTAssertEqual(Self.imports(in: "let a = 1; import Foundation\n// import UIKit\nlet s = \"import Network\""), ["Foundation"])
+        XCTAssertEqual(Self.imports(in: "import `Device`\nimport struct `Device`.Clock\nlet s = \"https://x\"; import Network /* \" */\nimport UIKit"),
+                       ["Device", "Device", "Network", "UIKit"])
         let d = "Packages/LCCore/Sources/Domain/X.swift"
         XCTAssertEqual(Self.importBreaches(folder: "Domain", rel: d, source: "import Foundation\nimport CoreGraphics"), ["\(d) imports CoreGraphics"])
         XCTAssertEqual(Self.importBreaches(folder: "Domain", rel: d, source: "import UIKit"), ["\(d) imports UIKit"])
