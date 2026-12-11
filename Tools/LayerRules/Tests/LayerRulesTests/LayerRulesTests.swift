@@ -66,6 +66,28 @@ final class LayerRulesTests: XCTestCase {
         XCTAssertEqual(Self.installers([("Packages/LCApp/Sources/AppScene/S.swift", "installAmbient(v)")]), [])
     }
 
+    /// N3 (v3.3 review): the root wires; it draws nothing. A View written there could call a port the root holds, which no view may.
+    static let rootFolders = ["Packages/LCApp/Sources/AppScene/", "Packages/LCApple/Sources/Composition/"]
+    static func rootViews(_ files: [(rel: String, source: String)]) -> [String] {
+        files.filter { f in rootFolders.contains { f.rel.hasPrefix($0) } && code(f.source).range(of: #"\bsome\s+View\b|:\s*(?:[\w.]+\s*,\s*)*(?:SwiftUI\.)?View\b"#, options: .regularExpression) != nil }
+            .map { "\($0.rel) defines a view in the root" }
+    }
+
+    func testTheRootDefinesNoView() throws {
+        let files = try Self.codeFiles().map { (rel: $0.rel, source: try String(contentsOf: $0.url, encoding: .utf8)) }
+        XCTAssertGreaterThan(files.filter { f in Self.rootFolders.contains { f.rel.hasPrefix($0) } }.count, 3, "root folders not found")
+        XCTAssertEqual(Self.rootViews(files), [])
+    }
+
+    func testPlantedRootViewsAreCaught() {
+        let s = "Packages/LCApp/Sources/AppScene/X.swift", c = "Packages/LCApple/Sources/Composition/Y.swift"
+        XCTAssertEqual(Self.rootViews([(s, "struct X: View { var body: some View { Text(\"a\") } }")]), ["\(s) defines a view in the root"])
+        XCTAssertEqual(Self.rootViews([(c, "struct Y: Equatable, SwiftUI.View { var body: Never }")]), ["\(c) defines a view in the root"])
+        XCTAssertEqual(Self.rootViews([(s, "func make() -> some View { EmptyView() }")]), ["\(s) defines a view in the root"])
+        XCTAssertEqual(Self.rootViews([(s, "var body: some Scene { WindowGroup { AppRootView() } } // some View")]), [])
+        XCTAssertEqual(Self.rootViews([("Packages/LCApp/Sources/AppFeature/Z.swift", "struct Z: View {}")]), [])
+    }
+
     static let linkerAttributes = ["@_silgen_name", "@_cdecl", "@_extern"]
     static func linkerAttributes(in source: String) -> [String] {
         let s = code(source)
