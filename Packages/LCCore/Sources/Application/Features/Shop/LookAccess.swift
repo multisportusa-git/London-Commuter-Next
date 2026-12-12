@@ -21,10 +21,10 @@ public struct LookAccess: Equatable, Sendable {
 
     public var products: [String] { onSale ? [plusProduct] + aLaCarte.keys.sorted() : [] }
 
-    /// The product that opens `look`: its own when it has one, else Plus; nil when it is free.
+    /// The product that opens `look`: its own when it has one, Plus for a look of Plus; nil when it is free or in no set (not sold).
     public func product(for look: String) -> String? {
         if free.contains(look) { return nil }
-        return aLaCarte.first { $0.value == look }?.key ?? plusProduct
+        return aLaCarte.first { $0.value == look }?.key ?? (plus.contains(look) ? plusProduct : nil)
     }
 
     public func opens(_ look: String, owned: Set<String>) -> Bool {
