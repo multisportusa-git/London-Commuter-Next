@@ -26,7 +26,7 @@ private func rail(to destination: String, platform: String, at minutes: Double) 
 }
 
 /// TfL's plan: Southeastern "towards Cannon Street" from Charlton to Woolwich Dockyard at `departs`, then the 380.
-private func loopPlan(departs: Double?) -> TripPlan {
+private func loopPlan(departs: Double?, rail: RailFacts = RailFacts()) -> TripPlan {
     let train = JourneyLeg(label: "Southeastern", color: "#000", mode: "national-rail", from: "Charlton", to: "Woolwich Dockyard",
                            path: [[charlton.0, charlton.1], [dockyard.0, dockyard.1]], departureTime: departs.map(at),
                            lineName: "Southeastern", directions: ["London Cannon Street"])
@@ -34,23 +34,20 @@ private func loopPlan(departs: Double?) -> TripPlan {
                          path: [[dockyard.0, dockyard.1], [51.4846, 0.0390]], departureTime: at(28), lineName: "380",
                          directions: ["Belmarsh Prison"])
     return TripPlan(routes: [JourneyRoute(durationMinutes: 22, departureTime: departs.map(at) ?? "", arrivalTime: at(42),
-                                          legs: [train, bus], transferNote: "1 change", fare: nil)])
+                                          legs: [train, bus], transferNote: "1 change", fare: nil)], rail: rail)
 }
 
-private func withTermini<T>(_ body: () throws -> T) rethrows -> T {
-    let saved = TripPlan.terminusCoordinates
-    defer { TripPlan.terminusCoordinates = saved }
-    TripPlan.terminusCoordinates[TripPlan.placeKey("Cannon Street")] = .init(latitude: cannonStreet.0, longitude: cannonStreet.1)
-    TripPlan.terminusCoordinates[TripPlan.placeKey("Slade Green")] = .init(latitude: sladeGreen.0, longitude: sladeGreen.1)
-    return try body()
+private func withTermini<T>(_ body: (RailFacts) throws -> T) rethrows -> T {
+    try body(RailFacts(termini: [TripPlan.placeKey("Cannon Street"): .init(latitude: cannonStreet.0, longitude: cannonStreet.1),
+                                 TripPlan.placeKey("Slade Green"): .init(latitude: sladeGreen.0, longitude: sladeGreen.1)]))
 }
 
 extension TripPlanning {
 @Suite("A rail row belongs to a planner leg by its time, never by a name (R193, Change 194)")
 struct RailRowByTimeR193Tests {
     @Test func theFieldCaseTheLoopTrainIsTheRidersNotTheFirstRowNamedLikeIt() throws {
-        try withTermini {
-            let plan = loopPlan(departs: 20)
+        try withTermini { facts in
+            let plan = loopPlan(departs: 20, rail: facts)
             let london = rail(to: "Cannon Street", platform: "1", at: 2.5)    // 09:02, London-bound
             let slade = rail(to: "Slade Green", platform: "2", at: 20.5)       // 09:20, via Woolwich Dockyard
             #expect(plan.route(for: london) == nil, "a London-bound train taken for the loop service by its name")
@@ -64,9 +61,9 @@ struct RailRowByTimeR193Tests {
     }
 
     @Test func aTrainAtThePlannedTimeHeadingAwayIsRefused() {
-        withTermini {
+        withTermini { facts in
             // A London-bound train a minute after the planned loop service: inside the time window, the wrong way.
-            #expect(loopPlan(departs: 20).route(for: rail(to: "Cannon Street", platform: "1", at: 21)) == nil)
+            #expect(loopPlan(departs: 20, rail: facts).route(for: rail(to: "Cannon Street", platform: "1", at: 21)) == nil)
         }
     }
 
@@ -74,17 +71,16 @@ struct RailRowByTimeR193Tests {
     /// a westbound Cannon Street train runs in the same minutes. Both END at Cannon Street, so the terminus can't tell
     /// them apart; where they CALL can (the broker's service calls, by Darwin RID).
     @Test func theLoopTrainLabelledCannonStreetIsMatchedByWhereItCalls() throws {
-        try withTermini {
-            let saved = TripPlan.railCallsByRID
-            defer { TripPlan.railCallsByRID = saved }
+        try withTermini { facts in
+            var facts = facts
             var loop = rail(to: "London Cannon Street", platform: "1", at: 21)
             loop.serviceId = "LOOP"
             var west = rail(to: "London Cannon Street", platform: "1", at: 19.5)
             west.serviceId = "WEST"
-            TripPlan.railCallsByRID["LOOP"] = ["Woolwich Dockyard", "Woolwich Arsenal", "Plumstead", "Abbey Wood"].map(TripPlan.placeKey)
-            TripPlan.railCallsByRID["WEST"] = ["Westcombe Park", "Maze Hill", "Greenwich", "London Bridge", "London Cannon Street"]
+            facts.callsByRID["LOOP"] = ["Woolwich Dockyard", "Woolwich Arsenal", "Plumstead", "Abbey Wood"].map(TripPlan.placeKey)
+            facts.callsByRID["WEST"] = ["Westcombe Park", "Maze Hill", "Greenwich", "London Bridge", "London Cannon Street"]
                 .map(TripPlan.placeKey)
-            let plan = loopPlan(departs: 20)
+            let plan = loopPlan(departs: 20, rail: facts)
             #expect(plan.route(for: loop) != nil, "calls at Woolwich Dockyard: the planned train, whatever its label")
             #expect(plan.route(for: west) == nil, "does not call at Woolwich Dockyard")
             let rows = LeaveBy.rows(departures: [west, loop], plan: plan, hasDestination: true, walk: nil, earliest: nil,
@@ -98,22 +94,21 @@ struct RailRowByTimeR193Tests {
     /// rows; Darwin's 09:20 loop train, platform 2, calling at Woolwich Dockyard, is the row labelled Dartford. Its calls
     /// decide, whatever the label, with or without its end placed.
     @Test func theLoopTrainLabelledDartfordIsMatchedAndTheCannonStreetRowRefused() throws {
-        let savedCalls = TripPlan.railCallsByRID, savedTermini = TripPlan.terminusCoordinates
-        defer { TripPlan.railCallsByRID = savedCalls; TripPlan.terminusCoordinates = savedTermini }
+        var facts = RailFacts()
         var loop = rail(to: "Dartford", platform: "2", at: 20)
         loop.serviceId = "LOOP2"
         var west = rail(to: "London Cannon Street", platform: "1", at: 21)
         west.serviceId = "WEST2"
-        TripPlan.railCallsByRID["LOOP2"] = ["Woolwich Dockyard", "Woolwich Arsenal", "Plumstead", "Abbey Wood", "Belvedere"]
+        facts.callsByRID["LOOP2"] = ["Woolwich Dockyard", "Woolwich Arsenal", "Plumstead", "Abbey Wood", "Belvedere"]
             .map(TripPlan.placeKey)
-        TripPlan.railCallsByRID["WEST2"] = ["Westcombe Park", "Maze Hill", "Greenwich", "London Bridge", "London Cannon Street"]
+        facts.callsByRID["WEST2"] = ["Westcombe Park", "Maze Hill", "Greenwich", "London Bridge", "London Cannon Street"]
             .map(TripPlan.placeKey)
-        let plan = loopPlan(departs: 20)
         for placed in [false, true] {
-            TripPlan.terminusCoordinates = placed
+            facts.termini = placed
                 ? [TripPlan.placeKey("Dartford"): .init(latitude: 51.4467, longitude: 0.2188),
                    TripPlan.placeKey("London Cannon Street"): .init(latitude: cannonStreet.0, longitude: cannonStreet.1)]
                 : [:]
+            let plan = loopPlan(departs: 20, rail: facts)
             #expect(plan.route(for: loop) != nil, "termini placed \(placed): calls at Woolwich Dockyard")
             #expect(plan.route(for: west) == nil, "termini placed \(placed): does not call there")
             let rows = LeaveBy.rows(departures: [loop, west], plan: plan, hasDestination: true, walk: nil, earliest: nil,
@@ -124,9 +119,6 @@ struct RailRowByTimeR193Tests {
     }
 
     @Test func callsUnknownAndItsEndNotPlacedIsRefusedNeverMatchedByName() {
-        let saved = TripPlan.terminusCoordinates
-        defer { TripPlan.terminusCoordinates = saved }
-        TripPlan.terminusCoordinates = [:]
         // A westbound "Cannon Street" alone in the planned minutes, before the lookups land: refused, so the hero says
         // NEXT ON YOUR PLAN for a refresh rather than offer the wrong train by its name.
         #expect(loopPlan(departs: 20).route(for: rail(to: "Cannon Street", platform: "1", at: 20)) == nil)
@@ -134,10 +126,10 @@ struct RailRowByTimeR193Tests {
     }
 
     @Test func callsUnknownAndItsEndPlacedTheWayItRunsDecides() {
-        withTermini {
-            #expect(loopPlan(departs: 20).route(for: rail(to: "Slade Green", platform: "2", at: 20)) != nil)
+        withTermini { facts in
+            #expect(loopPlan(departs: 20, rail: facts).route(for: rail(to: "Slade Green", platform: "2", at: 20)) != nil)
             // A loop train labelled Cannon Street with no calls yet reads as heading away: refused (blank, not wrong).
-            #expect(loopPlan(departs: 20).route(for: rail(to: "Cannon Street", platform: "1", at: 21)) == nil)
+            #expect(loopPlan(departs: 20, rail: facts).route(for: rail(to: "Cannon Street", platform: "1", at: 21)) == nil)
         }
     }
 
@@ -150,27 +142,27 @@ struct RailRowByTimeR193Tests {
     }
 
     @Test func aLateTrainStillMatchesByItsScheduledTime() {
-        withTermini {
+        withTermini { facts in
             // Scheduled 09:20 (the planner's timetabled time), expected 09:31: still the planned train.
             let late = Departure(line: "Southeastern", mode: "national-rail", platform: "2", direction: "", destination: "Slade Green",
                                  expectedAt: at(31), scheduledAt: at(20), secondsToArrive: 1860, operatorName: "Southeastern",
                                  status: "Delayed")
-            #expect(loopPlan(departs: 20).route(for: late) != nil)
+            #expect(loopPlan(departs: 20, rail: facts).route(for: late) != nil)
         }
     }
 
     @Test func aRailLegWithNoPlannedTimeMatchesNoRow() {
-        withTermini {
-            let plan = loopPlan(departs: nil)
+        withTermini { facts in
+            let plan = loopPlan(departs: nil, rail: facts)
             #expect(plan.route(for: rail(to: "Cannon Street", platform: "1", at: 2.5)) == nil)
             #expect(plan.route(for: rail(to: "Slade Green", platform: "2", at: 20)) == nil)
         }
     }
 
     @Test func aTrainOutsideTheWindowIsAnotherTrain() {
-        withTermini {
+        withTermini { facts in
             // The next Slade Green train, 30 minutes on: the same way, not the planned one.
-            #expect(loopPlan(departs: 20).route(for: rail(to: "Slade Green", platform: "2", at: 50)) == nil)
+            #expect(loopPlan(departs: 20, rail: facts).route(for: rail(to: "Slade Green", platform: "2", at: 50)) == nil)
         }
     }
 }
@@ -214,19 +206,17 @@ struct RailRowByTimeR193Review1Tests {
     /// 09:20 has gone no later train was ever within the planned minutes, and the hero said NEXT ON YOUR PLAN for every
     /// train. A train whose calls are known and include the leg's alighting station serves the leg at any time.
     @Test func aLaterTrainThatCallsAtTheStopServesAPlanWhoseTrainHasGone() {
-        let savedCalls = TripPlan.railCallsByRID
-        defer { TripPlan.railCallsByRID = savedCalls }
-        let plan = loopPlan(departs: 20)                       // the preset's 09:20, long gone at 09:25
+        let facts = RailFacts(callsByRID: ["NEXT": ["Woolwich Dockyard", "Woolwich Arsenal", "Plumstead"].map(TripPlan.placeKey),
+                                          "SKIPS": ["Woolwich Arsenal", "Plumstead"].map(TripPlan.placeKey)])
+        let plan = loopPlan(departs: 20, rail: facts)                       // the preset's 09:20, long gone at 09:25
         var next = rail(to: "Slade Green", platform: "2", at: 35)
         next.serviceId = "NEXT"
-        TripPlan.railCallsByRID["NEXT"] = ["Woolwich Dockyard", "Woolwich Arsenal", "Plumstead"].map(TripPlan.placeKey)
         #expect(plan.route(for: next) != nil, "the 09:35 calls at Woolwich Dockyard: it serves the leg")
         var unknown = rail(to: "Slade Green", platform: "2", at: 35)
         unknown.serviceId = "UNKNOWN"
         #expect(plan.route(for: unknown) == nil, "calls unknown and outside the planned minutes: not taken")
         var skips = rail(to: "Slade Green", platform: "2", at: 35)
         skips.serviceId = "SKIPS"
-        TripPlan.railCallsByRID["SKIPS"] = ["Woolwich Arsenal", "Plumstead"].map(TripPlan.placeKey)
         #expect(plan.route(for: skips) == nil, "does not call at Woolwich Dockyard")
     }
 }

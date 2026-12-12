@@ -234,7 +234,7 @@ public struct CommuteModel: Sendable {
                 if let n = leg.lineName, !n.isEmpty { return n }
                 return leg.label.isEmpty ? nil : leg.label
             }
-            return TripPlan(routes: ans.routes, scopedToLine: chosenLine)
+            return TripPlan(routes: ans.routes, scopedToLine: chosenLine, rail: live.rail)
         }
         let followed = answer?.routes.first
 

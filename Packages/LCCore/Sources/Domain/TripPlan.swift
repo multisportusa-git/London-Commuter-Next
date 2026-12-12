@@ -2,6 +2,21 @@ import Foundation
 
 // MARK: - Which departures serve the trip
 
+/// What is known about National Rail trains, which carry no direction of their own: handed to the plan by whoever learns it
+/// (`CommuteTabStore` the calls; nobody places a terminus yet). The default knows nothing.
+public struct RailFacts: Sendable, Equatable {
+    /// Where trains terminate, by the terminus's `placeKey`.
+    public var termini: [String: Coordinate]
+    /// R193 (Change 194): the stations a train calls at after the boarding station, by Darwin RID (from `callsAfter`), as the
+    /// broker's service calls gave them; a train not here has unknown calls.
+    public var callsByRID: [String: [String]]
+
+    public init(termini: [String: Coordinate] = [:], callsByRID: [String: [String]] = [:]) {
+        self.termini = termini
+        self.callsByRID = callsByRID
+    }
+}
+
 /// Built from the Journey Planner's answers for origin -> destination.
 /// Each answer's first non-walking leg says which line to board and
 /// (newer broker) which terminating destinations serve it.
@@ -24,11 +39,13 @@ public struct TripPlan: Sendable {
     /// on other lines do not appear on the Commute board as if they were the rider's train.
     /// nil (default) preserves the existing behaviour: all services are candidates.
     public let scopedToLineKey: String?
+    public let rail: RailFacts
 
     public static let empty = TripPlan(routes: [])
 
-    public init(routes: [JourneyRoute], scopedToLine: String? = nil) {
+    public init(routes: [JourneyRoute], scopedToLine: String? = nil, rail: RailFacts = RailFacts()) {
         self.routes = routes
+        self.rail = rail
         self.scopedToLineKey = scopedToLine.flatMap { line in
             let k = Self.lineKey(line); return k.isEmpty ? nil : k
         }
@@ -44,14 +61,6 @@ public struct TripPlan: Sendable {
 
     public var hasDirectionData: Bool { services.contains { !$0.directions.isEmpty } }
 
-    /// The planner route a board departure belongs to, or nil if that
-    /// train does not serve the trip.
-    /// Where trains terminate, by name - filled in by LeaveByModel for
-    /// services that carry no direction of their own (National Rail).
-    /// Written by LeaveByModel on the main actor only (unchanged from the
-    /// app target, where this was a plain static); S5 moves it into a store.
-    nonisolated(unsafe) public static var terminusCoordinates: [String: Coordinate] = [:]
-
     /// True when a train ending at `terminus` is heading away from where
     /// this leg goes.
     private static func headsAway(_ leg: JourneyLeg, terminus: Coordinate) -> Bool {
@@ -63,6 +72,8 @@ public struct TripPlan: Sendable {
         return legNorth * endNorth + legEast * endEast < 0
     }
 
+    /// The planner route a board departure belongs to, or nil if that
+    /// train does not serve the trip.
     public func route(for departure: Departure, lineOnly: Bool = false) -> JourneyRoute? {
         // R193 (Change 194): a National Rail row is matched by its time and where it calls, never by a name.
         if Self.isNationalRail(departure) { return railRoute(for: departure) }
@@ -96,9 +107,9 @@ public struct TripPlan: Sendable {
             // If we cannot yet place its terminus (the lookup is async, capped and not retried) nothing says which way
             // it runs, so the fallback refuses it rather than guess; the hero then says NEXT ON YOUR PLAN.
             if lineOnly, departure.direction.isEmpty, !service.directions.isEmpty,
-               Self.terminusCoordinates[Self.placeKey(departure.destination)] == nil { continue }
+               rail.termini[Self.placeKey(departure.destination)] == nil { continue }
             if departure.direction.isEmpty, service.directions.isEmpty || lineOnly,
-               let terminus = Self.terminusCoordinates[Self.placeKey(departure.destination)],
+               let terminus = rail.termini[Self.placeKey(departure.destination)],
                let leg = service.route.legs.first(where: { !$0.isWalking }), Self.headsAway(leg, terminus: terminus) { continue }
             // A bus's destination is TfL's own end of the route, so a
             // different one is the other direction, not a spelling: the
@@ -249,11 +260,6 @@ public struct TripPlan: Sendable {
         DepartureFormatting.date(fromISO8601: d.scheduledAt) ?? DepartureFormatting.date(fromISO8601: d.expectedAt)
     }
 
-    /// R193 (Change 194): the stations a National Rail train calls at after the boarding station, by Darwin RID
-    /// (`containmentKey`s), as the broker's service calls gave them. Filled by LeaveByModel on the main actor (as
-    /// `terminusCoordinates`); a train not here has unknown calls.
-    nonisolated(unsafe) public static var railCallsByRID: [String: [String]] = [:]
-
     /// R193 (Change 194): a National Rail row belongs to a planner route only at the leg's planned boarding time (within
     /// `railMatchWindow`), never by a name. TfL called a loop service via Woolwich "towards Cannon Street", and the first
     /// Cannon Street row on Charlton's board (09:02, London-bound, not calling at Woolwich Dockyard) was taken for the
@@ -271,12 +277,12 @@ public struct TripPlan: Sendable {
             // Known calls decide at any time (review 2, M): a train that calls at the leg's alighting station serves the
             // leg even after the planned one has gone. A saved route's preset is resolved once and not re-planned while
             // the app is open, so otherwise no later train would ever match and the hero said NEXT ON YOUR PLAN all morning.
-            if let rid = departure.serviceId, !rid.isEmpty, let calls = Self.railCallsByRID[rid] {
+            if let rid = departure.serviceId, !rid.isEmpty, let calls = rail.callsByRID[rid] {
                 guard let to = leg.to, Self.calls(calls, at: to, crs: Self.crs(leg.toId)) else { continue }
                 return service.route
             }
             guard abs(time.timeIntervalSince(planned)) <= Self.railMatchWindow else { continue }
-            guard let terminus = Self.terminusCoordinates[Self.placeKey(departure.destination)],
+            guard let terminus = rail.termini[Self.placeKey(departure.destination)],
                   !Self.headsAway(leg, terminus: terminus) else { continue }
             return service.route
         }

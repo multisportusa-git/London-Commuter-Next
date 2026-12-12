@@ -341,24 +341,24 @@ public final class CommuteTabStore {
 
     /// R199: where National Rail trains call after this station, so a loop train labelled with a London terminus is told from
     /// a London-bound one and the hero can offer a rail train at all (a National Rail row is never matched by its name:
-    /// Change 194). The legacy Leave-by filled `TripPlan.railCallsByRID` from the app target; the Commute tab now does it.
+    /// Change 194). The answers are held in `live.rail`, which the screen's plan is made with.
     /// Asked OFF the refresh (it never holds the board), at most 4 at a time, each train once in flight; a failure is not
     /// asked again for 60 s; an answer is refreshed after 3 min; entries are dropped 30 min after they were fetched. A failed
     /// answer, or one without this station, leaves the calls unknown and the matcher refuses the train.
     private func startRailCalls(rows: [Departure], at stop: Station) {
         let t = now()
-        // P3-2: `railCallsByRID` holds the calls AFTER the station that was shown when they were fetched. Once the board is
+        // P3-2: `live.rail.callsByRID` holds the calls AFTER the station that was shown when they were fetched. Once the board is
         // for another station, those entries are wrong for it (a London-bound train would look on-plan): drop what this
         // store fetched, and ask again for the new station.
         if railCallsStationID != stop.id {
-            for rid in railCallsFetchedAt.keys { TripPlan.railCallsByRID[rid] = nil }
+            for rid in railCallsFetchedAt.keys { live.rail.callsByRID[rid] = nil }
             railCallsFetchedAt = [:]
             railCallsFailedAt = [:]
             railCallsStationID = stop.id
         }
         for (rid, at) in railCallsFetchedAt where t.timeIntervalSince(at) > 30 * 60 || t < at {
             railCallsFetchedAt[rid] = nil
-            TripPlan.railCallsByRID[rid] = nil
+            live.rail.callsByRID[rid] = nil
         }
         // (`screen` is only rebuilt at the end of a cycle: ask the model what it needs now.)
         let needs = commute.screen(CommuteInputs(saved: inputs.saved(), live: live, now: t)).needs
@@ -400,7 +400,7 @@ public final class CommuteTabStore {
         // The board moved on to another stop while this was asked: the answer is for a station no longer shown.
         guard stop.id == live.board?.key else { return }
         if let calls, let after = TripPlan.callsAfter(calls, boarding: stop.name, crs: TripPlan.crs(stop.id)) {
-            TripPlan.railCallsByRID[rid] = after
+            live.rail.callsByRID[rid] = after
             railCallsFetchedAt[rid] = now()
             railCallsFailedAt[rid] = nil
         } else {

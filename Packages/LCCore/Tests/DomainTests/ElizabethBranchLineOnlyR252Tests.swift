@@ -16,12 +16,12 @@ private func elizabeth(to destination: String) -> Departure {
 }
 
 private func plan(from: String, to: String, directions: [String],
-                  path: [[Double]] = [[51.4910, 0.0540], [51.4910, 0.1210]]) -> TripPlan {
+                  path: [[Double]] = [[51.4910, 0.0540], [51.4910, 0.1210]], rail: RailFacts = RailFacts()) -> TripPlan {
     TripPlan(routes: [JourneyRoute(durationMinutes: 6, departureTime: at(600), arrivalTime: at(960), legs: [
         JourneyLeg(label: "Elizabeth line", color: "#6950a1", mode: "elizabeth-line", from: from, to: to,
                    path: path, departureTime: at(600), lineName: "Elizabeth line",
                    directions: directions),
-    ], transferNote: "", fare: nil)])
+    ], transferNote: "", fare: nil)], rail: rail)
 }
 
 private let termini: [String: Coordinate] = [
@@ -30,26 +30,24 @@ private let termini: [String: Coordinate] = [
     "Reading": Coordinate(latitude: 51.4584, longitude: -0.9731),
 ]
 
-private func withTermini(_ body: () -> Void) {
-    for (name, c) in termini { TripPlan.terminusCoordinates[TripPlan.placeKey(name)] = c }
-    defer { for name in termini.keys { TripPlan.terminusCoordinates[TripPlan.placeKey(name)] = nil } }
-    body()
+private func withTermini(_ body: (RailFacts) -> Void) {
+    body(RailFacts(termini: Dictionary(uniqueKeysWithValues: termini.map { (TripPlan.placeKey($0.key), $0.value) })))
 }
 
 extension TripPlanning {
 @Suite("Elizabeth line-only fallback refuses the other branch (R252)")
 struct ElizabethBranchLineOnlyR252Tests {
     @Test func aShenfieldTrainIsNotTheWoolwichToAbbeyWoodTrain() {
-        let p = plan(from: "Woolwich", to: "Abbey Wood", directions: ["Abbey Wood"])
-        withTermini {
+        withTermini { rail in
+            let p = plan(from: "Woolwich", to: "Abbey Wood", directions: ["Abbey Wood"], rail: rail)
             #expect(p.route(for: elizabeth(to: "Shenfield"), lineOnly: true) == nil)
         }
     }
 
     @Test func anAbbeyWoodTrainStillMatchesAndShenfieldPlansStillMatchShenfield() {
-        let p = plan(from: "Woolwich", to: "Abbey Wood", directions: ["Abbey Wood"])
-        let q = plan(from: "Stratford", to: "Romford", directions: ["Shenfield"])
-        withTermini {
+        withTermini { rail in
+            let p = plan(from: "Woolwich", to: "Abbey Wood", directions: ["Abbey Wood"], rail: rail)
+            let q = plan(from: "Stratford", to: "Romford", directions: ["Shenfield"], rail: rail)
             #expect(p.route(for: elizabeth(to: "Abbey Wood"), lineOnly: true) != nil)
             #expect(q.route(for: elizabeth(to: "Shenfield"), lineOnly: true) != nil)
             #expect(q.route(for: elizabeth(to: "Abbey Wood"), lineOnly: true) == nil)
@@ -57,8 +55,8 @@ struct ElizabethBranchLineOnlyR252Tests {
     }
 
     @Test func aWestboundLegKeepsTheFallbackForAnyTerminus() {
-        let p = plan(from: "Woolwich", to: "Canary Wharf", directions: ["Paddington"], path: [[51.4910, 0.0540], [51.5050, -0.0200]])
-        withTermini {
+        withTermini { rail in
+            let p = plan(from: "Woolwich", to: "Canary Wharf", directions: ["Paddington"], path: [[51.4910, 0.0540], [51.5050, -0.0200]], rail: rail)
             #expect(p.route(for: elizabeth(to: "Reading"), lineOnly: true) != nil)
         }
     }
