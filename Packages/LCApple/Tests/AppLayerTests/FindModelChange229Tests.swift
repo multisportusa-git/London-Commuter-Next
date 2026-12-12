@@ -4,6 +4,7 @@
 @testable import Device
 @testable import LookFeature
 @testable import Composition
+@testable import TestSupport
 import Foundation
 import Testing
 
@@ -127,13 +128,13 @@ struct RecentStationsChange229Tests {
 
     @Test func openingABoardRemembersItAndTheNextFindShowsIt() throws {
         let recents = try #require(UserDefaults(suiteName: "change229.recents.\(UUID().uuidString)").map { RecentStations(defaults: $0) })
-        let store = FindBoardStore(provider: RecordingSearchProvider([]), favourites: [], search: StationSearch.bundled, recents: recents, now: { Date() })
+        let store = FindBoardStore(provider: RecordingSearchProvider([]), favourites: [], search: StationSearch.bundled, recents: recents, deadlines: ImmediateDeadlines(), now: { Date() })
         store.send(.setQuery("bank"))
         let bank = try #require(store.model.topHit)
         store.send(.openBoard(stationID: bank.id, name: bank.name.value))
         #expect(recents.load().first?.id == "HUBBAN")
         #expect(recents.load().first?.lines?.isEmpty == false, "the station is remembered whole, lines and all")
-        let next = FindBoardStore(provider: RecordingSearchProvider([]), favourites: [], search: StationSearch.bundled, recents: recents, now: { Date() })
+        let next = FindBoardStore(provider: RecordingSearchProvider([]), favourites: [], search: StationSearch.bundled, recents: recents, deadlines: ImmediateDeadlines(), now: { Date() })
         #expect(next.model.sections.map(\.section) == [.recent])
     }
 
@@ -148,11 +149,10 @@ struct RecentStationsChange229Tests {
     /// Without the app's own list (R384) the store is the broker alone, as before.
     @Test func withoutTheListTheBrokerAloneAnswers() async {
         let p = RecordingSearchProvider([.success([Station(id: "LBG", name: "London Bridge", modes: ["national-rail"])])])
-        let store = FindBoardStore(provider: p, favourites: [], search: nil, now: { Date() })
+        let store = FindBoardStore(provider: p, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         store.send(.setQuery("kngs cross"))
         #expect(store.model.searchState == Phrase(.stateLoading))
-        for _ in 0..<150 where p.queries.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
-        try? await Task.sleep(for: .milliseconds(60))
+        await store.searchTask?.value
         #expect(p.queries == ["kngs cross"])
         #expect(store.model.topHit?.id == "LBG")
     }
@@ -173,9 +173,9 @@ struct RecentStationsChange229Tests {
             func railCalls(rid: String, upcoming: [String], passed: [String]) async -> FetchResult<[RailCall]> { .refused(Reason("x")) }
             func lineSequence(lineID: String, stationID: String, towards: String?) async -> FetchResult<LineSequence> { .refused(Reason("x")) }
         }
-        let store = FindBoardStore(provider: Near(), favourites: [], search: StationSearch.bundled, now: { Date() })
+        let store = FindBoardStore(provider: Near(), favourites: [], search: StationSearch.bundled, deadlines: ImmediateDeadlines(), now: { Date() })
         store.loadNearby(lat: 51.4866, lon: 0.0318)
-        for _ in 0..<150 where store.model.sections.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
+        await store.lookupTask?.value
         #expect(store.model.sections.first?.rows.map(\.id) == ["CTN", "4900", "4901"])
     }
 }

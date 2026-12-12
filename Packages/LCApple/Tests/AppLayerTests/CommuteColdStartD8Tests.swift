@@ -27,7 +27,7 @@ private final class D8RefusingDisk: TripSnapshotStoring, @unchecked Sendable {
 private func d8Store(_ provider: CommuteFakeProvider, _ box: C237Saved, clock: C237Clock, disk: any TripSnapshotStoring,
                      modes: String? = nil) -> CommuteTabStore {
     let inputs = CommuteStoreInputs(saved: { box.saved }, directionFix: { box.fix }, modes: { modes }, isLocked: { box.locked })
-    return CommuteTabStore(provider: provider, inputs: inputs, now: { clock.now }, deadlines: GCDDeadlineScheduler(), planDeadline: .seconds(1800), qaPlanFailures: 0,
+    return CommuteTabStore(provider: provider, inputs: inputs, now: { clock.now }, deadlines: HeldDeadlines(), qaPlanFailures: 0,
                            planMemory: CommutePlanMemory(store: disk))
 }
 
@@ -40,7 +40,7 @@ private func d8Offline() -> CommuteFakeProvider {
     CommuteFakeProvider(journey: { _ in .offline(lastGood: nil, since: nil) }, arrivals: { _ in .offline(lastGood: nil, since: nil) })
 }
 
-@Suite("Commute keeps the last good answer across a launch (D8)", .timeLimit(.minutes(10)))
+@Suite("Commute keeps the last good answer across a launch (D8)")
 @MainActor
 struct CommuteColdStartD8Tests {
     let now = C237.london("08:00")

@@ -26,7 +26,7 @@ private func busRow() -> Departure {
               operatorName: nil, status: nil, vehicleId: "YX61DPF", serviceId: nil)
 }
 
-@Suite("R89: row tap and Stops")
+@Suite("R89: row tap and Stops", .endsAHangInTheSnapshotRun)
 @MainActor
 struct BoardRowTapTests {
     @Test func aTapOpensTheRowsOwnVehicle() throws {
@@ -48,11 +48,11 @@ struct BoardRowTapTests {
 
     @Test func tappingTheRowOpensAndStopsOnlyExpands() async throws {
         let p = StubProvider(boards: [.departures: try goldenBoard("board-rail")], caps: .baseline)
-        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        for _ in 0..<2000 where s.model.rows.count != 5 { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { s.model.rows.count == 5 }
         let row = try #require(s.model.rows.first { !$0.callingPoints.isEmpty })
 
         s.send(StopsControl.intent(for: row))
@@ -103,7 +103,7 @@ struct StopsTapTargetTests {
     }
 }
 
-@Suite("R89: Back before I'm on, and the lock")
+@Suite("R89: Back before I'm on, and the lock", .endsAHangInTheSnapshotRun)
 @MainActor
 struct BoardTripBackAndLockTests {
     @Test func backBeforeBoardingEndsATripStartedFromTheBoard() {
@@ -228,13 +228,13 @@ struct BoardTripBackAndLockTests {
 
     @Test func lockedMeansTheRowAndStopsDoNotRespond() async throws {
         let p = StubProvider(boards: [.departures: try goldenBoard("board-rail")], caps: .baseline)
-        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         var locked = true
         s.isLocked = { locked }
         s.start()
-        for _ in 0..<2000 where s.model.rows.count != 5 { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { s.model.rows.count == 5 }
         let row = try #require(s.model.rows.first { !$0.callingPoints.isEmpty })
 
         s.send(row.tapIntent)

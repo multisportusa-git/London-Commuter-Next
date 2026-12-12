@@ -185,7 +185,7 @@ struct WiringRunningTripTests {
 
 // MARK: Review fixes (independent review, 14 Oct)
 
-@Suite("Wiring: review fixes")
+@Suite("Wiring: review fixes", .endsAHangInTheSnapshotRun)
 @MainActor
 struct WiringReviewFixTests {
     /// Nit 8: once the trip goes, the screen is closed for good, and `.dismiss` has nothing to dismiss.
@@ -243,7 +243,7 @@ struct WiringReviewFixTests {
         let r = root(session)
         let send: @MainActor (Intent) -> Void = { _ = r.send($0) }
         await Task.detached { WiredTripScreen.deliver(.trip(.confirmBoarded), to: send) }.value
-        for _ in 0..<200 where session.sent.isEmpty { await Task.yield() }
+        await waitUntil { !session.sent.isEmpty }
         #expect(session.sent == [.confirmBoarded])
         WiredTripScreen.deliver(.trip(.undo), to: send)
         #expect(session.sent == [.confirmBoarded, .undo], "on the main thread it is delivered at once")

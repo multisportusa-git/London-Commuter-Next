@@ -21,7 +21,7 @@ import Testing
 
 private let busOff = "tube,overground,dlr,elizabeth-line,tram,rail"
 
-@Suite("M0-P1-settings-2 Near Me honours Bus off")
+@Suite("M0-P1-settings-2 Near Me honours Bus off", .endsAHang)
 @MainActor
 struct M0P1S2NearMeTests {
     typealias St = NearMeStoreTests
@@ -35,10 +35,10 @@ struct M0P1S2NearMeTests {
         let stations = [busNoModes, station]
         provider.handler = { _ in .success(stations) }
         let defaults = UserDefaults(suiteName: "m0p1s2.\(UUID().uuidString)")!
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let s = NearMeStore(provider: provider, find: find, cache: NearbyCacheStore(defaults: defaults),
                             settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail,interchange"),
-                            timing: St.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                            timing: St.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         find.modesParam = modesParam
         s.modesParam = modesParam
         s.updateLocation(.fix(St.here))

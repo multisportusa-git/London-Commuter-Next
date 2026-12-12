@@ -10,7 +10,7 @@ import Testing
 
 // PR-A3 follow-up review (14 Oct): each item with the test that failed on 8930b38.
 
-@Suite("TripSession: follow-up review")
+@Suite("TripSession: follow-up review", .endsAHang)
 @MainActor
 struct TripReviewFollowUpTests {
     // MARK: The run's direction comes from the leg
@@ -193,7 +193,7 @@ struct TripReviewFollowUpTests {
         await provider.untilEntered()
         session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)], id: "B")))
         let b = Task { await session.tick() }
-        for _ in 0..<50 where provider.entries < 2 { await Task.yield() }
+        await waitUntil { provider.entries == 2 }
         #expect(provider.entries == 2, "B's first poll runs while A's is still out")
         provider.answer(.fresh([], asOf: T.t0))
         provider.answer(.fresh([T.row(line: "486", mode: .bus, at: T.at(8), vehicle: "YX61DPF")], asOf: T.t0))

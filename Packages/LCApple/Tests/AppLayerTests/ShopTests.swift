@@ -59,7 +59,7 @@ struct LookAccessTests {
     }
 }
 
-@Suite("Goal 3: the shop, the picker and the live look")
+@Suite("Goal 3: the shop, the picker and the live look", .endsAHang)
 @MainActor
 struct ShopStoreTests {
     private let store = FakeStore()
@@ -86,10 +86,10 @@ struct ShopStoreTests {
         store.ownedNow = [plus]
         let d = try prefs(paid), shop = shop(), live = look(d, shop)
         let running = Task { await shop.run() }
-        while shop.owned == nil { await Task.yield() }
+        await waitUntil { shop.owned != nil }
         #expect(live.look.theme.id.rawValue == "grid")
         store.changed(to: [])
-        while shop.owned != [] { await Task.yield() }
+        await waitUntil { shop.owned == [] }
         #expect(live.look.theme.id.rawValue == "convoy")
         #expect(await shop.buy(plus))
         #expect(live.look.theme.id.rawValue == "grid")

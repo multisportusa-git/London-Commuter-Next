@@ -1,3 +1,4 @@
+@testable import TestSupport
 @testable import Presentation
 @testable import Application
 @testable import Domain
@@ -12,7 +13,7 @@ import Testing
 // the list. The twin is found among every station the search model is given (results, the app's own list, nearby, saved, recent), by
 // the same rule the list uses (NearMeReach.linkedRail: same name key, within 400 m).
 
-@Suite("KS2: search rows carry the linked National Rail twin's modes")
+@Suite("KS2: search rows carry the linked National Rail twin's modes", .endsAHang)
 @MainActor
 struct SearchRailTwinKS2Tests {
     private let now = Date(timeIntervalSince1970: 1_791_000_000)
@@ -78,9 +79,9 @@ struct SearchRailTwinKS2Tests {
         let provider = NearMeProvider()
         provider.handler = { _ in .success([self.dlr, self.rail]) }
         let defaults = UserDefaults(suiteName: "ks2.\(UUID().uuidString)")!
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let store = NearMeStore(provider: provider, find: find, cache: NearbyCacheStore(defaults: defaults),
-                                settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail"), timing: St.timing, now: { self.now })
+                                settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail"), timing: St.timing, deadlines: NearMeStoreTests.deadlines(), now: { self.now })
         store.updateLocation(.fix(St.here))
         await waitForLookup(store)
         store.toggleFilter(.rail)

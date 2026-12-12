@@ -19,10 +19,10 @@ import Testing
 @MainActor
 private func makeStore(_ provider: CommuteFakeProvider, saved: CommuteSaved, clock: C237Clock) -> CommuteTabStore {
     let inputs = CommuteStoreInputs(saved: { saved }, directionFix: { nil }, isLocked: { false })
-    return CommuteTabStore(provider: provider, inputs: inputs, bridge: { nil }, now: { clock.now }, deadlines: GCDDeadlineScheduler(), planDeadline: .seconds(1800))
+    return CommuteTabStore(provider: provider, inputs: inputs, bridge: { nil }, now: { clock.now }, deadlines: HeldDeadlines())
 }
 
-@Suite("R234: a held stale board keeps getting older", .timeLimit(.minutes(10)))
+@Suite("R234: a held stale board keeps getting older")
 @MainActor
 struct StaleBoardAgesR234Tests {
     let now = C237.london("08:00")
@@ -85,7 +85,7 @@ private func r199Calls(_ dep: Date) -> [RailCall] {
               expectedArrival: C237.stamp(dep.addingTimeInterval(1320)))]
 }
 
-@Suite("R199: the Commute store fetches the calls of the board's National Rail trains", .serialized, .timeLimit(.minutes(10)))
+@Suite("R199: the Commute store fetches the calls of the board's National Rail trains", .serialized)
 @MainActor
 struct RailCallsStoreR199Tests {
     let now = C237.london("08:00")
@@ -172,7 +172,7 @@ private final class SavedBox {
 
 private let p32Greenwich = Station(id: "GNW", name: "Greenwich", lat: 51.4781, lon: -0.0149)
 
-@Suite("P3-2: rail calls held for one station are not used for another", .serialized, .timeLimit(.minutes(10)))
+@Suite("P3-2: rail calls held for one station are not used for another", .serialized)
 @MainActor
 struct RailCallsStationSwitchTests {
     let now = C237.london("08:00")
@@ -195,7 +195,7 @@ struct RailCallsStationSwitchTests {
         let saved = SavedBox(CommuteSaved(home: C237.home, work: r199CannonStreet))
         let inputs = CommuteStoreInputs(saved: { saved.saved }, directionFix: { nil }, isLocked: { false })
         let clock = C237Clock(now)
-        let store = CommuteTabStore(provider: provider, inputs: inputs, bridge: { nil }, now: { clock.now }, deadlines: GCDDeadlineScheduler(), planDeadline: .seconds(1800))
+        let store = CommuteTabStore(provider: provider, inputs: inputs, bridge: { nil }, now: { clock.now }, deadlines: HeldDeadlines())
         await store.refresh()
         await store.railCallsPending?.value
         let afterCharlton = TripPlan.railCallsByRID[rid]

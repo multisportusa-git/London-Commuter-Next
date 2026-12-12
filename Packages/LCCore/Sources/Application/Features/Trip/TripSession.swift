@@ -52,6 +52,8 @@ public final class TripSession: TripSessionProviding {
     @ObservationIgnored private let railNetwork: @MainActor () -> RailNetwork?
     /// R254: how long a poll waits, in all, for the listed trains' calls (`railCallsCap`; tests shorten it).
     @ObservationIgnored private let railCallsWait: Duration
+    /// The rider's last pull to refresh (for tests to await).
+    @ObservationIgnored private(set) var refreshTask: Task<Void, Never>?
     /// R254: fires the deadline; tests inject an immediate scheduler to remove wall-clock dependency.
     /// R254: the rail-calls cap's timer (its own threads: see `DeadlineScheduler`; tests may fire it at once).
     @ObservationIgnored private let railCallsScheduler: any DeadlineScheduler
@@ -191,7 +193,7 @@ public final class TripSession: TripSessionProviding {
         case .confirmClose: e.close(now: t)
         case .openTrip: return
         case .refresh:
-            Task { await self.tick() }
+            refreshTask = Task { await self.tick() }
             return
         }
         engine = e

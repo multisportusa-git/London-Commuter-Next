@@ -4,13 +4,14 @@
 @testable import Device
 @testable import LookFeature
 @testable import Composition
+@testable import TestSupport
 import Foundation
 import Testing
 
 // Lane N9 (K24): a Saved row, and a stop restored from an old cache, say their routes ("380 · 486") when the latest nearby
 // answer knows them, and never invent them; a long list shows at most six routes and counts the rest ("+18").
 
-@Suite("N9: routes on Saved rows and a capped route list", .timeLimit(.minutes(5)))
+@Suite("N9: routes on Saved rows and a capped route list", .endsAHang)
 @MainActor
 struct NearMeRoutesN9Tests {
     private let now = Date(timeIntervalSince1970: 1_791_000_000)
@@ -19,10 +20,10 @@ struct NearMeRoutesN9Tests {
         let provider = NearMeProvider()
         provider.handler = { call in .success(call.types == "bus" ? buses : stations) }
         let defaults = UserDefaults(suiteName: "n9.\(UUID().uuidString)")!
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let store = NearMeStore(provider: provider, find: find, cache: NearbyCacheStore(defaults: defaults),
                                 settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail,underground,interchange"),
-                                timing: NearMeStoreTests.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                                timing: NearMeStoreTests.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         store.updateLocation(.fix(NearMeStoreTests.here))
         await waitForLookup(store)
         #expect(store.status == .loaded, "load ended as \(store.status)")

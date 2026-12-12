@@ -301,7 +301,7 @@ struct LockBadgeDrawnTests {
                                   backing: .buffered, defer: false)
             window.contentView = host
             host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+            runMainLoopUntilIdle()
             host.layoutSubtreeIfNeeded()
             if locked {
                 let badge = regions.lockBadge

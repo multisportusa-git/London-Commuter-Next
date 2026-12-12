@@ -32,7 +32,7 @@ struct BusTrip {
     }
 }
 
-@Suite("TripSession: review fixes")
+@Suite("TripSession: review fixes", .endsAHang)
 @MainActor
 struct TripReviewFixesTests {
     // MARK: 1. On board only with evidence
@@ -259,11 +259,13 @@ struct TripReviewFixesTests {
         let poll = Task { await session.tick() }
         await provider.untilEntered()
         session.send(.refresh)
-        for _ in 0..<20 { await Task.yield() }
+        // The refresh has ended, or has (wrongly) asked too.
+        let ended = Gate(), refresh = session.refreshTask
+        Task { await refresh?.value; ended.open() }
+        await waitUntil { ended.isOpen || provider.entries > 1 }
         #expect(provider.entries == 1, "the refresh waits for the poll in flight")
         provider.answer(.fresh([], asOf: T.t0))
         await poll.value
-        for _ in 0..<20 { await Task.yield() }
         provider.answer(.fresh([], asOf: T.t0))
     }
 

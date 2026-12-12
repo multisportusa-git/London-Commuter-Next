@@ -1,6 +1,7 @@
 @testable import Domain
 @testable import Application
 @testable import Device
+@testable import TestSupport
 import Foundation
 import Testing
 
@@ -43,7 +44,7 @@ private func body(server: Date, age: Double) -> Data {
     Data(#"{"board":"departures","generatedAt":"\#(iso(server.addingTimeInterval(-age)))","rows":[],"messages":[]}"#.utf8)
 }
 
-@Suite("Clock steps and skew (R233, R241)")
+@Suite("Clock steps and skew (R233, R241)", .endsAHang)
 struct ClockSkewR233R241Tests {
     // MARK: R233
 
@@ -69,7 +70,7 @@ struct ClockSkewR233R241Tests {
         await feed.refresh()
         clock.advance(-3600)
         let updates = await feed.updates()   // held to the end: a dropped stream unsubscribes and stops the loop
-        try await Task.sleep(for: .milliseconds(200))
+        await waitUntil { slept.first != nil }
         let first = try #require(slept.first)
         #expect(first <= .seconds(10), "slept \(first) after a clock step of an hour")
         withExtendedLifetime(updates) {}
@@ -184,8 +185,7 @@ private final class CallCount: @unchecked Sendable {
 }
 
 private final class Sleeps: @unchecked Sendable {
-    private let lock = NSLock()
-    private var all: [Duration] = []
-    func add(_ d: Duration) { lock.withLock { all.append(d) } }
-    var first: Duration? { lock.withLock { all.first } }
+    private let all = Watched<[Duration]>([])
+    func add(_ d: Duration) { all.update { $0.append(d) } }
+    var first: Duration? { all.value.first }
 }

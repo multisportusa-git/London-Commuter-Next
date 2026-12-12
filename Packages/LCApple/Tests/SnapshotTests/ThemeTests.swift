@@ -43,22 +43,22 @@ struct PlatformAndFindTests {
     }
 }
 
-@Suite("Find a board store")
+@Suite("Find a board store", .endsAHangInTheSnapshotRun)
 @MainActor
 struct FindBoardStoreTests {
     @Test func searchesAfterTypingAndOpensTheChosenStation() async throws {
         let p = StubProvider(boards: [:], caps: .baseline)
         // Change 229: the broker path alone (`search: nil`); FindSmartSearchChange229Tests runs it with the app's own list.
-        let store = FindBoardStore(provider: p, favourites: [], search: nil, now: { Date() })
+        let store = FindBoardStore(provider: p, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         var opened: Station?
         store.onOpen = { opened = $0 }
         store.loadNearby(lat: 51.48, lon: 0.03)
-        for _ in 0..<200 where store.model.sections.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { !store.model.sections.isEmpty }
         #expect(store.model.sections.map(\.section) == [.nearby])
 
         store.send(.setQuery("bridge"))
         #expect(store.model.searchState?.text() == "Loading…")
-        for _ in 0..<200 where store.model.searchState != nil { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { store.model.searchState == nil }
         let row = try #require(store.model.sections.first?.rows.first)
         #expect(row.name.value == "London Bridge")
         store.send(.openBoard(stationID: row.id, name: row.name.value))
@@ -69,7 +69,7 @@ struct FindBoardStoreTests {
         await p.goOffline()
         store.send(.setQuery("london bridg"))
         #expect(store.model.sections.first?.rows.first?.name.value == "London Bridge")
-        for _ in 0..<200 where store.model.searchState == nil { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { store.model.searchState != nil }
         // Offline after a result (Change 170): the last results stay, said to be old ("Offline · last updated HH:MM",
         // the time they loaded); "nothing loaded yet" is only for a search that never loaded anything
         // (FindBoardStoreOfflineTests.offlineWithNothingLoadedSaysSo).
@@ -167,21 +167,14 @@ struct ThemeContractTests {
     }
 }
 
-@Suite("Board store: platform view and station changes")
+@Suite("Board store: platform view and station changes", .endsAHangInTheSnapshotRun)
 @MainActor
 struct BoardStoreMoreTests {
-    /// Waits up to 10 s for `condition`, and fails loudly if it never holds (ledger R34: a 2 s silent give-up
-    /// made these tests fail at random on a busy Mac).
-    func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-        for _ in 0..<2000 where !condition() { try await Task.sleep(for: .milliseconds(5)) }
-        if !condition() { Issue.record("waitFor timed out after 10 s", sourceLocation: sourceLocation) }
-    }
-
     @Test func platformOpensAndCloses() async throws {
         let p = StubProvider(boards: [.departures: try goldenBoard("board-rail")], caps: .baseline)
-        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         store.start()
-        try await waitFor { store.model.rows.count == 5 }
+        await waitUntil { store.model.rows.count == 5 }
         store.send(.openPlatform("1"))
         #expect(store.platformModel?.title.text() == "Platform 1")
         store.send(.closePlatform)
@@ -195,28 +188,30 @@ struct BoardStoreMoreTests {
     // (Labs off) does not start polling when the station changes.
     @Test func stationChangesCollapseAndStoppedStoresStayStopped() async throws {
         let p = StubProvider(boards: [.departures: try goldenBoard("board-rail")], caps: .baseline)
-        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let deadlines = HeldDeadlines()
+        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: deadlines, now: { Date() })
         store.start()
-        try await waitFor { store.model.rows.count == 5 }
+        await waitUntil { store.model.rows.count == 5 }
         store.setStation(id: "HUBLST", name: "Liverpool Street", modes: nil)
         store.setStation(id: "LBG", name: "London Bridge", modes: nil)
-        try await waitFor { store.request.stationID == "LBG" }
+        await waitUntil { !deadlines.pending.isEmpty }
+        #expect(deadlines.pending == [.milliseconds(250)], "two changes, one wait")
+        deadlines.fireNext()
+        await waitUntil { store.model.station.value == "London Bridge" }
         #expect(store.request.stationID == "LBG")
         // The LBG board must have gone out before the store stops: otherwise it can land after `before` is read
         // below and look like a stopped store fetching (a flake seen 14 Oct 19:0x, Change 124).
-        for _ in 0..<2000 {
-            if await p.requests.contains(where: { $0.stationID == "LBG" }) { break }
-            try await Task.sleep(for: .milliseconds(5))
-        }
+        await waitUntil { p.asked.value.contains { $0.stationID == "LBG" } }
         let asked = await p.requests.map(\.stationID)
         #expect(asked.contains("LBG") && !asked.contains("HUBLST"))
 
         store.stop()
         let before = await p.requests.count
         store.setStation(id: "CTN", name: "Charlton", modes: nil)
-        try await waitFor { store.request.stationID == "CTN" }
-        // A stopped store stays stopped: give it time to (wrongly) fetch, then check nothing went out.
-        try await Task.sleep(for: .milliseconds(450))
+        await deadlines.fireWhenAsked()
+        await waitUntil { store.model.station.value == "Charlton" }
+        // A stopped store stays stopped: it began no subscription, the only thing of its that fetches.
+        #expect(store.subscription == nil && deadlines.pending.isEmpty)
         #expect(store.request.stationID == "CTN")
         #expect(await p.requests.count == before)
     }

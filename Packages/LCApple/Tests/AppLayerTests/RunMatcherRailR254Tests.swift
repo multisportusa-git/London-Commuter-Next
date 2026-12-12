@@ -197,7 +197,7 @@ struct RunMatcherRailR254Tests {
         #expect(rig.session.current?.vehicle?.run?.vehicle == nil)
     }
 
-    @Test(.timeLimit(.minutes(1))) func aSlowCallsAnswerNeverHoldsThePollPastTheCapAndIsDropped() async {
+    @Test func aSlowCallsAnswerNeverHoldsThePollPastTheCapAndIsDropped() async {
         // Each listed train's calls may take the app's 15 s timeout; asked one after another that was a ~45 s poll.
         //
         // Fix for FLK-flaky-timing (jobs 2-20261027-132232, 2-20261027-132234, 134-141 s): the GCD deadline calls
@@ -232,10 +232,13 @@ struct RunMatcherRailR254Tests {
         provider.release()
     }
 
-    @Test(.timeLimit(.minutes(1))) func callsThatNeverAnswerAreTimedOutNotAwaited() async {
+    @Test(.endsAHang) func callsThatNeverAnswerAreTimedOutNotAwaited() async {
         let provider = SlowRailProvider(answer: .fresh(Loop.loopCalls, asOf: T.t0)) { .fresh([], asOf: T.t0) }
         let asks = ["A", "B"].map { RailCandidateAsk(rid: $0, upcoming: ["Charlton"]) }
-        let got = await TripSession.railCalls(asks, provider: provider, wait: .milliseconds(200), scheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let deadlines = HeldDeadlines()
+        async let calls = TripSession.railCalls(asks, provider: provider, wait: .milliseconds(200), scheduler: deadlines)
+        await deadlines.fireWhenAsked()
+        let got = await calls
         #expect(got["A"]?.value == nil && got["B"]?.value == nil, "late answers used")
         #expect(Set(got.keys) == ["A", "B"], "every ask is answered, the stuck ones as refused")
         provider.release()
@@ -503,13 +506,5 @@ struct RunMatcherRailR254Tests {
         let found = RunMatcher.find(rows, leg: bus, run: nil, near: nil, notBefore: T.t0, rail: ev)
         #expect(found?.vehicleId == "YX2")
         #expect(found?.vehicleId == RunMatcher.find(rows, leg: bus, run: nil, near: nil, notBefore: T.t0)?.vehicleId, "evidence changed a bus match")
-    }
-}
-
-/// Fires the deadline at once, inside `schedule` (FLK-flaky-timing: no wall-clock wait; was `{ item, _ in item.perform() }`).
-struct ImmediateDeadlines: DeadlineScheduler {
-    func schedule(after wait: Duration, _ fire: @escaping @Sendable () -> Void) -> DeadlineHandle {
-        fire()
-        return DeadlineHandle {}
     }
 }

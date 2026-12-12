@@ -12,7 +12,9 @@ import Foundation
 actor StubProvider: TransitProvider {
     var boards: [BoardKind: BoardWire]
     let caps: BrokerStatus
-    private(set) var requests: [BoardRequest] = []
+    /// Every board asked for, in order; a test can wait on it.
+    nonisolated let asked = Watched<[BoardRequest]>([])
+    var requests: [BoardRequest] { asked.value }
     init(boards: [BoardKind: BoardWire], caps: BrokerStatus) {
         self.boards = boards
         self.caps = caps
@@ -31,7 +33,7 @@ actor StubProvider: TransitProvider {
         [Station(id: "CTN", name: "Charlton", modes: ["national-rail"], distanceM: 320)]
     }
     func board(_ request: BoardRequest) async throws(ProviderError) -> Sourced<BoardWire> {
-        requests.append(request)
+        asked.update { $0.append(request) }
         guard let b = boards[request.kind] else { throw .notFound }
         return Sourced(b, source: .liveNationalRail, asOf: Date())
     }
