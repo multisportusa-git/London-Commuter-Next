@@ -70,7 +70,7 @@ public struct LookSettingsPage: View {
                 if let line = model.fallbackLine { Text(line) }
             }
 
-            if let shop = model.shop { plusSection(shop) }
+            if let shop = model.sellingShop { plusSection(shop) }
 
             // Change 262 (K15): Standard (the default; red bus, et al) or Theme.
             Section {

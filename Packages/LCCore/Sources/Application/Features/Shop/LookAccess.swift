@@ -5,9 +5,11 @@ public struct LookAccess: Equatable, Sendable {
     public let plusProduct: String
     public let plus: Set<String>
     public let aLaCarte: [String: String]   // product -> the one look it opens
+    /// false: this release sells nothing (the Paid Apps agreement is not Active, P3 J29). What is not free is then not offered at all.
+    public let onSale: Bool
 
-    public init(free: Set<String>, plusProduct: String, plus: Set<String>, aLaCarte: [String: String]) {
-        self.free = free; self.plusProduct = plusProduct; self.plus = plus; self.aLaCarte = aLaCarte
+    public init(free: Set<String>, plusProduct: String, plus: Set<String>, aLaCarte: [String: String], onSale: Bool = true) {
+        self.free = free; self.plusProduct = plusProduct; self.plus = plus; self.aLaCarte = aLaCarte; self.onSale = onSale
     }
 
     /// LC Next 1.0. The free look is the default one (JB, 10 Dec: Line x Convoy); new looks join as their own product.
@@ -17,7 +19,7 @@ public struct LookAccess: Equatable, Sendable {
         plus: ["template.traveler", "theme.wayfinder", "theme.grid"],
         aLaCarte: [:])
 
-    public var products: [String] { [plusProduct] + aLaCarte.keys.sorted() }
+    public var products: [String] { onSale ? [plusProduct] + aLaCarte.keys.sorted() : [] }
 
     /// The product that opens `look`: its own when it has one, else Plus; nil when it is free.
     public func product(for look: String) -> String? {

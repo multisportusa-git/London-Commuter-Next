@@ -193,6 +193,24 @@ struct ShopStoreTests {
         #expect(m.plusLine == "Opens Traveler, Wayfinder, Grid. One payment, yours to keep.")
     }
 
+    /// JB, 12 Dec ("ship free first"): while the paid product cannot be sold, the table's one switch takes LC Plus off the page: no buy
+    /// button that can only fail, no locked look, nothing asked of the App Store's price list. On sale again, all of it is back.
+    @Test func withNothingOnSaleTheRiderSeesOnlyWhatIsFree() async throws {
+        func table(_ onSale: Bool) -> LookAccess {
+            let t = LookAccess.lcNext; return LookAccess(free: t.free, plusProduct: t.plusProduct, plus: t.plus, aLaCarte: ["x.new": "theme.new"], onSale: onSale)
+        }
+        let free = ShopStore(access: table(false), purchases: store), m = picker(try prefs(nil), free)
+        await free.pageOpened()
+        #expect(m.templateOptions.map(\.id.rawValue) == ["line"] && m.themeOptions.map(\.id.rawValue) == ["convoy"])
+        #expect(m.sellingShop == nil && table(false).products == [] && free.prices.isEmpty)
+        let selling = ShopStore(access: table(true), purchases: store), n = picker(try prefs(nil), selling)
+        #expect(n.sellingShop === selling && n.templateOptions.contains { $0.locked == plus } && table(true).products == [plus, "x.new"])
+        // Who owns Plus already (a tester's sandbox purchase) keeps it.
+        store.ownedNow = [plus]; await free.refresh()
+        #expect(m.templateOptions.count == TemplateRegistry.all.count && m.sellingShop == nil)
+        #expect(try SourceTree.read("LookSettingsPage.swift").contains("if let shop = model.sellingShop { plusSection(shop) }"))
+    }
+
     @Test func aQARunCanSayWhatIsOwned() async {
         let qa = ShopStore(access: .lcNext, purchases: ShopStore.purchases(DebugLaunch(arguments: ["app", "-qaOwns", plus])))
         await qa.refresh(); #expect(qa.isOpen("theme.grid"))

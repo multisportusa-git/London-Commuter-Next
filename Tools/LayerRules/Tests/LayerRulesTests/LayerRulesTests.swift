@@ -161,6 +161,49 @@ final class LayerRulesTests: XCTestCase {
         XCTAssertEqual(Self.unlistedProtocols("@MainActor\npublic protocol Radio: Sendable {}\npublic protocol Trip {}", table: table), ["Radio"])
     }
 
+    /// N4 (v3.3 review m1): a view is given stores of Application, so none of them may hand a port on: no public member of Application
+    /// has, returns or renames a port type (`public let standard: any KeyValueStore`, then `ambient.stores.standard.set(...)` in a view,
+    /// names no port there). Taking one, in an initialiser or a parameter, is how the root hands it over. Members of a public protocol
+    /// and of a public extension are public with no word of their own.
+    static func handedOutPorts(in source: String, table: [String: String]) -> [String] {
+        let s = code(source) as NSString, all = NSRange(location: 0, length: s.length)
+        func matches(_ pattern: String, _ range: NSRange) -> [NSTextCheckingResult] { try! NSRegularExpression(pattern: pattern).matches(in: s as String, range: range) }
+        /// A member's name and what it gives: after the `:` of a value, the `->` of a function or subscript, the `=` of an alias.
+        let type = #"((?:[^\n{}=]|\n(?=\s*(?:&|->|[.,)\]>])))*)"#
+        let arguments = #"(?:<[^{}()]*>)?\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)[^{}=;\n]*?->\s*"#
+        let member = [#"(?:let|var)\s+(\w+)\s*:\s*"# + type, #"func\s+(\w+)"# + arguments + type, #"(subscript)"# + arguments + type, #"typealias\s+(\w+)[^=\n]*=\s*([^\n;]*)"#]
+        var found = member.flatMap { matches(#"\b(?:public|open)\b(?!\()(?:[ \t\n]+(?:@?\w+(?:\([^)]*\))?))*?[ \t\n]+"# + $0, all) }
+        for open in matches(#"\bpublic\s+(?:protocol|extension)\b[^{]*\{"#, all) {
+            var depth = 1, end = open.range.upperBound
+            while end < s.length, depth > 0 { let c = s.character(at: end); depth += c == 0x7B ? 1 : c == 0x7D ? -1 : 0; end += 1 }
+            found += member.flatMap { matches(#"(?<![\w.])"# + $0, NSRange(location: open.range.upperBound, length: end - open.range.upperBound)) }
+        }
+        return Set(found.filter { !portNames(in: s.substring(with: $0.range(at: 2)), table: table).isEmpty }
+            .map { "\(s.substring(with: $0.range(at: 1))): \(s.substring(with: $0.range(at: 2)).trimmingCharacters(in: .whitespacesAndNewlines))" }).sorted()
+    }
+    func testNoPublicMemberOfApplicationHandsOutAPort() throws {
+        let files = Self.swiftFiles(under: Self.root.appendingPathComponent("Packages/LCCore/Sources/Application")), table = Self.classTable()
+        XCTAssertGreaterThan(files.count, 100, "Application not found")
+        XCTAssertEqual(try files.flatMap { f in try Self.handedOutPorts(in: String(contentsOf: f, encoding: .utf8), table: table).map { "\(f.lastPathComponent) hands out \($0)" } }, [],
+                       "a view can reach a port through this; keep it private and give the store a function that says what the rider did")
+    }
+    func testPlantedHandedOutPortsAreCaught() {
+        let table = ["Application.KeyValueStore": "port", "Application.BrokerAPI": "port", "Application.Trip": "given"]
+        for (s, name) in ["public final class S { public let standard: any KeyValueStore }": "standard", "@MainActor public private(set) var b: (any BrokerAPI)?": "b",
+                          "public static var all: [String: any KeyValueStore] { [:] }": "all", "public func store(for key: String) -> any KeyValueStore { s }": "store",
+                          "public func make(_ f: (Int) -> Int) async throws -> (any BrokerAPI, Int) { x }": "make", "public typealias Saved = any KeyValueStore": "Saved",
+                          "public protocol Given { var name: String { get }\n var store: any KeyValueStore { get } }": "store",
+                          "public extension S {\n func ask() -> some BrokerAPI { b }\n}": "ask", "public subscript(i: Int) -> any BrokerAPI { b }": "subscript",
+                          "public var reset: @MainActor (any KeyValueStore) -> Void": "reset"] {
+            XCTAssertEqual(Self.handedOutPorts(in: s, table: table).map { String($0.prefix(while: { $0 != ":" })) }, [name], s)
+        }
+        for s in ["public final class S { let standard: any KeyValueStore\n public let n: Int\n private var b: any BrokerAPI }", "public init(store: any KeyValueStore, b: any BrokerAPI) {}",
+                  "public func show(_ t: any Trip, in store: any KeyValueStore) -> Bool { true }", "public struct Fake: BrokerAPI { public let calls: Int }",
+                  "// public let standard: any KeyValueStore", "public var n: Int { (store as any KeyValueStore).n }", "public extension S { func go() { let s: Int = f() } }"] {
+            XCTAssertEqual(Self.handedOutPorts(in: s, table: table), [], s)
+        }
+    }
+
     // MARK: rule 3, imports per layer folder (v2.6's allowlist, on LCCore / LCApple / LCApp + the three shells)
 
     static let core: Set<String> = ["Foundation", "Observation"]        // P2 S2 (+ each other, below)

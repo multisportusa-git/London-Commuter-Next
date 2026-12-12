@@ -18,6 +18,7 @@ Adding a feature: Domain type, Application store and port, Device adapter, Prese
   `cd Packages/LCApple && swift test --no-parallel --filter '^AppLayerTests\.'` (`--no-parallel`: see `Tools/suites.sh`).
 - Once, on the finished change: `Tools/ci.sh layers <out>` and `Tools/ci.sh suites <out>`.
 - Views changed: also `Tools/ci.sh snapshot <out>` (about 27 min; CI runs it nightly).
+- Before a release, and after a redrawn screen: the picture walk against v4, `Tools/walk/parity_walk.py` (about an hour; how, at its top).
 - Purchases changed: also `Tools/ci.sh store <out>` (needs a simulator; the table of products is `LookAccess.lcNext`).
 - A checker file (`python3 Tools/layer_check/probes.py --judged` lists them), `project.yml` or a `Package.swift` changed: also
   `Tools/ci.sh probes <out>`, as the LAST step, after the last edit and merge: it stamps the files as they are (`PROBES_PASS`),

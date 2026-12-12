@@ -13,14 +13,16 @@ import ThemeWayfinder
 public enum ThemeRegistry {
     /// Every built theme with the templates it is built for, in picker order. A pair not listed here is not offered in
     /// Settings › Look, and a stored pair that isn't listed falls back to the default theme (R327). Add a
-    /// template to an entry in the PR that builds that pair.
-    @MainActor public static let entries: [ThemeEntry] = [
+    /// template to an entry in the PR that builds that pair. The list registers its themes' font files when it is first read, so no one
+    /// gets a theme from here whose own faces are not loaded (12 Dec: `all` did, this list did not, and a screen drawn from it took the
+    /// system face unless something else had read `all` first).
+    @MainActor public static let entries: [ThemeEntry] = registered([
         ThemeEntry(ThemeWayfinder.theme, builtFor: [.line, .traveler]),
         ThemeEntry(ThemeConvoy.theme, builtFor: [.line, .traveler]),
         ThemeEntry(ThemeGrid.theme, builtFor: [.line, .traveler]),
-    ]
+    ])
 
-    @MainActor public static let all: [Theme] = registered(entries.map(\.theme))
+    @MainActor public static let all: [Theme] = entries.map(\.theme)
 
     /// Registers every font file of `themes` once (ADR-026; review SHOULD 6), so Theme Lab and any view drawn before a
     /// `Look` is made already have the faces. Missing or refused files fall back, never trap.
@@ -29,15 +31,15 @@ public enum ThemeRegistry {
         registry.register(themes.flatMap(\.fonts))
     }
 
-    /// `themes`, with their fonts registered: the list is built once, so this runs once per process.
-    private static func registered(_ themes: [Theme]) -> [Theme] {
-        registerFonts(themes)
-        return themes
+    /// `entries`, with their themes' fonts registered: the list is built once, so this runs once per process.
+    private static func registered(_ entries: [ThemeEntry]) -> [ThemeEntry] {
+        registerFonts(entries.map(\.theme))
+        return entries
     }
 
     /// The theme of a rider who chose none, and of every fallback (JB, 10 Dec: "Line and Convoy"). The one place it is said;
     /// it does not depend on the order of `entries`.
-    @MainActor public static var defaultTheme: Theme { ThemeConvoy.theme }
+    @MainActor public static var defaultTheme: Theme { _ = entries; return ThemeConvoy.theme }
 
     /// The registered ids, in registry order (Theme Lab's picker).
     @MainActor public static var ids: [ThemeID] { all.map(\.id) }
