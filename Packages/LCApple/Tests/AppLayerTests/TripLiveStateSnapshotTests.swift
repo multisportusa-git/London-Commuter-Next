@@ -166,7 +166,7 @@ struct TripLiveStateSnapshotTests {
         let clock = TripTestClock(T.t0)
         let provider = ScriptedProvider()
         provider.arrivals = { _ in .fresh([T.row(line: "486", mode: .bus, at: T.at(8), vehicle: "YX61DPF")], asOf: T.t0) }
-        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         session.start(TripStartRequest(plan: T.plan([T.busLeg()])))
         // A full disk: a poll every 5 s for a minute; the try is repeated no sooner than the gap, not every poll.
         for i in 1...12 {
@@ -185,7 +185,7 @@ struct TripLiveStateSnapshotTests {
         let clock = TripTestClock(T.t0)
         let provider = ScriptedProvider()
         provider.arrivals = { _ in .fresh([T.row(line: "486", mode: .bus, at: T.at(8), vehicle: "YX61DPF")], asOf: T.t0) }
-        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: NoTripSnapshotStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: NoTripSnapshotStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         session.start(TripStartRequest(plan: T.plan([T.busLeg()])))
         await session.tick()
         #expect(NoTripSnapshotStore().persists == false && FailingStore().persists == true)

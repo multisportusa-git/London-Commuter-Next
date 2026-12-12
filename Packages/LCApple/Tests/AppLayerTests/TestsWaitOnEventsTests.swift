@@ -5,8 +5,8 @@ import Testing
 /// 12 Dec 2026 (minor 3 of the v3.3 review): CLAUDE.md, "a test waits on an event or an injected clock, never on elapsed time".
 @Suite("Tests wait on events, never on elapsed time")
 struct TestsWaitOnEventsTests {
-    /// The calls that let time pass. Built so that this file does not name them itself.
-    private static let timed = ["sle" + "ep(", "usle" + "ep", "async" + "After", "run(un" + "til:", "run(mode" + ":"]
+    /// The calls that let time pass, and the app's real timer. Built so that this file does not name them itself.
+    private static let timed = ["sle" + "ep(", "usle" + "ep", "async" + "After", "run(un" + "til:", "run(mode" + ":", "GCDDeadline" + "Scheduler("]
 
     static func named(in source: String) -> [String] {
         timed.filter { word in
@@ -19,7 +19,7 @@ struct TestsWaitOnEventsTests {
 
     @Test func eachTimedCallIsSeen() {
         for planted in ["try await Task.sle" + "ep(for: .milliseconds(5))", "Thread.sle" + "ep(forTimeInterval: 1)", "usle" + "ep(50)",
-                        "queue.async" + "After(deadline: t) {}", "RunLoop.main.run(un" + "til: Date())"] {
+                        "queue.async" + "After(deadline: t) {}", "RunLoop.main.run(un" + "til: Date())", "deadlines: GCDDeadline" + "Scheduler()"] {
             #expect(Self.named(in: "let a = 1\n    \(planted)").isEmpty == false, "not seen: \(planted)")
         }
         #expect(Self.named(in: "// was Task.sle" + "ep(for: x)\nawait waitUntil { done }").isEmpty)

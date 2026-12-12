@@ -248,10 +248,10 @@ struct RunMatcherRailR254Tests {
         let provider = ScriptedProvider()
         provider.rail = { rid in rid == "LOOP" ? .fresh(Loop.loopCalls, asOf: T.t0) : .refused(Reason("notFound")) }
         let asks = ["LOOP", "WEST", "X"].map { RailCandidateAsk(rid: $0, upcoming: ["Charlton", "Woolwich Dockyard"]) }
-        let got = await TripSession.railCalls(asks, provider: provider, wait: .seconds(5), scheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let got = await TripSession.railCalls(asks, provider: provider, wait: .seconds(5), scheduler: HeldDeadlines())
         #expect(Set(got.keys) == ["LOOP", "WEST", "X"])
         #expect(got["LOOP"]?.value?.count == Loop.loopCalls.count)
-        #expect(await TripSession.railCalls([], provider: provider, wait: .seconds(5), scheduler: GCDDeadlineScheduler(qos: .userInitiated)).isEmpty)
+        #expect(await TripSession.railCalls([], provider: provider, wait: .seconds(5), scheduler: HeldDeadlines()).isEmpty)
     }
 
     // MARK: Review 1 B1: the missed-connection offer for a National Rail next leg

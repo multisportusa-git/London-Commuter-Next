@@ -134,7 +134,7 @@ struct M0P1S2CommuteTests {
         final class Modes: @unchecked Sendable { var value: String? }
         let m = Modes()
         let inputs = CommuteStoreInputs(saved: { box.saved }, directionFix: { box.fix }, modes: { m.value }, isLocked: { false })
-        let store = CommuteTabStore(provider: p, inputs: inputs, bridge: { nil }, now: { n }, deadlines: GCDDeadlineScheduler(), planDeadline: .seconds(1800))
+        let store = CommuteTabStore(provider: p, inputs: inputs, bridge: { nil }, now: { n }, deadlines: HeldDeadlines())
         await store.refresh()
         let first = p.journeys.count
         #expect(first >= 1 && p.journeys.first?.modes == nil)
@@ -150,7 +150,7 @@ struct M0P1S2CommuteTests {
         let p = provider()
         let box = C237Saved(CommuteSaved(home: C237.home, work: C237.work))
         let inputs = CommuteStoreInputs(saved: { box.saved }, directionFix: { box.fix }, modes: { busOff }, isLocked: { false })
-        let store = CommuteTabStore(provider: p, inputs: inputs, bridge: { nil }, now: { n }, deadlines: GCDDeadlineScheduler(), planDeadline: .seconds(1800))
+        let store = CommuteTabStore(provider: p, inputs: inputs, bridge: { nil }, now: { n }, deadlines: HeldDeadlines())
         await store.refresh()
         #expect(store.screen.departures.isEmpty && store.screen.boardModesHidden)
         if case .note(let note) = store.model.hero { #expect(note.label == Phrase(.stateModesOff).text(), "got \(note.label)") }
@@ -161,7 +161,7 @@ struct M0P1S2CommuteTests {
         let p = CommuteFakeProvider(journey: { _ in .fresh([C237.fastest(now: n)], asOf: n) }, arrivals: { _ in .fresh([], asOf: n) })
         let box = C237Saved(CommuteSaved(home: C237.home, work: C237.work))
         let inputs = CommuteStoreInputs(saved: { box.saved }, directionFix: { box.fix }, modes: { busOff }, isLocked: { false })
-        let store = CommuteTabStore(provider: p, inputs: inputs, bridge: { nil }, now: { n }, deadlines: GCDDeadlineScheduler(), planDeadline: .seconds(1800))
+        let store = CommuteTabStore(provider: p, inputs: inputs, bridge: { nil }, now: { n }, deadlines: HeldDeadlines())
         await store.refresh()
         #expect(!store.screen.boardModesHidden)
     }

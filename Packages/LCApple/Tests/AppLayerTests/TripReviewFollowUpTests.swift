@@ -187,7 +187,7 @@ struct TripReviewFollowUpTests {
     @Test func theFirstPollOfANewTripIsNotSkippedByTheOldTripsPoll() async {
         let provider = GatedProvider()
         let clock = TripTestClock(T.t0)
-        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)], id: "A")))
         let a = Task { await session.tick() }
         await provider.untilEntered()

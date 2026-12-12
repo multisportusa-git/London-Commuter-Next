@@ -184,7 +184,7 @@ struct Rig {
         self.location = location
         self.store = store
         let c = clock
-        session = TripSession(provider: provider, now: { c.now }, location: location, store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        session = TripSession(provider: provider, now: { c.now }, location: location, store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
     }
 
     func at(_ d: Date) async { clock.set(d); await session.tick() }

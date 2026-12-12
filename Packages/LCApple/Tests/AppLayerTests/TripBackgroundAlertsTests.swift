@@ -92,7 +92,7 @@ struct TripBackgroundAlertsTests {
         provider.arrivals = { _ in .fresh([row], asOf: clock.now) }
         let alerts = FakeTripAlerts()
         let session = TripSession(provider: provider, now: { clock.now }, location: location, store: store, autoPoll: false,
-                                  alerts: alerts, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+                                  alerts: alerts, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         return Ride(clock: clock, calls: calls, alerts: alerts, location: location, session: session)
     }
 
@@ -246,7 +246,7 @@ struct TripBackgroundAlertsTests {
         let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
         let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
             built += 1
-            return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+            return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         }
         s.setActive(false)
         #expect(built == 0, "the scene phase never builds a trip")

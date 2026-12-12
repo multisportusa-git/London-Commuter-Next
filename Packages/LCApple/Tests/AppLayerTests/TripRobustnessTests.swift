@@ -135,7 +135,7 @@ struct TripRobustnessTests {
     @Test func aPollInFlightWhenTheTripIsReplacedIsDropped() async {
         let provider = GatedProvider()
         let clock = TripTestClock(T.t0)
-        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)], id: "A")))
         let poll = Task { await session.tick() }
         await provider.untilEntered()
@@ -152,7 +152,7 @@ struct TripRobustnessTests {
     @Test func aPollInFlightWhenTheTripIsClosedIsDropped() async {
         let provider = GatedProvider()
         let clock = TripTestClock(T.t0)
-        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)])))
         let poll = Task { await session.tick() }
         await provider.untilEntered()
@@ -168,7 +168,7 @@ struct TripRobustnessTests {
         provider.arrivals = { _ in .fresh([], asOf: clock.now) }
         let deadlines = HeldDeadlines()
         let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(),
-                                  autoPoll: true, sleep: { try await deadlines.pause(for: $0) }, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+                                  autoPoll: true, sleep: { try await deadlines.pause(for: $0) }, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)])))
         #expect(session.isPolling)
         while provider.log.count < 4, !Task.isCancelled { await deadlines.fireWhenAsked() }
@@ -187,7 +187,7 @@ struct TripRobustnessTests {
         let loc = FakeLocation()
         let store = MemoryStore(), deadlines = HeldDeadlines()
         let session = TripSession(provider: provider, now: { T.t0 }, location: loc, store: store, autoPoll: true,
-                                  sleep: { try await deadlines.pause(for: $0) }, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+                                  sleep: { try await deadlines.pause(for: $0) }, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         await session.resumeIfNeeded()
         await session.tick()
         #expect(session.current == nil && !session.isPolling && deadlines.pending.isEmpty, "no loop was begun")
@@ -231,7 +231,7 @@ struct TripRobustnessTests {
         let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
         let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
             built += 1
-            return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+            return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         }
         return (s, { built })
     }
