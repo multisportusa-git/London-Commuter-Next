@@ -127,7 +127,7 @@ final class LayerRulesTests: XCTestCase {
     }
 
     /// No file of a ui target names a port (targets.txt): not held, not passed, not declared. The built-object check refuses the
-    /// names a compiled view uses, but a call through a protocol's own member (`ambient.broker.search(...)`) leaves none.
+    /// names a compiled view uses, but a call through a protocol's own member (`ambient.broker.search(...)`) may leave none.
     static func portNames(in source: String, table: [String: String]) -> [String] {
         let ports = table.filter { $0.value == "port" }.keys.map { $0.split(separator: ".").last! }.sorted().joined(separator: "|"), s = code(source) as NSString
         let found = try! NSRegularExpression(pattern: "\\b(\(ports))\\b").matches(in: s as String, range: NSRange(location: 0, length: s.length))
@@ -164,7 +164,8 @@ final class LayerRulesTests: XCTestCase {
     /// N4 (v3.3 review m1): a view is given stores of Application, so none of them may hand a port on: no public member of Application
     /// has, returns or renames a port type (`public let standard: any KeyValueStore`, then `ambient.stores.standard.set(...)` in a view,
     /// names no port there). Taking one, in an initialiser or a parameter, is how the root hands it over. Members of a public protocol
-    /// and of a public extension are public with no word of their own.
+    /// and of a public extension are public with no word of their own. Two forms hand one on with no port in the member's own type (v3.4 review):
+    /// a value left to inference (`public lazy var standard = inner`), and a function that lends it to a closure of the caller's.
     static func handedOutPorts(in source: String, table: [String: String]) -> [String] {
         let s = code(source) as NSString, all = NSRange(location: 0, length: s.length)
         func matches(_ pattern: String, _ range: NSRange) -> [NSTextCheckingResult] { try! NSRegularExpression(pattern: pattern).matches(in: s as String, range: range) }
@@ -172,14 +173,25 @@ final class LayerRulesTests: XCTestCase {
         let type = #"((?:[^\n{}=]|\n(?=\s*(?:&|->|[.,)\]>])))*)"#
         let arguments = #"(?:<[^{}()]*>)?\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)[^{}=;\n]*?->\s*"#
         let member = [#"(?:let|var)\s+(\w+)\s*:\s*"# + type, #"func\s+(\w+)"# + arguments + type, #"(subscript)"# + arguments + type, #"typealias\s+(\w+)[^=\n]*=\s*([^\n;]*)"#]
-        var found = member.flatMap { matches(#"\b(?:public|open)\b(?!\()(?:[ \t\n]+(?:@?\w+(?:\([^)]*\))?))*?[ \t\n]+"# + $0, all) }
+        let modifiers = #"\b(?:public|open)\b(?!\()(?:[ \t\n]+(?:@?\w+(?:\([^)]*\))?))*?[ \t\n]+"#
+        var found = member.flatMap { matches(modifiers + $0, all) }
         for open in matches(#"\bpublic\s+(?:protocol|extension)\b[^{]*\{"#, all) {
             var depth = 1, end = open.range.upperBound
             while end < s.length, depth > 0 { let c = s.character(at: end); depth += c == 0x7B ? 1 : c == 0x7D ? -1 : 0; end += 1 }
             found += member.flatMap { matches(#"(?<![\w.])"# + $0, NSRange(location: open.range.upperBound, length: end - open.range.upperBound)) }
         }
-        return Set(found.filter { !portNames(in: s.substring(with: $0.range(at: 2)), table: table).isEmpty }
-            .map { "\(s.substring(with: $0.range(at: 1))): \(s.substring(with: $0.range(at: 2)).trimmingCharacters(in: .whitespacesAndNewlines))" }).sorted()
+        found = found.filter { !portNames(in: s.substring(with: $0.range(at: 2)), table: table).isEmpty }
+        /// The names this file gives to something of a port type, and the public values made from one of them with no type written.
+        let held = Set(matches(#"\b(\w+)\s*:\s*([^,={}\n]*)"#, all).filter { !portNames(in: s.substring(with: $0.range(at: 2)), table: table).isEmpty }.map { s.substring(with: $0.range(at: 1)) })
+        found += matches(modifiers + #"(?:let|var)\s+(\w+)[ \t]*=[ \t]*([^\n;]*)"#, all).filter { m in
+            s.substring(with: m.range(at: 2)).split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "_") }).contains { held.contains(String($0)) }
+        }
+        /// A closure parameter that is given a port: its own parameter list names one, and an arrow follows.
+        let lends = #"\(((?:[^()]|\([^()]*\))*)\)\s*(?:async\s*)?(?:throws(?:\([^)]*\))?\s*)?->"#
+        found += matches(modifiers + #"func\s+(\w+)(?:<[^{}()]*>)?\s*\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)"#, all).filter { m in
+            matches(lends, m.range(at: 2)).contains { !portNames(in: s.substring(with: $0.range(at: 1)), table: table).isEmpty }
+        }
+        return Set(found.map { "\(s.substring(with: $0.range(at: 1))): \(s.substring(with: $0.range(at: 2)).trimmingCharacters(in: .whitespacesAndNewlines))" }).sorted()
     }
     func testNoPublicMemberOfApplicationHandsOutAPort() throws {
         let files = Self.swiftFiles(under: Self.root.appendingPathComponent("Packages/LCCore/Sources/Application")), table = Self.classTable()
@@ -194,12 +206,17 @@ final class LayerRulesTests: XCTestCase {
                           "public func make(_ f: (Int) -> Int) async throws -> (any BrokerAPI, Int) { x }": "make", "public typealias Saved = any KeyValueStore": "Saved",
                           "public protocol Given { var name: String { get }\n var store: any KeyValueStore { get } }": "store",
                           "public extension S {\n func ask() -> some BrokerAPI { b }\n}": "ask", "public subscript(i: Int) -> any BrokerAPI { b }": "subscript",
-                          "public var reset: @MainActor (any KeyValueStore) -> Void": "reset"] {
+                          "public var reset: @MainActor (any KeyValueStore) -> Void": "reset",
+                          "private let inner: any KeyValueStore\n public lazy var standard = inner": "standard",
+                          "init(b: (any BrokerAPI)?) { broker = b }\n public static let held = Box(b)": "held",
+                          "public func with<T>(_ body: (any KeyValueStore) -> T) -> T { body(inner) }": "with",
+                          "public func lend(_ n: Int, to use: @escaping @Sendable (Int, any BrokerAPI) async throws -> Void) {}": "lend"] {
             XCTAssertEqual(Self.handedOutPorts(in: s, table: table).map { String($0.prefix(while: { $0 != ":" })) }, [name], s)
         }
         for s in ["public final class S { let standard: any KeyValueStore\n public let n: Int\n private var b: any BrokerAPI }", "public init(store: any KeyValueStore, b: any BrokerAPI) {}",
                   "public func show(_ t: any Trip, in store: any KeyValueStore) -> Bool { true }", "public struct Fake: BrokerAPI { public let calls: Int }",
-                  "// public let standard: any KeyValueStore", "public var n: Int { (store as any KeyValueStore).n }", "public extension S { func go() { let s: Int = f() } }"] {
+                  "// public let standard: any KeyValueStore", "let inner: any KeyValueStore\n public var count = 0\n public let name = \"inner\"",
+                  "public func sort(by less: (Int, Int) -> Bool, in store: any KeyValueStore) {}", "public init(make: () -> any KeyValueStore) {}", "public var n: Int { (store as any KeyValueStore).n }", "public extension S { func go() { let s: Int = f() } }"] {
             XCTAssertEqual(Self.handedOutPorts(in: s, table: table), [], s)
         }
     }
