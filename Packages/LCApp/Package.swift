@@ -13,5 +13,9 @@ let package = Package(
         .target(name: "AppDevice", dependencies: ui, swiftSettings: [.enableUpcomingFeature("MemberImportVisibility"), .swiftLanguageMode(.v5)]),
         .target(name: "AppFeature", dependencies: ui + [.product(name: "BrandMark", package: "LCApple")], swiftSettings: [.enableUpcomingFeature("MemberImportVisibility"), .swiftLanguageMode(.v5)]),
         .target(name: "AppScene", dependencies: ui + ["AppFeature", "AppDevice"], swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]),
+        // The suite `app` (Tools/suites.sh), on a simulator: one test target per layer, each naming only what its layer may.
+        .testTarget(name: "AppDeviceTests", dependencies: ["AppDevice", .product(name: "LCApple", package: "LCApple"), .product(name: "Application", package: "LCCore"), .product(name: "Domain", package: "LCCore")], swiftSettings: [.enableUpcomingFeature("MemberImportVisibility"), .swiftLanguageMode(.v5)]),
+        .testTarget(name: "AppFeatureTests", dependencies: ui + ["AppFeature", .product(name: "BrandMark", package: "LCApple")], swiftSettings: [.enableUpcomingFeature("MemberImportVisibility"), .swiftLanguageMode(.v5)]),
+        .testTarget(name: "AppSceneTests", dependencies: ui + ["AppScene", "AppFeature", "AppDevice"], swiftSettings: [.enableUpcomingFeature("MemberImportVisibility"), .swiftLanguageMode(.v5)]),
     ]
 )

@@ -121,7 +121,7 @@ struct SavedRoutesListView: View {
 
 /// A saved route's legs and a shortcut to make it the morning/evening
 /// commute - viewing doesn't change what the Commute tab follows.
-private struct SavedRouteDetailView: View {
+struct SavedRouteDetailView: View {
     let saved: SavedRoute
     @Environment(AppSettings.self) var settings
     @Environment(CommuteStore.self) var commute

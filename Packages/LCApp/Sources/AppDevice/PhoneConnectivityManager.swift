@@ -4,6 +4,18 @@ import Application
 import Foundation
 import WatchConnectivity
 
+/// What the link asks of `WCSession`, which cannot be made or subclassed in a test.
+protocol WatchSession: AnyObject {
+    var delegate: (any WCSessionDelegate)? { get set }
+    var activationState: WCSessionActivationState { get }
+    var isPaired: Bool { get }
+    var isWatchAppInstalled: Bool { get }
+    var isReachable: Bool { get }
+    func activate()
+    func updateApplicationContext(_ context: [String: Any]) throws
+}
+extension WCSession: WatchSession {}
+
 /// Handles the Apple Watch app's data requests via WatchConnectivity relay. Per JB's decision (2026-10-03), the Watch
 /// never talks to the broker directly — it asks the phone, the phone fetches through the existing authenticated
 /// `BrokerClient`, and replies. This keeps the broker API key off the Watch entirely.
@@ -18,7 +30,15 @@ public final class PhoneConnectivityManager: NSObject, WCSessionDelegate {
     public let relay: WatchRelay
 
     /// Built once by the composition root (v4: `shared`), with the app's broker client and standard store.
-    public init(broker: any BrokerAPI, defaults: any KeyValueStore) {
+    private let session: @Sendable () -> (any WatchSession)?
+
+    public convenience init(broker: any BrokerAPI, defaults: any KeyValueStore) {
+        self.init(broker: broker, defaults: defaults, session: { WCSession.isSupported() ? WCSession.default : nil })
+    }
+
+    /// Over a given session, nil where the phone has none (the seam for `AppDeviceTests`).
+    init(broker: any BrokerAPI, defaults: any KeyValueStore, session: @escaping @Sendable () -> (any WatchSession)?) {
+        self.session = session
         relay = WatchRelay(currentStation: Self.savedStation(defaults), fetch: { stationID, modes in
             do {
                 let report = try await broker.fetchArrivalsReport(for: stationID, modes: modes)
@@ -30,14 +50,13 @@ public final class PhoneConnectivityManager: NSObject, WCSessionDelegate {
                 throw WatchRelay.Failure(error.errorDescription ?? "Broker error")
             }
         }, link: WatchRelay.Link(canSend: {
-            guard WCSession.isSupported() else { return false }
-            let session = WCSession.default
+            guard let watch = session() else { return false }
             #if DEBUG
-            print("[LC-VERIFY] watch push attempt activation=\(session.activationState.rawValue) paired=\(session.isPaired) appInstalled=\(session.isWatchAppInstalled) reachable=\(session.isReachable)")
+            print("[LC-VERIFY] watch push attempt activation=\(watch.activationState.rawValue) paired=\(watch.isPaired) appInstalled=\(watch.isWatchAppInstalled) reachable=\(watch.isReachable)")
             #endif
-            return session.activationState == .activated && session.isPaired && session.isWatchAppInstalled
+            return watch.activationState == .activated && watch.isPaired && watch.isWatchAppInstalled
         }, send: { context in
-            try WCSession.default.updateApplicationContext(context)
+            try session()?.updateApplicationContext(context)
             #if DEBUG
             // v4's verification line (moved from Application's WatchRelay: logging is device work, P2), same text.
             func count(_ key: String) -> Int {
@@ -86,9 +105,9 @@ public final class PhoneConnectivityManager: NSObject, WCSessionDelegate {
     }
 
     public func activate() {
-        guard WCSession.isSupported() else { return }
-        WCSession.default.delegate = self
-        WCSession.default.activate()
+        guard let session = self.session() else { return }
+        session.delegate = self
+        session.activate()
     }
 
     // MARK: WCSessionDelegate (WatchConnectivity's queue: hop to the main actor before touching any state)
@@ -105,14 +124,18 @@ public final class PhoneConnectivityManager: NSObject, WCSessionDelegate {
     }
 
     nonisolated public func sessionReachabilityDidChange(_ session: WCSession) {
-        guard session.isReachable else { return }
+        reachabilityChanged(session.isReachable)
+    }
+
+    nonisolated func reachabilityChanged(_ isReachable: Bool) {
+        guard isReachable else { return }
         Task { @MainActor in self.relay.resendLast() }
     }
 
     nonisolated public func sessionDidBecomeInactive(_ session: WCSession) {}
 
     nonisolated public func sessionDidDeactivate(_ session: WCSession) {
-        WCSession.default.activate()
+        self.session()?.activate()
     }
 
     /// Every message gets exactly one reply (`WatchRelay.respond`), its errors included.
