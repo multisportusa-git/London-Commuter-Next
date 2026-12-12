@@ -69,7 +69,7 @@ public final class LookPickerModel: ObservableObject {
 
     /// The registry's templates in order.
     public var templateOptions: [TemplateOption] {
-        catalogue.templates.map { t in
+        catalogue.templates.filter { offers(LookID.template($0.id)) }.map { t in
             TemplateOption(id: t.id, name: Self.name(of: t.id), isSelected: t.id == template.id,
                            locked: locked(LookID.template(t.id)),
                            spoken: Self.spoken(CopyKey.lookSpokenTemplate.text(.full, ["name": Self.name(of: t.id, .spoken)]), locked(LookID.template(t.id))))
@@ -78,7 +78,7 @@ public final class LookPickerModel: ObservableObject {
 
     /// The themes built for the chosen template, in registry order.
     public var themeOptions: [ThemeOption] {
-        catalogue.themes(for: template.id).map { t in
+        catalogue.themes(for: template.id).filter { offers(LookID.theme($0.id)) }.map { t in
             ThemeOption(id: t.id, name: Self.name(of: t.id), appearance: Self.appearance(of: t).text(.full), isSelected: t.id == theme.id,
                         locked: locked(LookID.theme(t.id)), theme: t, appearanceSpoken: Self.appearance(of: t).text(.spoken))
         }
@@ -128,6 +128,10 @@ public final class LookPickerModel: ObservableObject {
 
     // MARK: What the rider owns (goal 3)
 
+    /// The shop, while this release sells something (nil: no LC Plus on the page).
+    public var sellingShop: ShopStore? { shop?.access.onSale == true ? shop : nil }
+
+    private func offers(_ look: String) -> Bool { shop?.offers(look) ?? true }
     private func locked(_ look: String) -> String? {
         guard let shop, !shop.isOpen(look) else { return nil }
         return shop.access.product(for: look)
