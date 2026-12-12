@@ -48,6 +48,9 @@ struct LookAccessTests {
         #expect(sample.product(for: "theme.a") == nil && sample.product(for: "theme.b") == "p" && sample.product(for: "theme.c") == "c")
         #expect(sample.products == ["p", "c"])
     }
+    @Test func aLookInNoSetHasNoProduct() {
+        #expect(sample.product(for: "theme.z") == nil, "Plus does not open it, so Plus must not be sold for it")
+    }
     /// A look that joins the registry without a line in the table fails here, so none ships unsellable or forgotten.
     @MainActor @Test func everyRegisteredLookIsInTheTableAndTheDefaultIsFree() {
         let table = LookAccess.lcNext
@@ -136,6 +139,17 @@ struct ShopStoreTests {
         #expect(LabsLook(defaults: d).read() == .absent, "nothing is saved")
     }
 
+    /// Traveler and Wayfinder in no set: neither open nor sold, so not on the page and not to be picked, with Plus owned or not.
+    @Test(arguments: [false, true]) func aLookInNoSetIsNotOfferedAndNotPicked(ownsPlus: Bool) async throws {
+        let table = LookAccess(free: ["template.line", "theme.convoy"], plusProduct: plus, plus: ["theme.grid"], aLaCarte: [:])
+        let shop = ShopStore(access: table, purchases: ShopStore.purchases(DebugLaunch(arguments: ["app", "-qaOwns"] + (ownsPlus ? [plus] : []))))
+        await shop.refresh()
+        let m = picker(try prefs(nil), shop)
+        #expect(m.templateOptions.map(\.id.rawValue) == ["line"] && !m.themeOptions.contains { $0.id.rawValue == "wayfinder" })
+        #expect(m.themeOptions.contains { $0.id.rawValue == "grid" }, "a look of Plus stays on the page")
+        m.choose(template: TemplateID(rawValue: "traveler")); m.choose(theme: ThemeID(rawValue: "wayfinder"))
+        #expect(m.template.id.rawValue == "line" && m.theme.id.rawValue == "convoy")
+    }
     @Test func buyingFromALockedOptionPicksIt() async throws {
         let d = try prefs(nil), shop = shop(), live = look(d, shop); await shop.refresh()
         let m = picker(d, shop, live)

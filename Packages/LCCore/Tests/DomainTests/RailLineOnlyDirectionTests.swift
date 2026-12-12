@@ -24,20 +24,20 @@ private func bus(_ line: String, to destination: String) -> Departure {
 }
 
 /// Woolwich Dockyard (51.4960, 0.0520) west-south-west to Charlton (51.4866, 0.0314) on Southeastern.
-private func southeasternWestbound(directions: [String]?) -> TripPlan {
+private func southeasternWestbound(directions: [String]?, rail: RailFacts = RailFacts()) -> TripPlan {
     TripPlan(routes: [JourneyRoute(durationMinutes: 6, departureTime: at(600), arrivalTime: at(960), legs: [
         JourneyLeg(label: "Southeastern", color: "#000", mode: "national-rail", from: "Woolwich Dockyard", to: "Charlton",
                    path: [[51.4960, 0.0520], [51.4866, 0.0314]], departureTime: at(600), lineName: "Southeastern",
                    directions: directions),
-    ], transferNote: "", fare: nil)])
+    ], transferNote: "", fare: nil)], rail: rail)
 }
 
-private func busPlan(directions: [String]?) -> TripPlan {
+private func busPlan(directions: [String]?, rail: RailFacts = RailFacts()) -> TripPlan {
     TripPlan(routes: [JourneyRoute(durationMinutes: 20, departureTime: at(600), arrivalTime: at(1800), legs: [
         JourneyLeg(label: "486", color: "#DC241F", mode: "bus", from: "Nadine Street", to: "North Greenwich",
                    path: [[51.4887, 0.0304], [51.5005, 0.0045]], departureTime: at(600), lineName: "486",
                    directions: directions),
-    ], transferNote: "", fare: nil)])
+    ], transferNote: "", fare: nil)], rail: rail)
 }
 
 /// Where the Southeastern termini are, as `LeaveByModel` would have geocoded them.
@@ -49,19 +49,16 @@ private let termini: [String: Coordinate] = [
     "London Charing Cross": Coordinate(latitude: 51.5080, longitude: -0.1247),
 ]
 
-/// `TripPlan.terminusCoordinates` is shared static state: these run inside the serialized `TripPlanning` suite.
-private func withTermini(_ body: () -> Void) {
-    for (name, c) in termini { TripPlan.terminusCoordinates[TripPlan.placeKey(name)] = c }
-    defer { for name in termini.keys { TripPlan.terminusCoordinates[TripPlan.placeKey(name)] = nil } }
-    body()
+private func withTermini(_ body: (RailFacts) -> Void) {
+    body(RailFacts(termini: Dictionary(uniqueKeysWithValues: termini.map { (TripPlan.placeKey($0.key), $0.value) })))
 }
 
 extension TripPlanning {
 @Suite("Rail line-only fallback never matches a wrong-way train (R91, Change 152)")
 struct RailLineOnlyDirectionTests {
     @Test func aDartfordTrainIsNeverMatchedByLineOnly() {
-        let plan = southeasternWestbound(directions: ["London Cannon Street"])
-        withTermini {
+        withTermini { rail in
+            let plan = southeasternWestbound(directions: ["London Cannon Street"], rail: rail)
             for destination in ["Dartford", "Gravesend"] {
                 let wrongWay = train(to: destination)
                 #expect(plan.route(for: wrongWay) == nil, "strict: \(destination) is not the plan's destination")
@@ -72,8 +69,8 @@ struct RailLineOnlyDirectionTests {
     }
 
     @Test func theHeroFallsBackToThePlanAndNeverOffersTheDartfordTrain() {
-        let plan = southeasternWestbound(directions: ["London Cannon Street"])
-        withTermini {
+        withTermini { rail in
+            let plan = southeasternWestbound(directions: ["London Cannon Street"], rail: rail)
             let result = LeaveBy.rows(departures: [train(to: "Dartford")], plan: plan, hasDestination: true,
                                       walk: WalkEstimate(seconds: 120, metres: 150, routed: true), earliest: nil,
                                       showAll: false, now: base)
@@ -93,8 +90,8 @@ struct RailLineOnlyDirectionTests {
         // Change 194 (R193): National Rail never matches by name or by line alone. The planner named Cannon Street; the
         // London Bridge and Charing Cross trains at the planned minute head the right way, so they are the planned train
         // whether or not the board names the planner's terminus; the Dartford train heads away.
-        let plan = southeasternWestbound(directions: ["London Cannon Street"])
-        withTermini {
+        withTermini { rail in
+            let plan = southeasternWestbound(directions: ["London Cannon Street"], rail: rail)
             for destination in ["London Bridge", "London Charing Cross", "London Cannon Street"] {
                 #expect(plan.route(for: train(to: destination)) != nil, "\(destination) at the planned time, the right way")
                 #expect(plan.route(for: train(to: destination), lineOnly: true) != nil)
@@ -114,7 +111,7 @@ struct RailLineOnlyDirectionTests {
         // NEXT ON YOUR PLAN (the honest fallback; R91 review). Change 194 (R193): with nothing placed, not even the
         // planner's own terminus name is taken on its own.
         let plan = southeasternWestbound(directions: ["London Cannon Street"])
-        #expect(TripPlan.terminusCoordinates[TripPlan.placeKey("Dartford")] == nil)
+        #expect(plan.rail.termini[TripPlan.placeKey("Dartford")] == nil)
         #expect(plan.route(for: train(to: "Dartford"), lineOnly: true) == nil)
         #expect(plan.route(for: train(to: "London Bridge"), lineOnly: true) == nil, "unplaced, even the right way is not guessed")
         #expect(plan.route(for: train(to: "London Cannon Street")) == nil, "no board, nothing placed: refused, not matched by name")
@@ -150,7 +147,8 @@ struct RailLineOnlyDirectionTests {
 
     @Test func aPlanWithNoDirectionDataStillNeedsTheTrainsWay() {
         let plan = southeasternWestbound(directions: nil)
-        withTermini {
+        withTermini { rail in
+            let plan = southeasternWestbound(directions: nil, rail: rail)
             #expect(plan.route(for: train(to: "Dartford")) == nil, "the terminus check still refuses the wrong way")
             #expect(plan.route(for: train(to: "London Bridge")) != nil)
             #expect(plan.route(for: train(to: "London Bridge"), lineOnly: true) != nil)

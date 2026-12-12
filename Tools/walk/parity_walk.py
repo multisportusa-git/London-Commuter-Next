@@ -6,6 +6,9 @@
 # The parity walk: each shot launches v4, then the port, in the same stored state, on the same replay and app clock, and takes
 # the picture when the app has drawn (not one flat colour) and three frames over 5 s agree within 0.3 % (ages tick); a shot that
 # does not settle in 60 s is reported, never compared as if it had. Then compares them.
+# What is compared: the picture below the status strip (the top 160 rows are cut off), and "diff" counts a pixel only when its difference, as
+# grey, is above 24 of 255: diff 0.00% is not "identical". "any" counts the pixels below the strip that differ at all, in any colour, and
+# "max" is the greatest difference of one colour (of 255); any 0 is identical byte for byte below the strip, and the last line counts those.
 # The port is launched owning Plus (goal 3: Traveler, Wayfinder and Grid are paid) unless a shot says what it owns; a "port_" shot
 # has no v4 side: it is taken and not compared. The rider's home, work, routes, station and look are written as stored preferences, as on an upgraded phone. 0 tokens.
 import datetime, io, json, os, pathlib, plistlib, subprocess, sys, time
@@ -87,14 +90,17 @@ def take(side, name, prefs, args):
         time.sleep(2.5); now = frame(); same = same+1 if moved(last, now) < 0.003 and drawn(now) else 0; last = now
     same = same == 2
     now.save(OUT/side/f"{name}.png"); sim("terminate",DEV,bid); return same
-rows = []
+rows = []; pairs = exact = 0
 for name, prefs, args in SHOTS:
     if only and not any(name.startswith(o) for o in only): continue
     ok = [take(s, name, prefs, args) for s in SIDES if s == "port" or not name.startswith("port_")]
     if name.startswith("port_") or SIDES == ["v4"]: line = f"{name:24} taken {SIDES}  settled {ok}"; print(line, flush=True); rows.append(line); continue
     a, b = (Image.open(OUT/s/f"{name}.png").convert("RGB") for s in ("v4","port")); w, h = a.size
     ca, cb = a.crop((0,160,w,h)), b.crop((0,160,w,h))
-    d = ImageChops.difference(ca,cb).convert("L").point(lambda v: 255 if v > 24 else 0); n = d.histogram()[255]
-    line = f"{name:24} diff {100*n/(w*(h-160)):6.2f}%  box {d.getbbox()}  settled {ok}"; print(line, flush=True); rows.append(line)
+    raw = ImageChops.difference(ca,cb); r_, g_, b_ = raw.split(); most = ImageChops.lighter(ImageChops.lighter(r_, g_), b_)   # each pixel's greatest colour
+    differ = w*(h-160) - most.histogram()[0]; pairs += 1; exact += differ == 0
+    d = raw.convert("L").point(lambda v: 255 if v > 24 else 0); n = d.histogram()[255]
+    line = f"{name:24} diff {100*n/(w*(h-160)):6.2f}%  box {d.getbbox()}  settled {ok}  any {differ}  max {most.getextrema()[1]}"; print(line, flush=True); rows.append(line)
     if n: (OUT/"diff").mkdir(exist_ok=True); Image.composite(Image.new("RGB",ca.size,(255,0,0)),ca,d).save(OUT/"diff"/f"{name}.png")
+if pairs: rows.append(f"{exact} of {pairs} pairs identical byte for byte below the status strip"); print(rows[-1])
 with open(OUT/"result.txt","a") as f: f.write("\n".join(rows)+"\n")

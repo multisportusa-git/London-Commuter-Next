@@ -109,8 +109,8 @@ public final class LookPickerModel: ObservableObject {
     /// always one the picker offered.
     public func choose(template id: TemplateID, locked: Bool = false) {
         guard !locked else { return }
-        guard let picked = catalogue.template(id), self.locked(LookID.template(id)) == nil else { return }
-        let keep = catalogue.isBuilt(theme.id, for: picked.id) && self.locked(LookID.theme(theme.id)) == nil
+        guard let picked = catalogue.template(id), mayPick(LookID.template(id)) else { return }
+        let keep = catalogue.isBuilt(theme.id, for: picked.id) && mayPick(LookID.theme(theme.id))
         let next = keep ? theme : catalogue.defaultTheme(for: picked.id)
         fallback = keep ? nil : .notBuilt(theme: theme.id, template: picked.id, chosen: next.id)
         template = picked
@@ -120,7 +120,7 @@ public final class LookPickerModel: ObservableObject {
 
     /// Picks theme `id` for the chosen template; one not built for it (or unknown), or any pick while locked, is ignored.
     public func choose(theme id: ThemeID, locked: Bool = false) {
-        guard !locked, catalogue.isBuilt(id, for: template.id), let picked = catalogue.theme(id), self.locked(LookID.theme(id)) == nil else { return }
+        guard !locked, catalogue.isBuilt(id, for: template.id), let picked = catalogue.theme(id), mayPick(LookID.theme(id)) else { return }
         theme = picked
         fallback = nil
         save()
@@ -132,6 +132,8 @@ public final class LookPickerModel: ObservableObject {
     public var sellingShop: ShopStore? { shop?.access.onSale == true ? shop : nil }
 
     private func offers(_ look: String) -> Bool { shop?.offers(look) ?? true }
+    private func mayPick(_ look: String) -> Bool { shop?.isOpen(look) ?? true }
+    /// The product that opens `look`, for one that is offered and not open yet; nil never means "may be picked" (`mayPick`).
     private func locked(_ look: String) -> String? {
         guard let shop, !shop.isOpen(look) else { return nil }
         return shop.access.product(for: look)

@@ -93,7 +93,6 @@ struct RailCallsStoreR199Tests {
         let t0 = now
         let board = now.addingTimeInterval(12 * 60)
         let rid = "R199-STORE-A"
-        defer { TripPlan.railCallsByRID[rid] = nil }
         let provider = CommuteFakeProvider(journey: { _ in .fresh([r199Journey(board: board)], asOf: t0) },
                                            arrivals: { _ in .fresh([r199Row(rid, at: board)], asOf: t0) })
         provider.setRailCalls { _ in .fresh(r199Calls(board), asOf: t0) }
@@ -101,7 +100,7 @@ struct RailCallsStoreR199Tests {
         await store.refresh()
         await store.railCallsPending?.value
         #expect(provider.railAsks == [rid])
-        #expect(TripPlan.railCallsByRID[rid] != nil, "the calls after Charlton are held")
+        #expect(store.live.rail.callsByRID[rid] != nil, "the calls after Charlton are held")
         guard case .leave(let hero) = store.screen.hero else { Issue.record("rail train not offered: \(store.screen.hero)"); return }
         #expect(hero.row.departure.serviceId == rid)
     }
@@ -110,7 +109,6 @@ struct RailCallsStoreR199Tests {
         let t0 = now
         let board = now.addingTimeInterval(12 * 60)
         let rid = "R199-STORE-B"
-        defer { TripPlan.railCallsByRID[rid] = nil }
         let provider = CommuteFakeProvider(journey: { _ in .fresh([r199Journey(board: board)], asOf: t0) },
                                            arrivals: { _ in .fresh([r199Row(rid, at: board)], asOf: t0) })
         provider.setRailCalls { _ in
@@ -127,7 +125,6 @@ struct RailCallsStoreR199Tests {
         let t0 = now
         let board = now.addingTimeInterval(12 * 60)
         let rid = "R199-STORE-C"
-        defer { TripPlan.railCallsByRID[rid] = nil }
         let provider = CommuteFakeProvider(journey: { _ in .fresh([r199Journey(board: board)], asOf: t0) },
                                            arrivals: { _ in .fresh([r199Row(rid, at: board)], asOf: t0) })
         provider.setRailCalls { _ in .refused(Reason("upstream")) }
@@ -139,7 +136,7 @@ struct RailCallsStoreR199Tests {
         await store.refresh()
         await store.railCallsPending?.value
         #expect(provider.railAsks.count == 1, "a failure is not asked again for a minute")
-        #expect(TripPlan.railCallsByRID[rid] == nil)
+        #expect(store.live.rail.callsByRID[rid] == nil)
     }
 
     @Test func busAndTubeRowsAskForNoCalls() async {
@@ -153,7 +150,7 @@ struct RailCallsStoreR199Tests {
     }
 }
 
-// P3-2 (review of PR 3): `TripPlan.railCallsByRID` is keyed by train id only and holds the calls AFTER the station the board
+// P3-2 (review of PR 3): `RailFacts.callsByRID` is keyed by train id only and holds the calls AFTER the station the board
 // was showing. After the board moved to another station the same train id kept the old station's calls, so a London-bound
 // train seen at Charlton looked on-plan from Greenwich.
 
@@ -180,7 +177,6 @@ struct RailCallsStationSwitchTests {
         let t0 = now
         let board = now.addingTimeInterval(12 * 60)
         let rid = "P32-SWITCH-A"
-        defer { TripPlan.railCallsByRID[rid] = nil }
         let box = SwitchBox(C237.home)
         let provider = CommuteFakeProvider(journey: { _ in
             let leg = C237.ride("Southeastern", "national-rail", box.origin, r199CannonStreet, at: board, minutes: 22)
@@ -198,7 +194,7 @@ struct RailCallsStationSwitchTests {
         let store = CommuteTabStore(provider: provider, inputs: inputs, bridge: { nil }, now: { clock.now }, deadlines: HeldDeadlines())
         await store.refresh()
         await store.railCallsPending?.value
-        let afterCharlton = TripPlan.railCallsByRID[rid]
+        let afterCharlton = store.live.rail.callsByRID[rid]
         #expect(provider.railAsks == [rid])
         #expect(afterCharlton != nil, "the calls after Charlton are held")
         // The rider's trip now starts at Greenwich (within the 3 minutes in which a held answer is normally kept).
@@ -208,6 +204,6 @@ struct RailCallsStationSwitchTests {
         await store.refresh()
         await store.railCallsPending?.value
         #expect(provider.railAsks == [rid, rid], "the train's calls are asked again for Greenwich, not reused from Charlton")
-        #expect(TripPlan.railCallsByRID[rid] != afterCharlton, "the held calls are the ones after Greenwich")
+        #expect(store.live.rail.callsByRID[rid] != afterCharlton, "the held calls are the ones after Greenwich")
     }
 }

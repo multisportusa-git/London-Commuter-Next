@@ -60,7 +60,7 @@ public final class ShopStore {
     public func isOpen(_ look: String) -> Bool { access.opens(look, owned: owned ?? []) }
 
     /// Is on the page at all: open, or to be had for a price.
-    public func offers(_ look: String) -> Bool { access.onSale || isOpen(look) }
+    public func offers(_ look: String) -> Bool { isOpen(look) || access.onSale && access.product(for: look) != nil }
 
     /// May be drawn now: a saved look stays until the App Store has said it is no longer owned, so a paid look never flashes
     /// to the free one at launch.

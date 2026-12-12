@@ -29,9 +29,7 @@ private func route(boardIn seconds: Double, line: String = "Southeastern", direc
                                                              peakPence: 370, offPeakPence: 300, zones: "1-3"))
 }
 
-/// `TripPlan.terminusCoordinates` is shared static state: `terminusHeadingAway` writes it while any
-/// `route(for:)` caller reads it, so these two suites run one at a time (a trait on one suite
-/// would not hold back the other). S5 moves the dictionary into a store.
+/// One at a time since the termini were shared static state; they are handed in now (`RailFacts`), so nothing here needs it.
 @Suite("Trip planning", .serialized) enum TripPlanning {}
 
 extension TripPlanning {
@@ -124,10 +122,8 @@ struct LeaveByTests {
 
     @Test func tripMatchingAndFallback() {
         // R193 (Change 194): a National Rail row is the plan's train at its time and the way it runs (Dartford placed).
-        let saved = TripPlan.terminusCoordinates
-        defer { TripPlan.terminusCoordinates = saved }
-        TripPlan.terminusCoordinates[TripPlan.placeKey("Dartford")] = .init(latitude: 51.4467, longitude: 0.2188)
-        let plan = TripPlan(routes: [route(boardIn: 900)])
+        let plan = TripPlan(routes: [route(boardIn: 900)],
+                            rail: RailFacts(termini: [TripPlan.placeKey("Dartford"): .init(latitude: 51.4467, longitude: 0.2188)]))
         let dartford = Departure(line: "Southeastern", mode: "national-rail", platform: "1", direction: "",
                                  destination: "Dartford", expectedAt: at(900), scheduledAt: at(900), secondsToArrive: 900,
                                  operatorName: "Southeastern", status: nil)
@@ -228,21 +224,19 @@ struct TripPlanTests {
         // R193 (Change 194): a National Rail row is matched by its time and the way it runs (its end placed, as
         // LeaveByModel geocodes it), never by its name alone.
         #expect(plan.route(for: right) == nil, "Dartford not yet placed: refused, not guessed")
-        let saved = TripPlan.terminusCoordinates
-        defer { TripPlan.terminusCoordinates = saved }
-        TripPlan.terminusCoordinates[TripPlan.placeKey("Dartford")] = .init(latitude: 51.4467, longitude: 0.2188)
-        #expect(plan.route(for: right) != nil)
+        let placed = TripPlan(routes: [route(boardIn: 900)], rail: RailFacts(termini: [TripPlan.placeKey("Dartford"): .init(latitude: 51.4467, longitude: 0.2188)]))
+        #expect(placed.route(for: right) != nil)
         let wrongWay = Departure(line: "Southeastern", mode: "national-rail", platform: "", direction: "Westbound",
                                  destination: "Dartford", expectedAt: at(900), scheduledAt: at(900), secondsToArrive: 0,
                                  operatorName: nil, status: nil)
-        #expect(plan.route(for: wrongWay) == nil, "a westbound train is never the way east")
+        #expect(placed.route(for: wrongWay) == nil, "a westbound train is never the way east")
         let elsewhere = Departure(line: "Southeastern", mode: "national-rail", platform: "", direction: "",
                                   destination: "Cannon Street", expectedAt: at(900), scheduledAt: at(900), secondsToArrive: 0,
                                   operatorName: nil, status: nil)
-        #expect(plan.route(for: elsewhere) == nil)
+        #expect(placed.route(for: elsewhere) == nil)
         // Change 152 (R91): line-only used to take this. A train with no direction whose terminus we can't place is
         // not guessed to be the way (and Cannon Street is west of a leg that goes east, so it never would be).
-        #expect(plan.route(for: elsewhere, lineOnly: true) == nil)
+        #expect(placed.route(for: elsewhere, lineOnly: true) == nil)
         #expect(TripPlan.empty.services.isEmpty)
     }
 
@@ -282,13 +276,12 @@ struct TripPlanTests {
     }
 
     @Test func terminusHeadingAway() {
-        let plan = TripPlan(routes: [route(boardIn: 900, directions: nil)])
-        TripPlan.terminusCoordinates[TripPlan.placeKey("Barnehurst West Test")] = Coordinate(latitude: 51.49, longitude: -0.3)
+        let plan = TripPlan(routes: [route(boardIn: 900, directions: nil)],
+                            rail: RailFacts(termini: [TripPlan.placeKey("Barnehurst West Test"): Coordinate(latitude: 51.49, longitude: -0.3)]))
         let away = Departure(line: "Southeastern", mode: "national-rail", platform: "", direction: "",
                              destination: "Barnehurst West Test", expectedAt: at(900), scheduledAt: at(900), secondsToArrive: 0,
                              operatorName: nil, status: nil)
         #expect(plan.route(for: away) == nil)
-        TripPlan.terminusCoordinates[TripPlan.placeKey("Barnehurst West Test")] = nil
     }
 
     @Test func arrivalShiftsWithTheTrain() {

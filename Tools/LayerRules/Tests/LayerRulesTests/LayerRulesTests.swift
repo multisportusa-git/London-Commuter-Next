@@ -109,6 +109,54 @@ final class LayerRulesTests: XCTestCase {
         XCTAssertEqual(Self.linkerAttributes(in: "// @_silgen_name in a comment\nlet s = \"@_cdecl\""), [])
     }
 
+    // MARK: the core keeps no global that can be set: an answer of Domain or Application comes from what it is handed
+
+    static let coreFolders = ["Packages/LCCore/Sources/Domain/", "Packages/LCCore/Sources/Application/"]
+    /// A `var` with the words before it on its declaration, its name and type, and what follows them (`{` and its first word, or anything else).
+    static let varDeclaration = try! NSRegularExpression(pattern:
+        #"\b((?:(?:static|class|final|override|public|package|internal|private|fileprivate|nonisolated|unowned|weak)(?:\s*\(\s*\w+\s*\))?\s+)*)var\s+(\w+|\([^)]*\))\s*(?::[^={}\n]*)?(\{\s*\w*)?"#)
+    /// The `static`/`class` and file-level variables of a source that hold a value (computed ones hold none; `willSet`/`didSet` watch one that does).
+    static func settableGlobals(in source: String) -> [String] {
+        let s = code(source) as NSString; var depth = 0, at = 0, found: [String] = []
+        for m in varDeclaration.matches(in: s as String, range: NSRange(location: 0, length: s.length)) {
+            for c in s.substring(with: NSRange(location: at, length: m.range.location - at)).utf16 {
+                if c == 123 || c == 40 { depth += 1 } else if c == 125 || c == 41 { depth -= 1 }
+            }
+            at = m.range.location
+            let words = s.substring(with: m.range(at: 1)).split(whereSeparator: \.isWhitespace)
+            guard depth == 0 || words.contains("static") || words.contains("class") else { continue }
+            let body = m.range(at: 3).location == NSNotFound ? nil : s.substring(with: m.range(at: 3))
+            if let body, !body.hasSuffix("willSet"), !body.hasSuffix("didSet") { continue }
+            found.append(s.substring(with: m.range(at: 2)))
+        }
+        return found
+    }
+
+    func testTheCoreHasNoSettableGlobal() throws {
+        var breaches: [String] = [], seen = 0
+        for (rel, url) in Self.codeFiles() where Self.coreFolders.contains(where: { rel.hasPrefix($0) }) {
+            seen += 1
+            for v in Self.settableGlobals(in: try String(contentsOf: url, encoding: .utf8)) { breaches.append("\(rel) keeps a settable global: \(v)") }
+        }
+        XCTAssertGreaterThan(seen, 50, "the core's files are not where this rule looks")
+        XCTAssertEqual(breaches, [], "hand the value in instead:\n" + breaches.joined(separator: "\n"))
+    }
+
+    func testPlantedSettableGlobalsAreCaught() {
+        for (planted, name) in ["struct T { nonisolated(unsafe) public static var table: [String: Int] = [:] }": "table", "enum E { static var n = 0 }": "n",
+                                "final class C { private(set) static var last: Date? }": "last", "var now: () -> Date = { Date() }": "now",
+                                "import Foundation\n@MainActor public var held: Int?\nstruct S { }": "held", "struct S { }\nnonisolated(unsafe) var x = 1": "x",
+                                "enum E { static var n: Int = 0 { didSet { f() } } }": "n", "enum E { static var n: Int? { didSet { f() } } }": "n",
+                                "enum E { public\n static\n var split: Int = 0 }": "split", "extension T { @MainActor static var shared = T() }": "shared"] {
+            XCTAssertEqual(Self.settableGlobals(in: planted), [name], planted)
+        }
+        for fine in ["enum E { static var n: Int { 0 } }", "enum E { static var n: [String: Int] { get { [:] } } }", "var zone: String { \"x\" }",
+                     "enum E { static let n = 0 }", "struct S { var n = 0; func f() { var m = 1; m += n } }", "protocol P { static var name: String { get } }",
+                     "func f(x: Int) { if var y = g(x) { y += 1 } }", "// static var n = 0\nlet s = \"static var n = 0\"", "let a = 1\nfunc f() { var b = a }"] {
+            XCTAssertEqual(Self.settableGlobals(in: fine), [], fine)
+        }
+    }
+
     // MARK: links and ports: what a view can do with no name for the built-object check to see
 
     /// A link written in words (`[x](https://...)`, `<https://...>`, `[x]: https://...`): a `Text` made from a literal opens it on a tap.

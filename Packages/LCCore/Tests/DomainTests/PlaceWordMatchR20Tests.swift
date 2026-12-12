@@ -23,12 +23,12 @@ private func train(to destination: String, in seconds: Double = 600) -> Departur
 
 /// Hither Green (51.4520, -0.0009) north-west to London Bridge (51.5052, -0.0860) on Southeastern; the planner names
 /// the train's terminus in `directions`.
-private func southeasternTowards(_ directions: [String]) -> TripPlan {
+private func southeasternTowards(_ directions: [String], rail: RailFacts = RailFacts()) -> TripPlan {
     TripPlan(routes: [JourneyRoute(durationMinutes: 12, departureTime: at(600), arrivalTime: at(1320), legs: [
         JourneyLeg(label: "Southeastern", color: "#000", mode: "national-rail", from: "Hither Green", to: "London Bridge",
                    path: [[51.4520, -0.0009], [51.5052, -0.0860]], departureTime: at(600), lineName: "Southeastern",
                    directions: directions),
-    ], transferNote: "", fare: nil)])
+    ], transferNote: "", fare: nil)], rail: rail)
 }
 
 private func nationalRail(to destination: String, in seconds: Double = 600) -> Departure {
@@ -36,16 +36,14 @@ private func nationalRail(to destination: String, in seconds: Double = 600) -> D
               expectedAt: at(seconds), scheduledAt: at(seconds), secondsToArrive: Int(seconds), operatorName: nil, status: nil)
 }
 
-/// Where the termini are, as `LeaveByModel` would have geocoded them (shared static state: serialized suite).
+/// Where the termini are, as `LeaveByModel` would have geocoded them.
 private let termini: [String: Coordinate] = [
     "Tonbridge": Coordinate(latitude: 51.1912, longitude: 0.2710),
     "London Bridge": Coordinate(latitude: 51.5052, longitude: -0.0860),
 ]
 
-private func withTermini(_ body: () -> Void) {
-    for (name, c) in termini { TripPlan.terminusCoordinates[TripPlan.placeKey(name)] = c }
-    defer { for name in termini.keys { TripPlan.terminusCoordinates[TripPlan.placeKey(name)] = nil } }
-    body()
+private func withTermini(_ body: (RailFacts) -> Void) {
+    body(RailFacts(termini: Dictionary(uniqueKeysWithValues: termini.map { (TripPlan.placeKey($0.key), $0.value) })))
 }
 
 extension TripPlanning {
@@ -60,8 +58,8 @@ struct PlaceWordMatchR20Tests {
     /// Change 194 (R193): a National Rail Tonbridge train at the planned London Bridge minute is refused by the way it
     /// runs (its end placed), whatever its name; the London Bridge train at that minute is taken.
     @Test func aNationalRailTonbridgeTrainAtThePlannedTimeIsRefusedByItsWay() {
-        let plan = southeasternTowards(["London Bridge"])
-        withTermini {
+        withTermini { rail in
+            let plan = southeasternTowards(["London Bridge"], rail: rail)
             #expect(plan.route(for: nationalRail(to: "Tonbridge")) == nil)
             #expect(plan.route(for: nationalRail(to: "London Bridge")) != nil)
         }
@@ -75,8 +73,8 @@ struct PlaceWordMatchR20Tests {
     }
 
     @Test func theLeaveByHeroNeverOffersTheTonbridgeTrain() {
-        let plan = southeasternTowards(["London Bridge"])
-        withTermini {
+        withTermini { rail in
+            let plan = southeasternTowards(["London Bridge"], rail: rail)
             let result = LeaveBy.rows(departures: [train(to: "Tonbridge", in: 300), train(to: "London Bridge", in: 900)],
                                       plan: plan, hasDestination: true,
                                       walk: WalkEstimate(seconds: 120, metres: 150, routed: true), earliest: nil,
@@ -90,8 +88,8 @@ struct PlaceWordMatchR20Tests {
     }
 
     @Test func withOnlyTheTonbridgeTrainTheHeroSaysTheNextOnThePlan() {
-        let plan = southeasternTowards(["London Bridge"])
-        withTermini {
+        withTermini { rail in
+            let plan = southeasternTowards(["London Bridge"], rail: rail)
             let result = LeaveBy.rows(departures: [train(to: "Tonbridge")], plan: plan, hasDestination: true,
                                       walk: WalkEstimate(seconds: 120, metres: 150, routed: true), earliest: nil,
                                       showAll: false, now: base)

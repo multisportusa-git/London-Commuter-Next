@@ -46,8 +46,8 @@ public final class TripSession: TripSessionProviding {
     @ObservationIgnored private let store: any TripSnapshotStoring
     @ObservationIgnored private let autoPoll: Bool
     @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
-    /// R254 (Change 204): the termini placed so far (the app: `TripPlan.terminusCoordinates`; tests: none, so no test
-    /// reads a cache another test writes).
+    /// R254 (Change 204): the termini placed so far, handed in by whoever places them (`RailFacts.termini`). The app's session is
+    /// handed none: nothing in the app places one, so a train is known by its calls alone.
     @ObservationIgnored private let railTermini: @MainActor () -> [String: Coordinate]
     @ObservationIgnored private let railNetwork: @MainActor () -> RailNetwork?
     /// R254: how long a poll waits, in all, for the listed trains' calls (`railCallsCap`; tests shorten it).
@@ -109,7 +109,7 @@ public final class TripSession: TripSessionProviding {
                             store: any TripSnapshotStoring, alerts: any TripAlerting = NoTripAlerts(), railNetwork: RailNetwork?,
                             deadlines: any DeadlineScheduler) {
         self.init(provider: provider, now: { clock.now() }, location: location, store: store, autoPoll: true,
-                  sleep: { try await Task.sleep(for: $0) }, alerts: alerts, railTermini: { TripPlan.terminusCoordinates },
+                  sleep: { try await Task.sleep(for: $0) }, alerts: alerts,
                   railNetwork: { railNetwork }, railCallsScheduler: deadlines)
     }
 
@@ -401,8 +401,7 @@ public final class TripSession: TripSessionProviding {
             guard gen == generation else { return }
         }
         // R254 (Change 204): a National Rail leg with no run yet asks where the listed trains call (bounded per poll), so
-        // the rider's train is found by its calls, never its name. Read on the main actor: the termini cache is written
-        // there (legacy LeaveByModel). Not counted as failures: the board's own answer says whether the trip is live.
+        // the rider's train is found by its calls, never its name. Not counted as failures: the board's own answer says whether the trip is live.
         o.railTermini = railTermini()
         o.railNetwork = railNetwork()
         let asks = first.railCandidateAsks(o)
