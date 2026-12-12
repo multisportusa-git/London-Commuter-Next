@@ -7,6 +7,7 @@
 @testable import CommuterThemes
 import Foundation
 import SwiftUI
+import TestSupport
 import Testing
 
 // Change 262 (K15): Settings › Look carries the glyph colour choice (Standard, the default: red bus, et al, or Theme). It is
@@ -27,15 +28,15 @@ private func noArgs() -> DebugLaunch { DebugLaunch(arguments: ["app"]) }
 @MainActor
 struct GlyphColourPickerChange262Tests {
     private func model(_ d: UserDefaults) -> LookPickerModel {
-        LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), args: noArgs())
+        LookPickerModel(store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil, args: noArgs())
     }
 
     /// F1: nothing saved (every existing rider) is the theme's colours, in the model, in the launch look and in a bare Look.
     @Test func theDefaultIsStandard() throws {
         let d = try fresh()
         #expect(model(d).glyphColours == .standard)
-        #expect(AppLook.make(args: noArgs(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d)).glyphColours == .standard)
-        #expect(Look(theme: ThemeRegistry.fallback).glyphColours == .standard)
+        #expect(AppLook.make(args: noArgs(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil).glyphColours == .standard)
+        #expect(Look(theme: ThemeRegistry.defaultTheme).glyphColours == .standard)
         #expect(model(d).look.glyphColours == .standard)
     }
 
@@ -47,7 +48,7 @@ struct GlyphColourPickerChange262Tests {
         #expect(m.glyphColours == .theme && m.look.glyphColours == .theme)
         #expect(GlyphColourStore(defaults: d).read() == .theme)
         #expect(d.object(forKey: LabsLook.key) == nil, "the glyph pick must not write the saved look")
-        #expect(AppLook.make(args: noArgs(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d)).glyphColours == .theme)
+        #expect(AppLook.make(args: noArgs(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil).glyphColours == .theme)
         #expect(model(d).glyphColours == .theme)
         m.choose(glyphColours: .standard)
         #expect(GlyphColourStore(defaults: d).read() == .standard)
@@ -58,7 +59,7 @@ struct GlyphColourPickerChange262Tests {
         let d = try fresh()
         d.set(["theme"], forKey: GlyphColourStore.key)
         #expect(model(d).glyphColours == .standard)
-        #expect(AppLook.make(args: noArgs(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d)).glyphColours == .standard)
+        #expect(AppLook.make(args: noArgs(), store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil).glyphColours == .standard)
     }
 
     /// F4: the lock rule: while locked a pick does nothing and saves nothing.

@@ -2,7 +2,7 @@ import Domain
 import Foundation
 import Observation
 
-// Change 237: the Commute tab on the new layers (Labs `newCommute`). The application's rules are CommuterCore's
+// Change 237: the Commute tab on the new layers. The application's rules are CommuterCore's
 // `CommuteModel` (Change 169: which way and why, which route, the Leave-by rows and hero, how fresh); this store only
 // feeds it. Each cycle it reads what the app has saved (read only: Home, Work and the routes are never written here),
 // the direction fix and the clock, evaluates the model, fetches what `needs` asks for (the plan once per trip and route,
@@ -70,9 +70,7 @@ public final class CommuteTabStore {
     @ObservationIgnored public var onChooseJourney: (@MainActor (JourneyContext) -> Void)?
     @ObservationIgnored public var onEditPlaces: (@MainActor () -> Void)?
     @ObservationIgnored public var onGoElsewhere: (@MainActor () -> Void)?
-    /// Track was pressed but the new trip is not available (Labs `newTrip` off): the app opens its own tracker.
-    @ObservationIgnored public var onTrackUnavailable: (@MainActor (Station, Departure) -> Void)?
-    /// Departure row tapped with the new trip available: open the themed pre-board preview (`TripPreviewScreen`),
+    /// Departure row tapped: open the themed pre-board preview (`TripPreviewScreen`),
     /// which never starts the trip directly (T1 / #536). FLOW-3: the target carries the whole route and the journey
     /// context, so the trip "I'm on this" then starts is the same multi-leg, commute-labelled trip the direct start
     /// built before #536 (a board pick tied to no route stays a one-off: R99/R103).
@@ -343,24 +341,24 @@ public final class CommuteTabStore {
 
     /// R199: where National Rail trains call after this station, so a loop train labelled with a London terminus is told from
     /// a London-bound one and the hero can offer a rail train at all (a National Rail row is never matched by its name:
-    /// Change 194). The legacy Leave-by filled `TripPlan.railCallsByRID` from the app target; the Commute tab now does it.
+    /// Change 194). The answers are held in `live.rail`, which the screen's plan is made with.
     /// Asked OFF the refresh (it never holds the board), at most 4 at a time, each train once in flight; a failure is not
     /// asked again for 60 s; an answer is refreshed after 3 min; entries are dropped 30 min after they were fetched. A failed
     /// answer, or one without this station, leaves the calls unknown and the matcher refuses the train.
     private func startRailCalls(rows: [Departure], at stop: Station) {
         let t = now()
-        // P3-2: `railCallsByRID` holds the calls AFTER the station that was shown when they were fetched. Once the board is
+        // P3-2: `live.rail.callsByRID` holds the calls AFTER the station that was shown when they were fetched. Once the board is
         // for another station, those entries are wrong for it (a London-bound train would look on-plan): drop what this
         // store fetched, and ask again for the new station.
         if railCallsStationID != stop.id {
-            for rid in railCallsFetchedAt.keys { TripPlan.railCallsByRID[rid] = nil }
+            for rid in railCallsFetchedAt.keys { live.rail.callsByRID[rid] = nil }
             railCallsFetchedAt = [:]
             railCallsFailedAt = [:]
             railCallsStationID = stop.id
         }
         for (rid, at) in railCallsFetchedAt where t.timeIntervalSince(at) > 30 * 60 || t < at {
             railCallsFetchedAt[rid] = nil
-            TripPlan.railCallsByRID[rid] = nil
+            live.rail.callsByRID[rid] = nil
         }
         // (`screen` is only rebuilt at the end of a cycle: ask the model what it needs now.)
         let needs = commute.screen(CommuteInputs(saved: inputs.saved(), live: live, now: t)).needs
@@ -402,7 +400,7 @@ public final class CommuteTabStore {
         // The board moved on to another stop while this was asked: the answer is for a station no longer shown.
         guard stop.id == live.board?.key else { return }
         if let calls, let after = TripPlan.callsAfter(calls, boarding: stop.name, crs: TripPlan.crs(stop.id)) {
-            TripPlan.railCallsByRID[rid] = after
+            live.rail.callsByRID[rid] = after
             railCallsFetchedAt[rid] = now()
             railCallsFailedAt[rid] = nil
         } else {
@@ -439,28 +437,24 @@ public final class CommuteTabStore {
     /// Track: open the preview screen for this row, or start the trip directly when auto-start is on (A134).
     /// Default (auto-start off): the preview calls "I'm on this" to start the trip (T1 fix: previewing a departure
     /// must never start the session directly without the rider's explicit step). Auto-start on: starts at once.
-    /// FLOW-3: when the new trip is available the preview is the themed pre-board screen (`onOpenRow` with the row's
-    /// whole route and context); with it off, the app's legacy tracker (`onTrackUnavailable`).
+    /// FLOW-3: the preview is the themed pre-board screen (`onOpenRow` with the row's whole route and context).
     @discardableResult
     func track(rowID: String) -> TripBridgeOutcome {
         guard let row = screen.departures.first(where: { $0.id == rowID }), !row.isCancelled, !row.timing.hasLeft,
               let stop = screen.needs.board else { return .unavailable }
         let departure = row.departure
-        if let b = bridge(), b.isAvailable {
-            let alight = row.route.flatMap { TripBridge.alight(AlightCandidate.legs(of: $0), station: stop, departure: departure) }
-            let lineID = inputs.lineID(departure) ?? (departure.wireMode == .bus ? departure.line.lowercased() : nil)
-            // A134: auto-start on → start the trip directly (same facts the preview's "I'm on this" would send).
-            if inputs.tripAutoStart() {
-                return b.track(station: stop, departure: departure, lineID: lineID, alight: alight,
-                               route: row.route, context: row.route == nil ? nil : screen.context)
-            }
-            // A row tied to no planned route (an unmatched board, listed as information only) is a one-off pick, never
-            // labelled as the commute (R99/R103).
-            onOpenRow?(TripPreviewTarget(station: stop, departure: departure, lineID: lineID, alight: alight,
-                                         route: row.route, context: row.route == nil ? nil : screen.context))
-        } else {
-            onTrackUnavailable?(stop, departure)
+        guard let b = bridge(), b.isAvailable else { return .unavailable }
+        let alight = row.route.flatMap { TripBridge.alight(AlightCandidate.legs(of: $0), station: stop, departure: departure) }
+        let lineID = inputs.lineID(departure) ?? (departure.wireMode == .bus ? departure.line.lowercased() : nil)
+        // A134: auto-start on → start the trip directly (same facts the preview's "I'm on this" would send).
+        if inputs.tripAutoStart() {
+            return b.track(station: stop, departure: departure, lineID: lineID, alight: alight,
+                           route: row.route, context: row.route == nil ? nil : screen.context)
         }
+        // A row tied to no planned route (an unmatched board, listed as information only) is a one-off pick, never
+        // labelled as the commute (R99/R103).
+        onOpenRow?(TripPreviewTarget(station: stop, departure: departure, lineID: lineID, alight: alight,
+                                     route: row.route, context: row.route == nil ? nil : screen.context))
         return .unavailable
     }
 

@@ -2,13 +2,22 @@ import Domain
 import Foundation
 import Observation
 
-/// "Your commuter route only" for the new Board (M0-P1-settings-1): how a departure is judged against the saved route. The host
-/// builds it from Settings (`isOnRoute`, `hasSavedLine`, `isOnSavedLine`); the store only applies `RouteFilter`.
+/// The saved route on the new Board (M0-P1-settings-1): how a departure is judged against it, and what Settings › Boards does
+/// with the answer. The host builds it from Settings (`isOnRoute`, `hasSavedLine`, `isOnSavedLine`) when there is a saved
+/// route; the store only applies `RouteFilter`.
 public struct BoardRouteScope {
+    public enum Show: Equatable, Sendable {
+        /// "Your commuter route only".
+        case routeOnly
+        /// "All transits & platforms", with the rows on the route bold and the others grey, each when its toggle is on.
+        case all(bold: Bool, gray: Bool)
+    }
+    public let show: Show
     public let isOnRoute: (Departure) -> Bool
     public let hasSavedLine: Bool
     public let isOnLine: (Departure) -> Bool
-    public init(isOnRoute: @escaping (Departure) -> Bool, hasSavedLine: Bool, isOnLine: @escaping (Departure) -> Bool) {
+    public init(show: Show = .routeOnly, isOnRoute: @escaping (Departure) -> Bool, hasSavedLine: Bool, isOnLine: @escaping (Departure) -> Bool) {
+        self.show = show
         self.isOnRoute = isOnRoute
         self.hasSavedLine = hasSavedLine
         self.isOnLine = isOnLine
@@ -22,11 +31,32 @@ public struct BoardOpenRequest: Sendable {
     public let stationName: String
     /// The row's direction as the board drew it (R163, Change 179): the trip opened from the row shows the same.
     public let direction: DirectionLabel?
-    public init(departure: Departure, stationID: String, stationName: String, direction: DirectionLabel? = nil) {
+    /// Where the station is, when the board knows it (a QA pin's place); nil: the host's station says.
+    public let lat: Double?, lon: Double?
+    public init(departure: Departure, stationID: String, stationName: String, direction: DirectionLabel? = nil,
+                lat: Double? = nil, lon: Double? = nil) {
         self.departure = departure
         self.stationID = stationID
         self.stationName = stationName
         self.direction = direction
+        self.lat = lat; self.lon = lon
+    }
+}
+
+/// DEBUG QA: `-qaBoardId LBG -qaBoardName "London Bridge"` (and `-qaBoardLat`/`-qaBoardLon`) pins the board to that station
+/// for one run. The saved station is not changed, the board follows no other station, and the rider's Watch is not fed.
+public struct BoardPin: Sendable, Equatable {
+    public let id: String, name: String
+    public let lat: Double?, lon: Double?
+    public init(id: String, name: String, lat: Double?, lon: Double?) { self.id = id; self.name = name; self.lat = lat; self.lon = lon }
+
+    /// The run's pin, from its launch arguments; nil when there is none.
+    public static func qa(_ launch: DebugLaunch) -> BoardPin? {
+        guard let id = launch.string(.qaBoardId) else { return nil }
+        // A place only with both halves.
+        let lat = launch.double(.qaBoardLat), lon = launch.double(.qaBoardLon)
+        let both = lat != nil && lon != nil
+        return BoardPin(id: id, name: launch.string(.qaBoardName) ?? id, lat: both ? lat : nil, lon: both ? lon : nil)
     }
 }
 
@@ -68,17 +98,19 @@ public final class BoardStore {
     @ObservationIgnored private var filter: BoardFilter = .all
     @ObservationIgnored private var expanded: String?
     @ObservationIgnored private var openPlatform: String?
+    /// Times the 250 ms in which station changes collapse into the last one.
+    @ObservationIgnored private let deadlines: any DeadlineScheduler
     @ObservationIgnored private var pendingStation: Task<Void, Never>?
     @ObservationIgnored private var capabilities: BrokerStatus = .baseline
     @ObservationIgnored private var rawState: LoadState<BoardData> = .loading
     /// What the board shows: the answer, narrowed to the saved route when Settings > Boards says "Your commuter route only".
     private var state: LoadState<BoardData> { rawState.map(routeScoped) }
-    /// M0-P1-settings-1: Settings > Boards "Your commuter route only" on the new Board. nil shows every row. Set by the host,
+    /// M0-P1-settings-1: the saved route and what Settings > Boards does with it. nil (no saved route) shows every row, unmarked. Set by the host,
     /// which calls `routeScopeChanged()` when the saved route changes.
     @ObservationIgnored public var routeScope: BoardRouteScope? {
         didSet { routeScopeChanged() }
     }
-    @ObservationIgnored private var subscription: Task<Void, Never>?
+    @ObservationIgnored private(set) var subscription: Task<Void, Never>?
     @ObservationIgnored private var feed: BoardFeed?
     /// S3 acceptance 10: ends the cold-start interval begun when this store was made (once, at the first live board).
     @ObservationIgnored private var firstBoard: (@Sendable (_ rows: Int) -> Void)?
@@ -92,24 +124,30 @@ public final class BoardStore {
     static let sameDepartureWithin: TimeInterval = 90
     /// Change 227: the line statuses behind the board's service notices.
     @ObservationIgnored let notices: ServiceNoticeFeed
+    /// A QA run's pinned station (`BoardPin`); nil in every rider's run.
+    @ObservationIgnored private let pin: BoardPin?
 
+    /// `pin`: a QA run's pinned station, shown instead of `stationID`/`stationName`.
     public init(hub: BoardFeedHub, provider: any TransitProvider, stationID: String, stationName: String, modes: String?,
-                notices: ServiceNoticeFeed? = nil, gazetteer: StationGazetteer?, milestones: any BoardMilestones = NoBoardMilestones(),
-                now: @escaping () -> Date) {
+                pin: BoardPin? = nil, notices: ServiceNoticeFeed? = nil, gazetteer: StationGazetteer?,
+                milestones: any BoardMilestones = NoBoardMilestones(), deadlines: any DeadlineScheduler, now: @escaping () -> Date) {
+        let id = pin?.id ?? stationID, name = pin?.name ?? stationName
+        self.pin = pin
         self.gazetteer = gazetteer
         self.hub = hub
         self.provider = provider
+        self.deadlines = deadlines
         self.firstBoard = milestones.firstBoardBegan()
         self.notices = notices ?? ServiceNoticeFeed(provider: provider, now: now)
-        self.stationID = stationID
+        self.stationID = id
         // A raw id is never a name (KL5): the station list names a place the caller named by its id.
-        let shownName = StationDisplayName.shown(name: stationName, id: stationID, gazetteer: gazetteer)
+        let shownName = StationDisplayName.shown(name: name, id: id, gazetteer: gazetteer)
         self.stationName = shownName
         self.modes = modes
         self.model = BoardModel.make(
-            stationName: shownName, isNationalRail: BoardRequest(stationID: stationID).isNationalRail,
+            stationName: shownName, isNationalRail: BoardRequest(stationID: id).isNationalRail,
             state: .loading, capabilities: .baseline, tab: .departures, filter: .all, expandedRowID: nil,
-            stationGlyph: Self.glyph(forStationID: stationID), modesOff: ModeSelection.isNone(param: modes))
+            stationGlyph: Self.glyph(forStationID: id), modesOff: ModeSelection.isNone(param: modes))
     }
 
     /// What the station's id says it is (a bus stop, a Tube station), for the header while the rows say nothing; nil when the id
@@ -145,9 +183,15 @@ public final class BoardStore {
     }
 
     private func routeResult(_ data: BoardData) -> (rows: [BoardRowWire], note: String?)? {
-        guard let scope = routeScope, !data.board.isArrivals else { return nil }
+        guard let scope = routeScope, scope.show == .routeOnly, !data.board.isArrivals else { return nil }
         return RouteFilter.apply(data.board.rows, isOnRoute: { scope.isOnRoute($0.departure) }, hasSavedLine: scope.hasSavedLine,
                                  isOnLine: { scope.isOnLine($0.departure) })
+    }
+
+    /// What "Bold your route" and "Gray everything else" ask of each row of the departures board; empty when nothing is marked.
+    private func routeMarks(_ data: BoardData) -> [RouteMark?] {
+        guard let scope = routeScope, case .all(let bold, let gray) = scope.show, !data.board.isArrivals else { return [] }
+        return RouteFilter.marks(data.board.rows, isOnRoute: { scope.isOnRoute($0.departure) }, bold: bold, gray: gray)
     }
 
     public func stop() {
@@ -160,11 +204,19 @@ public final class BoardStore {
     /// Changes within 250 ms of each other collapse into the last one: at
     /// launch the app sets the saved station and then the commute's at
     /// once, and only the second should cost a request.
+    /// The host's station changed: the board follows it (and what it serves), unless a QA run pinned it.
+    public func follow(_ station: Station, modes: String?) {
+        guard pin == nil else { return }
+        stationModes = station.modes
+        setStation(id: station.id, name: station.name, modes: modes)
+    }
+
     public func setStation(id: String, name: String, modes: String?) {
+        guard pin == nil else { return }
         pendingStation?.cancel()
-        pendingStation = Task { [weak self] in
+        pendingStation = Task { [weak self, deadlines] in
             do {
-                try await Task.sleep(for: .milliseconds(250))
+                try await deadlines.pause(for: .milliseconds(250))
             } catch {
                 return // superseded
             }
@@ -173,6 +225,7 @@ public final class BoardStore {
     }
 
     func applyStation(id: String, name rawName: String, modes: String?) {
+        guard pin == nil else { return }
         let name = StationDisplayName.shown(name: rawName, id: id, gazetteer: gazetteer)
         guard id != stationID || modes != self.modes || name != stationName else { return }
         let newBoard = id != stationID || modes != self.modes
@@ -187,7 +240,7 @@ public final class BoardStore {
             recentBoards = []
             departureChanged = false
             rawState = .loading
-            // Only a running board resubscribes (Labs off: the store is stopped).
+            // Only a running board resubscribes (a stopped store stays stopped).
             if subscription != nil { resubscribe() }
         }
         rebuild()
@@ -300,7 +353,7 @@ public final class BoardStore {
     /// The row as the trip opens it: its departure, and its direction as the board drew it (R163).
     private func request(_ row: BoardRowWire) -> BoardOpenRequest {
         BoardOpenRequest(departure: row.departure, stationID: stationID, stationName: stationName,
-                         direction: row.shownDirection(destination: row.shownDestination))
+                         direction: row.shownDirection(destination: row.shownDestination), lat: pin?.lat, lon: pin?.lon)
     }
 
     public func refresh() async {
@@ -315,11 +368,12 @@ public final class BoardStore {
     }
 
     /// Asks for the status of the board's lines (the feed asks again only after two minutes), then redraws.
+    @ObservationIgnored private(set) var noticesLoad: Task<Void, Never>?
     private func loadNotices() {
         let ids = noticeRides.map(\.lineID)
         guard !ids.isEmpty else { return }
         let station = stationID
-        Task { [weak self, notices] in
+        noticesLoad = Task { [weak self, notices] in
             guard await notices.load(ids), let self, self.stationID == station else { return }
             self.rebuild()
         }
@@ -360,7 +414,8 @@ public final class BoardStore {
         if case .loaded(let d) = s {
             firstBoard?(d.board.rows.count)
             firstBoard = nil
-            if req.kind == .departures { onLiveBoard?(d, stationName) }
+            // A QA run pinned to another station must not change the rider's Watch.
+            if req.kind == .departures, pin == nil { onLiveBoard?(d, stationName) }
         }
     }
 
@@ -371,7 +426,8 @@ public final class BoardStore {
             stationName: stationName, isNationalRail: isNR, state: state, capabilities: capabilities,
             tab: tab, filter: filter, expandedRowID: expanded, stationGlyph: Self.glyph(forStationID: stationID, modes: stationModes),
             modesOff: ModeSelection.isNone(param: modes),
-            hiddenModes: ModeSelection.hiddenModes(stationID: stationID, stationModes: stationModes, param: modes))
+            hiddenModes: ModeSelection.hiddenModes(stationID: stationID, stationModes: stationModes, param: modes),
+            routeMarks: state.value.map(routeMarks) ?? [])
         model.notices = notices.notices(noticeRides)
         if let data = rawState.value, let note = routeResult(data)?.note {
             model.notices.insert(ShownNotice(kind: .routeFallback, id: "board-route-fallback", lineID: "", lineName: "", status: "",

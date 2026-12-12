@@ -8,7 +8,7 @@ import AppKit
 import CommuterThemes
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 import ThemeConvoy
 import ThemeGrid
@@ -41,18 +41,18 @@ struct K81P3BatchTests {
     // MARK: (b) the board's tab row does not change shape with the selection
 
     /// The row's height for each selected tab, at one width: the selection must never decide whether the tabs share a line.
-    private func heights(_ variant: CommuterVariants.Tabs, theme: Theme, template: Template, width: CGFloat) -> [CGFloat] {
+    private func heights(_ variant: SkinVariants.Tabs, theme: Theme, template: Template, width: CGFloat) -> [CGFloat] {
         let ctx = SlotContext(tokens: theme.tokens, send: { _ in })
         return [BoardTab.departures, .arrivals, .platforms].map { tab in
             let m = LabData.model(.f05, now: now, tab: tab)
-            return hosted(CommuterTabs(m: m, c: ctx, variant: variant).look(Look(theme: theme, template: template)), width: width).fittingSize.height.rounded()
+            return hosted(SkinTabs(m: m, c: ctx, variant: variant).look(Look(theme: theme, template: template)), width: width).fittingSize.height.rounded()
         }
     }
 
     @Test func theTabRowHasTheSameShapeWhicheverTabIsSelected() {
         #expect(LabData.model(.f05, now: now).tabs.count == 3, "the fixture board has Departures, Arrivals and Platforms")
-        let cases: [(Theme, Template, CommuterVariants.Tabs)] = [
-            (ThemeWayfinder.theme, .commuter, .segmented), (ThemeGrid.theme, .commuter, .capsules), (ThemeConvoy.theme, .commuter, .capsules)]
+        let cases: [(Theme, Template, SkinVariants.Tabs)] = [
+            (ThemeWayfinder.theme, .skinsOnly, .segmented), (ThemeGrid.theme, .skinsOnly, .capsules), (ThemeConvoy.theme, .skinsOnly, .capsules)]
         for (theme, template, variant) in cases {
             // Every width from a small phone's line to a large one: the semibold selected word is a little wider than the regular
             // one, so somewhere in here Departures selected used to stack while Arrivals selected did not.
@@ -73,7 +73,7 @@ struct K81P3BatchTests {
             guard case let .custom(face, _) = role.family else { Issue.record("\(name) is not a custom face"); continue }
             try #require(FontRegistry.shared.isAvailable(face), "\(face) is registered for this test")
             func height(_ text: String) -> CGFloat {
-                hosted(Text(text).role(role).fixedSize().look(Look(theme: theme, template: Template.commuter)), width: 600).fittingSize.height
+                hosted(Text(text).role(role).fixedSize().look(Look(theme: theme, template: Template.skinsOnly)), width: 600).fittingSize.height
             }
             let size = TypeRole.basePointSize(role.style)
             let pitch = height("Charlton\nHouse\nNorth") - height("Charlton\nHouse")
@@ -100,9 +100,9 @@ struct K81P3BatchTests {
             let ctx = SlotContext(tokens: theme.tokens, send: { _ in })
             let board = theme.skins.board(empty, ctx)
             // JB's size (xxLarge and up) draws no column headings; at the sizes that do, a board with no row keeps its heading (KB2).
-            let h = hosted(board.look(Look(theme: theme, template: Template.commuter)).environment(\.dynamicTypeSize, .xxxLarge), width: 390).fittingSize.height
+            let h = hosted(board.look(Look(theme: theme, template: Template.skinsOnly)).environment(\.dynamicTypeSize, .xxxLarge), width: 390).fittingSize.height
             #expect(h <= 2, "\(theme.id.rawValue): the board slot is \(h) pt high with no row: the empty plate is the stray dot/ring under the notice")
-            let headed = hosted(board.look(Look(theme: theme, template: Template.commuter)).environment(\.dynamicTypeSize, .large), width: 390).fittingSize.height
+            let headed = hosted(board.look(Look(theme: theme, template: Template.skinsOnly)).environment(\.dynamicTypeSize, .large), width: 390).fittingSize.height
             #expect(headed > 20, "\(theme.id.rawValue): at the default size the header-only panel stays (KB2): \(headed)")
         }
     }
@@ -111,7 +111,7 @@ struct K81P3BatchTests {
         let m = LabData.model(.f05, now: now)
         try #require(!m.rows.isEmpty)
         let ctx = SlotContext(tokens: ThemeWayfinder.theme.tokens, send: { _ in })
-        let h = hosted(ThemeWayfinder.theme.skins.board(m, ctx).look(Look(theme: ThemeWayfinder.theme, template: Template.commuter)), width: 390).fittingSize.height
+        let h = hosted(ThemeWayfinder.theme.skins.board(m, ctx).look(Look(theme: ThemeWayfinder.theme, template: Template.skinsOnly)), width: 390).fittingSize.height
         #expect(h > 100, "\(h)")
     }
 
@@ -131,7 +131,7 @@ struct K81P3BatchTests {
         let host = hosted(bar, width: width)
         for _ in 0..<4 {
             host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            runMainLoopUntilIdle()
         }
         return store.all
     }

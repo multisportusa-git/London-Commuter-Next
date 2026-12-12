@@ -49,6 +49,8 @@ public struct StationGazetteer: Sendable {
     public let entries: [Entry]
     /// Official line names by the id the broker answers with: an entry's own id and every TfL station id a hub stands for.
     private let linesByID: [String: [String]]
+    /// Where each of those ids is: an entry's own position first, a hub's for the stations it stands for.
+    private let placesByID: [String: Coordinate]
 
     public init(entries: [Entry]) {
         // An entry with no id or name could not be opened or shown (R384).
@@ -59,6 +61,25 @@ public struct StationGazetteer: Sendable {
             for id in [e.id] + (e.ids ?? []) where index[id] == nil { index[id] = e.lines }
         }
         linesByID = index
+        var places: [String: Coordinate] = [:]
+        func put(_ e: Entry, under id: String) {
+            guard places[id] == nil, let lat = e.lat, let lon = e.lon else { return }
+            let c = Coordinate(latitude: lat, longitude: lon)
+            if c.isUsablePlace { places[id] = c }
+        }
+        for e in kept { put(e, under: e.id) }
+        for e in kept { for id in e.ids ?? [] { put(e, under: id) } }
+        placesByID = places
+    }
+
+    /// The station with a position that can be used: its own, else this list's for its id, else none at all (0/0 is not a
+    /// place, and kept as one it would be compared with others by distance).
+    public func placed(_ station: Station) -> Station {
+        if let c = station.coordinate, c.isUsablePlace { return station }
+        var s = station
+        s.lat = placesByID[station.id]?.latitude
+        s.lon = placesByID[station.id]?.longitude
+        return s
     }
 
     /// The official line names of a place the broker named by `id` (a TfL station, a hub or a CRS code); nil when the list does

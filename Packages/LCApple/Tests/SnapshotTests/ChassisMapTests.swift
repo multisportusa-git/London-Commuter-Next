@@ -123,8 +123,8 @@ struct MapSlotViewsTests {
         #expect(none == Probe.render(TripScreen(model: model, send: { _ in }), template: template), "the host's nil path")
     }
 
-    /// R338 (JB 20 Oct 21:2x): Commuter places the map as a band on a live trip; a feed with no model changes no pixel.
-    @Test func commuterPlacesTheMapOnlyWhenTheFeedHasAModel() throws {
+    /// R338 (JB 20 Oct 21:2x): skins-only places the map as a band on a live trip; a feed with no model changes no pixel.
+    @Test func skinsOnlyPlacesTheMapOnlyWhenTheFeedHasAModel() throws {
         let model = TripScreenModel.make(TripFixtures.make(.onBoard, now: Probe.now))
         let plain = Probe.render(TripScreen(model: model, send: { _ in }))
         let empty = Probe.render(TripScreen(model: model, send: { _ in }).environment(\.chassisMapFeed, FakeMapFeed(map: nil)))
@@ -141,9 +141,9 @@ struct ThemeLabMapTests {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ThemeLabMap-\(UUID())")
         defer { try? FileManager.default.removeItem(at: folder) }
         var required = 0, drawn = 0
-        let results = try ThemeLabExport.runMaps(into: folder, themes: ThemeRegistry.all, now: MapFixtures.referenceNow, required: &required, drawn: &drawn)
-        #expect(Set(results.keys) == ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"])
-        #expect(required == ThemeRegistry.all.count * MapFixture.allCases.count * 3 && drawn == required, "\(drawn)/\(required)")
+        let results = try ThemeLabExport.runMaps(into: folder, themes: TestThemes.all, now: MapFixtures.referenceNow, required: &required, drawn: &drawn)
+        #expect(Set(results.keys) == ["wayfinder", "wireframe", "convoy", "grid"])
+        #expect(required == TestThemes.all.count * MapFixture.allCases.count * 3 && drawn == required, "\(drawn)/\(required)")
         for (theme, rows) in results {
             #expect(rows.count == MapFixture.allCases.count * 3, "\(theme)")
             #expect(!rows.values.contains("missing"), "\(theme)")

@@ -8,8 +8,8 @@ import SwiftUI
 // `savedRoutesRow`), reached from Settings › Route. Saved from
 // JourneyChooserView's "Save to My Routes…" action.
 struct SavedRoutesListView: View {
-    @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(AppSettings.self) var settings
+    @Environment(CommuteStore.self) var commute
     @Environment(\.colorScheme) private var scheme
     @State private var renaming: SavedRoute?
     @State private var renameText: String = ""
@@ -121,23 +121,15 @@ struct SavedRoutesListView: View {
 
 /// A saved route's legs and a shortcut to make it the morning/evening
 /// commute - viewing doesn't change what the Commute tab follows.
-private struct SavedRouteDetailView: View {
+struct SavedRouteDetailView: View {
     let saved: SavedRoute
-    @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(AppSettings.self) var settings
+    @Environment(CommuteStore.self) var commute
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
     @State private var refusal: String?
 
     private var style: LCStyle { LCStyle(settings: settings, scheme: scheme) }
-
-    /// KS L-2: the two buttons' words are the palette accent only where that reads on this page (Monochrome's pale grey on Day
-    /// was 1.4:1, so they looked disabled); else the page's ink.
-    private var buttonColor: Color {
-        guard let accent = style.tokens.accent.hexString, let ground = style.tokens.background.hexString,
-              let ink = style.tokens.ink.hexString else { return style.tokens.ink }
-        return Color(hex: ReadableAccent.hex(accent: accent, surface: ground, ink: ink))
-    }
 
     var body: some View {
         // KS L-2: the ground is its own full-size layer behind the scroll view (Night left light strips at the page's edges when
@@ -164,7 +156,7 @@ private struct SavedRouteDetailView: View {
                     }
                     .buttonStyle(.plain)
                     .font(style.f(15, .bold))
-                    .foregroundColor(buttonColor)
+                    .foregroundColor(style.tokens.accent)
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)

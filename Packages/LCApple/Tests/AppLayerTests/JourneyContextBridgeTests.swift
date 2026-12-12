@@ -29,7 +29,7 @@ struct JourneyContextBridgeTests {
     }
 
     private func root(_ session: ScriptedTripSession) -> TripRoot {
-        TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
     }
 
     @Test("Track from the Commute board: the trip is the tab's trip")

@@ -51,7 +51,7 @@ public enum Intent: Sendable, Equatable {
     case commute(CommuteIntent)
 }
 
-/// The Commute tab's controls (Change 237, Labs `newCommute`). Each answers one of `CommuteScreen.Action`; the store acts
+/// The Commute tab's controls (Change 237). Each answers one of `CommuteScreen.Action`; the store acts
 /// only on an action the screen offers now (none while locked).
 public enum CommuteIntent: Sendable, Equatable {
     /// Switch to the other way (the commute only).

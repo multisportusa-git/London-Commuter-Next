@@ -32,12 +32,14 @@ public final class FindBoardStore {
     /// When `nearby` last loaded; rows older than a failed lookup are shown as cached from then.
     @ObservationIgnored private var nearbyAt: Date?
     @ObservationIgnored private var nearStatus: NearStatus = .idle
-    @ObservationIgnored private var lookupTask: Task<Void, Never>?
+    @ObservationIgnored private(set) var lookupTask: Task<Void, Never>?
     @ObservationIgnored private var here: (lat: Double, lon: Double)?
     @ObservationIgnored private var found: [String: Station] = [:]
     /// When the results last loaded: an offline search keeps them, said to be that old (data-honesty rule 4).
     @ObservationIgnored private var resultsAt: Date?
-    @ObservationIgnored private var searchTask: Task<Void, Never>?
+    /// Times the typing debounce.
+    @ObservationIgnored private let deadlines: any DeadlineScheduler
+    @ObservationIgnored private(set) var searchTask: Task<Void, Never>?
     /// Where "now" comes from (Device's clock, wired by the caller): when the lists were found.
     @ObservationIgnored private let now: () -> Date
 
@@ -48,8 +50,9 @@ public final class FindBoardStore {
     }
 
     public init(provider: any TransitProvider, favourites: [Station], search: StationSearch?,
-                recents: RecentStations? = nil, now: @escaping () -> Date) {
+                recents: RecentStations? = nil, deadlines: any DeadlineScheduler, now: @escaping () -> Date) {
         self.provider = provider
+        self.deadlines = deadlines
         self.now = now
         self.favourites = favourites
         self.search = search
@@ -194,9 +197,9 @@ public final class FindBoardStore {
         results = kept.isEmpty ? .loading : results.map { $0.filter { StationSearch.stillMatches($0, query: q) } }
         let ask = local?.brokerQuery ?? q
         let also = local?.alsoAsk, ifEmpty = local?.askIfEmpty
-        searchTask = Task { [weak self, provider] in
+        searchTask = Task { [weak self, provider, deadlines] in
             do {
-                try await Task.sleep(for: .milliseconds(300)) // debounce typing
+                try await deadlines.pause(for: .milliseconds(300)) // debounce typing
             } catch {
                 return
             }

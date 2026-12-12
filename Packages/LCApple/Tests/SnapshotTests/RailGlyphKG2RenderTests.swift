@@ -15,7 +15,7 @@ import Testing
 @Suite("KG2: rail glyphs drawn")
 @MainActor
 struct RailGlyphKG2RenderTests {
-    private let wayfinder = ThemeRegistry.theme("wayfinder")
+    private let wayfinder = TestThemes.theme("wayfinder")
 
     private let district = (r: 0x00, g: 0x78, b: 0x2A)
     private let tubeRed = (r: 0xDC, g: 0x24, b: 0x1F)
@@ -132,7 +132,7 @@ struct RailGlyphKG2RenderTests {
     /// P2-3: Convoy in dark mode: the District frame is still green, and the merged plate of a hub (all three rail services, the
     /// letters worked out before any cap) is still one frame with its letters.
     @Test func convoyDarkDrawsDistrictGreenAndOneMergedPlateWithLetters() throws {
-        let convoy = ThemeRegistry.theme("convoy")
+        let convoy = TestThemes.theme("convoy")
         let district = png([.tube], tubeLines: ["District"], scheme: .dark, theme: convoy)
         #expect(try count(district, isDistrictGreen) > 40, "dark: the District plate has no green frame")
         #expect(try count(district, isTubeRed) == 0, "dark: the District plate has the Tube red frame")

@@ -9,13 +9,13 @@ import SwiftUI
 // section views from SettingsSections.swift — grouped per
 // SETTINGS_REDESIGN.md's IA, with zero behaviour change from today.
 
-private func pageTokens(_ settings: AppSettings, _ scheme: ColorScheme) -> ThemeTokens {
+@MainActor private func pageTokens(_ settings: AppSettings, _ scheme: ColorScheme) -> ThemeTokens {
     ThemeManager.resolved(settings: settings, scheme: scheme).tokens
 }
 
 struct CommuteSettingsPage: View {
-    @EnvironmentObject var commute: CommuteStore
-    @EnvironmentObject var settings: AppSettings
+    @Environment(CommuteStore.self) var commute
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
 
@@ -99,27 +99,19 @@ extension CommuteSettingsPage {
 }
 
 struct BoardsSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
-    private var resolvedTheme: AppTheme { ThemeManager.resolvedTheme(settings.theme, systemScheme: colorScheme) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {  // Change 03 (2026-10-09): widened from 22pt for section breathing room
-                SettingsBoardStyleSection(tokens: tokens, lockedNote: AppAmbient.labs.isOn(.newBoard) ? "The board is drawn in your Look (template and theme). Board style applies to the Classic board." : nil)
-                SettingsPreviewSection(tokens: tokens, resolvedTheme: resolvedTheme)
+                // The running look's board in the chosen style, as on Appearance.
+                AppearanceLookPreview(look: ambient.liveLook.look, captionColor: tokens.muted)
+                SettingsBoardStyleSection(tokens: tokens)
                 SettingsBoardContentSection(tokens: tokens)
-                if settings.boardStyle == .literal {
-                    SettingsBoardColorSection(tokens: tokens)
-                }
-                SettingsDensitySection(tokens: tokens)
-                if settings.boardStyle != .app {
-                    SettingsAppBoardOnlyNote(tokens: tokens)
-                }
             }
             .padding(16)
-            .animation(.default, value: settings.boardStyle)
         }
         .background(tokens.background.ignoresSafeArea())
         .navigationTitle("Boards")
@@ -129,7 +121,7 @@ struct BoardsSettingsPage: View {
 }
 
 struct AppearanceSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
     private var resolvedTheme: AppTheme { ThemeManager.resolvedTheme(settings.theme, systemScheme: colorScheme) }
@@ -137,16 +129,9 @@ struct AppearanceSettingsPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {  // Change 03 (2026-10-09): widened from 22pt for section breathing room
-                if AppAmbient.labs.isClassicRun {
-                    SettingsPreviewSection(tokens: tokens, resolvedTheme: resolvedTheme)
-                } else {
-                    // P1-AP-1 (JB D1-D3, 21 Oct): on the new layer the Preview is the running look, drawn with these choices.
-                    AppearanceLookPreview(look: AppAmbient.liveLook.look, captionColor: tokens.muted)
-                }
+                // P1-AP-1 (JB D1-D3, 21 Oct): the Preview is the running look, drawn with these choices.
+                AppearanceLookPreview(look: ambient.liveLook.look, captionColor: tokens.muted)
                 SettingsThemeSection(tokens: tokens)
-                if resolvedTheme != .highContrast {
-                    SettingsPaletteSection(tokens: tokens, lockedNote: AppAmbient.labs.isClassicRun ? nil : AppAmbient.liveLook.look.theme.paletteNote)
-                }
                 SettingsFontSection(tokens: tokens)
                 SettingsTextSizeSection(tokens: tokens)
             }
@@ -161,7 +146,7 @@ struct AppearanceSettingsPage: View {
 }
 
 struct MapsSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
 
@@ -183,7 +168,7 @@ struct MapsSettingsPage: View {
 }
 
 struct TransitModesSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
 
@@ -202,7 +187,7 @@ struct TransitModesSettingsPage: View {
 }
 
 struct AboutSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     private var tokens: ThemeTokens { pageTokens(settings, colorScheme) }
 
@@ -213,7 +198,7 @@ struct AboutSettingsPage: View {
                 // Q1: the header banner shows Apple Weather everywhere, so its attribution is always here.
                 SettingsWeatherAttributionSection(tokens: tokens)
                 SettingsLocationSection(tokens: tokens)
-                Text("London Commuter " + AppAmbient.buildLongLabel)
+                Text("London Commuter " + ambient.buildLongLabel)
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundColor(tokens.muted)
             }

@@ -100,27 +100,23 @@ struct FareDisplayAppSourceChange228Tests {
                 }
             }
         }
-        #expect(priceLines == ["LondonCommuter/CommuteRoutes.swift": 4, "LondonCommuter/RouteSetupView.swift": 3],
+        #expect(priceLines == ["LondonCommuter/CommuteRoutes.swift": 4],
                 "a new place draws a fare's price: gate it with FareDisplay.shown and update this list")
-        #expect(fareLines.count == 2, "FareLine is built in the two route cards only")
+        #expect(fareLines.count == 1, "FareLine is built in the route card only")
         for line in fareLines { #expect(line.contains("FareDisplay.shown("), "\(line)") }
     }
 
     @Test func theRouteCardsDrawOnlyAShownFare() throws {
         let files = Dictionary(uniqueKeysWithValues: try Self.swiftFiles("LondonCommuter"))
         let routes = try #require(files["CommuteRoutes.swift"])
-        let commute = try #require(files["CommuteView.swift"])
-        let setup = try #require(files["RouteSetupView.swift"])
         #expect(routes.contains("if let fare = FareDisplay.shown(route.fare, showFares: showFares) { FareLine("))
         #expect(routes.contains("JourneyOptionCard(route: route, style: style, showFares: settings.showFares)"))
-        #expect(commute.contains("if let fare = FareDisplay.shown(route.fare, showFares: settings.showFares) { FareLine("))
-        #expect(setup.contains("if let fare = FareDisplay.shown(route.fare, showFares: settings.showFares) {"))
     }
 
     @Test func appSettingsKeepsShowFaresThroughCommuterData() throws {
         let files = Dictionary(uniqueKeysWithValues: try Self.swiftFiles("LondonCommuter"))
         let settings = try #require(files["AppSettings.swift"])
-        #expect(settings.contains("@Published var showFares: Bool"))
+        #expect(settings.contains("public var showFares: Bool"))
         #expect(settings.contains("didSet { FareDisplay.write(showFares, to: defaults) }"))
         #expect(settings.contains("showFares = FareDisplay.read(defaults)"))
         #expect(!settings.contains("\"display.showFares"), "the key is CommuterData's alone")
@@ -129,7 +125,7 @@ struct FareDisplayAppSourceChange228Tests {
     @Test func theHubHasOneShowFaresRow() throws {
         let files = Dictionary(uniqueKeysWithValues: try Self.swiftFiles("LondonCommuter"))
         let hub = try #require(files["SettingsHubView.swift"])
-        #expect(hub.components(separatedBy: "Toggle(isOn: $settings.showFares)").count == 2, "exactly one row")
+        #expect(hub.components(separatedBy: "Toggle(isOn: Bindable(settings).showFares)").count == 2, "exactly one row")
         #expect(hub.contains("title: \"Show fares\""))
     }
 }

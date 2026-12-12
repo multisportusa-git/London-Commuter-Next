@@ -1,32 +1,28 @@
-import Device
 import Domain
 import Device
+import Foundation
 import MapKit
 
-/// Shared "Open in Apple Maps" walking-directions launcher (Apple Maps
-/// integration, build 8 — see apple-maps-implementation-plan.md §3.1/
-/// §3.2). Both RouteSetupView's route map and CountdownView's walk-time
-/// row hand off to Apple Maps the same way: walking directions from the
-/// user's current location to a named destination coordinate.
-///
-/// Uses the class-level `MKMapItem.openMaps(with:launchOptions:)` (the
-/// multi-item hand-off), not the single-item instance method
-/// `openInMaps(launchOptions:)` — that one can't carry a "from current
-/// location" source item alongside the destination the way this needs.
+/// Choose journey's "Open in Apple Maps": transit directions between two named places (the multi-item hand-off,
+/// `MKMapItem.openMaps(with:launchOptions:)`, which can carry both ends).
 public enum MapsLauncher {
     /// Transit directions from one named place to another (v4 CommuteRoutes' hand-off).
     public static func openTransitDirections(from: (Coordinate, String), to: (Coordinate, String)) {
+        openTransitDirections(from: from, to: to, open: { MKMapItem.openMaps(with: $0, launchOptions: $1) })
+    }
+
+    /// With a given opener (the seam for `AppDeviceTests`).
+    static func openTransitDirections(from: (Coordinate, String), to: (Coordinate, String), open: ([MKMapItem], [String: Any]) -> Void) {
         func item(_ p: (Coordinate, String)) -> MKMapItem {
             let item = MKMapItem(placemark: MKPlacemark(coordinate: p.0.cl)); item.name = p.1; return item
         }
-        MKMapItem.openMaps(with: [item(from), item(to)], launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeTransit])
+        open([item(from), item(to)], [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeTransit])
     }
+}
 
-    public static func openWalkingDirections(to coordinate: Coordinate, name: String) {
-        let placemark = MKPlacemark(coordinate: coordinate.cl)
-        let destination = MKMapItem(placemark: placemark)
-        destination.name = name
-        MKMapItem.openMaps(with: [MKMapItem.forCurrentLocation(), destination],
-                            launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
-    }
+/// The system's Settings page for this app, and opening a URL outside the app (UIKit's `UIApplication`, which MapKit brings).
+@MainActor
+public enum SystemPages {
+    public static var settingsURLString: String { UIApplication.openSettingsURLString }
+    public static func open(_ url: URL) { UIApplication.shared.open(url) }
 }

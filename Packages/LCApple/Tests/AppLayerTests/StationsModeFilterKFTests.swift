@@ -11,7 +11,7 @@ import TestSupport
 // KF (JB 21 Oct 12:29): the mode filter pills on the Stations page: which modes a place serves, which places a selection shows,
 // and how the store and the model builder carry the selection into the map, the card, the list and the rider's halo.
 
-@Suite("KF: Stations mode filter", .timeLimit(.minutes(5)))
+@Suite("KF: Stations mode filter", .endsAHang)
 @MainActor
 struct StationsModeFilterKFTests {
     private let now = Date(timeIntervalSince1970: 1_791_000_000)
@@ -23,9 +23,9 @@ struct StationsModeFilterKFTests {
         let defaults = UserDefaults(suiteName: "kf.\(UUID().uuidString)")!
         let cache = NearbyCacheStore(defaults: defaults)
         if let saved { cache.save(saved) }
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let s = NearMeStore(provider: provider, find: find, cache: cache, settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail"),
-                            timing: St.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                            timing: St.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         return (s, provider)
     }
 

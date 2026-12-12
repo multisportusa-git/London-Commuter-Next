@@ -25,18 +25,11 @@ struct MapPalette {
     }
 }
 
-/// The one shared map component (station pins + optional route
-/// polylines), used both by StationSearchView's List|Map toggle
-/// (interactive) and RouteSetupView's journey-context map
-/// (non-interactive) — see apple-maps-implementation-plan.md §2.5.
+/// Station pins on a map: StationSearchView's List|Map toggle.
 struct StationMapView: UIViewRepresentable {
     var stations: [Station]
-    var polylines: [(coords: [CLLocationCoordinate2D], hex: String)] = []
     var userLocation: LocationFix?
     var selectedID: String?
-    /// false for the journey-context map (RouteSetupView §3.1) — no
-    /// pan/zoom/selection, just a fixed illustration of the route.
-    var interactive: Bool = true
     var palette: MapPalette
     var onSelect: ((Station) -> Void)? = nil
     /// Shown when there are no stations and no user location to fit a
@@ -51,10 +44,6 @@ struct StationMapView: UIViewRepresentable {
         map.pointOfInterestFilter = .excludingAll
         map.showsUserLocation = userLocation != nil
         map.overrideUserInterfaceStyle = palette.isDark ? .dark : .light
-        map.isScrollEnabled = interactive
-        map.isZoomEnabled = interactive
-        map.isPitchEnabled = interactive
-        map.isRotateEnabled = interactive
         map.register(StationPinView.self, forAnnotationViewWithReuseIdentifier: StationPinView.reuseID)
         return map
     }
@@ -65,8 +54,7 @@ struct StationMapView: UIViewRepresentable {
 
         // Product audit 2026-10-06, fix E: makeUIView only runs once per
         // map instance, so a theme switch (Auto/Day/Night/High Contrast)
-        // after the map first appeared — e.g. opening Settings from the
-        // App board, which keeps the underlying view alive — left the
+        // after the map first appeared left the
         // map's own light/dark chrome stuck on whatever palette was
         // active at creation, out of sync with everything else on screen.
         let interfaceStyle: UIUserInterfaceStyle = palette.isDark ? .dark : .light
@@ -105,16 +93,6 @@ struct StationMapView: UIViewRepresentable {
             if let annotation = annotationView.annotation as? StationAnnotation {
                 annotationView.apply(selected: annotation.isSelected, palette: palette)
             }
-        }
-
-        // Replace overlays (polylines are cheap to rebuild — this view
-        // doesn't carry anywhere near enough of them for diffing to
-        // matter the way pin flicker did).
-        map.removeOverlays(map.overlays)
-        for (coords, hex) in polylines where coords.count > 1 {
-            let polyline = ColoredPolyline(coordinates: coords, count: coords.count)
-            polyline.hex = hex
-            map.addOverlay(polyline)
         }
 
         // Fit the region once per data change, not on every call —
@@ -185,27 +163,10 @@ struct StationMapView: UIViewRepresentable {
             guard let annotation = view.annotation as? StationAnnotation else { return }
             onSelect?(annotation.station)
         }
-
-        func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-            guard let polyline = overlay as? ColoredPolyline else {
-                return MKOverlayRenderer(overlay: overlay)
-            }
-            let renderer = MKPolylineRenderer(polyline: polyline)
-            renderer.strokeColor = UIColor(Color(hex: polyline.hex))
-            renderer.lineWidth = 5
-            return renderer
-        }
     }
 }
 
-/// MKOverlay doesn't carry custom data on its own — this just adds the
-/// one field `rendererFor` needs (the leg's line color) onto a plain
-/// MKPolyline.
-private final class ColoredPolyline: MKPolyline {
-    var hex: String = "#6F6F68"
-}
-
-private final class StationAnnotation: NSObject, MKAnnotation {
+final class StationAnnotation: NSObject, MKAnnotation {
     var station: Station
     // MKAnnotation requires `coordinate` to be a settable `{ get set }`
     // property, not `let` — MapKit doesn't actually mutate it here (a
@@ -225,7 +186,7 @@ private final class StationAnnotation: NSObject, MKAnnotation {
 /// 28pt circle pin, colored by the station's first mode, with a callout
 /// showing the name and (when available) an 80m/min walk estimate from
 /// `distanceM` — see apple-maps-implementation-plan.md §2.5.
-private final class StationPinView: MKAnnotationView {
+final class StationPinView: MKAnnotationView {
     static let reuseID = "StationPinView"
 
     private let circle = UIView()

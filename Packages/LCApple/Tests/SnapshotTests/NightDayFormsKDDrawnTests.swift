@@ -8,12 +8,12 @@ import AppKit
 import CommuterThemes
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 @testable import TemplateLine
 @testable import ThemeWayfinder
 
 // KD-1 drawn (JB, 21 Oct): the board edge a night form declares is drawn round the board panel, and nowhere when undeclared;
-// a trip control's label is drawn as large as title3 text in the Commuter renderers (Commuter, Traveler) and in Line.
+// a trip control's label is drawn as large as title3 text in the shared skin renderers (skins-only, Traveler) and in Line.
 // Unit side: NightDayFormsKDWiringTests.
 
 @MainActor
@@ -27,7 +27,7 @@ enum KDDrawn {
         let theme = Theme(id: ThemeID("kd4-edge"), tokens: t, skins: ThemeWayfinder.theme.skins, maxDynamicType: .xxxLarge,
                           trip: ThemeWayfinder.theme.trip, appearance: .dark)
         let board = LabData.model(.f05, now: C149.now)
-        let view = BoardScreen(model: board, send: { _ in }, refresh: {}).look(Look(theme: theme, template: .commuter))
+        let view = BoardScreen(model: board, send: { _ in }, refresh: {}).look(Look(theme: theme, template: .skinsOnly))
         return try C149.hosted(view, appearance: .darkAqua, name: "kd4-board-edge-\(edge == nil ? "none" : "probe")")
     }
 
@@ -87,10 +87,10 @@ struct NightDayFormsKDDrawnTests {
         #expect(plain == 0, "no edge where none is declared (\(plain) px)")
     }
 
-    @Test func theCommuterRenderersDrawTheTripControlsLabelAtTitle3() throws {
+    @Test func theSkinRenderersDrawTheTripControlsLabelAtTitle3() throws {
         let c = SlotContext(tokens: WayfinderTokens.tokens, send: { _ in })
-        // The Commuter renderers fill the rider's step (I'm on) in orange; End trip is an outlined pill of the same face.
-        let img = try KDDrawn.pill(CommuterTripActions(actions: [.imOn], c: c), name: "kd4-pill-commuter")
+        // The shared skin renderers fill the rider's step (I'm on) in orange; End trip is an outlined pill of the same face.
+        let img = try KDDrawn.pill(SkinTripActions(actions: [.imOn], c: c), name: "kd4-pill-commuter")
         let label = try #require(KDDrawn.labelHeightInOrangePill(img), "the orange I'm on pill and its white words")
         let ref = try KDDrawn.referenceHeight(.imOn)
         #expect(Double(label) >= 0.9 * Double(ref), "label \(label) px, title3 \(ref) px")

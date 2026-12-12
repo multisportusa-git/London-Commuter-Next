@@ -1,6 +1,7 @@
 @testable import Domain
 @testable import Application
 @testable import Device
+@testable import TestSupport
 import Foundation
 import Testing
 
@@ -52,7 +53,7 @@ func boardJSON(_ rows: [(id: String, platform: String)] = [("R1", "1")], unavail
     return Data(#"{"board":"departures","generatedAt":"2026-10-12T08:00:02+01:00","rows":[\#(r)],"messages":[]\#(flag)}"#.utf8)
 }
 
-@Suite("Broker provider")
+@Suite("Broker provider", .endsAHang)
 struct BrokerProviderTests {
     @Test func boardRequestShapeAndKey() async throws {
         let t = FakeTransport { _ in (200, boardJSON()) }
@@ -153,6 +154,8 @@ actor ScriptedProvider: TransitProvider {
     /// Calls whose answer waits for `release(call:)`.
     private var held: Set<Int> = []
     private var releases: [Int: CheckedContinuation<Void, Never>] = [:]
+    /// The calls that have come and are held.
+    nonisolated let heldNow = Watched<Set<Int>>([])
     init(_ answers: [Result<BoardWire, ProviderError>], clock: TestClock? = nil, hold: Set<Int> = []) {
         self.answers = answers
         self.clock = clock
@@ -167,14 +170,13 @@ actor ScriptedProvider: TransitProvider {
         let call = calls
         let next = answers.count > 1 ? answers.removeFirst() : answers[0]
         if held.contains(call) {
-            await withCheckedContinuation { releases[call] = $0 }
+            await withCheckedContinuation { releases[call] = $0; heldNow.update { _ = $0.insert(call) } }
         }
         return Sourced(try next.get(), source: .liveNationalRail, asOf: clock?.now ?? Date())
     }
     func release(call: Int) {
         releases.removeValue(forKey: call)?.resume()
     }
-    func isWaiting(call: Int) -> Bool { releases[call] != nil }
 }
 
 func wire(_ rows: [(id: String, platform: String)]) throws -> BoardWire {
@@ -184,10 +186,11 @@ func wire(_ rows: [(id: String, platform: String)]) throws -> BoardWire {
 /// Sleeps until cancelled: the feed's timer never fires on its own, the
 /// test drives polls with refresh().
 let never: @Sendable (Duration) async throws -> Void = { _ in
-    try await Task.sleep(for: .seconds(3600))
+    await Gate().wait()   // never opened
+    throw CancellationError()
 }
 
-@Suite("Board feed")
+@Suite("Board feed", .endsAHang)
 struct BoardFeedTests {
     @Test func offlineKeepsLastGoodWithItsTime() async throws {
         let clock = TestClock()
@@ -273,13 +276,15 @@ struct BoardFeedTests {
     @Test func lastUnsubscribeStopsPolling() async throws {
         let p = ScriptedProvider([.success(try wire([("R1", "1")]))])
         let feed = BoardFeed(request: BoardRequest(stationID: "CTN"), provider: p, now: { Date() }, sleep: never)
+        let loop: Task<Void, Never>?
         do {
             let stream = await feed.updates()
             #expect(await feed.isPolling)
+            loop = await feed.loop
             _ = stream
         }
-        // The stream is released; its termination unsubscribes asynchronously.
-        for _ in 0..<200 where await feed.isPolling { try await Task.sleep(for: .milliseconds(5)) }
+        // The stream is released; its termination unsubscribes asynchronously, and that ends the loop.
+        await loop?.value
         let polling = await feed.isPolling
         let count = await feed.subscriberCount
         #expect(!polling && count == 0)
@@ -291,7 +296,7 @@ struct BoardFeedTests {
         let p = ScriptedProvider([.success(try wire([("R1", "1")])), .success(try wire([("R1", "4")]))], clock: clock, hold: [1])
         let feed = BoardFeed(request: BoardRequest(stationID: "LBG"), provider: p, now: { clock.now }, sleep: never)
         async let slow: Void = feed.refresh()          // call 1, held
-        while await !p.isWaiting(call: 1) { await Task.yield() }
+        await waitUntil { p.heldNow.value.contains(1) }
         await feed.refresh()                           // call 2, newer, publishes "4"
         await p.release(call: 1)
         await slow
@@ -316,7 +321,7 @@ struct BoardFeedTests {
         let p = ScriptedProvider([.failure(.unauthorized)])
         let feed = BoardFeed(request: BoardRequest(stationID: "CTN"), provider: p, now: { Date() }, sleep: { _ in })
         let stream = await feed.updates()
-        for _ in 0..<200 where await feed.isPolling { try await Task.sleep(for: .milliseconds(5)) }
+        await feed.loop?.value
         let polling = await feed.isPolling
         let calls = await p.calls
         #expect(!polling && calls == 1)

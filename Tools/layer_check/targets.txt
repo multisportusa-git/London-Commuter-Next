@@ -1,14 +1,17 @@
 # Every target of LC Next and its layer class: the ONE table both checkers read (closed_world.py on built objects,
 # LayerRules on source folders). A target not listed here fails both. Structure file: code-owner review (P2 S5).
 # Format: <target> <class> [<group>]
-#   core    Domain, Application: member-level closed world (core_members_reviewed.txt)
-#   ui      views and view state: SwiftUI/SwiftUICore/CoreGraphics type level, everything else member level (ui_members_reviewed.txt)
+#   core    Domain, Application: library_rules.txt (Swift's library) and, member level, core_members_reviewed.txt
+#   ui      views and view state: library_rules.txt (Swift's library, SwiftUI) and, member level, ui_members_reviewed.txt
 #   device  adapters: may reach the device, never UI (device_ui_names_reviewed.txt)
-#   root    the composition root: builds the graph once and sets AppAmbient. It names Device and UI by design, so its
-#           objects are not name-checked; LayerRules limits its imports and is the only place AppAmbient is assigned;
-#           "no logic" is held by review (S5)
-#   shell   a program's @main: exactly one source object, imports per LayerRules
+#   root    the composition root: builds the graph once and installs AppAmbient. Judged as ui, but it may name the Device
+#           layer and the ports; what it needs beyond that is a scoped line. Only it installs AppAmbient (LayerRules)
+#   shell   a program's @main: exactly one source object, judged as the root
 #   test    test-only support: must never be in an app build
+# and every public protocol of Application (LayerRules fails on one without a line):
+#   port    asks the outside world: network, storage, shop, weather, position, timers, alerts, files, traces. A store of
+#           Application holds it, Device implements it, the root hands it over; a view may not name it
+#   given   what a view is given: the trip, the lock, the map's model. Implemented by stores, nothing outside behind it
 Domain core
 Application core
 Device device
@@ -18,21 +21,33 @@ Presentation ui Presentation
 AppFeature ui AppFeature
 LookFeature ui Look
 CommuterThemes ui Look
-TemplateCommuter ui Look
+TokenSkins ui Look
 TemplateLine ui Look
 TemplateTraveler ui Look
-ThemeWireframe ui Look
 ThemeWayfinder ui Look
 ThemeConvoy ui Look
 ThemeGrid ui Look
-ThemeObsidian ui Look
-ThemeHallows ui Look
 BrandMark ui Watch
 WatchPresentation ui Watch
 Composition root
 AppScene root
-LondonCommuterT6 shell
-LondonCommuterT6Watch shell
-LondonCommuterT6Complications shell
+LCNext shell
+LCNextWatch shell
+LCNextComplications shell
 TestSupport test
+ThemeWireframe test
 SourceTreeSupport test
+Application.BrokerAPI port
+Application.TransitProvider port
+Application.KeyValueStore port
+Application.Purchases port
+Application.WeatherSource port
+Application.LocationSource port
+Application.DeadlineScheduler port
+Application.RideFileSink port
+Application.TripAlerting port
+Application.TripSnapshotStoring port
+Application.BoardMilestones port
+Application.TripSessionProviding given
+Application.AppLockProviding given
+Application.ChassisMapFeed given

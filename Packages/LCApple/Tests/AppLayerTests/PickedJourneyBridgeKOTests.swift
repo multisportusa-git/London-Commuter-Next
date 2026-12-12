@@ -13,12 +13,15 @@ struct PickedJourneyBridgeKOTests {
     }
 
     @Test func theChooserPassesThePickedStartToThePin() throws {
+        // 11 Dec 2026: the chooser's store reads the start against its clock (CommuteViewsStoresTests); the view passes it on.
         let s = try app("CommuteRoutes.swift")
-        #expect(s.contains("startAt: DepartureFormatting.date(fromISO8601: route.departureTime"))
+        #expect(s.contains("startAt: store.startAt(route)") && s.contains("startAt: s.startAt(r)"))
+        let store = try app("JourneyChooserStore.swift")
+        #expect(store.contains("DepartureFormatting.date(fromISO8601: route.departureTime, near: now())"))
     }
 
     @Test func theStoreKeepsItAndKeysThePlanByIt() throws {
-        let s = try app("Commute.swift")
+        let s = try app("CommuteStore.swift")
         #expect(s.contains("var startAt: Date?"))
         #expect(s.contains("pinRouteKey: pinned?.savedRoute.pinKey"))
         #expect(s.contains("pinnedRoute: pinned?.savedRoute)"))

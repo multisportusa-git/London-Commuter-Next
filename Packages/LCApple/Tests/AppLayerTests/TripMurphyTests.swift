@@ -31,7 +31,7 @@ struct BrokerRig {
         let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
         let provider = BrokerProvider(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "test"),
                                       transport: faults, now: { clock.now })
-        session = TripSession(provider: provider, now: { clock.now }, location: location, store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        session = TripSession(provider: provider, now: { clock.now }, location: location, store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
     }
 
     func record<V: Encodable>(_ path: String, _ value: V) throws {

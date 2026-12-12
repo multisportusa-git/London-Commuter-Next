@@ -16,7 +16,7 @@ import Testing
 @MainActor
 private func store(id: String, name: String) -> BoardStore {
     let p = StubProvider(boards: [:], caps: .baseline)
-    return BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+    return BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
 }
 
 @Suite("KL5: a board header never shows a raw station id")

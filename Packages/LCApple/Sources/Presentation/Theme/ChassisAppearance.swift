@@ -12,11 +12,10 @@ import SwiftUI
 ///   that form (`Theme.scheme(for:)`; a theme with one form keeps it, Change 149); `auto` is the system's.
 /// - Text size: the percent (85-135, 100 = unchanged) scales the system text size to the nearest Dynamic Type step, so
 ///   every theme font (`relativeTo:`) and every template's large-text limit follows it.
-/// - Palette (JB D2, 21 Oct): the chosen palette's accent replaces the theme's accent colour ONLY; official line and badge
-///   colours, and every other theme colour, are untouched. `accentHex` nil (Classic, the default) leaves the theme's own.
 /// - Font (JB D3, 21 Oct): the chosen face replaces EVERY text role of the theme (display, title, body, caption, numerals,
-///   board), at the role's own size, weight and case. `font` nil (the app default) leaves the theme's own faces.
-/// Both are applied to the theme's tokens (`ThemeTokens.applying(_:)`), before High Contrast resolves them.
+///   board), at the role's own size, weight and case, in every theme. `font` nil ("Theme default") leaves the theme's own
+///   faces. Applied to the theme's tokens (`ThemeTokens.applying(_:)`), before High Contrast resolves them.
+/// - Board style (11 Dec): how the board draws its departures, in either template (`BoardStyle`). Colours are always the theme's.
 public struct AppearanceChoice: Equatable, Sendable {
     /// Raw values are `AppTheme`'s in the app (`appearance.theme`), so the app maps by raw value.
     public enum Mode: String, CaseIterable, Sendable {
@@ -26,29 +25,21 @@ public struct AppearanceChoice: Equatable, Sendable {
     public var mode: Mode
     /// Percent of the system text size. Out of range, NaN or infinite reads as 100 (robustness: never a broken size).
     public var textScale: Double
-    /// The palette's accent as "#RRGGBB", or nil for the theme's own. A value that is not six hex digits reads as nil.
-    public var accentHex: String?
     /// The chosen font face, or nil for the theme's own faces.
     public var font: AppearanceFont?
+    /// How the departures list is drawn.
+    public var boardStyle: BoardStyle
 
-    public init(mode: Mode = .auto, textScale: Double = 100, accentHex: String? = nil, font: AppearanceFont? = nil) {
+    public init(mode: Mode = .auto, textScale: Double = 100, font: AppearanceFont? = nil, boardStyle: BoardStyle = .theme) {
         self.mode = mode
         self.textScale = textScale
-        self.accentHex = accentHex
         self.font = font
+        self.boardStyle = boardStyle
     }
 
     /// The app's stored values: an unknown or missing mode is `auto`; a missing (0) or broken scale is 100.
-    public init(storedMode: String?, textScale: Double, accentHex: String? = nil, font: AppearanceFont? = nil) {
-        self.init(mode: storedMode.flatMap(Mode.init(rawValue:)) ?? .auto, textScale: textScale, accentHex: accentHex, font: font)
-    }
-
-    /// The accent to draw, or nil (none chosen, or the hex is not "#RRGGBB").
-    public var accentColor: Color? {
-        guard let hex = accentHex else { return nil }
-        let digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
-        guard digits.count == 6, UInt64(digits, radix: 16) != nil else { return nil }
-        return Color(hex: digits)
+    public init(storedMode: String?, textScale: Double, font: AppearanceFont? = nil, boardStyle: BoardStyle = .theme) {
+        self.init(mode: storedMode.flatMap(Mode.init(rawValue:)) ?? .auto, textScale: textScale, font: font, boardStyle: boardStyle)
     }
 
     /// Nothing chosen: the system's scheme, contrast and text size, exactly as before Appearance reached the new layer.
@@ -198,8 +189,8 @@ private struct AppearanceChoiceKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// The Appearance choice the nearest `.look(_:)` applied; the hosts hand it to `Theme.drawnTokens` so Palette and Font
-    /// reach every skin. `.system` (nothing chosen) outside a look.
+    /// The Appearance choice the nearest `.look(_:)` applied; the hosts hand it to `Theme.drawnTokens` so the Font
+    /// reaches every skin, and the board reads its style here. `.system` (nothing chosen) outside a look.
     public var chassisAppearanceChoice: AppearanceChoice {
         get { self[AppearanceChoiceKey.self] }
         set { self[AppearanceChoiceKey.self] = newValue }
@@ -207,50 +198,37 @@ extension EnvironmentValues {
 }
 
 extension ThemeTokens {
-    /// These tokens with the rider's Palette and Font applied (JB D2, D3). Accent only, in two forms. `accent` (and
-    /// `textOnAccent`) is the palette's FILL for a selected control (segment, chip, tab, primary action such as "I'm on"):
-    /// `selectedPair` first moves the swatch toward the text colour until it reads as a shape (3:1, the non-text floor) on the
-    /// theme's ground and surface, then derives the pair by contrast: black words on a light fill (7:1), otherwise WHITE words
-    /// on the fill darkened toward black until they read 4.5:1 (a dark ground lightens it instead, with black words). A grey
-    /// swatch (Monochrome) is held to 7:1 against the ground too, so a selected or primary control never reads as a disabled
-    /// mid-grey. `accentText` is the swatch's text-safe form (4.5:1, else the nearest shade toward the text colour that
-    /// reads), for hairlines, links and icon tints. No other colour changes. Font: every role takes the face (and no
-    /// `largeTextFamily`, so the face holds at every size). No choice: unchanged.
+    /// These tokens with the rider's Font applied (JB D3): every role takes the face, its emphasized file as the heavier one
+    /// (and no `largeTextFamily`, so the face holds at every size). Colours are always the theme's. No choice: unchanged.
     public func applying(_ choice: AppearanceChoice) -> ThemeTokens {
+        guard let font = choice.font else { return self }
         var t = self
-        if let palette = choice.accentColor {
-            let grounds = [colors.background, colors.surface]
-            let accent = Self.readable(palette, on: grounds, toward: colors.textPrimary, minimum: 3)
-            let selected = Self.selectedPair(accent, on: grounds)
-            t.colors.accent = selected.fill
-            t.colors.textOnAccent = selected.text
-            t.colors.accentText = Self.readable(accent, on: grounds, toward: colors.textPrimary)
-        }
-        if let font = choice.font {
-            t.type = type.mapRoles { role in
-                var r = role
-                r.family = font.family(weight: role.weight)
-                r.largeTextFamily = nil
-                return r
-            }
+        t.type = type.mapRoles { role in
+            var r = role
+            r.family = font.family(weight: role.weight)
+            r.boldFamily = .custom(font.emphasized, fallback: font.fallback)
+            r.largeTextFamily = nil
+            return r
         }
         return t
     }
+}
 
-    /// See `SelectedControl.pair`.
-    static func selectedPair(_ accent: Color, on grounds: [Color]) -> (fill: Color, text: Color) {
-        SelectedControl.pair(accent, on: grounds)
+extension View {
+    /// The font of words a screen draws itself, outside the theme's type roles (the date banner, the trip screen's bar and
+    /// notes, an open stop): the system face, or the face the rider chose, at the same style and weight.
+    public func chassisFont(_ style: Font.TextStyle, _ weight: Font.Weight = .regular) -> some View {
+        modifier(ChassisFontModifier(style: style, weight: weight))
     }
+}
 
-    /// `colour` if it reads (`minimum`:1, 4.5 as text) on every ground; else the first step toward `ink` that does; else `ink`.
-    static func readable(_ colour: Color, on grounds: [Color], toward ink: Color, minimum: Double = 4.5) -> Color {
-        func reads(_ c: Color) -> Bool { grounds.allSatisfy { CommuterContrast.ratio(c, $0) >= minimum } }
-        if reads(colour) { return colour }
-        for step in 1...10 {
-            let c = colour.blended(toward: ink, by: Double(step) / 10)
-            if reads(c) { return c }
-        }
-        return ink
+struct ChassisFontModifier: ViewModifier {
+    let style: Font.TextStyle
+    let weight: Font.Weight
+    @Environment(\.chassisAppearanceChoice) private var choice
+
+    func body(content: Content) -> some View {
+        content.font(choice.font.map { TypeRole($0.family(weight: weight), weight, style).font } ?? Font.system(style).weight(weight))
     }
 }
 
@@ -302,23 +280,23 @@ public enum SelectedControl {
 
     /// Whether `fill` reads as a live control on `grounds`: coloured, or a grey strong enough (7:1) not to look disabled.
     public static func readsAsActive(_ fill: Color, on grounds: [Color]) -> Bool {
-        !isGrey(fill) || grounds.allSatisfy { CommuterContrast.ratio(fill, $0) >= 7 }
+        !isGrey(fill) || grounds.allSatisfy { WCAGContrast.ratio(fill, $0) >= 7 }
     }
 
     public static func pair(_ accent: Color, on grounds: [Color]) -> (fill: Color, text: Color) {
-        func shape(_ c: Color) -> Bool { grounds.allSatisfy { CommuterContrast.ratio(c, $0) >= 3 } }
+        func shape(_ c: Color) -> Bool { grounds.allSatisfy { WCAGContrast.ratio(c, $0) >= 3 } }
         func active(_ c: Color) -> Bool { readsAsActive(c, on: grounds) }
-        if CommuterContrast.ratio(.black, accent) >= 7, active(accent), shape(accent) { return (accent, .black) }
+        if WCAGContrast.ratio(.black, accent) >= 7, active(accent), shape(accent) { return (accent, .black) }
         for step in 0...10 {
             let c = accent.blended(toward: .black, by: Double(step) / 10)
-            if CommuterContrast.ratio(.white, c) >= 4.5 {
+            if WCAGContrast.ratio(.white, c) >= 4.5 {
                 if !shape(c) { break }
                 if active(c) { return (c, .white) }
             }
         }
         for step in 1...10 {
             let c = accent.blended(toward: .white, by: Double(step) / 10)
-            if CommuterContrast.ratio(.black, c) >= 7 { return (c, .black) }
+            if WCAGContrast.ratio(.black, c) >= 7 { return (c, .black) }
         }
         return (.white, .black)
     }

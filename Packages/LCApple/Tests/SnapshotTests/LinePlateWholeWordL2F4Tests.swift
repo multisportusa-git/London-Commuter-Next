@@ -5,7 +5,7 @@ import AppKit
 @testable import Domain
 import Foundation
 import SwiftUI
-@testable import TemplateCommuter
+@testable import TokenSkins
 import Testing
 import ThemeWayfinder
 
@@ -27,7 +27,7 @@ struct LinePlateWholeWordL2F4Tests {
     private final class Probe: @unchecked Sendable { var plate = CGSize.zero; var row = CGSize.zero; var words = CGSize.zero }
 
     private func plate(_ label: String) -> some View {
-        CommuterLinePlate(label: label, official: navy, ground: .white, c: ctx())
+        SkinLinePlate(label: label, official: navy, ground: .white, c: ctx())
     }
 
     private func words(_ front: String) -> some View {
@@ -43,7 +43,7 @@ struct LinePlateWholeWordL2F4Tests {
         window.contentView = host
         for _ in 0..<4 {
             host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            runMainLoopUntilIdle()
         }
     }
 
@@ -57,7 +57,7 @@ struct LinePlateWholeWordL2F4Tests {
     /// The plate and the row as the vehicle card draws them in `width`.
     private func card(label: String, front: String, width: CGFloat) -> (plate: CGSize, row: CGSize, words: CGSize) {
         let probe = Probe()
-        let head = CommuterVehicleHead(
+        let head = SkinVehicleHead(
             plate: { plate(label).onGeometryChange(for: CGSize.self, of: { $0.size }) { probe.plate = $0 } },
             words: { words(front).onGeometryChange(for: CGSize.self, of: { $0.size }) { probe.words = $0 } })
             .onGeometryChange(for: CGSize.self, of: { $0.size }) { probe.row = $0 }

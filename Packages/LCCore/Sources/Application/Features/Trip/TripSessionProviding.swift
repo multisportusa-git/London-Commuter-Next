@@ -5,7 +5,7 @@ import Observation
 // Cycle 1 trip contract: the application layer's trip session, as every surface sees it. PR-A3 implements
 // `TripSessionProviding` (TripSession v1: legs by stop id, the leg state machine, run identity, honest time, the
 // Murphy cases, TripSnapshot resume). PR-B renders `current` through `TripScreenModel.make`; PR-C shows the pill and
-// the lock cover and starts sessions from the legacy "Track / I'm on this" actions (Labs `newTrip`). Until A3 lands,
+// the lock cover and starts sessions from the "Track / I'm on this" actions. Until A3 lands,
 // B and C build against `FixtureTripSession`.
 
 /// The one trip session (plan principle 1: an active trip is app state, not a screen; a board refresh can't close it).
@@ -24,8 +24,7 @@ public protocol TripSessionProviding: AnyObject, Observable {
     /// At launch: resume from a valid `TripSnapshot`, discard a corrupt or expired one (ghost expiry). Never
     /// touches saved Home/Work.
     func resumeIfNeeded() async
-    /// Ends the trip on every surface (no model, no snapshot, no polling, no location). The composition root calls it
-    /// on the session it built when Labs `newTrip` is switched off (wiring PR).
+    /// Ends the trip on every surface (no model, no snapshot, no polling, no location). The rider's End trip ends here.
     func end()
     /// R275 (Change 199): where the running trip was started (a resumed one included); nil when unknown.
     var tripOrigin: TripOrigin? { get }

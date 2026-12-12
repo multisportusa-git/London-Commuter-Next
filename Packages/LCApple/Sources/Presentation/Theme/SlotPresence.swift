@@ -45,6 +45,11 @@ extension View {
         transformPreference(SlotPresenceKey.self) { $0.insert(.field(field)) }
     }
 
+    /// This view draws every one of `fields` (a board row's second line, one text of several).
+    public func reportsFields(_ fields: [SlotField]) -> some View {
+        transformPreference(SlotPresenceKey.self) { $0.formUnion(fields.map(SlotPresence.field)) }
+    }
+
     /// Theme Lab and tests: collects what was drawn below into `recorder` as the view is drawn (works inside
     /// `ImageRenderer`, which never delivers `onPreferenceChange`).
     public func recordingSlotPresence(into recorder: SlotPresenceRecorder) -> some View {

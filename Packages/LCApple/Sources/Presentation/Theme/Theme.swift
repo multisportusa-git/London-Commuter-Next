@@ -110,14 +110,8 @@ public struct Theme: Identifiable, @unchecked Sendable {
     public let fonts: [ThemeFont]
     /// A cap on the text size at which a TEMPLATE's own renderers may draw this theme (P1b, ADR-032 addendum). A template
     /// can declare a limit above `maxDynamicType` (Line: every size); a theme whose fonts or tokens are not good that large
-    /// sets this, and the effective limit is the lower of the two. nil: no cap (Wayfinder, Wireframe).
+    /// sets this, and the effective limit is the lower of the two. nil: no cap (Wayfinder).
     public let maxDynamicTypeInTemplates: DynamicTypeSize?
-    /// The theme's colours are its design (KY, Change 297; JB 22 Oct: "leave as designed"): buttons, the selected tab and marks
-    /// are fixed theme colours the Palette's accent never reached, so Palette would only half-recolour it. The theme draws
-    /// exactly as designed whatever Palette is stored, and Settings › Appearance greys the Palette out with `paletteNote`.
-    /// The stored Palette is kept (switching to a theme that takes a Palette uses it again).
-    public let keepsOwnColours: Bool
-
     /// Every slot this theme draws, across journeys (Theme Lab completeness, F4).
     public var drawn: Set<SlotID> { skins.drawn.union(trip?.drawn ?? []) }
 
@@ -132,12 +126,10 @@ public struct Theme: Identifiable, @unchecked Sendable {
         supports.contains(appearance) ? (appearance == .light ? light : dark) : tokens
     }
 
-    /// A theme with one appearance (Wayfinder and Wireframe are light themes), used in both light and dark mode.
+    /// A theme with one appearance, used in both light and dark mode.
     public init(id: ThemeID, tokens: ThemeTokens, skins: BoardSkins, maxDynamicType: DynamicTypeSize, trip: TripSkins? = nil,
-                appearance: Appearance = .light, fonts: [ThemeFont] = [], maxDynamicTypeInTemplates: DynamicTypeSize? = nil,
-                keepsOwnColours: Bool = false) {
+                appearance: Appearance = .light, fonts: [ThemeFont] = [], maxDynamicTypeInTemplates: DynamicTypeSize? = nil) {
         self.id = id
-        self.keepsOwnColours = keepsOwnColours
         self.supports = Appearances(appearance)
         self.primary = appearance
         self.light = tokens
@@ -153,9 +145,8 @@ public struct Theme: Identifiable, @unchecked Sendable {
     /// is the form shown where no scheme is asked for (light unless the theme is a night theme first, like Grid).
     public init(id: ThemeID, light: ThemeTokens, dark: ThemeTokens, skins: BoardSkins, maxDynamicType: DynamicTypeSize,
                 trip: TripSkins? = nil, fonts: [ThemeFont] = [], maxDynamicTypeInTemplates: DynamicTypeSize? = nil,
-                primary: Appearance = .light, keepsOwnColours: Bool = false) {
+                primary: Appearance = .light) {
         self.id = id
-        self.keepsOwnColours = keepsOwnColours
         self.supports = .both
         self.primary = primary
         self.light = light
@@ -169,26 +160,13 @@ public struct Theme: Identifiable, @unchecked Sendable {
 
     /// The tokens a Chassis host hands its skins: the appearance for `scheme`, resolved for High Contrast / Reduce
     /// Transparency (`solid`) and Reduce Motion.
-    /// `appearance`: the rider's Palette and Font (`ThemeTokens.applying(_:)`), applied to the theme's own tokens before the
-    /// large-text faces and High Contrast resolve (so High Contrast still wins over a palette accent).
+    /// `appearance`: the rider's Font (`ThemeTokens.applying(_:)`), applied to the theme's own tokens before the large-text
+    /// faces and High Contrast resolve.
     /// `typeSize` (Change 248): above the largest size a template draws this theme at (`maxDynamicTypeInTemplates`, else
     /// `maxDynamicType`), each type role takes its `largeTextFamily`. Colours, shapes and every other token stay the theme's.
-    /// The rider's choice as this theme takes it: a theme that keeps its own colours takes no Palette accent (Mode, Text size and
-    /// Font apply as ever); every other theme takes the choice unchanged.
-    public func effective(_ choice: AppearanceChoice) -> AppearanceChoice {
-        guard keepsOwnColours, choice.accentHex != nil else { return choice }
-        var c = choice
-        c.accentHex = nil
-        return c
-    }
-
-    /// The one line Settings › Appearance shows under a greyed-out Palette, in the theme's secondary text role; nil when the
-    /// theme takes a Palette.
-    public var paletteNote: String? { keepsOwnColours ? "\(id.rawValue.capitalized) keeps its own colours" : nil }
-
     public func drawnTokens(_ scheme: ColorScheme, solid: SolidContrast?, reduceMotion: Bool, typeSize: DynamicTypeSize? = nil,
                              appearance: AppearanceChoice = .system) -> ThemeTokens {
-        let base = tokens(for: Appearance(scheme)).applying(effective(appearance))
+        let base = tokens(for: Appearance(scheme)).applying(appearance)
         let large = typeSize.map { $0 > largeTextFrom } ?? false
         return (large ? base.forLargeText() : base).resolved(solid, reduceMotion: reduceMotion)
     }

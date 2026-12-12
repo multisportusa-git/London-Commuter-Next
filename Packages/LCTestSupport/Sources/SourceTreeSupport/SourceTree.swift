@@ -37,6 +37,8 @@ public enum SourceTree {
                 roots.append(sources.appendingPathComponent(t))
             }
         }
+        // Wireframe, the tests' reference theme (JB, 10 Dec), lives beside the tests; the scans that covered it still do.
+        roots.append(packages.appendingPathComponent("LCApple/Tests/ThemeWireframe"))
         roots.append(root.appendingPathComponent("App"))
         // R-INT: the Watch app's and complication's one-file shells (v4 LondonCommuterWatch / LondonCommuterComplications)
         for shell in ["Watch", "Complications"] where fm.fileExists(atPath: root.appendingPathComponent(shell).path) {
@@ -123,6 +125,8 @@ public enum SourceTree {
                                     "AppScene/AppServicesApp.swift", "AppFeature/AppRootView.swift"],
         // v4's RideRecorder.swift: the file writer (device) and RideRecorder state + TripRideRecording owner (Application).
         "RideRecorder.swift": ["AppDevice/RideRecorder.swift", "Application/AppTarget/RideRecording.swift"],
+        // v4's AppSettings.swift: the stored settings (Application), their words and the fonts' faces (the views).
+        "AppSettings.swift": ["Application/AppTarget/AppSettings.swift", "AppFeature/SettingsWords.swift"],
         // v4's CommuterFeatures/Trip/LocationSource.swift: the protocol and policy (Application), the CoreLocation source (Device).
         "LocationSource.swift": ["Application/Features/Trip/LocationSource.swift", "Device/SystemLocationSource.swift"],
     ]
@@ -138,7 +142,7 @@ public enum SourceTree {
     /// Path from the package's `Sources/` (`TemplateLine/LineBoardScreen.swift`), as v4's kit-relative paths read.
     public static func targetRelative(_ url: URL) -> String {
         let p = url.standardizedFileURL.path
-        guard let r = p.range(of: "/Sources/", options: .backwards) else { return relative(url) }
+        guard let r = p.range(of: "/Sources/", options: .backwards) ?? p.range(of: "/LCApple/Tests/") else { return relative(url) }
         return String(p[r.upperBound...])
     }
 

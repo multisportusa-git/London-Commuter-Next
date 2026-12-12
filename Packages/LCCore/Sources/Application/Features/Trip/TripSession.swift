@@ -9,7 +9,7 @@ import Observation
 //
 // Concurrency: main actor. A poll in flight carries the session's generation; if the trip ends or is replaced while
 // it waits, its answers are dropped. No trip, no polling: the loop exists only while a trip runs.
-// Built only when Labs `newTrip` is on (`AppServices.trip`); with it off nothing here is created, read or started.
+// Built once, on first use (`AppServices.trip`).
 
 @MainActor
 @Observable
@@ -46,12 +46,14 @@ public final class TripSession: TripSessionProviding {
     @ObservationIgnored private let store: any TripSnapshotStoring
     @ObservationIgnored private let autoPoll: Bool
     @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
-    /// R254 (Change 204): the termini placed so far (the app: `TripPlan.terminusCoordinates`; tests: none, so no test
-    /// reads a cache another test writes).
+    /// R254 (Change 204): the termini placed so far, handed in by whoever places them (`RailFacts.termini`). The app's session is
+    /// handed none: nothing in the app places one, so a train is known by its calls alone.
     @ObservationIgnored private let railTermini: @MainActor () -> [String: Coordinate]
     @ObservationIgnored private let railNetwork: @MainActor () -> RailNetwork?
     /// R254: how long a poll waits, in all, for the listed trains' calls (`railCallsCap`; tests shorten it).
     @ObservationIgnored private let railCallsWait: Duration
+    /// The rider's last pull to refresh (for tests to await).
+    @ObservationIgnored private(set) var refreshTask: Task<Void, Never>?
     /// R254: fires the deadline; tests inject an immediate scheduler to remove wall-clock dependency.
     /// R254: the rail-calls cap's timer (its own threads: see `DeadlineScheduler`; tests may fire it at once).
     @ObservationIgnored private let railCallsScheduler: any DeadlineScheduler
@@ -107,7 +109,7 @@ public final class TripSession: TripSessionProviding {
                             store: any TripSnapshotStoring, alerts: any TripAlerting = NoTripAlerts(), railNetwork: RailNetwork?,
                             deadlines: any DeadlineScheduler) {
         self.init(provider: provider, now: { clock.now() }, location: location, store: store, autoPoll: true,
-                  sleep: { try await Task.sleep(for: $0) }, alerts: alerts, railTermini: { TripPlan.terminusCoordinates },
+                  sleep: { try await Task.sleep(for: $0) }, alerts: alerts,
                   railNetwork: { railNetwork }, railCallsScheduler: deadlines)
     }
 
@@ -191,7 +193,7 @@ public final class TripSession: TripSessionProviding {
         case .confirmClose: e.close(now: t)
         case .openTrip: return
         case .refresh:
-            Task { await self.tick() }
+            refreshTask = Task { await self.tick() }
             return
         }
         engine = e
@@ -263,7 +265,7 @@ public final class TripSession: TripSessionProviding {
     }
 
     /// Ends the trip for every surface: no model (the pill and the trip screen go), no snapshot, no polling, no
-    /// location. Called when the rider closes the trip and when Labs `newTrip` is switched off. A poll in flight is
+    /// location. Called when the rider closes the trip. A poll in flight is
     /// dropped (generation).
     public func end() {
         generation += 1
@@ -357,7 +359,7 @@ public final class TripSession: TripSessionProviding {
         let input = TripNudgeInput(tripID: e.plan.id, legID: e.leg.id, legIndex: e.legIndex, phase: e.phase,
                                    line: e.phaseLine(now: t), alertLine: issue?.message, now: t)
         guard let nudge = nudges.observe(input) else { return }
-        alerts.deliver(nudge, route: TripAlertRoute.route(foreground: isForeground, tripScreenShowing: isTripScreenShowing()))
+        alerts.deliver(nudge, body: nudge.line.text(.full), route: TripAlertRoute.route(foreground: isForeground, tripScreenShowing: isTripScreenShowing()))
     }
 
     // MARK: Polling
@@ -399,8 +401,7 @@ public final class TripSession: TripSessionProviding {
             guard gen == generation else { return }
         }
         // R254 (Change 204): a National Rail leg with no run yet asks where the listed trains call (bounded per poll), so
-        // the rider's train is found by its calls, never its name. Read on the main actor: the termini cache is written
-        // there (legacy LeaveByModel). Not counted as failures: the board's own answer says whether the trip is live.
+        // the rider's train is found by its calls, never its name. Not counted as failures: the board's own answer says whether the trip is live.
         o.railTermini = railTermini()
         o.railNetwork = railNetwork()
         let asks = first.railCandidateAsks(o)

@@ -9,7 +9,7 @@ import CommuterThemes
 import Foundation
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 @testable import TemplateLine
 
 // Lane N9 (K23): a bus stop's board header is the bus glyph in its official red in EVERY template x theme under Standard glyph
@@ -24,7 +24,7 @@ struct BoardHeaderGlyphSnapshotN9Tests {
     private let red: ChassisLineColour = { _, _ in rgb(0xDC / 255, 0x24 / 255, 0x1F / 255) }
 
     private var pairs: [(template: Template, entry: ThemeEntry)] {
-        ThemeRegistry.entries.flatMap { entry in
+        TestThemes.entries.flatMap { entry in
             entry.builtFor.compactMap { id in TemplateRegistry.all.first { $0.id == id }.map { (template: $0, entry: entry) } }
         }
     }
@@ -32,7 +32,7 @@ struct BoardHeaderGlyphSnapshotN9Tests {
     /// Nadine Street's board with no row, as the store builds it (the station's id says it is a bus stop).
     private func emptyBusBoard() -> BoardModel {
         let p = StubProvider(boards: [:], caps: .baseline)
-        return BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "490010146N", stationName: "Nadine Street", modes: "bus", gazetteer: StationGazetteer.bundled, now: { Date() }).model
+        return BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "490010146N", stationName: "Nadine Street", modes: "bus", gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() }).model
     }
 
     /// The same board with the header glyph set by hand (the memberwise init: every other field as the model has it).

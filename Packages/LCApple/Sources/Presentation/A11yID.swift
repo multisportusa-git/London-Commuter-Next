@@ -16,7 +16,6 @@ public enum A11yID {
     public static let tabPlanner = "tab.planner"
     public static let tabCommute = "tab.commute"
     public static let tabOrderReset = "settings.tab-order.reset"
-    public static let commuteRouteMap = "commute.route-map"
     public static func tabOrderUp(_ name: String) -> String { "settings.tab-order.up." + name }
     public static func tabOrderDown(_ name: String) -> String { "settings.tab-order.down." + name }
     public static let plannerFrom = "planner.from"
@@ -57,6 +56,8 @@ public enum A11yID {
     public static func boardRow(_ rowID: String) -> String { "board.row." + rowID }
     public static func boardStops(_ rowID: String) -> String { "board.stops." + rowID }
     public static func boardPlatform(_ platform: String) -> String { "board.platform." + platform }
+    /// The Widget board style's "All 14 departures" / "Show fewer".
+    public static let boardShowAll = "board.show-all"
     public static let boardRefresh = "board.refresh"
     public static let boardRetry = "board.retry"
     public static let boardPlatformBack = "board.platform-back"
@@ -85,6 +86,8 @@ public enum A11yID {
     public static func lookTemplate(_ name: String) -> String { "look.template." + name }
     public static func lookTheme(_ name: String) -> String { "look.theme." + name }
 
+    public static let shopBuy = "shop.buy"
+    public static let shopRestore = "shop.restore"
     public static func lookGlyphs(_ name: String) -> String { "look.glyphs." + name }
 
     // Trip (TP01-TP11)

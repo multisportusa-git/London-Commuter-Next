@@ -2,7 +2,7 @@ import Application
 import Domain
 import SwiftUI
 
-// Wiring PR (Change 120): PR-B's trip screen in the overlay window, and the legacy screens' "Trip in progress · Open"
+// Wiring PR (Change 120): PR-B's trip screen in the overlay window, and the "Trip in progress · Open"
 // row. Neutral system chrome (the composition root, not a theme); every word is a copy key.
 
 /// The trip screen as the overlay window shows it: a Back bar (the overlay covers the app, so the screen needs its own
@@ -37,7 +37,7 @@ struct WiredTripScreen: View {
             HStack {
                 Button(action: close) {
                     // R94 (Change 157): in the theme's control tint, not the system blue (4.0:1 on white).
-                    Label(CopyKey.actionBack.text(.full), systemImage: "chevron.down").foregroundStyle(.tint)
+                    Label(CopyKey.actionBack.text(.full), systemImage: "chevron.down").chassisFont(.body).foregroundStyle(.tint)
                 }
                 .chassisControlTint()
                 .disabled(lock.isLocked)
@@ -55,7 +55,7 @@ struct WiredTripScreen: View {
             .padding(.vertical, 8)
             if pausesWhenLocked {
                 Label(CopyKey.tripTrackingPausesLocked.text(.full), systemImage: "location.slash")
-                    .font(.footnote)
+                    .chassisFont(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
@@ -65,7 +65,7 @@ struct WiredTripScreen: View {
             }
             ForEach(notes, id: \.self) { note in
                 Label(note.text(.full), systemImage: "exclamationmark.circle")
-                    .font(.footnote)
+                    .chassisFont(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
@@ -76,15 +76,9 @@ struct WiredTripScreen: View {
             TripScreen(model: shown, send: { intent in Self.deliver(intent, to: send) })
                 .chassisMapFeed(mapFeed)
         }
-        // Asked again every minute while the screen is up (the feed asks the broker only when due; review 1 F4).
-        .task(id: ServiceNoticeFeed.key(rides.map(\.lineID))) {
-            guard let notices else { return }
-            let ids = rides.map(\.lineID)
-            while !Task.isCancelled {
-                await notices.load(ids)
-                do { try await Task.sleep(for: .seconds(60)) } catch { return } // cancelled: the screen went away
-            }
-        }
+        // The feed follows the rides' lines while the screen is up (its own cadence); leaving stops it.
+        .task(id: ServiceNoticeFeed.key(rides.map(\.lineID))) { notices?.follow(rides.map(\.lineID)) }
+        .onDisappear { notices?.unfollow() }
         // R87 (Change 149): the ground under the Back bar and the screen is painted INSIDE the look, in the scheme the
         // look draws its text in. The host's own ground (`TripScreenHost`) is outside the look, in the system's scheme:
         // in dark mode with a light-only theme that was black under black text.
@@ -144,19 +138,13 @@ extension TripRoot {
         return WiredTripScreen(model: TripScreenModel.make(now), look: look, mapFeed: mapFeed, send: send, close: close,
                                rides: ServiceNotices.rides(for: legs), notices: notices)
     }
-
-    /// `theme` in the Commuter template (tests written before templates).
-    static func tripScreenView(_ now: NowModel?, theme: Theme, send: @escaping @MainActor (Intent) -> Void,
-                               close: @escaping @MainActor () -> Void) -> WiredTripScreen {
-        tripScreenView(now, look: Look(theme: theme), send: send, close: close)
-    }
 }
 
-// MARK: The legacy screens' row
+// MARK: "Trip in progress · Open"
 
-/// "Trip in progress · Open" on the screen that started a trip (Leave-by board) and on the legacy trackers while a
-/// trip session runs: one line that opens the trip screen (`.trip(.openTrip)` through the root's router). Draws
-/// nothing at all unless Labs `newTrip` is on and a trip is running with neither its pill nor its screen showing.
+/// "Trip in progress · Open" on the journey map while a trip session runs: one line that opens the trip screen
+/// (`.trip(.openTrip)` through the root's router). Draws nothing at all unless a trip is running with neither its pill
+/// nor its screen showing.
 public struct TripInProgressRow: View {
     @Environment(\.tripRoot) private var root
 
@@ -168,7 +156,7 @@ public struct TripInProgressRow: View {
                 HStack(spacing: 8) {
                     Image(systemName: "point.topleft.down.to.point.bottomright.curvepath").accessibilityHidden(true)
                     Text(CopyKey.tripInProgressOpen.text(.full))
-                        .font(.subheadline.weight(.semibold))
+                        .chassisFont(.subheadline, .semibold)
                         .lineLimit(2)
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
@@ -188,11 +176,8 @@ public struct TripInProgressRow: View {
 }
 
 extension View {
-    /// The legacy trackers carry the row above their content (`shown: false` where an outer tracker already does).
-    /// With `newTrip` off the inset is empty (no height, no spacing): the screen is exactly today's.
-    public func tripInProgressInset(_ shown: Bool = true) -> some View {
-        safeAreaInset(edge: .top, spacing: 0) {
-            if shown { TripInProgressRow() }
-        }
+    /// The row above the content; with no row to show the inset is empty (no height, no spacing).
+    public func tripInProgressInset() -> some View {
+        safeAreaInset(edge: .top, spacing: 0) { TripInProgressRow() }
     }
 }

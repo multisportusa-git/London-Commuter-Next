@@ -3,8 +3,7 @@ import Domain
 import SwiftUI
 
 // FLOW-3 (flow audit, 27 Oct 2026): the themed pre-board preview the Commute tab's "Track" opens, in the chosen Look,
-// in place of the legacy un-themed `LineTimelineView` (now reached only with Labs `newTrip` off, through
-// `onTrackUnavailable`). It draws the same `TripScreen` the running trip uses, so the rider sees one visual language
+// on every departure row. It draws the same `TripScreen` the running trip uses, so the rider sees one visual language
 // across the whole boarding — not two unrelated screens. It starts nothing (T1 / #536): the trip's polls, GPS and
 // ride recording begin only when the rider taps "I'm on this", which the host hands to `TripBridge.imOnThis`.
 //
@@ -13,10 +12,11 @@ import SwiftUI
 // legacy preview offered; a later D1 decision changes only this screen.
 
 /// The themed pre-board preview. The look is inherited from the Commute tab's `.liveLook()` (same window and
-/// navigation stack), so no look is injected here. The trip is drawn from a pure `TripPreview.nowModel` (no session).
+/// navigation stack), so no look is injected here. The trip is drawn from the host's pure preview model (no session).
 public struct TripPreviewScreen: View {
     let target: TripPreviewTarget
-    let now: @MainActor () -> Date
+    /// The trip at this moment, drawn from the plan (the host's store reads the clock).
+    let trip: @MainActor (TripPreviewTarget) -> NowModel
     /// The one router for the lock control (the lock is every rider's, R136); the app wires it to `TripRoot.send`.
     let send: @MainActor (Intent) -> Void
     /// "I'm on this": the host starts the trip through the bridge and leaves the preview.
@@ -25,11 +25,11 @@ public struct TripPreviewScreen: View {
     let onBack: @MainActor () -> Void
     @Environment(\.appLock) private var lock
 
-    public init(target: TripPreviewTarget, now: @escaping @MainActor () -> Date = { Date() },
+    public init(target: TripPreviewTarget, trip: @escaping @MainActor (TripPreviewTarget) -> NowModel,
                 send: @escaping @MainActor (Intent) -> Void, onImOnThis: @escaping @MainActor (TripPreviewTarget) -> Void,
                 onBack: @escaping @MainActor () -> Void) {
         self.target = target
-        self.now = now
+        self.trip = trip
         self.send = send
         self.onImOnThis = onImOnThis
         self.onBack = onBack
@@ -40,7 +40,7 @@ public struct TripPreviewScreen: View {
     private var model: TripScreenModel {
         // showsActions false: a preview offers no live-session controls (no End, Undo, proposal answers); it draws its
         // own "I'm on this" below.
-        TripScreenModel.make(TripPreview.nowModel(target, now: now()), showsActions: false)
+        TripScreenModel.make(trip(target), showsActions: false)
     }
 
     private var content: some View {

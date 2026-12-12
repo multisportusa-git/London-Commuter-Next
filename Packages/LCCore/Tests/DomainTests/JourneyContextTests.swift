@@ -114,16 +114,18 @@ struct JourneyContextR99Tests {
         #expect(c.header.chip() == "ONE-OFF TRIP" && c.header.reason() == "Just this trip")
         #expect(c.header.origin == charltonParkRoad && c.header.destination == wyndcliffRoad)
         #expect(c.header.endAction == .endThisTripOnly(backToDetour: false))
-        #expect(c.heroArrive(time: arrival, approximate: false) == "Arrive Wyndcliff Road 09:42")
-        #expect(c.heroLeave(boarding: nil, board: nil) == "Leave Charlton Park Road")
+        // The hero's words, as the Commute tab makes them (`leaveText`, `arriveText` over the context's places).
+        func arrive(_ approximate: Bool, _ variant: CopyVariant = .full) -> String { JourneyContext.arriveText(c.heroArrivePlace, time: arrival, approximate: approximate, variant) }
+        #expect(arrive(false) == "Arrive Wyndcliff Road 09:42")
+        #expect(JourneyContext.leaveText(c.heroLeavePlace(boarding: nil, board: nil)) == "Leave Charlton Park Road")
         #expect(c.trackerTitle() == "Charlton Park Road to Wyndcliff Road")
         #expect(c.cardLabel() == "Picked for this trip")
-        #expect(c.heroArrive(time: arrival, approximate: true) == "Arrive Wyndcliff Road about 09:42")
-        #expect(c.heroArrive(time: arrival, approximate: false, .spoken) == "Arrive at Wyndcliff Road at 09:42")
+        #expect(arrive(true) == "Arrive Wyndcliff Road about 09:42")
+        #expect(arrive(false, .spoken) == "Arrive at Wyndcliff Road at 09:42")
         // R99 is about the arrival place: every variant names it (review of #220).
         for variant in CopyVariant.allCases {
-            #expect(c.heroArrive(time: arrival, approximate: false, variant).contains("Wyndcliff Road"))
-            #expect(c.heroArrive(time: arrival, approximate: true, variant).contains("Wyndcliff Road"))
+            #expect(arrive(false, variant).contains("Wyndcliff Road"))
+            #expect(arrive(true, variant).contains("Wyndcliff Road"))
         }
         #expect(c.saveSlot == nil, "a one-off is never saved as a commute from the trip it names")
     }

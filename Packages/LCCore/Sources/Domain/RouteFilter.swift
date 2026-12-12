@@ -1,11 +1,21 @@
 import Foundation
 
-// The legacy boards' "Your commuter route only" filter and "bold mine, grey the rest" styling, as one pure helper
-// (B9). `AppSettings.isOnRoute` only matches the saved destination's text against a departure's terminus, which
-// matches nothing at many stops, so the old boards showed "NO DEPARTURES" while trains ran and greyed every row.
-// This is a safety patch for those screens only; the real on-route rule is the application layer's (plan A5).
+// The board's "Your commuter route only" filter (Settings > Boards), as one pure helper (B9). `AppSettings.isOnRoute` only
+// matches the saved destination's text against a departure's terminus, which matches nothing at many stops, so a board
+// that filtered on it alone said "No departures" while trains ran.
+
+/// How Settings › Boards asks a row to be drawn while every departure is shown: "Bold your route", "Gray everything else".
+public enum RouteMark: Sendable, Equatable { case bold, gray }
 
 public enum RouteFilter {
+    /// The mark of each row, in order (v4's rule): a row on the route is bold, another is grey. With no row on the route there is
+    /// nothing to tell them apart by, so none is marked.
+    public static func marks<T>(_ rows: [T], isOnRoute: (T) -> Bool, bold: Bool, gray: Bool) -> [RouteMark?] {
+        let onRoute = rows.map(isOnRoute)
+        guard onRoute.contains(true) else { return rows.map { _ in nil } }
+        return onRoute.map { $0 ? (bold ? .bold : nil) : (gray ? .gray : nil) }
+    }
+
     /// Shown above a board that fell back to every row because the saved destination text matched none of them. It
     /// does not say "none match": `isOnRoute` reads only the terminus text, so that could itself mislead.
     public static let fallbackNote = "Can't tell which of these are on your route \u{00B7} showing all"
@@ -28,16 +38,5 @@ public enum RouteFilter {
             return onLine.isEmpty ? ([], nil) : (onLine, lineFallbackNote)
         }
         return (rows, fallbackNote)
-    }
-
-    /// True when at least one row is on the saved route (so greying the others means something).
-    public static func anyOnRoute<T>(_ rows: [T], isOnRoute: (T) -> Bool) -> Bool {
-        rows.contains(where: isOnRoute)
-    }
-
-    /// "Grey the rest": a row is greyed only when it is not on the route and some other row is. With no row on
-    /// the route there is nothing to tell them apart by, so none is greyed.
-    public static func isDimmed(onRoute: Bool, anyOnRoute: Bool) -> Bool {
-        anyOnRoute && !onRoute
     }
 }

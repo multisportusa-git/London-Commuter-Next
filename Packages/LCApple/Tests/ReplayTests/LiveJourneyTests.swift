@@ -1,3 +1,4 @@
+import Device
 import CoreLocation
 import Foundation
 import Testing

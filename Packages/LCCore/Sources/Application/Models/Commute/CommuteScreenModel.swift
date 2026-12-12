@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 
-// Change 237: the Commute tab's screen model (Labs `newCommute`). Built only from the application layer's answer
+// Change 237: the Commute tab's screen model. Built only from the application layer's answer
 // (`CommuteScreen`, Change 169) and the words of CommuterCopy, so every template and theme draws the same trip, the same
 // rows and the same honesty lines (ADR-023: a theme never needs a change to the layers below). Times that tick
 // (countdowns, ages) are kept as instants and worded against the Chassis clock when drawn.

@@ -583,7 +583,7 @@ struct LineModeChip: View {
     var body: some View {
         let radius = palette.tokens.shape.radiusS
         let official = palette.isSolid ? nil : ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, key: key)
-        switch CommuterBadgeStyle.resolve(official: official, ground: palette.ground, solid: palette.isSolid) {
+        switch OfficialBadgeStyle.resolve(official: official, ground: palette.ground, solid: palette.isSolid) {
         case .plain:
             if compact {
                 Image(systemName: symbol).foregroundStyle(palette.quiet).accessibilityHidden(true)

@@ -29,9 +29,7 @@ private func route(boardIn seconds: Double, line: String = "Southeastern", direc
                                                              peakPence: 370, offPeakPence: 300, zones: "1-3"))
 }
 
-/// `TripPlan.terminusCoordinates` is shared static state: `terminusHeadingAway` writes it while any
-/// `route(for:)` caller reads it, so these two suites run one at a time (a trait on one suite
-/// would not hold back the other). S5 moves the dictionary into a store.
+/// One at a time since the termini were shared static state; they are handed in now (`RailFacts`), so nothing here needs it.
 @Suite("Trip planning", .serialized) enum TripPlanning {}
 
 extension TripPlanning {
@@ -40,10 +38,8 @@ struct LeaveByTests {
     let walk = WalkEstimate(seconds: 600, metres: 670, routed: true)
 
     @Test func walkEstimate() {
-        #expect(walk.minutes == 10 && walk.isWalkable && walk.distanceLabel == "670 m")
+        #expect(walk.minutes == 10 && walk.isWalkable)
         #expect(WalkEstimate(seconds: 30, metres: 1450, routed: false).minutes == 1)
-        #expect(WalkEstimate(seconds: 30, metres: 1450, routed: false).distanceLabel == "1.4 km" ||
-                WalkEstimate(seconds: 30, metres: 1450, routed: false).distanceLabel == "1.5 km")
         #expect(!WalkEstimate(seconds: 46 * 60, metres: 4000, routed: true).isWalkable)
     }
 
@@ -89,7 +85,7 @@ struct LeaveByTests {
         guard case .boardNow = r[2].reach else { Issue.record("due in 30 s: board now"); return }
         guard case .boardNow = r[3].reach else { Issue.record("due in 110 s: board now"); return }
         guard case .wait = r[4].reach else { Issue.record("due in 400 s: wait"); return }
-        #expect(r[1].isCatchable && r[1].isAtStopReach && r[1].isBoardNow && !r[0].isCatchable)
+        #expect(r[1].isCatchable && r[1].isBoardNow && !r[0].isCatchable)
         let hero = LeaveBy.best(in: r, requireRoute: false, hasDestination: false, plan: .empty)
         #expect(hero?.id == r[1].id, "the hero is the one in front of you, not the next catchable on foot")
     }
@@ -126,10 +122,8 @@ struct LeaveByTests {
 
     @Test func tripMatchingAndFallback() {
         // R193 (Change 194): a National Rail row is the plan's train at its time and the way it runs (Dartford placed).
-        let saved = TripPlan.terminusCoordinates
-        defer { TripPlan.terminusCoordinates = saved }
-        TripPlan.terminusCoordinates[TripPlan.placeKey("Dartford")] = .init(latitude: 51.4467, longitude: 0.2188)
-        let plan = TripPlan(routes: [route(boardIn: 900)])
+        let plan = TripPlan(routes: [route(boardIn: 900)],
+                            rail: RailFacts(termini: [TripPlan.placeKey("Dartford"): .init(latitude: 51.4467, longitude: 0.2188)]))
         let dartford = Departure(line: "Southeastern", mode: "national-rail", platform: "1", direction: "",
                                  destination: "Dartford", expectedAt: at(900), scheduledAt: at(900), secondsToArrive: 900,
                                  operatorName: "Southeastern", status: nil)
@@ -230,21 +224,19 @@ struct TripPlanTests {
         // R193 (Change 194): a National Rail row is matched by its time and the way it runs (its end placed, as
         // LeaveByModel geocodes it), never by its name alone.
         #expect(plan.route(for: right) == nil, "Dartford not yet placed: refused, not guessed")
-        let saved = TripPlan.terminusCoordinates
-        defer { TripPlan.terminusCoordinates = saved }
-        TripPlan.terminusCoordinates[TripPlan.placeKey("Dartford")] = .init(latitude: 51.4467, longitude: 0.2188)
-        #expect(plan.route(for: right) != nil)
+        let placed = TripPlan(routes: [route(boardIn: 900)], rail: RailFacts(termini: [TripPlan.placeKey("Dartford"): .init(latitude: 51.4467, longitude: 0.2188)]))
+        #expect(placed.route(for: right) != nil)
         let wrongWay = Departure(line: "Southeastern", mode: "national-rail", platform: "", direction: "Westbound",
                                  destination: "Dartford", expectedAt: at(900), scheduledAt: at(900), secondsToArrive: 0,
                                  operatorName: nil, status: nil)
-        #expect(plan.route(for: wrongWay) == nil, "a westbound train is never the way east")
+        #expect(placed.route(for: wrongWay) == nil, "a westbound train is never the way east")
         let elsewhere = Departure(line: "Southeastern", mode: "national-rail", platform: "", direction: "",
                                   destination: "Cannon Street", expectedAt: at(900), scheduledAt: at(900), secondsToArrive: 0,
                                   operatorName: nil, status: nil)
-        #expect(plan.route(for: elsewhere) == nil)
+        #expect(placed.route(for: elsewhere) == nil)
         // Change 152 (R91): line-only used to take this. A train with no direction whose terminus we can't place is
         // not guessed to be the way (and Cannon Street is west of a leg that goes east, so it never would be).
-        #expect(plan.route(for: elsewhere, lineOnly: true) == nil)
+        #expect(placed.route(for: elsewhere, lineOnly: true) == nil)
         #expect(TripPlan.empty.services.isEmpty)
     }
 
@@ -284,13 +276,12 @@ struct TripPlanTests {
     }
 
     @Test func terminusHeadingAway() {
-        let plan = TripPlan(routes: [route(boardIn: 900, directions: nil)])
-        TripPlan.terminusCoordinates[TripPlan.placeKey("Barnehurst West Test")] = Coordinate(latitude: 51.49, longitude: -0.3)
+        let plan = TripPlan(routes: [route(boardIn: 900, directions: nil)],
+                            rail: RailFacts(termini: [TripPlan.placeKey("Barnehurst West Test"): Coordinate(latitude: 51.49, longitude: -0.3)]))
         let away = Departure(line: "Southeastern", mode: "national-rail", platform: "", direction: "",
                              destination: "Barnehurst West Test", expectedAt: at(900), scheduledAt: at(900), secondsToArrive: 0,
                              operatorName: nil, status: nil)
         #expect(plan.route(for: away) == nil)
-        TripPlan.terminusCoordinates[TripPlan.placeKey("Barnehurst West Test")] = nil
     }
 
     @Test func arrivalShiftsWithTheTrain() {
@@ -319,7 +310,7 @@ struct ModelTests {
         #expect(d.scheduledAt == d.expectedAt && d.direction.isEmpty && d.operatorName == "TfL")
         #expect(d.destinationWithDirection == "Stanmore")
         #expect(d.id == "Jubilee-3-Stanmore Underground Station-2026-10-11T02:26:00Z")
-        #expect(d.lateSeconds == 0 && !d.isDelayed && d.liveSecondsToArrive(now: Date()) >= 0)
+        #expect(d.lateSeconds == 0 && !d.isDelayed)
     }
 
     @Test func directions() {
@@ -361,7 +352,7 @@ struct ModelTests {
 
     @Test func railCallTimes() {
         let c = RailCall(name: "Charlton", scheduledDeparture: at(0), expectedDeparture: at(60))
-        #expect(c.actualTime == nil && c.bestTime == base.addingTimeInterval(60))
+        #expect(c.actualTime == nil)
         let done = RailCall(name: "Charlton", scheduledArrival: at(0), actualArrival: at(30))
         #expect(done.actualTime == base.addingTimeInterval(30))
     }
@@ -452,20 +443,19 @@ struct DebugLaunchTests {
     @Test func catalogueNamesAndValues() {
         let b64 = Data(#"{"id":"CTN"}"#.utf8).base64EncodedString()
         let d = DebugLaunch(arguments: ["/app", "-qaTab", "nearby", "-qaBoardLat", "51.5", "-qaTrainOffset", "-120",
-                                        "-qaPlanned", "YES", "-themeLab", "-qaHour", "18", "-qa.commute.home", b64,
+                                        "-qaLanding", "YES", "-themeLab", "-qaHour", "18", "-qa.commute.home", b64,
                                         "-now", "2026-10-25T01:30:00Z", "stray"])
         #expect(d.string(.qaTab) == "nearby")
         #expect(d.double(.qaBoardLat) == 51.5)
         #expect(d.double(.qaTrainOffset) == -120)
-        #expect(d.bool(.qaPlanned) && d.bool(.themeLab) && !d.bool(.qaChooser))
-        #expect(d.int(.qaHour) == 18 && d.string(.qaChooser) == nil)
+        #expect(d.bool(.qaLanding) && d.bool(.themeLab) && !d.bool(.qaEditor))
+        #expect(d.int(.qaHour) == 18 && d.string(.qaEditor) == nil)
         #expect(d.storeOverride("commute.home") == Data(#"{"id":"CTN"}"#.utf8))
         #expect(d.now == ISO8601DateFormatter().date(from: "2026-10-25T01:30:00Z"))
-        #expect(!DebugLaunch(arguments: ["-qaPlanned", "NO"]).bool(.qaPlanned))
-        #expect(DebugLaunch.Name.allCases.count == 40, "24 from spec 10.4, -qa.crashTest (S2.2 brief), -qaWeatherFail (F6), -qaFault (PR-A3), -template (P0, ADR-032), -qaScreen and -qaState (Change 170), -qaPlanFail (Change 187), -qaResume (Change 212), -qaTripPhase (Change 264), -qaUnavailable (V-D2), -qaRider and -qaOffline (KG), -qaLocation (P1-C-11), -qaColorScheme (KS), -qaLanding (K81 audit U-6), -qaTripMap (sprint harness a74f9d19)")
+        #expect(!DebugLaunch(arguments: ["-qaLanding", "NO"]).bool(.qaLanding))
+        #expect(DebugLaunch.Name.allCases.count == 34, "goal 3's -qaOwns and 17 from spec 10.4 (24 less -labs and the original screens' -qaStage, -qaTrackLine, -qaJourney, -qaChooser, -qaPlanned, -qaBoardMode, dropped 10 Dec), -qa.crashTest (S2.2 brief), -qaWeatherFail (F6), -qaFault (PR-A3), -template (P0, ADR-032), -qaScreen and -qaState (Change 170), -qaPlanFail (Change 187), -qaResume (Change 212), -qaTripPhase (Change 264), -qaUnavailable (V-D2), -qaRider and -qaOffline (KG), -qaLocation (P1-C-11), -qaColorScheme (KS), -qaLanding (K81 audit U-6), -qaTripMap (sprint harness a74f9d19)")
         #expect(DebugLaunch(arguments: ["/app", "-template", "line"]).string(.template) == "line")
     }
-
 }
 
 @Suite("Sourced and LoadState")
@@ -485,4 +475,9 @@ struct SourcedTests {
         #expect(LoadState<Int>.failed(Reason("timeout")) != LoadState<Int>.empty(Reason("timeout")), "failure is not empty")
         #expect(Reason("x", detail: "y").detail == "y")
     }
+}
+
+extension LeaveBy.Row {
+    /// "Board now", and not cancelled.
+    var isBoardNow: Bool { if case .boardNow = reach { !isCancelled } else { false } }
 }

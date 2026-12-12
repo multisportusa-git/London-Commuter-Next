@@ -94,7 +94,7 @@ struct RideReplayLocationKGTests {
         let location = RideReplayLocationSource(rideFile: ride, now: { clock.now })
         let provider = BrokerProvider(endpoint: BrokerEndpoint(baseURL: URL(string: "https://broker.test")!, apiKeyHeader: "X-Test", apiKey: "test"),
                                       transport: replay, now: { clock.now })
-        let session = TripSession(provider: provider, now: { clock.now }, location: location, store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let session = TripSession(provider: provider, now: { clock.now }, location: location, store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)])))
         await session.tick()
         #expect(session.current?.phase == .atStop, "the ride's first fix is at the stop")

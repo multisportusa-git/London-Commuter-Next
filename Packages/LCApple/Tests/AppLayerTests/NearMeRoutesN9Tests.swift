@@ -4,13 +4,14 @@
 @testable import Device
 @testable import LookFeature
 @testable import Composition
+@testable import TestSupport
 import Foundation
 import Testing
 
 // Lane N9 (K24): a Saved row, and a stop restored from an old cache, say their routes ("380 · 486") when the latest nearby
 // answer knows them, and never invent them; a long list shows at most six routes and counts the rest ("+18").
 
-@Suite("N9: routes on Saved rows and a capped route list", .timeLimit(.minutes(5)))
+@Suite("N9: routes on Saved rows and a capped route list", .endsAHang)
 @MainActor
 struct NearMeRoutesN9Tests {
     private let now = Date(timeIntervalSince1970: 1_791_000_000)
@@ -19,10 +20,10 @@ struct NearMeRoutesN9Tests {
         let provider = NearMeProvider()
         provider.handler = { call in .success(call.types == "bus" ? buses : stations) }
         let defaults = UserDefaults(suiteName: "n9.\(UUID().uuidString)")!
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let store = NearMeStore(provider: provider, find: find, cache: NearbyCacheStore(defaults: defaults),
                                 settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail,underground,interchange"),
-                                timing: NearMeStoreTests.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                                timing: NearMeStoreTests.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         store.updateLocation(.fix(NearMeStoreTests.here))
         await waitForLookup(store)
         #expect(store.status == .loaded, "load ended as \(store.status)")
@@ -182,48 +183,3 @@ struct NearMeRoutesN9Tests {
 }
 
 // MARK: C (K13): Near me is the default Stations tab
-
-@Suite("N9: Near me is the default Stations tab")
-@MainActor
-struct NearMeDefaultN9Tests {
-    private func fresh() throws -> UserDefaults {
-        let name = "n9-default-\(UUID().uuidString)"
-        let d = try #require(UserDefaults(suiteName: name))
-        d.removePersistentDomain(forName: name)
-        return d
-    }
-    private func flags(_ d: UserDefaults, _ a: String...) -> LabsFlags { LabsFlags(defaults: d, launch: DebugLaunch(arguments: ["app"] + a)) }
-
-    @Test func aRiderWhoNeverChoseGetsNearMe() throws {
-        let d = try fresh()
-        #expect(LabsFlag.defaultOn.contains(.newNearMe) && LabsFlag.built.contains(.newNearMe))
-        #expect(flags(d).isOn(.newNearMe))
-        #expect(d.object(forKey: "labs.flags") == nil && d.object(forKey: LabsFlags.offKey) == nil, "reading the default writes nothing")
-    }
-
-    @Test func anExplicitOffIsKept() throws {
-        let d = try fresh()
-        d.set(["newNearMe"], forKey: LabsFlags.offKey)
-        #expect(!flags(d).isOn(.newNearMe), "a rider who turned New Near me off keeps the original Stations screen")
-    }
-
-    @Test func anExplicitOnIsKeptAndClassicAndSafeModeKeepTheOriginal() throws {
-        let d = try fresh()
-        d.set(["newNearMe"], forKey: "labs.flags")
-        #expect(flags(d).isOn(.newNearMe))
-        let c = try fresh()
-        c.set(["classic": true], forKey: LabsLook.key)
-        #expect(!flags(c).isOn(.newNearMe), "Classic keeps the original Stations screen")
-        let safe = try fresh()
-        #expect(!flags(safe, "-themeSafeMode", "1").isOn(.newNearMe), "safe mode keeps the original Stations screen")
-    }
-
-    @Test func savedHomeAndWorkAreNotTouchedByTheDefault() throws {
-        let d = try fresh()
-        d.set(Data("home".utf8), forKey: "homeWork.stand-in")
-        let before = d.dictionaryRepresentation().filter { $0.key.hasPrefix("homeWork") || $0.key.hasPrefix("labs") }.mapValues { "\($0)" }
-        _ = flags(d).isOn(.newNearMe)
-        let after = d.dictionaryRepresentation().filter { $0.key.hasPrefix("homeWork") || $0.key.hasPrefix("labs") }.mapValues { "\($0)" }
-        #expect(before == after)
-    }
-}

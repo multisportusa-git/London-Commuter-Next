@@ -25,79 +25,19 @@ final class C237Saved {
 
 @MainActor
 private func makeStore(_ provider: CommuteFakeProvider, _ box: C237Saved, clock: C237Clock,
-                       bridge: TripBridge? = nil, planDeadline: Duration? = nil, qaPlanFailures: Int = 0,
+                       bridge: TripBridge? = nil, deadlines: HeldDeadlines = HeldDeadlines(), qaPlanFailures: Int = 0,
                        autoStart: @escaping @MainActor () -> Bool = { false }) -> CommuteTabStore {
     let inputs = CommuteStoreInputs(saved: { box.reads += 1; return box.saved }, directionFix: { box.fix },
                                     isLocked: { box.locked }, tripAutoStart: autoStart)
-    // The product's 25 s plan deadline is wall-clock, and the unit run is often starved for minutes by CPU-bound replay suites on a
-    // loaded runner: a fake planner that is merely not scheduled yet would then be recorded as `timedOut`. Tests that are not
-    // about the deadline get one no run reaches; the deadline tests pass their own and prove it on an event, not on elapsed time.
-    return CommuteTabStore(provider: provider, inputs: inputs, bridge: { bridge }, now: { clock.now }, deadlines: GCDDeadlineScheduler(),
-                           planDeadline: planDeadline ?? .seconds(1800), qaPlanFailures: qaPlanFailures)
-}
-
-/// Resumes one waiter once, from whichever of the event, a cancellation and the upper bound comes first.
-private final class C237Wait: @unchecked Sendable {
-    private let lock = NSLock()
-    private var continuation: CheckedContinuation<Void, Never>?
-    private var fired = false
-    func install(_ c: CheckedContinuation<Void, Never>) {
-        let now = lock.withLock { () -> Bool in
-            if fired { return true }
-            continuation = c
-            return false
-        }
-        if now { c.resume() }
-    }
-    func fire() {
-        let c = lock.withLock { () -> CheckedContinuation<Void, Never>? in
-            if fired { return nil }
-            fired = true
-            defer { continuation = nil }
-            return continuation
-        }
-        c?.resume()
-    }
-}
-
-/// An event a test or a fake waits on. Replaces polling with `Task.sleep` (which starves on a saturated cooperative pool) and
-/// fixed wall-clock stuck timers (which fire while a starved run is still waiting). The upper bound is a GCD timer, far beyond
-/// any run, so a regression ends instead of hanging; `endsOnCancel` also ends the wait when the waiting task is cancelled.
-final class C237Gate: @unchecked Sendable {
-    private let lock = NSLock()
-    private var isOpen = false
-    private var waits: [C237Wait] = []
-    var opened: Bool { lock.withLock { isOpen } }
-    func open() {
-        let pending = lock.withLock { () -> [C237Wait] in
-            isOpen = true
-            defer { waits = [] }
-            return waits
-        }
-        for w in pending { w.fire() }
-    }
-    func wait(upTo seconds: Double = 900, endsOnCancel: Bool = true) async {
-        let w = C237Wait()
-        let alreadyOpen = lock.withLock { () -> Bool in
-            if isOpen { return true }
-            waits.append(w)
-            return false
-        }
-        if alreadyOpen { return }
-        DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { w.fire() }
-        if endsOnCancel {
-            await withTaskCancellationHandler {
-                await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in w.install(c) }
-            } onCancel: { w.fire() }
-        } else {
-            await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in w.install(c) }
-        }
-    }
+    // The plan's deadline is held: only a test about it fires it, so a fake planner that is merely not scheduled yet is never
+    // recorded as `timedOut`.
+    return CommuteTabStore(provider: provider, inputs: inputs, bridge: { bridge }, now: { clock.now }, deadlines: deadlines,
+                           qaPlanFailures: qaPlanFailures)
 }
 
 /// A planner that does not answer until the test opens `release` (and does not look at cancellation: a stuck socket). `done`
 /// is set only when it does answer, so `!done.isSet` means "the caller moved on without it", on any machine load.
-private func stuck(_ release: C237Gate, done: C237Flag) async -> FetchResult<[JourneyRoute]> {
+private func stuck(_ release: Gate, done: C237Flag) async -> FetchResult<[JourneyRoute]> {
     await release.wait(endsOnCancel: false)
     done.set()
     return .refused(Reason("late"))
@@ -108,7 +48,7 @@ private func goodProvider(now: Date) -> CommuteFakeProvider {
                         arrivals: { id in id == C237.busStop.id ? .fresh(C237.busBoard(now: now), asOf: now) : .refused(Reason("notFound")) })
 }
 
-@Suite("Commute store (Change 237)", .timeLimit(.minutes(10)))
+@Suite("Commute store (Change 237)", .endsAHang)
 @MainActor
 struct CommuteStoreChange237Tests {
     let now = C237.london("08:00")
@@ -197,7 +137,7 @@ struct CommuteStoreChange237Tests {
         let provider = goodProvider(now: now)
         let sawCancel = C237Flag()
         let first = C237Flag()
-        let entered = C237Gate(), hold = C237Gate()
+        let entered = Gate(), hold = Gate()
         provider.setJourneyAsync { [now] _ in
             if !first.isSet {
                 first.set()
@@ -211,7 +151,7 @@ struct CommuteStoreChange237Tests {
         let box = C237Saved(CommuteSaved(home: C237.home, work: C237.work))
         let store = makeStore(provider, box, clock: C237Clock(now))
         let a = Task { await store.refresh() }
-        await entered.wait(endsOnCancel: false)
+        await entered.wait()
         box.saved.manual = .init(direction: .toHome, setAt: now) // the rider flips
         await store.refresh()
         await a.value
@@ -231,8 +171,8 @@ struct CommuteStoreChange237Tests {
         let store = makeStore(provider, box, clock: clock)
         await store.refresh() // a plan is held and the board is live
         clock.advance(16 * 60) // the plan has aged: it is asked again while the board is polled
-        let release = C237Gate(), boardEntered = C237Gate(), thirdPlan = C237Gate()
-        let boardHold = C237Gate(), replanHold = C237Gate()
+        let release = Gate(), boardEntered = Gate(), thirdPlan = Gate()
+        let boardHold = Gate(), replanHold = Gate()
         let boardHung = C237Flag(), planCalls = C237Flag()
         provider.setJourneyAsync { [now] _ in
             if !planCalls.isSet { // the replan of the trip about to be left: it cancels like the board does
@@ -254,11 +194,11 @@ struct CommuteStoreChange237Tests {
             return .refused(Reason("late")) // never reached by the assertion below
         }
         let a = Task { await store.refresh() }
-        await boardEntered.wait(endsOnCancel: false)
+        await boardEntered.wait()
         box.saved.manual = .init(direction: .toHome, setAt: now)
         let b = Task { await store.refresh() }
         // The cancelled cycle ends, the next one is waiting on the new trip's plan: the board it holds is the last good one.
-        await thirdPlan.wait(endsOnCancel: false)
+        await thirdPlan.wait()
         if case .refused? = store.live.board?.feed { Issue.record("the cancelled board call's failure was kept") }
         release.open()
         await a.value
@@ -269,7 +209,7 @@ struct CommuteStoreChange237Tests {
         let provider = goodProvider(now: now)
         let late = C237Flag()
         let first = C237Flag()
-        let entered = C237Gate(), stall = C237Gate()
+        let entered = Gate(), stall = Gate()
         provider.setJourneyAsync { [now] _ in
             if !first.isSet { first.set(); entered.open(); return await stuck(stall, done: late) }
             return .fresh([C237.fastest(now: now)], asOf: now)
@@ -277,7 +217,7 @@ struct CommuteStoreChange237Tests {
         let box = C237Saved(CommuteSaved(home: C237.home, work: C237.work))
         let store = makeStore(provider, box, clock: C237Clock(now))
         let a = Task { await store.refresh() }
-        await entered.wait(endsOnCancel: false)
+        await entered.wait()
         box.saved.manual = .init(direction: .toHome, setAt: now)
         await store.refresh()
         await a.value
@@ -289,18 +229,23 @@ struct CommuteStoreChange237Tests {
     @Test func refreshesForTheSameTripWaitForThePlanNeverCancelIt() async {
         let provider = goodProvider(now: now)
         let sawCancel = C237Flag()
-        let entered = C237Gate()
+        let entered = Gate(), slow = Gate(), pulled = Gate()
         provider.setJourneyAsync { [now] _ in
             entered.open()
-            try? await Task.sleep(for: .milliseconds(300))
+            await slow.wait()
             if Task.isCancelled { sawCancel.set() }
             return .fresh([C237.fastest(now: now)], asOf: now)
         }
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now))
         let a = Task { await store.refresh() }
-        await entered.wait(endsOnCancel: false)
-        await store.refresh() // a pull while the same trip's plan is being asked for
+        await entered.wait()
+        // A pull while the same trip's plan is being asked for. It runs on this actor up to its wait for that plan, so the
+        // planner answers only once the pull is waiting.
+        let b = Task { pulled.open(); await store.refresh() }
+        await pulled.wait()
+        slow.open()
         await a.value
+        await b.value
         #expect(!sawCancel.isSet && provider.journeys.count == 1 && store.screen.planFreshness.kind == .live)
     }
 
@@ -308,16 +253,17 @@ struct CommuteStoreChange237Tests {
     @Test func aPlannerThatNeverAnswersKeepsTheLastGoodPlanWithItsAge() async {
         let clock = C237Clock(now)
         let provider = goodProvider(now: now)
-        // The first plan is asked under a deadline no loaded run reaches; only then is the deadline shortened for the stuck one.
-        let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: clock)
+        let deadlines = HeldDeadlines()
+        let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: clock, deadlines: deadlines)
         await store.refresh()
         #expect(store.screen.planFreshness.kind == .live)
         let late = C237Flag()
-        let stall = C237Gate()
+        let stall = Gate()
         provider.setJourneyAsync { _ in await stuck(stall, done: late) }
-        store.planDeadline = .seconds(2)
         clock.advance(16 * 60)
-        await store.refresh()
+        let refresh = Task { await store.refresh() }
+        await deadlines.fireWhenAsked()
+        await refresh.value
         #expect(!late.isSet, "the deadline ended the wait; the planner had not answered")
         #expect(store.screen.planFreshness.kind == .stale)
         #expect(store.screen.route != nil, "the last good route stays, said to be old")
@@ -327,11 +273,14 @@ struct CommuteStoreChange237Tests {
     @Test func aPlannerThatNeverAnswersWithNothingHeldCannotPlan() async {
         let provider = goodProvider(now: now)
         let late = C237Flag()
-        let stall = C237Gate()
+        let stall = Gate()
         provider.setJourneyAsync { _ in await stuck(stall, done: late) }
+        let deadlines = HeldDeadlines()
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
-                              planDeadline: .seconds(3))
-        await store.refresh()
+                              deadlines: deadlines)
+        let refresh = Task { await store.refresh() }
+        await deadlines.fireWhenAsked()
+        await refresh.value
         #expect(!late.isSet)
         stall.open()
         guard case .cannotPlan = store.model.hero else { Issue.record("hero: \(store.model.hero)"); return }
@@ -425,7 +374,7 @@ struct CommuteStoreChange237Tests {
         var calls = 0
         store.onFlip = { calls += 1 }
         store.onGoElsewhere = { calls += 1 }
-        store.onTrackUnavailable = { _, _ in calls += 1 }
+        store.onOpenRow = { _ in calls += 1 }
         await store.refresh()
         #expect(store.model.actions.isEmpty && store.model.isLocked)
         store.send(.commute(.flip))
@@ -436,7 +385,7 @@ struct CommuteStoreChange237Tests {
 
     @Test func trackWithBridgeAvailableOpensTheRowPreview() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
                               bridge: root.bridge)
@@ -454,15 +403,19 @@ struct CommuteStoreChange237Tests {
         #expect(opened?.context != nil, "labelled as the commute (Change 166)")
     }
 
-    @Test func trackWithoutTheNewTripOpensTheAppsTracker() async throws {
+    /// A row that has gone, or no session wired: nothing opens.
+    @Test func trackOnARowThatHasGoneOpensNothing() async throws {
+        let session = ScriptedTripSession()
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
-        let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now))
-        var opened: (Station, Departure)?
-        store.onTrackUnavailable = { opened = ($0, $1) }
+        let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
+                              bridge: root.bridge)
+        var opened: TripPreviewTarget?
+        store.onOpenRow = { opened = $0 }
         await store.refresh()
         let row = try #require(store.model.departures.first)
         store.send(.commute(.track(rowID: row.id)))
-        #expect(opened?.0.id == C237.busStop.id && opened?.1.line == "486")
+        #expect(opened?.station.id == C237.busStop.id && opened?.departure.line == "486")
         // A row that has gone starts nothing.
         opened = nil
         store.send(.commute(.track(rowID: "no-such-row")))
@@ -485,7 +438,7 @@ struct CommuteStoreChange237Tests {
 
     @Test func aRowTiedToNoRouteOpensThePreviewNotTheSession() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         // Only the 472 runs: nothing on the board is the plan's, so the whole board is listed as information.
         provider.setArrivals { _ in .fresh([C237.departure("472", to: "Thamesmead", at: C237.london("08:09"), vehicle: "LJ15CCC")],
@@ -593,24 +546,14 @@ struct CommutePlannerChange237Tests {
     }
 }
 
-// MARK: Flags
+// MARK: Templates
 
-@Suite("New Commute flag (Change 237)")
+@Suite("Every template draws the Commute tab (Change 237)")
 @MainActor
-struct NewCommuteFlagChange237Tests {
-    @Test func onByDefaultOffInClassic() throws {
-        let d = try #require(UserDefaults(suiteName: "c237-\(UUID())"))
-        #expect(LabsFlag.built.contains(.newCommute) && LabsFlag.defaultOn.contains(.newCommute))
-        #expect(LabsFlags(defaults: d, launch: DebugLaunch(arguments: ["app"])).isOn(.newCommute))
-        #expect(!LabsFlags(defaults: d, launch: DebugLaunch(arguments: ["app", "-themeSafeMode", "1"])).isOn(.newCommute))
-        d.set(["classic": true], forKey: LabsLook.key)
-        #expect(!LabsFlags(defaults: d, launch: DebugLaunch(arguments: ["app"])).isOn(.newCommute), "Classic keeps the original tab")
-        #expect(!LabsFlag.built.contains(.newPlanner), "Choose journey stays the original screen")
-    }
-
+struct CommuteInEveryTemplateChange237Tests {
     @Test func everyRegisteredTemplateDrawsTheCommuteInTheChassisArrangement() {
         for template in TemplateRegistry.all {
-            #expect(template.commute.isDefault, "\(template.id): a template renderer would need its own tests")
+            #expect(template.commute.screen == nil && template.commute.ground == nil, "\(template.id): a template renderer would need its own tests")
         }
     }
 }
@@ -702,14 +645,14 @@ struct CommutePlanRetryChange250Tests {
 
 // T1 (P1): tapping a departure row on the new Commute tab started the trip session immediately (no explicit start step).
 // Fix: track() opens the preview screen (onOpenRow); the preview calls I'm on this, which starts the session.
-@Suite("Trip autostart fix (T1)", .timeLimit(.minutes(2)))
+@Suite("Trip autostart fix (T1)")
 @MainActor
 struct TripAutostartFixT1Tests {
     let now = C237.london("08:00")
 
     @Test func trackingARowDoesNotStartTheTripSession() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
                               bridge: root.bridge)
@@ -724,7 +667,7 @@ struct TripAutostartFixT1Tests {
 
     @Test func trackingAnUnmatchedRowDoesNotStartTheTripSession() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         provider.setArrivals { _ in .fresh([C237.departure("472", to: "Thamesmead", at: C237.london("08:09"), vehicle: "LJ15CCC")],
                                            asOf: C237.london("08:00")) }
@@ -742,13 +685,13 @@ struct TripAutostartFixT1Tests {
 
 // FLOW-3 (flow audit, 27 Oct 2026): "Track" now opens the themed pre-board preview (`TripPreviewScreen`) built from
 // `TripPreview`, not the legacy un-themed `LineTimelineView`. The preview is a pure, session-less render of the plan.
-@Suite("Themed pre-board preview (FLOW-3)", .timeLimit(.minutes(2)))
+@Suite("Themed pre-board preview (FLOW-3)")
 @MainActor
 struct TripPreviewFlow3Tests {
     let now = C237.london("08:00")
 
     @Test func theMatchedRowBuildsAPreBoardTripWithEveryLegNotYetBoarded() async throws {
-        let root = TripRoot(session: { ScriptedTripSession() }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { ScriptedTripSession() }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
                               bridge: root.bridge)
@@ -786,14 +729,14 @@ struct TripPreviewFlow3Tests {
 // (a) OFF (default, missing key): Track opens a preview; the session is never started directly.
 // (b) ON: Track starts the session at once (no preview step).
 // (c) Setting persists: absent key = OFF; written key round-trips correctly.
-@Suite("Trip auto-start toggle (A134)", .timeLimit(.minutes(2)))
+@Suite("Trip auto-start toggle (A134)")
 @MainActor
 struct TripAutoStartToggleA134Tests {
     let now = C237.london("08:00")
 
     @Test func defaultOffDoesNotStartTripSession() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
                               bridge: root.bridge, autoStart: { false })
@@ -808,7 +751,7 @@ struct TripAutoStartToggleA134Tests {
 
     @Test func onStartsTripSessionDirectly() async throws {
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let provider = goodProvider(now: now)
         let store = makeStore(provider, C237Saved(CommuteSaved(home: C237.home, work: C237.work)), clock: C237Clock(now),
                               bridge: root.bridge, autoStart: { true })

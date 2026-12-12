@@ -1,3 +1,4 @@
+import CoreFoundation
 @testable import Presentation
 @testable import Application
 import Testing

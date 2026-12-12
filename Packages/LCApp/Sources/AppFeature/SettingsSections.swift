@@ -4,28 +4,8 @@ import Application
 import SwiftUI
 import CoreLocation
 
-// Settings S0 (2026-10-07): standalone copies of SettingsView's section
-// builders, each taking `tokens: ThemeTokens` explicitly and declaring
-// its own @EnvironmentObject/@Environment, so the new Settings pages
-// (SettingsPages.swift) can embed them as real child views.
-//
-// Why duplicated rather than calling into SettingsView's own private
-// vars: SettingsView's section builders are instance computed
-// properties that read `self.settings`/`self.location` via
-// @EnvironmentObject. Constructing `SettingsView()` ad hoc from inside
-// another view's body and calling a property on it directly does not
-// go through SwiftUI's real view-rendering/environment-injection path
-// (that only happens for values SwiftUI itself discovers while
-// diffing a returned body), so it would crash with "No
-// ObservableObject of type AppSettings found." Real, independent View
-// structs embedded as children of the new pages get the environment
-// correctly, the standard SwiftUI way.
-//
-// `SettingsView.swift` is left completely untouched here and still
-// compiles/works as the old flat screen (now unreferenced from
-// ContentView, which points at SettingsHubView instead) — per
-// `SETTINGS_IMPLEMENTATION_PLAN.md` S1.7, it's deleted once Phase S1
-// finishes giving every one of its sections a permanent new home.
+// The Settings pages' sections (SettingsPages.swift), each a real child view that takes `tokens: ThemeTokens` explicitly and
+// declares its own @Environment, so it gets the environment the standard SwiftUI way.
 
 func settingsSectionLabel(_ text: String, color: Color) -> some View {
     Text(text.uppercased())
@@ -34,8 +14,8 @@ func settingsSectionLabel(_ text: String, color: Color) -> some View {
         .foregroundColor(color)
 }
 
-/// Exact copy of SettingsView.boardContentToggle — a labelled toggle row.
-struct LegacyToggleRow: View {
+/// A labelled toggle row.
+struct SettingsToggleRow: View {
     let title: String
     let detail: String
     @Binding var isOn: Bool
@@ -45,12 +25,6 @@ struct LegacyToggleRow: View {
     /// The switch cannot be changed (the last transit mode on stays on); `hint` tells VoiceOver why.
     var disabled: Bool = false
     var hint: String? = nil
-
-    /// The accent, unless it is too close to the card to read as "on" (Monochrome's pale grey on white; P1-E-3).
-    private var onTint: Color {
-        guard let accent = tokens.accent.hexString, let surface = tokens.surface.hexString else { return tokens.accent }
-        return Color(hex: SwitchTint.onHex(accent: accent, surface: surface))
-    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -68,7 +42,7 @@ struct LegacyToggleRow: View {
             Spacer()
             Toggle("", isOn: $isOn)
                 .labelsHidden()
-                .tint(onTint)
+                .tint(tokens.accent)
                 .disabled(disabled)
                 .accessibilityHint(hint ?? "")
         }
@@ -81,7 +55,7 @@ struct LegacyToggleRow: View {
 }
 
 struct SettingsThemeSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -112,192 +86,94 @@ struct SettingsThemeSection: View {
     }
 }
 
-struct SettingsPaletteSection: View {
-    @EnvironmentObject var settings: AppSettings
+/// One of a list of choices, as a card: its name, what it does, a checkmark on the chosen one.
+struct SettingsChoiceRow: View {
+    let title: String
+    let detail: String
+    let isSelected: Bool
     let tokens: ThemeTokens
-    /// KY (Change 297, JB 22 Oct): non-nil when the running look keeps its own colours (Hallows and the like): the Palette is
-    /// greyed out, cannot be tapped, and this line (the look's own reason) sits under it. The stored Palette is untouched.
-    var lockedNote: String? = nil
+    let pick: () -> Void
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            settingsSectionLabel("Color palette", color: tokens.muted)
-            HStack(alignment: .top, spacing: 12) {
-                ForEach(AppPalette.allCases) { palette in
-                    Button {
-                        settings.palette = palette
-                    } label: {
-                        VStack(spacing: 7) {
-                            ZStack {
-                                Circle()
-                                    .fill(Color(hex: "#1C1C1E"))
-                                    .frame(width: 46, height: 46)
-                                Circle()
-                                    .fill(Color(hex: palette.swatchHex))
-                                    .frame(width: 18, height: 18)
-                            }
-                            .overlay(
-                                Circle().stroke(
-                                    settings.palette == palette
-                                        ? Color(hex: palette.swatchHex)
-                                        : .clear,
-                                    lineWidth: 3
-                                )
-                            )
-                            Text(palette.name)
-                                .font(.system(size: 10.5,
-                                              weight: settings.palette == palette ? .heavy : .semibold))
-                                .foregroundColor(settings.palette == palette ? tokens.ink : tokens.muted)
-                                .multilineTextAlignment(.center)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .disabled(lockedNote != nil)
-                    .accessibilityHint(lockedNote ?? "")
+        Button(action: pick) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 13.5, weight: .bold))
+                        .foregroundColor(tokens.ink)
+                    Text(detail)
+                        .font(.system(size: 11))
+                        .foregroundColor(tokens.muted)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(tokens.accent)
                 }
             }
-            .opacity(lockedNote == nil ? 1 : 0.35)
-            if let lockedNote {
-                Text(lockedNote)
-                    .font(.system(size: 11))
-                    .foregroundColor(tokens.muted)
-            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(tokens.surface)
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(isSelected ? tokens.accent : tokens.divider, lineWidth: 1.5))
+            .cornerRadius(12)
         }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
+/// How the board draws its departures (11 Dec): the theme's own list first, then v4's styles, in the theme's colours.
 struct SettingsBoardStyleSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
-    /// K83C (M0-P9-S-1): non-nil where the new Board is the one drawn (the look owns its face): the four styles are greyed out,
-    /// cannot be tapped, and this line sits under them. The stored style is untouched (Classic keeps using it).
-    var lockedNote: String? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            settingsSectionLabel("Board style", color: tokens.muted)
+            settingsSectionLabel(CopyKey.boardStyleHeader.text(), color: tokens.muted)
             VStack(spacing: 8) {
-                ForEach(BoardStyle.allCases) { style in
-                    Button {
+                ForEach(BoardStyle.allCases, id: \.self) { style in
+                    SettingsChoiceRow(title: style.name.text(), detail: style.detail.text(), isSelected: settings.boardStyle == style, tokens: tokens) {
                         settings.boardStyle = style
-                    } label: {
-                        HStack(spacing: 12) {
-                            Text("08:14")
-                                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                .foregroundColor(Color(hex: style.swatchForegroundHex))
-                                .frame(width: 44, height: 32)
-                                .background(Color(hex: style.swatchBackgroundHex))
-                                .cornerRadius(6)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(style.name)
-                                    .font(.system(size: 13.5, weight: .bold))
-                                    .foregroundColor(tokens.ink)
-                                Text(style.detail)
-                                    .font(.system(size: 11))
-                                    .foregroundColor(tokens.muted)
-                            }
-                            Spacer()
-                            if settings.boardStyle == style {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundColor(tokens.accent)
-                            }
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
-                        .background(tokens.surface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(settings.boardStyle == style ? tokens.accent : tokens.divider,
-                                        lineWidth: 1.5)
-                        )
-                        .cornerRadius(12)
                     }
-                    .disabled(lockedNote != nil)
-                    .accessibilityHint(lockedNote ?? "")
                 }
             }
-            .opacity(lockedNote == nil ? 1 : 0.35)
-            if let lockedNote {
-                Text(lockedNote)
-                    .font(.system(size: 11))
-                    .foregroundColor(tokens.muted)
-            }
         }
-    }
-}
-
-struct SettingsAppBoardOnlyNote: View {
-    let tokens: ThemeTokens
-    var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "info.circle")
-                .font(.system(size: 12))
-                .foregroundColor(tokens.muted)
-            Text("Theme, Palette, Font, Text size and Density below only apply to the App board style. Split-flap, Minimal and Widget each use their own fixed look.")
-                .font(.system(size: 11.5))
-                .foregroundColor(tokens.muted)
-        }
-        .padding(.horizontal, 2)
     }
 }
 
 struct SettingsBoardContentSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             settingsSectionLabel("Board content", color: tokens.muted)
             VStack(spacing: 8) {
                 ForEach(BoardContentMode.allCases) { mode in
-                    Button {
+                    SettingsChoiceRow(title: mode.label, detail: mode.detail, isSelected: settings.boardContentMode == mode, tokens: tokens) {
                         settings.boardContentMode = mode
-                    } label: {
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(mode.label)
-                                    .font(.system(size: 13.5, weight: .bold))
-                                    .foregroundColor(tokens.ink)
-                                Text(mode.detail)
-                                    .font(.system(size: 11))
-                                    .foregroundColor(tokens.muted)
-                            }
-                            Spacer()
-                            if settings.boardContentMode == mode {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundColor(tokens.accent)
-                            }
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
-                        .background(tokens.surface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(settings.boardContentMode == mode ? tokens.accent : tokens.divider,
-                                        lineWidth: 1.5)
-                        )
-                        .cornerRadius(12)
                     }
                 }
             }
-
             if settings.boardContentMode == .all {
                 VStack(spacing: 8) {
-                    LegacyToggleRow(title: "Bold your route",
-                                    detail: "Departures on your commuter route are shown in bold.",
-                                    isOn: $settings.highlightRouteBold, tokens: tokens)
-                    LegacyToggleRow(title: "Gray everything else",
-                                    detail: "Departures not on your commuter route are shown in gray.",
-                                    isOn: $settings.dimNonRouteGray, tokens: tokens)
+                    SettingsToggleRow(title: "Bold your route", detail: "Departures on your commuter route are shown in bold.",
+                                      isOn: Bindable(settings).highlightRouteBold, tokens: tokens)
+                    SettingsToggleRow(title: "Gray everything else", detail: "Departures not on your commuter route are shown in gray.",
+                                      isOn: Bindable(settings).dimNonRouteGray, tokens: tokens)
                 }
                 .padding(.top, 2)
+                if !settings.hasSavedRoute {
+                    Text(CopyKey.boardRouteNone.text())
+                        .font(.system(size: 11))
+                        .foregroundColor(tokens.muted)
+                }
             }
         }
     }
 }
 
 struct SettingsTransitModesSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
 
     private func binding(_ mode: TransitMode) -> Binding<Bool> {
@@ -327,7 +203,7 @@ struct SettingsTransitModesSection: View {
                 .padding(.bottom, 4)
             VStack(spacing: 8) {
                 ForEach(TransitMode.allCases) { mode in
-                    LegacyToggleRow(title: mode.label, detail: mode.detail, isOn: binding(mode), tokens: tokens,
+                    SettingsToggleRow(title: mode.label, detail: mode.detail, isOn: binding(mode), tokens: tokens,
                                     badge: ModeBadge.forMode(mode.rawValue),
                                     disabled: isLastOn(mode), hint: isLastOn(mode) ? "At least one mode stays on" : nil)
                 }
@@ -337,12 +213,9 @@ struct SettingsTransitModesSection: View {
 }
 
 /// Settings S1.3: how the Stations map draws each stop. Two
-/// OptionCards built from the real `StationMarker` component (the one
-/// NearbyView actually renders), so what JB taps here is a true preview,
-/// not a mockup — a Walk-pill illustration stands in for the style the
-/// map itself doesn't render yet (see the card's own open item below).
+/// OptionCards drawn with `StationMarker`, and a Walk-pill illustration for the other style.
 struct SettingsMapMarkerStyleSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
 
     private let sampleBadges = [ModeBadge.forMode("tube"), ModeBadge.forMode("elizabeth-line")]
@@ -395,20 +268,20 @@ struct SettingsMapMarkerStyleSection: View {
 }
 
 struct SettingsAppleTransitSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             settingsSectionLabel("Apple transit labels", color: tokens.muted)
-            LegacyToggleRow(title: "Show Apple's transit lines underneath",
+            SettingsToggleRow(title: "Show Apple's transit lines underneath",
                              detail: "Apple Maps' own roundels and line marks show through the map, under our markers.",
-                             isOn: $settings.mapAppleTransit, tokens: tokens)
+                             isOn: Bindable(settings).mapAppleTransit, tokens: tokens)
         }
     }
 }
 
 struct SettingsNearbyMapSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -418,16 +291,16 @@ struct SettingsNearbyMapSection: View {
                 .foregroundColor(tokens.muted)
                 .padding(.bottom, 4)
             VStack(spacing: 8) {
-                LegacyToggleRow(title: "Rail", detail: "National Rail, Overground, Elizabeth line",
-                                isOn: $settings.nearbyIncludeRail, tokens: tokens)
-                LegacyToggleRow(title: "Underground", detail: "Tube, DLR and tram stops",
-                                isOn: $settings.nearbyIncludeUnderground, tokens: tokens)
-                LegacyToggleRow(title: "Bus", detail: "Individual bus/tram stops near you",
-                                isOn: $settings.nearbyIncludeBus, tokens: tokens)
-                LegacyToggleRow(title: "National Rail", detail: "Southeastern/Thameslink stations",
-                                isOn: $settings.nearbyIncludeNationalRail, tokens: tokens)
-                LegacyToggleRow(title: "River Bus & Ferry", detail: "Uber Boat piers and the Woolwich Ferry",
-                                isOn: $settings.nearbyIncludeRiver, tokens: tokens)
+                SettingsToggleRow(title: "Rail", detail: "National Rail, Overground, Elizabeth line",
+                                isOn: Bindable(settings).nearbyIncludeRail, tokens: tokens)
+                SettingsToggleRow(title: "Underground", detail: "Tube, DLR and tram stops",
+                                isOn: Bindable(settings).nearbyIncludeUnderground, tokens: tokens)
+                SettingsToggleRow(title: "Bus", detail: "Individual bus/tram stops near you",
+                                isOn: Bindable(settings).nearbyIncludeBus, tokens: tokens)
+                SettingsToggleRow(title: "National Rail", detail: "Southeastern/Thameslink stations",
+                                isOn: Bindable(settings).nearbyIncludeNationalRail, tokens: tokens)
+                SettingsToggleRow(title: "River Bus & Ferry", detail: "Uber Boat piers and the Woolwich Ferry",
+                                isOn: Bindable(settings).nearbyIncludeRiver, tokens: tokens)
             }
             HStack {
                 Text("Search radius")
@@ -448,52 +321,8 @@ struct SettingsNearbyMapSection: View {
     }
 }
 
-struct SettingsBoardColorSection: View {
-    @EnvironmentObject var settings: AppSettings
-    let tokens: ThemeTokens
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            settingsSectionLabel("Board color", color: tokens.muted)
-            Text("Only applies to the Split-flap board style.")
-                .font(.system(size: 11.5))
-                .foregroundColor(tokens.muted)
-                .padding(.bottom, 4)
-
-            HStack(spacing: 8) {
-                ForEach(BoardColor.allCases) { color in
-                    Button {
-                        settings.boardColor = color
-                    } label: {
-                        VStack(spacing: 4) {
-                            Text("08:14")
-                                .font(.system(size: 14, weight: .bold, design: .monospaced))
-                                .foregroundColor(Color(hex: color.hex))
-                            Text(color.name)
-                                .font(.system(size: 9))
-                                .foregroundColor(Color(hex: "#7A7A72"))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(Color.black)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(settings.boardColor == color
-                                            ? Color(hex: color.hex)
-                                            : Color(hex: "#2A2A28"),
-                                        lineWidth: 2)
-                        )
-                        .cornerRadius(12)
-                    }
-                }
-            }
-            .opacity(settings.boardStyle == .literal ? 1 : 0.45)
-            .disabled(settings.boardStyle != .literal)
-        }
-    }
-}
-
 struct SettingsFontSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -505,10 +334,10 @@ struct SettingsFontSection: View {
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(font.label(newLayer: !AppAmbient.labs.isClassicRun))
+                                Text(font.label)
                                     .font(font.font(size: 15, weight: .semibold))
                                     .foregroundColor(tokens.ink)
-                                Text(font.hint(newLayer: !AppAmbient.labs.isClassicRun))
+                                Text(font.hint)
                                     .font(.system(size: 10))
                                     .foregroundColor(tokens.muted)
                             }
@@ -536,7 +365,7 @@ struct SettingsFontSection: View {
 }
 
 struct SettingsTextSizeSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
 
     private struct SizePreset: Identifiable {
@@ -580,7 +409,7 @@ struct SettingsTextSizeSection: View {
 
             HStack(spacing: 10) {
                 Text("A").font(.system(size: 12)).foregroundColor(tokens.muted)
-                Slider(value: $settings.textScale, in: 85...135, step: 1)
+                Slider(value: Bindable(settings).textScale, in: 85...135, step: 1)
                     .tint(tokens.accent)
                 Text("A").font(.system(size: 20)).foregroundColor(tokens.muted)
             }
@@ -589,7 +418,7 @@ struct SettingsTextSizeSection: View {
 }
 
 struct SettingsRouteLabelsSection: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     let tokens: ThemeTokens
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -618,80 +447,6 @@ struct SettingsRouteLabelsSection: View {
                  : "Only the next stop is named, with the start and finish.")
                 .font(.system(size: 11))
                 .foregroundColor(tokens.muted)
-        }
-    }
-}
-
-struct SettingsDensitySection: View {
-    @EnvironmentObject var settings: AppSettings
-    let tokens: ThemeTokens
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            settingsSectionLabel("Density", color: tokens.muted)
-            HStack(spacing: 0) {
-                ForEach(BoardDensity.allCases) { density in
-                    Button {
-                        settings.density = density
-                    } label: {
-                        Text(density.label)
-                            .font(.system(size: 11.5, weight: .bold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 9)
-                            .background(settings.density == density ? tokens.ink : .clear)
-                            .foregroundColor(settings.density == density ? tokens.background : tokens.muted)
-                            .cornerRadius(9)
-                    }
-                }
-            }
-            .padding(4)
-            .background(tokens.divider)
-            .cornerRadius(12)
-
-            Text(settings.density.detail)
-                .font(.system(size: 11))
-                .foregroundColor(tokens.muted)
-        }
-    }
-}
-
-struct SettingsPreviewSection: View {
-    @EnvironmentObject var settings: AppSettings
-    let tokens: ThemeTokens
-    let resolvedTheme: AppTheme
-
-    var body: some View {
-        let scale = settings.textScale / 100
-        let pad = settings.density.rowPadding * scale
-        let gap = settings.density.rowGap * scale
-        let previewAccent = resolvedTheme == .highContrast ? Color.white : tokens.accent
-
-        return VStack(alignment: .leading, spacing: 10) {
-            settingsSectionLabel("Preview", color: tokens.muted)
-            VStack(alignment: .leading, spacing: gap) {
-                HStack(spacing: 8) {
-                    IdentityChip(line: "Elizabeth line", mode: "elizabeth-line", style: LCStyle(settings: settings, scheme: .light), compact: true, showsMode: false)
-                }
-                HStack(alignment: .firstTextBaseline) {
-                    Text("08:14")
-                        .font(settings.font.font(size: 22 * scale, weight: .bold))
-                        .foregroundColor(tokens.ink)
-                    Spacer()
-                    Text("4 MIN LATE")
-                        .font(.system(size: 10.5 * scale, weight: .bold))
-                        .foregroundColor(previewAccent)
-                }
-                Text("Platform 3 · Liverpool Street")
-                    .font(settings.font.font(size: 12.5 * scale))
-                    .foregroundColor(tokens.muted)
-            }
-            .padding(pad)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(tokens.surface)
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(tokens.surfaceBorder ?? .clear, lineWidth: 2)
-            )
-            .cornerRadius(16)
         }
     }
 }
@@ -729,8 +484,8 @@ struct SettingsLocationSection: View {
                 Spacer()
                 if location.status == .denied || location.status == .restricted {
                     Button("Open Settings") {
-                        if let url = URL(string: AppAmbient.settingsURLString) {
-                            AppAmbient.openURL(url)
+                        if let url = URL(string: ambient.settingsURLString) {
+                            ambient.openURL(url)
                         }
                     }
                     .font(.system(size: 12.5, weight: .bold))

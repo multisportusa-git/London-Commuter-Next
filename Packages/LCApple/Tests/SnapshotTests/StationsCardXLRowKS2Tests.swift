@@ -8,7 +8,7 @@ import SwiftUI
 import Testing
 import ThemeWayfinder
 
-// KS2 (J22 phone, P7-A-1, every Traveler/Commuter pair): the Stations card's departure rows at XL text (+30%) clipped the operator
+// KS2 (J22 phone, P7-A-1, every Traveler/skins-only pair): the Stations card's departure rows at XL text (+30%) clipped the operator
 // plate ("SOUTHEAS...": one line, shrunk, cut) and split "Platform 1" inside the word ("PLATFOR / M 1"). A departure whose plate
 // does not fit beside its destination and countdown now puts the plate on its own line above them, whole; and the boarding point
 // is never squeezed into a word break (it moves under the direction instead). A Mac render does not scale text with Dynamic Type,
@@ -38,7 +38,7 @@ struct StationsCardXLRowKS2Tests {
         window.contentView = host
         for _ in 0..<4 {
             host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            runMainLoopUntilIdle()
         }
         return host.fittingSize.height
     }

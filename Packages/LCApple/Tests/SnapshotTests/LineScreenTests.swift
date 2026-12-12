@@ -243,8 +243,8 @@ struct LineCopyAndRegistryTests {
         #expect(Phrase(.linePlatformChangesHere).text() == "Platform changes appear here first")
         #expect(Phrase(.lineThen, text: ["place": "Work"]).text() == "then Work")
         #expect(Phrase(.lineSeparator).text() == " \u{00B7} " && Phrase(.lineSeparator).text(.spoken) == ", ")
-        // The Labs "Look" row became Settings › Look (Change 217).
-        #expect(Phrase(.lookTitle).text() == "Look" && Phrase(.lookTemplateCommuter).text() == "Commuter" && Phrase(.lookTemplateLine).text() == "Line")
+        // The old Labs "Look" row became Settings › Look (Change 217).
+        #expect(Phrase(.lookTitle).text() == "Look" && Phrase(.lookTemplateLine).text() == "Line")
         #expect(Phrase(.lookAppliesNow).text() == "Changes to template, theme and glyph colours apply at once.")
         // A stop is never a platform (CLAUDE.md): the bus-stop board has its own words.
         #expect(Phrase(.lineOtherStop).text() == "Other stop" && Phrase(.lineNextThreeBuses).text() == "Next three buses")
@@ -258,14 +258,14 @@ struct LineCopyAndRegistryTests {
         #expect(plan.stops.filter(\.showsNextLine).count == 1 && !plan.nextIsStandalone)
     }
 
-    @Test func theRegistryHasLineAndUnknownStillMeansCommuter() {
-        #expect(TemplateRegistry.all.map(\.id) == [.commuter, .line, .traveler])
-        #expect(TemplateRegistry.template("line").id == .line && TemplateRegistry.template("lime").id == .commuter)
+    @Test func theRegistryHasLineAndUnknownMeansTheDefault() {
+        #expect(TemplateRegistry.all.map(\.id) == [.line, .traveler])
+        #expect(TemplateRegistry.template("line").id == .line && TemplateRegistry.template("lime").id == TemplateRegistry.defaultTemplate.id)
         let args = DebugLaunch(arguments: ["app", "-template", "line"])
         #expect(TemplateRegistry.launch(args, stored: nil).id == .line)
         #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app"]), stored: "line").id == .line)
-        #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app"]), stored: nil).id == .commuter)
-        #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app", "-themeSafeMode"]), stored: "line").id == .commuter)
+        #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app"]), stored: nil).id == TemplateRegistry.defaultTemplate.id)
+        #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app", "-themeSafeMode"]), stored: "traveler").id == TemplateRegistry.defaultTemplate.id)
     }
 
     @Test func theSettingsRowsStoreRoundTrips() throws {
@@ -276,10 +276,10 @@ struct LineCopyAndRegistryTests {
         #expect(store.template == nil)
         store.write(.init(template: "line"))
         #expect(store.template == "line")
-        let look = AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults))
+        let look = AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults), shop: nil)
         #expect(look.template.id == .line)
-        store.write(.init(template: "commuter"))
-        #expect(AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults)).template.id == .commuter)
+        store.write(.init(template: "traveler"))
+        #expect(AppLook.make(args: DebugLaunch(arguments: ["app"]), store: store, glyphStore: GlyphColourStore(defaults: defaults), shop: nil).template.id == .traveler)
     }
 }
 
@@ -288,7 +288,7 @@ struct LineCopyAndRegistryTests {
 struct LineThemeLabTests {
     @Test func lineIsCompleteForEveryFixtureAndVariant() throws {
         let fm = FileManager.default
-        let shared = try SharedThemeLabExport.commuterLineAndTraveler()
+        let shared = try SharedThemeLabExport.skinsLineAndTraveler()
         let dir = shared.dir, root = shared.root
         #expect(root.templates["line"] == "template-line/completeness.json")
         let report = try JSONDecoder().decode(ThemeLabExport.Report.self, from: Data(contentsOf: dir.appendingPathComponent("template-line/completeness.json")))
@@ -319,6 +319,6 @@ struct LineThemeLabTests {
         let present = try #require(report.slotsPresent["wayfinder"]?["trip-onBoard"]?["screen-trip"])
         #expect(present.contains("slot:tripProgress") && present.contains("slot:tripNextStop") && present.contains("slot:tripETA"),
                 "the merged strip reports each slot by name: \(present)")
-        #expect(root.complete, "Commuter's own export is unchanged")
+        #expect(root.complete, "skins-only's own export is unchanged")
     }
 }

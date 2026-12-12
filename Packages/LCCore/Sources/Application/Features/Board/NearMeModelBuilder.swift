@@ -380,10 +380,6 @@ public enum NearMeModelBuilder {
 
     /// 08:14, London time (the app's times are London's).
     static func clock(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.timeZone = TimeZone(identifier: "Europe/London")
-        f.dateFormat = "HH:mm"
-        return f.string(from: date)
+        Clock.formatter("HH:mm").string(from: date)
     }
 }

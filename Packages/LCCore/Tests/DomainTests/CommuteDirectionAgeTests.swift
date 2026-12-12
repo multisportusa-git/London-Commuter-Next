@@ -50,16 +50,3 @@ struct CommuteDirectionAgeTests {
         #expect(!CommuteResolver.resolve(now: eleven, location: nil, home: home, work: work).byLocation)
     }
 }
-
-@Suite("R25 planner coordinates")
-struct PlannerCoordinateTests {
-    @Test func unusablePairsAreNoPlace() {
-        #expect(Coordinate.usablePlace(lat: 0, lon: 0) == nil)
-        #expect(Coordinate.usablePlace(lat: nil, lon: 0.03) == nil)
-        #expect(Coordinate.usablePlace(lat: 51.48, lon: nil) == nil)
-        #expect(Coordinate.usablePlace(lat: .nan, lon: 0.03) == nil)
-        #expect(Coordinate.usablePlace(lat: 91, lon: 0.03) == nil)
-        let ok = Coordinate.usablePlace(lat: 51.4866, lon: 0.0314)
-        #expect(ok?.latitude == 51.4866 && ok?.longitude == 0.0314)
-    }
-}

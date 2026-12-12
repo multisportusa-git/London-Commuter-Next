@@ -39,9 +39,9 @@ struct CommuteScreenChange237Tests {
         let live = CommuteScreenModel.make(C237.liveScreen(now: now), fare: C237.liveScreen(now: now).route?.fare, now: now)
         let setup = CommuteScreenModel.make(C237.setupScreen(now: now), fare: C237.setupScreen(now: now).route?.fare, now: now)
         #expect(live.phase == .trip && !live.departures.isEmpty)
-        for entry in ThemeRegistry.entries {
+        for entry in TestThemes.entries {
             for id in entry.builtFor {
-                let template = TemplateRegistry.all.first { $0.id == id } ?? .commuter
+                let template = TemplateRegistry.all.first { $0.id == id } ?? .skinsOnly
                 for scheme in [ColorScheme.light, .dark] {
                     for size in [DynamicTypeSize.large, .accessibility3] {
                         let tag = "\(id) x \(entry.theme.id) \(scheme) \(size)"
@@ -61,7 +61,7 @@ struct CommuteScreenChange237Tests {
     }
 
     @Test func thePartsFollowTheModel() {
-        let ctx = SlotContext(tokens: ThemeRegistry.fallback.tokens, send: { _ in })
+        let ctx = SlotContext(tokens: ThemeRegistry.defaultTheme.tokens, send: { _ in })
         let live = CommuteParts(model: CommuteScreenModel.make(C237.liveScreen(now: now), fare: C237.liveScreen(now: now).route?.fare, now: now), ctx: ctx, solid: false,
                                 lineColour: nil).slotViews()
         #expect(live.parts == ["header", "states", "hero", "card", "departures", "footer"])

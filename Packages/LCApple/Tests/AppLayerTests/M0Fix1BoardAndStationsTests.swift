@@ -25,20 +25,15 @@ private func emptyBoard() throws -> BoardWire {
 
 private let tubeOff = "overground,dlr,elizabeth-line,tram,bus,rail"
 
-@Suite("M0-FIX1 P2-T-1: a stop whose mode is off says so")
+@Suite("M0-FIX1 P2-T-1: a stop whose mode is off says so", .endsAHang)
 @MainActor
 struct M0Fix1ModeHiddenBoardTests {
-    private func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-        for _ in 0..<2000 where !condition() { try await Task.sleep(for: .milliseconds(5)) }
-        if !condition() { Issue.record("waitFor timed out after 10 s", sourceLocation: sourceLocation) }
-    }
-
     private func loaded(_ id: String, _ name: String, modes: String?, stationModes: [String]? = nil) async throws -> BoardStore {
         let p = StubProvider(boards: [.departures: try emptyBoard()], caps: .baseline)
-        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: modes, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: modes, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         s.stationModes = stationModes
         s.start()
-        try await waitFor { s.model.freshness != .none }
+        await waitUntil { s.model.freshness != .none }
         return s
     }
 
@@ -94,26 +89,26 @@ struct M0Fix1ModeHiddenBoardTests {
         let json = #"{"board":"departures","generatedAt":"2026-10-22T08:00:02+01:00","messages":[],"rows":[{"line":"Jubilee","mode":"tube","platform":"Westbound - Platform 1","destination":"Stratford","expectedAt":"2026-10-22T08:05:00+01:00","scheduledAt":"2026-10-22T08:05:00+01:00","secondsToArrive":300}]}"#
         let board = try JSONDecoder().decode(BoardWire.self, from: Data(json.utf8))
         let p = StubProvider(boards: [.departures: board], caps: .baseline)
-        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "940GZZLUNGW", stationName: "North Greenwich", modes: tubeOff, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "940GZZLUNGW", stationName: "North Greenwich", modes: tubeOff, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         s.start()
-        try await waitFor { s.model.freshness != .none }
+        await waitUntil { s.model.freshness != .none }
         #expect(!s.model.rows.isEmpty, "rows the provider sent are shown whatever the setting")
         s.stop()
     }
 }
 
-@Suite("M0-FIX1 P3-B-2: a bus stop's tab is Stops even with no rows")
+@Suite("M0-FIX1 P3-B-2: a bus stop's tab is Stops even with no rows", .endsAHang)
 @MainActor
 struct M0Fix1BusStopTabTests {
     private func store(_ id: String, _ name: String, modes: String? = nil) throws -> BoardStore {
         let p = StubProvider(boards: [.departures: try emptyBoard()], caps: .baseline)
-        return BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: modes, gazetteer: StationGazetteer.bundled, now: { Date() })
+        return BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: modes, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
     }
 
     @Test func anEmptyBusStopBoardReadsStopsNotPlatforms() async throws {
         let s = try store("490010146N", "Church Lane", modes: "bus")
         s.start()
-        for _ in 0..<2000 where s.model.freshness == .none { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { s.model.freshness != .none }
         #expect(s.model.rows.isEmpty)
         #expect(s.model.tabPhrase(.platforms).text() == "Stops")
         #expect(s.model.pointColumnPhrase.text() != "Plat", "the column over the stops is not Platform either")
@@ -134,7 +129,7 @@ struct M0Fix1BusStopTabTests {
     }
 }
 
-@Suite("M0-FIX1 P2-M-3: the Underground pill honours Underground being off", .timeLimit(.minutes(5)))
+@Suite("M0-FIX1 P2-M-3: the Underground pill honours Underground being off", .endsAHang)
 @MainActor
 struct M0Fix1StationsPillTests {
     private let now = Date(timeIntervalSince1970: 1_791_000_000)
@@ -149,10 +144,10 @@ struct M0Fix1StationsPillTests {
         let stations = [ng, woolwich]
         provider.handler = { call in .success(call.types == "bus" ? [] : stations) }
         let defaults = UserDefaults(suiteName: "m0fix1.\(UUID().uuidString)")!
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let s = NearMeStore(provider: provider, find: find, cache: NearbyCacheStore(defaults: defaults),
                             settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail,interchange"),
-                            timing: St.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                            timing: St.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         s.modesParam = modesParam
         s.updateLocation(.fix(St.here))
         await waitForLookup(s)
@@ -212,7 +207,7 @@ struct M0Fix1StationsPillTests {
         #expect(content.contains("modesParam: settings.nearMeModesQueryParam"), "the Near me list builder gets the Maps toggle too")
         // Review F1: the Maps toggle reaches the nearby list and pills only; the search (find) keeps Transit Modes alone.
         #expect(content.contains("nearMeStore?.modesParam = settings.nearMeModesQueryParam"))
-        #expect(content.contains("store.modesParam = settings.nearMeModesQueryParam"), "set when the store is made")
+        #expect(content.contains("settings: nearMeSettings(), modes: settings.nearMeModesQueryParam"), "set when the store is made")
         #expect(!content.contains("find.modesParam = settings.nearMeModesQueryParam"), "a Maps setting must not cut Stations search results")
         #expect(content.contains("find.modesParam = settings.enabledModesQueryParam"))
         #expect(content.contains("onChange(of: settings.nearbyIncludeUnderground)"), "and follows a change made in Settings")
@@ -256,7 +251,7 @@ struct M0Fix1NearbyParamTests {
     }
 }
 
-@Suite("M0-FIX1 F2: an all-off nearby list says modes are off", .timeLimit(.minutes(5)))
+@Suite("M0-FIX1 F2: an all-off nearby list says modes are off", .endsAHang)
 @MainActor
 struct M0Fix1NearbyAllOffTests {
     typealias St = NearMeStoreTests
@@ -265,9 +260,9 @@ struct M0Fix1NearbyAllOffTests {
         let provider = NearMeProvider()
         provider.handler = { call in .success(call.types == "bus" ? [] : [St.st("HUBBAN", "Bank", d: 300, modes: ["tube"])]) }
         let defaults = UserDefaults(suiteName: "m0fix1b.\(UUID().uuidString)")!
-        let s = NearMeStore(provider: provider, find: FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() }),
+        let s = NearMeStore(provider: provider, find: FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() }),
                             cache: NearbyCacheStore(defaults: defaults), settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail"),
-                            timing: St.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                            timing: St.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         s.updateLocation(.fix(St.here))
         await waitForLookup(s)
         let now = Date(timeIntervalSince1970: 1_791_000_000)
@@ -279,15 +274,15 @@ struct M0Fix1NearbyAllOffTests {
 }
 
 // Review F5: a stop the broker says is bus-only reads Stops even when its id says nothing.
-@Suite("M0-FIX1 F5: a broker-listed bus stop reads Stops")
+@Suite("M0-FIX1 F5: a broker-listed bus stop reads Stops", .endsAHang)
 @MainActor
 struct M0Fix1BrokerBusStopTests {
     @Test func anEmptyBoardOfAStopWhoseModesAreBusReadsStops() async throws {
         let p = StubProvider(boards: [.departures: try emptyBoard()], caps: .baseline)
-        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "HUBBUS1", stationName: "Church Lane", modes: "bus", gazetteer: StationGazetteer.bundled, now: { Date() })
+        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "HUBBUS1", stationName: "Church Lane", modes: "bus", gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         s.stationModes = ["bus"]
         s.start()
-        for _ in 0..<2000 where s.model.freshness == .none { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { s.model.freshness != .none }
         #expect(s.model.rows.isEmpty)
         #expect(s.model.tabPhrase(.platforms).text() == "Stops")
         s.stop()

@@ -9,7 +9,7 @@ import Foundation
 /// The trip calls (`stationArrivals`, `vehicleCalls`, `railCalls`,
 /// `lineSequence`) ask for contract level 2 (`X-Client-Contract: 2`): the
 /// branch-aware line sequence, planner 422. The board, search, nearby and
-/// status calls do not, so the Station Board (Labs > New Board) keeps exactly
+/// status calls do not, so the Station Board keeps exactly
 /// today's rows until it is rebuilt for the contract-2 shapes (one train on
 /// several platforms, `alsoLines`, hub bus and rail rows). One board does opt in: a TfL rail-station
 /// id (`910G...`, `9100...`), which the broker answers only under contract 2 (it maps the id to its

@@ -101,7 +101,7 @@ struct BoardRenderTests {
             ("3-hub-west-ham", Self.hub, "West Ham"),
         ]
         var written = 0
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             for scheme in [ColorScheme.light, .dark] {
                 let suffix = "\(theme.id.rawValue)-\(scheme == .light ? "light" : "dark")"
                 for (file, rows, station) in boards {

@@ -15,14 +15,17 @@ import UniformTypeIdentifiers
 // P0 golden renders (presentation brief section 3 item 7, ADR-032). The board, platform, find and trip screens in
 // Wayfinder and Wireframe, drawn with a fixed Chassis clock at a fixed size (390 pt wide, @2x, light, `.large` text,
 // Theme Lab's static layout), compared BYTE FOR BYTE with the PNGs in `Goldens/`. They were generated before any
-// template code existed, so a template change that moves a single pixel of the Commuter screens fails here.
+// template code existed, so a template change that moves a single pixel of the skins-only screens fails here.
+// One allowance, for another Mac model or macOS update: GitHub's runner (macOS 27.0.1) draws the edge of an SF Symbol star 1 or 2
+// levels of 255 apart from this Mac (27.2.1), in 136 of 613,080 pixels (12 Dec 2026). `sameDrawing` passes that and nothing a
+// change of code makes: one level on any token's colour, or one moved pixel of ink, fails (planted below).
 // They are drawn through Core Graphics (`ImageRenderer.render` into a bitmap of our own): `ImageRenderer.cgImage` left
 // ±1 differences on Wayfinder's rounded corners from one run to the next (8 to 741 pixels), so byte-exact comparison
 // flaked; through Core Graphics the bytes are identical run after run (checked 2026-10-14, P0).
 //
 // THE GOLDENS ARE TIED TO THE MAC'S macOS AND XCODE VERSION (font rasterising and SwiftUI layout change between
 // releases). After an Xcode or macOS update they may all fail at once with no code change: regenerate them, with
-// review, by deleting `Tests/CommuterSnapshotTests/Goldens/*.png`, running `swift test` twice (the first run records
+// review, by deleting `Tests/SkinsOnlySnapshotTests/Goldens/*.png`, running `swift test` twice (the first run records
 // and fails, the second passes), looking at every new PNG, and committing them in their own commit that says which
 // Xcode/macOS they came from. Never regenerate them to make a code change pass.
 
@@ -44,7 +47,7 @@ struct Golden: CustomTestStringConvertible, Sendable {
 
     /// The four screens in Wayfinder and Wireframe, as drawn normally; Convoy's joined with Change 219 (P5, recorded
     /// after review of its renders, not before the template work: the P0 four stay the pre-template record).
-    static let all: [Golden] = ["wayfinder", "wireframe", "convoy", "grid", "obsidian", "hallows"].flatMap { t in
+    static let all: [Golden] = ["wayfinder", "wireframe", "convoy", "grid"].flatMap { t in
         ["board", "platform", "find", "trip"].map { Golden(theme: t, screen: $0) }
     }
 
@@ -65,7 +68,7 @@ enum GoldenRender {
     static let sourceFolder = SourceTree.package("LCApple").appendingPathComponent("Tests/SnapshotTests/Goldens")   // rk: shared locator
     static var bundledFolder: URL? { Bundle.module.url(forResource: "Goldens", withExtension: nil) }
 
-    static func theme(_ id: String) -> Theme { ThemeRegistry.theme(id) }
+    static func theme(_ id: String) -> Theme { TestThemes.theme(id) }
 
     /// The screen a golden draws, from the Theme Lab fixtures at the fixed instant.
     static func screen(_ g: Golden) -> AnyView {
@@ -143,6 +146,18 @@ enum GoldenRender {
         return drew ? (w, h, px) : nil
     }
 
+    /// Two pictures of the same drawing: the same size, and only edge rounding between them (at most 2 of 255 in a channel, in at most
+    /// 5 pixels of 10,000).
+    static func sameDrawing(_ a: (w: Int, h: Int, rgba: [UInt8]), _ b: (w: Int, h: Int, rgba: [UInt8])) -> Bool {
+        guard a.w == b.w, a.h == b.h else { return false }
+        var apart = 0
+        for i in stride(from: 0, to: a.rgba.count, by: 4) where a.rgba[i..<i + 4] != b.rgba[i..<i + 4] {
+            for c in i..<i + 4 where abs(Int(a.rgba[c]) - Int(b.rgba[c])) > 2 { return false }
+            apart += 1
+        }
+        return apart * 10_000 <= a.w * a.h * 5
+    }
+
     /// A copy of a freshly recorded file in the package's `.build/golden-failures` (git-ignored): the shared runner runs `git clean`
     /// before every job, so a manifest recorded into the source folder is gone by the next job; this copy stays for the lane to collect.
     static func keepRecorded(_ data: Data, as file: String) {
@@ -169,6 +184,7 @@ enum GoldenRender {
             return
         }
         guard data != stored else { return }
+        if let a = pixels(data), let b = pixels(stored), sameDrawing(a, b) { return }
         // The render that failed, to compare by eye (the package's .build, ignored by git).
         let failures = sourceFolder.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent(".build/golden-failures")
@@ -187,12 +203,24 @@ enum GoldenRender {
     }
 }
 
-@Suite("Golden renders (P0: Commuter screens, fixed clock)")
+@Suite("Golden renders (P0: skins-only screens, fixed clock)")
 @MainActor
 struct GoldenRenderTests {
     @Test(arguments: Golden.all + Golden.variants)
     func screenMatchesItsGolden(_ g: Golden) {
         GoldenRender.expectMatches(GoldenRender.render(g), golden: g, "as the app draws it")
+    }
+
+    /// What the allowance for another Mac lets through, and what it does not.
+    @Test func onlyEdgeRoundingIsTheSameDrawing() throws {
+        let p = try #require(GoldenRender.render(Golden(theme: "wayfinder", screen: "find")).flatMap(GoldenRender.pixels))
+        func changed(_ change: (inout [UInt8]) -> Void) -> Bool { var q = p; change(&q.rgba); return GoldenRender.sameDrawing(p, q) }
+        func nudge(_ v: inout UInt8, _ by: UInt8) { v = v > 127 ? v - by : v + by }
+        #expect(changed { for k in 0..<136 { nudge(&$0[k * 400], 2) } }, "rounding on 136 pixels")
+        #expect(!changed { nudge(&$0[4000], 3) }, "one pixel 3 levels apart")
+        let ground = Array(p.rgba[0..<4])
+        #expect(!changed { for i in stride(from: 0, to: $0.count, by: 4) where Array($0[i..<i + 4]) == ground { nudge(&$0[i], 1) } }, "one level on the ground colour")
+        #expect(!GoldenRender.sameDrawing(p, (p.w, p.h - 1, p.rgba)), "another size")
     }
 
     /// The fixed clock is what makes the goldens stable: two renders of a ticking screen are identical with it.

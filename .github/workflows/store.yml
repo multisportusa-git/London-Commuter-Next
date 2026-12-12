@@ -1,0 +1,20 @@
+# Required once it is green on GitHub (J18): the purchase tests on Apple's StoreKit, inside the app on a simulator made for the run.
+# The work is Tools/ci.sh store; the same command runs on this Mac. Code-owned (.github/).
+name: store
+on:
+  pull_request:
+  push: { branches: [main] }
+permissions: { contents: read }
+concurrency: { group: "store-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  store:
+    runs-on: xcode-27      # GitHub's Xcode 27 image; ci.sh refuses any Xcode but 27.2
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+        with: { persist-credentials: false }
+      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - run: bash Tools/ci.sh xcodegen "$RUNNER_TEMP/xcodegen"
+      - run: bash Tools/ci.sh store "$RUNNER_TEMP/out"
+      - if: failure()
+        run: tail -n 60 "$RUNNER_TEMP"/out/*.log 2>/dev/null || true

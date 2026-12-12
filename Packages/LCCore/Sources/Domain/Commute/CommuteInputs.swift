@@ -55,7 +55,7 @@ public struct CommuteSavedRoute: Sendable, Hashable {
 }
 
 /// What the app has saved, read once per evaluation. Restored as-is after the app is killed.
-public struct CommuteSaved: Sendable {
+public struct CommuteSaved: Sendable, Equatable {
     /// A direction the rider picked with the flip button, and when.
     public struct Manual: Sendable, Equatable {
         public var direction: CommuteDirection
@@ -186,13 +186,16 @@ public struct CommuteLive: Sendable {
     public var disruptions: CommuteFeed<[Disruption]>?
     /// The last real estimate seen per service (R22).
     public var memory: ExpectedMemory
+    /// What is known about the board's National Rail trains.
+    public var rail: RailFacts
     /// M0-P1-settings-2: Settings > Transit Modes removed every row of the board just fetched, so an empty board is "mode switched
     /// off", never "nothing coming".
     public var boardModesHidden = false
 
     public init(location: CommuteFix? = nil, walk: WalkEstimate? = nil, plan: CommuteAnswer<CommutePlanAnswer>? = nil,
                 board: CommuteAnswer<[Departure]>? = nil, disruptions: CommuteFeed<[Disruption]>? = nil,
-                memory: ExpectedMemory = ExpectedMemory()) {
+                memory: ExpectedMemory = ExpectedMemory(), rail: RailFacts = RailFacts()) {
+        self.rail = rail
         self.location = location
         self.walk = walk
         self.plan = plan

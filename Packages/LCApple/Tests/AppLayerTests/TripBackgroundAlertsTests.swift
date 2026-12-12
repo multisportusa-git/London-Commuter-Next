@@ -17,7 +17,7 @@ import Testing
 final class FakeTripAlerts: TripAlerting {
     private(set) var started = 0
     private(set) var ended = 0
-    private(set) var delivered: [(nudge: TripNudge, route: TripAlertRoute)] = []
+    private(set) var delivered: [(nudge: TripNudge, body: String, route: TripAlertRoute)] = []
     /// Change 240: what is scheduled to fire if the app dies (at most one), every id ever scheduled, notices, permission.
     private(set) var backstop: TripBackstop?
     private(set) var backstopIDs: [String] = []
@@ -26,7 +26,7 @@ final class FakeTripAlerts: TripAlerting {
     func replaceBackstop(_ b: TripBackstop?) { backstop = b; if let b { backstopIDs.append(b.id) } }
     func deliverNotice(_ text: String) { notices.append(text) }
     func tripStarted() { started += 1 }
-    func deliver(_ nudge: TripNudge, route: TripAlertRoute) { delivered.append((nudge, route)) }
+    func deliver(_ nudge: TripNudge, body: String, route: TripAlertRoute) { delivered.append((nudge, body, route)) }
     func tripEnded() { ended += 1; backstop = nil }
 }
 
@@ -92,7 +92,7 @@ struct TripBackgroundAlertsTests {
         provider.arrivals = { _ in .fresh([row], asOf: clock.now) }
         let alerts = FakeTripAlerts()
         let session = TripSession(provider: provider, now: { clock.now }, location: location, store: store, autoPoll: false,
-                                  alerts: alerts, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+                                  alerts: alerts, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         return Ride(clock: clock, calls: calls, alerts: alerts, location: location, session: session)
     }
 
@@ -130,7 +130,7 @@ struct TripBackgroundAlertsTests {
         #expect(r.alerts.delivered.count == 1)
         #expect(first.nudge.kind == .getOffNext)
         #expect(first.route == route)
-        #expect(first.nudge.line.text() == "Get off next stop · Stop 5", "the trip screen's own words")
+        #expect(first.body == "Get off next stop · Stop 5", "the trip screen's own words, made in Application: the adapter only shows them")
         for minutes in [4.25, 4.5, 4.75] {
             r.clock.set(T.at(minutes))
             await r.session.tick()
@@ -242,21 +242,19 @@ struct TripBackgroundAlertsTests {
     }
 
     @Test func setActiveReachesABuiltTripAndNeverBuildsOne() {
-        let defaults = UserDefaults(suiteName: "c236-\(UUID().uuidString)") ?? .standard
-        let labs = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: ["-labs", "newTrip"]))
         var built = 0
         let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
-        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t"), labs: labs) { _ in
+        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
             built += 1
-            return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+            return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         }
         s.setActive(false)
         #expect(built == 0, "the scene phase never builds a trip")
         let trip = s.trip
         s.setActive(false)
-        #expect(trip?.isForeground == false)
+        #expect(trip.isForeground == false)
         s.setActive(true)
-        #expect(trip?.isForeground == true)
+        #expect(trip.isForeground == true)
     }
 
     // MARK: Change 240 (review of 236: M1-M4)

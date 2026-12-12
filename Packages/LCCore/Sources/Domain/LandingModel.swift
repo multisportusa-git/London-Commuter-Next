@@ -1,7 +1,7 @@
 import Foundation
 
-// Q4: the landing page's bubbles and greeting rules, kept free of UI so they are unit-testable. The app's `LandingConfig`
-// stores these through UserDefaults.
+// Q4: the landing page's bubbles and greeting rules, kept free of UI so they are unit-testable. Application's `LandingConfig`
+// stores these.
 
 /// One quick-destination bubble: a named group of places. "Favourites" is the fixed one (the rider's saved stations).
 public struct LandingBubble: Codable, Identifiable, Hashable, Sendable {

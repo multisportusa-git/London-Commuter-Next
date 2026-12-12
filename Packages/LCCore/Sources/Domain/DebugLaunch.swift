@@ -7,7 +7,7 @@ import Foundation
 /// UserDefaults, so nothing here can be written to JB's prefs. Callers
 /// keep their `#if DEBUG` guards; this type only parses.
 ///
-///     xcrun devicectl device process launch ... com.coresf.londoncommuter -- -qaTab nearby -qaBoardId HUBLBG
+///     xcrun devicectl device process launch ... com.coresf.londoncommuter.next -- -qaTab board -qaBoardId HUBLBG
 ///
 /// Screen x state (Change 170, gate B->C item 5): `-qaScreen <board|platform|find|trip> -qaState <loading|empty|stale|
 /// offline|refused|locked>` opens Theme Lab on that screen in that state (any theme and template, the Lab's pickers
@@ -20,12 +20,11 @@ public struct DebugLaunch: Sendable {
     /// overrides are read with `storeOverride(_:)`.
     public enum Name: String, CaseIterable, Sendable {
         // Existing (kept by name).
-        case qaTab, qaSettings, qaStage, qaSplashAt, qaHour, qaTrainOffset, qaTrackLine
-        case qaJourney, qaChooser, qaEditor, qaPlanned
-        case qaBoardId, qaBoardName, qaBoardMode, qaBoardLat, qaBoardLon
+        case qaTab, qaSettings, qaSplashAt, qaHour, qaTrainOffset, qaEditor
+        case qaBoardId, qaBoardName, qaBoardLat, qaBoardLon
         // New in the app layer (read from S3 on).
-        case theme, themeLab, themeLabExport, labs, replay, themeSafeMode, now, situation
-        // P0 (ADR-032): `-template <id>` starts in a template (DEBUG; unknown → Commuter).
+        case theme, themeLab, themeLabExport, replay, themeSafeMode, now, situation
+        // P0 (ADR-032): `-template <id>` starts in a template (DEBUG; unknown → the default, Line).
         case template
         // Change 170: `-qaScreen <QAScreen> -qaState <QAState>` opens Theme Lab on that screen x state (DEBUG).
         case qaScreen, qaState
@@ -59,6 +58,8 @@ public struct DebugLaunch: Sendable {
         case qaColorScheme
         // M0 audit U-6: `-qaLanding` opens the landing page in a QA launch (every other QA launch goes straight to the tabs).
         case qaLanding
+        // Goal 3: `-qaOwns <product,product>` (bare: none) says what the rider owns, without the App Store (DEBUG).
+        case qaOwns
         // Release safety (S2.2): DEBUG-only, traps two seconds after launch.
         case crashTest = "qa.crashTest"
     }
@@ -130,7 +131,7 @@ public struct DebugLaunch: Sendable {
     /// `-now 2026-10-25T01:30:00Z`: the exact instant for Clock. Partial until S3: only the
     /// commute direction reads it today; boards, leave-by and the planned window use the real time.
     public var now: Date? {
-        string(.now).flatMap { ISO8601DateFormatter().date(from: $0) }
+        string(.now).flatMap { Clock.iso8601().date(from: $0) }
     }
 
     // MARK: Screen x state (Change 170)

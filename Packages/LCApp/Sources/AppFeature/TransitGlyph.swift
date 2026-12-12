@@ -8,7 +8,7 @@ import SwiftUI
 // Complications targets (via LineColors.swift) which don't carry the
 // rest of this file's view layer. See that file's doc comment.
 
-// MARK: - Mode badge (moved from NearbyView.swift; same API)
+// MARK: - Mode badge 
 //
 // How one mode of transport is drawn on a map marker, chip or cluster:
 // an SF Symbol, a brand colour and a short name. Generic transport
@@ -74,20 +74,6 @@ struct ModeBadge: Hashable {
     }
 }
 
-/// A bus stop before it is picked: a small red rounded square (the same
-/// shape as the bus badge everywhere else, Change 27), so dozens of
-/// them read as texture under the stations rather than competing.
-struct BusStopDot: View {
-    var body: some View {
-        RoundedRectangle(cornerRadius: 18 * 0.28, style: .continuous)
-            .fill(Color(hex: "#DC241F").gradient)
-            .frame(width: 18, height: 18)
-            .overlay(Image(systemName: "bus.doubledecker.fill").font(.system(size: 9, weight: .bold)).foregroundStyle(.white))
-            .overlay(RoundedRectangle(cornerRadius: 18 * 0.28, style: .continuous).stroke(.white, lineWidth: 1.5))
-            .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
-    }
-}
-
 /// A rounded square in the mode's colour with its white glyph — the
 /// building block every mode marker, cluster and board row leads with.
 ///
@@ -96,8 +82,8 @@ struct BusStopDot: View {
 /// a restrained top-leading highlight instead of a loud full-face
 /// gradient, and a 0.75pt inner white hairline for separation from the
 /// fill so the glyph still reads crisply at 18pt. No drop shadow here —
-/// callers that place `ModeGlyph` on a plate or pill (StationMarker,
-/// ModeCluster) already shadow that container; a second shadow on the
+/// callers that place `ModeGlyph` on a plate (StationMarker)
+/// already shadow that container; a second shadow on the
 /// glyph itself would double up and look muddy.
 struct ModeGlyph: View {
     let badge: ModeBadge
@@ -251,31 +237,6 @@ struct IdentityChip: View {
         } else {
             LineChip(line: line, mode: mode, style: style, compact: compact, showsMode: showsMode)
         }
-    }
-}
-
-/// Several modes at one place, most important first, capped with a
-/// "+N" rather than ever wrapping (spec §2.4).
-struct ModeCluster: View {
-    let modes: [ModeBadge]
-    let style: LCStyle
-    var size: CGFloat = 18
-    var max: Int = 4
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(modes.prefix(max), id: \.mode) { ModeGlyph(badge: $0, size: size, style: style) }
-            if modes.count > max {
-                Text("+\(modes.count - max)")
-                    .font(style.f(11, .bold))
-                    .foregroundColor(style.tokens.muted)
-            }
-            if style.isHighContrast, let lead = modes.first {
-                Text(lead.name).font(style.f(12, .semibold)).foregroundColor(.white)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(modes.map(\.name).joined(separator: ", "))
     }
 }
 

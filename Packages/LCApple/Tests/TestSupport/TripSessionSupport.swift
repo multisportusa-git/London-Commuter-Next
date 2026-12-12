@@ -80,9 +80,9 @@ final class GatedProvider: TransitProvider, @unchecked Sendable {
     private var waiting: [CheckedContinuation<FetchResult<[Departure]>, Never>] = []
     private var entered: CheckedContinuation<Void, Never>?
     private var hasEntered = false
-    private var _entries = 0
+    private let _entries = Watched(0)
     /// How many polls have entered `stationArrivals`.
-    var entries: Int { lock.withLock { _entries } }
+    var entries: Int { _entries.value }
 
     func capabilities() async -> BrokerStatus { BrokerStatus.baseline }
     func board(_ request: BoardRequest) async throws(ProviderError) -> Sourced<BoardWire> { throw .notFound }
@@ -93,12 +93,12 @@ final class GatedProvider: TransitProvider, @unchecked Sendable {
     func stationArrivals(stationID: String, modes: String?) async -> FetchResult<[Departure]> {
         await withCheckedContinuation { c in
             lock.withLock {
-                _entries += 1
                 waiting.append(c)
                 hasEntered = true
                 entered?.resume()
                 entered = nil
             }
+            _entries.update { $0 += 1 }
         }
     }
     /// Waits until a poll is inside `stationArrivals`.
@@ -184,7 +184,7 @@ struct Rig {
         self.location = location
         self.store = store
         let c = clock
-        session = TripSession(provider: provider, now: { c.now }, location: location, store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        session = TripSession(provider: provider, now: { c.now }, location: location, store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
     }
 
     func at(_ d: Date) async { clock.set(d); await session.tick() }

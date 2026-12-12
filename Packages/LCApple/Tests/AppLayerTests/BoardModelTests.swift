@@ -171,41 +171,17 @@ struct BoardModelTests {
     }
 }
 
-@Suite("Labs flags")
-@MainActor
-struct LabsFlagsTests {
-    @Test func launchArgumentTurnsOnWithoutSaving() throws {
-        let defaults = try #require(UserDefaults(suiteName: "labs-test-\(UUID())"))
-        let flags = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: ["app", "-labs", "newBoard,newTrip"]))
-        #expect(flags.isOn(.newBoard) && flags.isOn(.newTrip) && !flags.isOn(.newPlanner))
-        #expect(defaults.stringArray(forKey: "labs.flags") == nil)
-        let plain = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: ["app"]))
-        #expect(plain.isOn(.newBoard) && plain.isOn(.newTrip), "Change 222: New Board and New Trip are on by default")
-        plain.set(.newBoard, on: true)
-        #expect(plain.isOn(.newBoard) && defaults.stringArray(forKey: "labs.flags") == ["newBoard"])
-        plain.set(.newBoard, on: false)
-        #expect(!plain.isOn(.newBoard))
-    }
-}
-
-@Suite("Board store")
+@Suite("Board store", .endsAHang)
 @MainActor
 struct BoardStoreTests {
-    /// Waits up to 10 s for `condition`, and fails loudly if it never holds (ledger R34: a 2 s silent give-up
-    /// made these tests fail at random on a busy Mac).
-    func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-        for _ in 0..<2000 where !condition() { try await Task.sleep(for: .milliseconds(5)) }
-        if !condition() { Issue.record("waitFor timed out after 10 s", sourceLocation: sourceLocation) }
-    }
-
     @Test func liveBoardTabsFiltersAndRows() async throws {
         let caps = BrokerStatus(status: "ok", apiVersion: "1", capabilities: [.arrivals, .board, .arrivalsBoard])
         let p = StubProvider(boards: [.departures: try goldenBoard("board-rail"), .arrivals: try goldenBoard("board-rail-arrivals")], caps: caps)
-        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         var watched: [String] = []
         store.onLiveBoard = { _, name in watched.append(name) }
         store.start()
-        try await waitFor { store.model.rows.count == 5 && store.model.tabs.contains(.arrivals) }
+        await waitUntil { store.model.rows.count == 5 && store.model.tabs.contains(.arrivals) }
         #expect(store.model.rows.count == 5 && watched == ["Charlton"])
         #expect(store.model.tabs == [.departures, .arrivals, .platforms])
 
@@ -220,7 +196,7 @@ struct BoardStoreTests {
         #expect(store.model.expandedRowID == nil)
 
         store.send(.selectTab(.arrivals))
-        try await waitFor { store.model.rows.contains { $0.origin != nil } }
+        await waitUntil { store.model.rows.contains { $0.origin != nil } }
         #expect(store.model.selectedTab == .arrivals && store.model.rows.count == 2)
         #expect(await p.requests.contains { $0.kind == .arrivals })
         // The Watch is sent departures only, never an arrivals board.
@@ -230,9 +206,9 @@ struct BoardStoreTests {
 
     @Test func arrivalsTabIgnoredWithoutTheCapability() async throws {
         let p = StubProvider(boards: [.departures: try goldenBoard("board-rail")], caps: .baseline)
-        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         store.start()
-        try await waitFor { store.model.rows.count == 5 }
+        await waitUntil { store.model.rows.count == 5 }
         store.send(.selectTab(.arrivals))
         #expect(store.model.selectedTab == .departures && store.model.rows.count == 5)
         #expect(await !p.requests.contains { $0.kind == .arrivals })
@@ -241,7 +217,7 @@ struct BoardStoreTests {
 
     @Test func searchGoesUp() {
         let p = StubProvider(boards: [:], caps: .baseline)
-        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         var searched = false
         store.onSearch = { searched = true }
         store.send(.search)

@@ -1,3 +1,4 @@
+import ThemeConvoy
 import AppKit
 @testable import Presentation
 @testable import Application
@@ -56,7 +57,7 @@ struct GridFontTests {
             #expect(outcomes[face.ps] == .registered || outcomes[face.ps] == .alreadyAvailable, "\(face.ps): \(String(describing: outcomes[face.ps]))")
             #expect(FontRegistry.shared.isAvailable(face.ps), "\(face.ps) does not resolve in CoreText")
         }
-        #expect(ThemeRegistry.all.first { $0.id == .grid } != nil)
+        #expect(TestThemes.all.first { $0.id == .grid } != nil)
     }
 
     @Test func everyCustomRoleNamesAListedFace() {
@@ -80,10 +81,10 @@ struct GridTokenTests {
 
     @Test func gridIsRegisteredAndSelectableByIdAndLaunchArgument() {
         #expect(ThemeRegistry.ids.contains(.grid) && ThemeID.grid.rawValue == "grid")
-        #expect(Array(ThemeRegistry.ids.map(\.rawValue).prefix(4)) == ["wayfinder", "wireframe", "convoy", "grid"], "Grid is registered after Convoy; Group B follows")
-        #expect(ThemeRegistry.theme("grid").id == .grid)
+        #expect(ThemeRegistry.ids.map(\.rawValue) == ["wayfinder", "convoy", "grid"], "JB, 10 Dec: Wayfinder, Convoy, Grid")
+        #expect(TestThemes.theme("grid").id == .grid)
         #expect(ThemeRegistry.launch(DebugLaunch(arguments: ["app", "-theme", "grid"])).id == .grid)
-        #expect(ThemeRegistry.fallback.id == .wayfinder, "Grid is not the default")
+        #expect(ThemeRegistry.defaultTheme.id == .convoy, "JB, 10 Dec; Grid is not the default")
     }
 
     // Grid was dark only until KD-4 (JB 21 Oct: Grid on Auto, FIX NOW): its two forms are checked by
@@ -142,7 +143,7 @@ struct GridTokenTests {
         let cap = try #require(g.maxDynamicTypeInTemplates, "Michroma is too wide for the largest sizes: Grid must cap Line")
         #expect(cap < .accessibility5, "the cap must be below the largest size")
         #expect(line.textLimit(line.board, theme: g) == cap && line.textLimit(line.trip, theme: g) == cap)
-        #expect(Template.commuter.textLimit(Template.commuter.board, theme: g) == g.maxDynamicType)
+        #expect(Template.skinsOnly.textLimit(Template.skinsOnly.board, theme: g) == g.maxDynamicType)
     }
 }
 
@@ -156,22 +157,22 @@ struct GridLineTests {
             let d = LineProbe.draw(view, theme: ThemeGrid.theme)
             #expect(!LineProbe.isBlank(d.png), "\(name): blank")
             #expect(!d.slots.isEmpty && !d.fields.isEmpty, "\(name): reported no slots/fields")
-            let wayfinder = LineProbe.draw(view, theme: ThemeRegistry.theme("wayfinder"))
+            let wayfinder = LineProbe.draw(view, theme: TestThemes.theme("wayfinder"))
             #expect(d.png != wayfinder.png, "\(name): Grid draws like Wayfinder")
             #expect(d.slots == wayfinder.slots && d.fields == wayfinder.fields, "\(name): Grid drops slots or fields Line draws in Wayfinder")
         }
     }
 
-    @Test func theCommuterTemplateDrawsEveryScreenInGridToo() {
+    @Test func theSkinsOnlyTemplateDrawsEveryScreenInGridToo() {
         for (name, view) in LineProbe.allScreens() {
-            let d = LineProbe.draw(view, theme: ThemeGrid.theme, template: .commuter)
-            #expect(!LineProbe.isBlank(d.png), "\(name): blank in Commuter x Grid")
+            let d = LineProbe.draw(view, theme: ThemeGrid.theme, template: .skinsOnly)
+            #expect(!LineProbe.isBlank(d.png), "\(name): blank in skins-only x Grid")
         }
         #expect(ThemeGrid.theme.drawn.isSuperset(of: [.boardHeader, .boardTabs, .board, .boardFooter, .states, .platformHero, .screenTitle, .search, .stationList]))
     }
 
     @Test func gridOpensTheLineThemeLabAt100Percent() throws {
-        let dir = try SharedThemeLabExport.commuterLineAndTraveler().dir
+        let dir = try SharedThemeLabExport.skinsLineAndTraveler().dir
         let line = try JSONDecoder().decode(ThemeLabExport.Report.self, from: Data(contentsOf: dir.appendingPathComponent("template-line/completeness.json")))
         #expect(line.complete && line.percent == 100 && line.tripComplete && line.tripPercent == 100)
         let grid = try #require(line.results["grid"])
@@ -193,11 +194,11 @@ struct GridLineTests {
     }
 }
 
-// MARK: Commuter x Grid shows a row's words as Wayfinder does
+// MARK: skins-only x Grid shows a row's words as Wayfinder does
 
-@Suite("Grid: a Commuter board row shows every word Wayfinder shows")
+@Suite("Grid: a skins-only board row shows every word Wayfinder shows")
 @MainActor
-struct GridCommuterRowWordsTests {
+struct GridSkinsOnlyRowWordsTests {
     /// The words of a board row (the row fields; a screen's other slots report their own).
     static let rowFields: Set<SlotField> = [.scheduled, .destination, .direction, .platform, .status, .countdown, .via, .origin,
                                             .terminus, .replacementBus, .coaches, .uncertainty, .reason, .position]
@@ -218,7 +219,7 @@ struct GridCommuterRowWordsTests {
         return f
     }
 
-    /// Grid draws a Commuter row with the shared renderers, so it reports exactly the fields and slots Wayfinder's row does
+    /// Grid draws a skins-only row with the shared renderers, so it reports exactly the fields and slots Wayfinder's row does
     /// (the words are fixed in every theme), over fixtures that carry every kind of word (a change, via, reason, replacement
     /// bus, coaches...) so the comparison is not vacuous.
     @Test func everyFixtureRowDrawsWayfindersWords() {
@@ -226,8 +227,8 @@ struct GridCommuterRowWordsTests {
         for fixture in LabFixture.allCases {
             let m = LabData.model(fixture, now: LineProbe.now)
             covered.formUnion(m.rows.reduce(into: Set<SlotField>()) { $0.formUnion(Self.wayfinderFields($1)) })
-            let grid = LineProbe.draw(LineProbe.boardScreen(m), theme: ThemeGrid.theme, template: .commuter)
-            let wayfinder = LineProbe.draw(LineProbe.boardScreen(m), theme: ThemeRegistry.theme("wayfinder"), template: .commuter)
+            let grid = LineProbe.draw(LineProbe.boardScreen(m), theme: ThemeGrid.theme, template: .skinsOnly)
+            let wayfinder = LineProbe.draw(LineProbe.boardScreen(m), theme: TestThemes.theme("wayfinder"), template: .skinsOnly)
             #expect(grid.fields == wayfinder.fields && grid.slots == wayfinder.slots, "\(fixture.rawValue)")
             #expect(!LineProbe.isBlank(grid.png) && grid.png != wayfinder.png, "\(fixture.rawValue): blank or not Grid's own look")
         }
@@ -235,7 +236,7 @@ struct GridCommuterRowWordsTests {
     }
 
     // The order of a row's other words is the shared renderer's (Change 220: Grid draws no row of its own); Wayfinder's
-    // proof manifest and `CommuterRenderersTests` guard it.
+    // proof manifest and `SkinRenderersTests` guard it.
 }
 
 // MARK: contrast of Line x Grid, in both system appearances
@@ -247,14 +248,14 @@ struct GridContrastTests {
         let template: String, screen: String, largest: Bool
         var name: String { "grid-\(template)-\(screen)\(largest ? "-largest" : "")" }
         var testDescription: String { name }
-        static let all: [Case] = ["line", "commuter"].flatMap { t in
+        static let all: [Case] = ["line", "skins-only"].flatMap { t in
             C149.Case.screens.flatMap { s in [false, true].map { Case(template: t, screen: s, largest: $0) } }
         }
     }
 
     @Test(arguments: Case.all)
     func everyBandReadsAtFourPointFiveInBothAppearances(_ c: Case) throws {
-        let look = Look(theme: ThemeGrid.theme, template: TemplateRegistry.template(c.template))
+        let look = Look(theme: ThemeGrid.theme, template: TemplateRegistry.orSkinsOnly(c.template))
         let size: DynamicTypeSize = c.largest ? .accessibility5 : .large
         for (appearance, tag, form) in [(NSAppearance.Name.darkAqua, "dark", Appearance.dark), (.aqua, "light", .light)] {
             // A text field with no style of its own is drawn `.plain`, which is what `.automatic` is on the iPhone (on the Mac
@@ -269,14 +270,14 @@ struct GridContrastTests {
             let seam = tokens.shape.outline?.color ?? t.separator
             // The Chassis accessible layout's bordered buttons are a faint plate of the control tint (`accentText`) over
             // the ground: skipped by that colour at low strength only, so words in the tint itself are still measured. The same for the 1 pt seam
-            // round a Commuter panel or button (a UI boundary held to 3:1 by GridCommuterContrastTests, not text).
-            // Commuter only: the F1 Red fill of the primary action and selected tab is a fill, not text (its white label is the
+            // round a skins-only panel or button (a UI boundary held to 3:1 by GridSkinsOnlyContrastTests, not text).
+            // skins-only only: the F1 Red fill of the primary action and selected tab is a fill, not text (its white label is the
             // declared pair `white on F1 Red`, 4.97:1), and the 1 pt seam on a plate is a UI boundary held to 3:1 by
-            // GridCommuterContrastTests. Line's cases keep the stricter measure.
-            // Change 248: at the largest size Line gives way (Grid caps it at accessibility1) to Grid's own Commuter skins in
-            // one column, so the Commuter measure applies there too.
+            // GridSkinsOnlyContrastTests. Line's cases keep the stricter measure.
+            // Change 248: at the largest size Line gives way (Grid caps it at accessibility1) to Grid's own shared skin renderers in
+            // one column, so the skins-only measure applies there too.
             let red = GridTokens.f1Red
-            let commuter = c.template == "commuter" || c.largest
+            let commuter = c.template == "skins-only" || c.largest
             // Day only: each panel sits in a soft neon-blue glow (a blurred offsetShadow of the neon fill at 35%, stacked panels a
             // little more); its fade over the ground is decorative light, not ink, so the glow's colour is a plate up to 50%.
             // The same glow falls on a panel round a button (the "I'm on" plate): panel to neon is an edge too (KD8, 1.12:1 band
@@ -401,10 +402,10 @@ struct GridFitTests {
         }
     }
 
-    /// Commuter x Grid's board header: the station name (Michroma `title`, two lines at most) shares its row with the
-    /// mode glyph and the 44 pt search button inside a padded panel. Up to Commuter's cap (`maxDynamicType`; above it the
+    /// skins-only x Grid's board header: the station name (Michroma `title`, two lines at most) shares its row with the
+    /// mode glyph and the 44 pt search button inside a padded panel. Up to skins-only's cap (`maxDynamicType`; above it the
     /// Chassis accessible layout draws), every long word fits that room at the role's smallest scale, so it never breaks.
-    @Test func theCommuterHeaderNameFitsBesideTheGlyphAndSearchUpToTheCap() throws {
+    @Test func theSkinsOnlyHeaderNameFitsBesideTheGlyphAndSearchUpToTheCap() throws {
         let cap = try #require(ThemeGrid.theme.maxDynamicType)
         let role = tokens.type.title
         for size in GridType.sizes where size <= cap {
@@ -442,7 +443,7 @@ struct GridFitTests {
         window.contentView = host
         for _ in 0..<4 {
             host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            runMainLoopUntilIdle()
         }
         return frames
     }

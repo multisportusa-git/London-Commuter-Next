@@ -8,78 +8,76 @@ import AppFeature
 import LookFeature
 import CommuterThemes
 import SwiftUI
-import UIKit
 import Foundation
+
+/// Every value the screens take from outside, made here from Device. A member of `AppAmbient` missing here does not compile.
+@MainActor
+struct LiveAmbient: @preconcurrency AppAmbient {
+    let launch: DebugLaunch
+    let wallClock: Clock
+    let stores: ScreenStores
+    let recorder: RideRecorder
+    let tripRecording: TripRideRecording
+    let watch: WatchRelay?
+    let labsLook = LabsLook(defaults: AppDefaults.current)
+    let glyphStore = GlyphColourStore(defaults: AppDefaults.current)
+    let liveLook = LiveLook.shared
+    let shop = ShopStore.shared
+    let buildLabel = BuildInfo.main.label
+    let buildLongLabel = BuildInfo.main.longLabel
+    let settingsURLString = SystemPages.settingsURLString
+    let openURL: @MainActor (URL) -> Void = { SystemPages.open($0) }
+    let openTransitDirections: @MainActor ((Coordinate, String), (Coordinate, String)) -> Void = { MapsLauncher.openTransitDirections(from: $0, to: $1) }
+    let counter = AppServices.app.counter
+    let setActive: @MainActor (Bool) -> Void = { active in
+        AppServices.app.setActive(active)
+        Task { await ShopStore.shared.setActive(active) }
+    }
+
+    init(launch: DebugLaunch, standard: any KeyValueStore, broker: any BrokerAPI, watch: WatchRelay, clock: Clock, wallClock: Clock) {
+        self.launch = launch
+        self.watch = watch
+        self.wallClock = wallClock
+        let search = StationSearch.bundled
+        let recents = RecentStations.session(qaSession: launch.isQASession)
+        recorder = RideRecorder(sink: RidesFolderSink(), store: standard, now: { wallClock.now() })
+        stores = ScreenStores(launch: launch, standard: standard, broker: broker, provider: AppServices.app.provider, hub: AppServices.app.hub,
+                              weather: WeatherKitSource(), deadlines: GCDDeadlineScheduler(), boardMilestones: SignpostBoardMilestones(),
+                              search: search, gazetteer: StationGazetteer.bundled, network: RailNetwork.shared, recents: recents,
+                              nearbyCache: NearbyCacheStore.standard, planMemory: CommutePlanMemory.standard(qa: launch.isQASession),
+                              recorder: recorder, clock: clock, wallClock: wallClock)
+        tripRecording = TripRideRecording(recorder: recorder)
+    }
+}
 
 /// T6: the app's services, built once from Device and handed to the screens (v4's app target read these as singletons).
 @MainActor
 final class AppGraph {
     static let shared = AppGraph()
     let launch = DebugLaunch.current
+    let values: LiveAmbient
     let settings: AppSettings
     let commute: CommuteStore
     let landing: LandingConfig
     let prefs: AppPrefs
     let location: LocationManager
     let watch: PhoneConnectivityManager
-    let weather: any WeatherSource = WeatherKitSource()
 
     private init() {
-        let standard = UserDefaults.standard
-        let domain = Bundle.main.bundleIdentifier ?? ""
-        AppAmbient.launch = launch
-        AppAmbient.clock = .live
-        AppAmbient.wallClock = Clock(source: { Date() })
-        AppAmbient.timeZone = .current
-        AppAmbient.standard = standard
-        AppAmbient.appStore = AppDefaults.current
+        let standard = AppDefaults.standard
         let broker = BrokerClient(session: AppTransport.shared)
-        AppAmbient.broker = broker
-        AppAmbient.labs = LabsFlags.shared
-        AppAmbient.labsLook = LabsLook(defaults: AppDefaults.current)
-        AppAmbient.liveLook = LiveLook.shared
-        AppAmbient.glyphStore = GlyphColourStore(defaults: AppDefaults.current)
-        AppAmbient.buildLabel = BuildInfo.main.label
-        AppAmbient.openWalkingDirections = { MapsLauncher.openWalkingDirections(to: $0, name: $1) }
-        AppAmbient.walkRouting = AppleWalkRouting()
-        AppAmbient.provider = AppServices.app.provider
-        AppAmbient.hub = AppServices.app.hub
-        AppAmbient.counter = AppServices.app.counter
-        AppAmbient.setActive = { AppServices.app.setActive($0) }
-        AppAmbient.nearbyCache = NearbyCacheStore.standard
-        AppAmbient.commutePlanMemory = CommutePlanMemory.standard(qa: launch.isQASession)
-        AppAmbient.refineRoad = { await RoadRefiner.refine(sequence: $0, base: $1) }
-        AppAmbient.openTransitDirections = { MapsLauncher.openTransitDirections(from: $0, to: $1) }
-        AppAmbient.settingsURLString = UIApplication.openSettingsURLString
-        AppAmbient.openURL = { UIApplication.shared.open($0) }
-        AppAmbient.log = { LCLog.context.info($0) }
-        AppAmbient.buildLongLabel = BuildInfo.main.longLabel
-        AppAmbient.search = StationSearch.bundled
-        AppAmbient.gazetteer = StationGazetteer.bundled
-        AppAmbient.railNetwork = RailNetwork.shared
-        AppAmbient.recents = RecentStations.session(qaSession: launch.isQASession)
-        let recorder = RideRecorder(sink: RidesFolderSink(), store: standard, now: { AppAmbient.now() })
-        AppAmbient.recorder = recorder
-        AppAmbient.boardMilestones = SignpostBoardMilestones()
-        AppAmbient.deadlines = GCDDeadlineScheduler()
-        AppAmbient.tripRecording = TripRideRecording(recorder: recorder)
-        AppAmbient.rideFileURL = { RidesFolderSink.directory.appendingPathComponent($0) }
-        AppAmbient.makeContinuousLocation = { TripLocationDriver.make(now: { AppAmbient.now() }) }
         watch = PhoneConnectivityManager(broker: broker, defaults: standard)
-        AppAmbient.watch = watch.relay
-        #if DEBUG
+        let clock = Clock.live, wallClock = Clock.wall
+        values = LiveAmbient(launch: launch, standard: standard, broker: broker, watch: watch.relay, clock: clock, wallClock: wallClock)
+        installAmbient(values)
         // R277: a QA run works on Device's scratch copies of the prefs; `-qaResume` keeps the run's scratch.
-        settings = AppSettings(defaults: SavedPrefs.settingsStore(for: standard, domain: domain, qaSession: launch.isQASession,
-                                                                  resume: launch.resumesQASession, once: true))
-        commute = CommuteStore(defaults: SavedPrefs.commuteStore(for: standard, qaSession: launch.isQASession,
-                                                                 resume: launch.resumesQASession))
-        #else
-        settings = AppSettings(defaults: standard)
-        commute = CommuteStore(defaults: standard)
-        #endif
+        settings = AppSettings(defaults: AppDefaults.current)
+        // The rider's position before the commute, which reads its direction fix from it.
+        location = LocationManager(launch: launch, now: { wallClock.now() })
+        commute = CommuteStore(defaults: AppDefaults.commute(launch), launch: launch, gazetteer: .bundled, location: location.model,
+                               clock: clock, wallClock: wallClock)
         landing = LandingConfig(defaults: standard)
         prefs = AppPrefs(app: AppDefaults.current, standard: standard)
-        location = LocationManager(launch: launch, now: { AppAmbient.now() })
     }
 }
 
@@ -91,20 +89,24 @@ public struct LondonCommuterScene: Scene {
 
     public init() {
         // RR: the trip session's GPS reaches the ride recorder (every location the phone delivers).
-        AppServices.app.tripLocationsObserver = { fixes in AppAmbient.tripRecording.locations(fixes) }
+        AppServices.app.tripLocationsObserver = { fixes in ambient.tripRecording.locations(fixes) }
         AppRootView.configure()
     }
 
     public var body: some Scene {
         WindowGroup {
             AppRootView(settings: graph.settings, commute: graph.commute, location: graph.location.model, landing: graph.landing,
-                        prefs: graph.prefs, weather: graph.weather, tripRoot: tripRoot) {
+                        prefs: graph.prefs, tripRoot: tripRoot) {
+                // R280 (P12): bound Documents/Rides at launch.
+                graph.values.recorder.prune()
                 // S2.2: MetricKit payloads (all builds), DEBUG log mirror and -qa.crashTest.
-                if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                if let documents = AppTransport.defaultDocuments {
                     Diagnostics.start(documents: documents)
                 }
                 // Start listening for the Watch app's WatchConnectivity requests (Phase 5).
                 graph.watch.activate()
+                // Goal 3: what is owned, from now on (a purchase approved later arrives here).
+                Task { await ShopStore.shared.run() }
             }
         }
     }

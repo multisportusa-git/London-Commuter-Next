@@ -152,10 +152,15 @@ public struct TypeRole: Sendable, Equatable {
     /// The height of a line as a fraction of the point size (Baloo 2 ships at 1.60 em, which draws a blank line between wrapped
     /// lines; 1.26 is a normal face's). nil: the face's own line height.
     public var lineHeightEm: CGFloat?
+    /// The role's heavier face, for a row drawn bold ("Bold your route"): a custom face has no synthesized bold. nil: the role's
+    /// face has none, and bold thickens it (`bolder`).
+    public var boldFamily: FontFamily?
+    /// Drawn a hair thicker: bold for a face with no heavier file (Michroma) or already at its heaviest.
+    var thickened = false
 
     public init(_ family: FontFamily, _ weight: Font.Weight, _ style: Font.TextStyle, uppercase: Bool = false,
                 effect: TextEffect? = nil, minimumScale: CGFloat? = nil, largeTextFamily: FontFamily? = nil,
-                lineHeightEm: CGFloat? = nil) {
+                lineHeightEm: CGFloat? = nil, boldFamily: FontFamily? = nil) {
         self.family = family
         self.weight = weight
         self.style = style
@@ -164,6 +169,23 @@ public struct TypeRole: Sendable, Equatable {
         self.minimumScale = minimumScale
         self.largeTextFamily = largeTextFamily
         self.lineHeightEm = lineHeightEm
+        self.boldFamily = boldFamily
+    }
+
+    /// This role one step heavier: the system font's next weight, a custom face's own heavier file, else the same face thickened.
+    var bolder: TypeRole {
+        var r = self
+        if case .custom = family {
+            if let boldFamily, boldFamily != family { r.family = boldFamily; r.weight = .bold } else { r.thickened = true }
+        } else {
+            switch weight {
+            case .black: r.thickened = true
+            case .bold, .heavy: r.weight = .black
+            case .semibold: r.weight = .heavy
+            default: r.weight = .bold
+            }
+        }
+        return r
     }
 
     /// The SwiftUI font (Dynamic Type follows `style`, custom fonts included: `Font.custom(_:size:relativeTo:)`).
@@ -212,6 +234,17 @@ public struct TypeRole: Sendable, Equatable {
         }
     }
 
+    /// This role where it is drawn under `heading` and must stay the quieter of the two (a line's plate under a row's destination):
+    /// itself while its text style is the smaller, else in the largest text style that is smaller than `heading`'s.
+    public func quieter(than heading: TypeRole) -> TypeRole {
+        let limit = Self.basePointSize(heading.style)
+        guard Self.basePointSize(style) >= limit else { return self }
+        let styles: [Font.TextStyle] = [.largeTitle, .title, .title2, .title3, .body, .callout, .subheadline, .footnote, .caption, .caption2]
+        var r = self
+        r.style = styles.first { Self.basePointSize($0) < limit } ?? .caption2
+        return r
+    }
+
     /// This role without its effect.
     var withoutEffect: TypeRole {
         var r = self
@@ -231,14 +264,19 @@ public struct TypeRole: Sendable, Equatable {
 
 public struct ThemeTypography: Sendable, Equatable {
     public var display, title, body, caption, numerals, board: TypeRole
+    /// The title of a slot whose words are a sentence, for a theme whose `title` face is only for short lines (Grid). A role like the
+    /// others, so the rider's font reaches it. nil: such a slot is drawn in `title`.
+    public var sentence: TypeRole?
 
-    public init(display: TypeRole, title: TypeRole, body: TypeRole, caption: TypeRole, numerals: TypeRole, board: TypeRole) {
+    public init(display: TypeRole, title: TypeRole, body: TypeRole, caption: TypeRole, numerals: TypeRole, board: TypeRole,
+                sentence: TypeRole? = nil) {
         self.display = display; self.title = title; self.body = body; self.caption = caption
-        self.numerals = numerals; self.board = board
+        self.numerals = numerals; self.board = board; self.sentence = sentence
     }
 
     func mapRoles(_ f: (TypeRole) -> TypeRole) -> ThemeTypography {
-        ThemeTypography(display: f(display), title: f(title), body: f(body), caption: f(caption), numerals: f(numerals), board: f(board))
+        ThemeTypography(display: f(display), title: f(title), body: f(body), caption: f(caption), numerals: f(numerals), board: f(board),
+                        sentence: sentence.map(f))
     }
 }
 
@@ -262,7 +300,7 @@ public struct OffsetShadow: Sendable, Equatable {
 
 public struct ThemeShape: Sendable, Equatable {
     public var radiusS: CGFloat, radiusM: CGFloat, radiusL: CGFloat, stroke: CGFloat
-    /// Chamfer size (spec 10.1 cutCorner; Obsidian 14 pt). 0: none.
+    /// Chamfer size (spec 10.1 cutCorner). 0: none.
     public var cutCorner: CGFloat
     /// Top arch radius (spec 10.1 arch; Concord). 0: none.
     public var arch: CGFloat
@@ -382,7 +420,7 @@ extension Color {
 extension View {
     /// Applies a type role (font, case, and any effect or smallest scale) to this view and its text.
     public func role(_ r: TypeRole) -> some View {
-        self.font(r.font).textCase(r.uppercase ? .uppercase : nil).modifier(RoleExtras(effect: r.effect, minimumScale: r.minimumScale))
+        self.font(r.font).textCase(r.uppercase ? .uppercase : nil).modifier(RoleExtras(effect: r.effect, minimumScale: r.minimumScale, thickened: r.thickened))
             .modifier(RoleLeading(style: r.style, em: r.leadingEm(registry: .shared)))
     }
 }
@@ -412,9 +450,19 @@ struct RoleLeading: ViewModifier {
 struct RoleExtras: ViewModifier {
     let effect: TextEffect?
     let minimumScale: CGFloat?
+    var thickened = false
     @Environment(\.minimumScaleFactor) private var outerScale
 
     func body(content: Content) -> some View {
+        if thickened {
+            // The words twice, 0.6 pt apart, in their own colours; the second copy is drawing only.
+            plain(content).overlay(plain(content).offset(x: 0.6).accessibilityHidden(true).allowsHitTesting(false))
+        } else {
+            plain(content)
+        }
+    }
+
+    @ViewBuilder private func plain(_ content: Content) -> some View {
         if effect == nil && minimumScale == nil {
             content
         } else if let minimumScale {

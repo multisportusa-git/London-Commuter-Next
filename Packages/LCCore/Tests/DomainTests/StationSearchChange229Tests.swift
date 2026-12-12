@@ -339,15 +339,24 @@ struct StationGazetteerTests {
     }
 
     /// R390: every keystroke is matched against the whole list; it must not lag the thumb. The phone target is under
-    /// 5 ms a query in a release build; this debug-build guard on a loaded Mac allows far more and still catches a
-    /// slip into seconds.
+    /// 5 ms a query in a release build; this debug-build guard allows far more and still catches a slip into seconds.
+    /// It measures the CPU time the matching used, not the time that passed: on a busy Mac the passing time is mostly other
+    /// processes holding the core, and the same code then failed the same limit.
     @Test func matchingIsFast() {
         let search = StationSearch.bundled!
         let queries = StationSearchCorpusTests.corpus.map(\.0)
-        let start = Date()
+        let start = Self.threadCPUSeconds()
         for q in queries { _ = search.local(q) }
-        let perQuery = Date().timeIntervalSince(start) / Double(queries.count)
-        #expect(perQuery < 0.1, "\(Int(perQuery * 1000)) ms a query")
+        let perQuery = (Self.threadCPUSeconds() - start) / Double(queries.count)
+        #expect(perQuery > 0, "the thread's CPU clock was not read")
+        #expect(perQuery < 0.1, "\(Int(perQuery * 1000)) ms of CPU a query")
+    }
+
+    /// CPU time this thread has used so far (the matching is synchronous, so it stays on one thread).
+    private static func threadCPUSeconds() -> Double {
+        var t = timespec()
+        guard clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t) == 0 else { return 0 }
+        return Double(t.tv_sec) + Double(t.tv_nsec) / 1e9
     }
 }
 

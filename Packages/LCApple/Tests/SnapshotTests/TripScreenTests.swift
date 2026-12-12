@@ -10,7 +10,7 @@ import SwiftUI
 import Testing
 @testable import ThemeWireframe
 
-// Cycle 1 PR-B: the Commuter template trip screen (Chassis host, Chassis default layout, Wireframe skins) and its
+// Cycle 1 PR-B: the skins-only template trip screen (Chassis host, Chassis default layout, Wireframe skins) and its
 // Theme Lab rows. Snapshot-free: the host is spied on for slot order; fields come from the same lists the views draw;
 // what VoiceOver says is the model's own `spoken(_:now:)`.
 
@@ -70,8 +70,8 @@ struct EnabledProbe: View {
 struct TripScreenTests {
     static let canonical: [SlotID] = [.tripHeader, .tripNow, .tripVehicle, .tripProgress, .tripNextStop, .tripETA, .tripFooter]
     let all = TripFixtures.all()
-    let wireframe = ThemeRegistry.theme("wireframe")
-    let wayfinder = ThemeRegistry.theme("wayfinder")
+    let wireframe = TestThemes.theme("wireframe")
+    let wayfinder = TestThemes.theme("wayfinder")
 
     @Test func slotsComeInTheDesignOrderForEveryFixture() {
         for (f, m) in all {
@@ -407,7 +407,7 @@ struct TripScreenTests {
 @MainActor
 struct TripSkinRegistryTests {
     @Test func wireframeDrawsEveryTripSlotAndTheDispatchFindsEachSkin() {
-        let w = ThemeRegistry.theme("wireframe")
+        let w = TestThemes.theme("wireframe")
         let trip = Set(SlotID.allCases.filter(\.isTrip))
         #expect(trip.isSubset(of: w.drawn))
         for slot in SlotID.allCases {

@@ -45,7 +45,7 @@ struct VehicleCardWholeWordKJTests {
         window.contentView = host
         for _ in 0..<4 {
             host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            runMainLoopUntilIdle()
         }
         return host.fittingSize
     }

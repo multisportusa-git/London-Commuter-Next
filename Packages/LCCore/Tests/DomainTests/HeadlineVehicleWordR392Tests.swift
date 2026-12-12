@@ -72,11 +72,14 @@ struct HeadlineVehicleWordR392Tests {
     /// (the app build compiles it).
     @Test("the legacy trip screen never hard-codes 'train' for a vehicle")
     func legacyTripScreenWording() throws {
+        // The screen draws; its tracker legs are built by JourneyTrackingStore (moved there 11 Dec, b598101).
         let journey = try String(contentsOf: try SourceTree.url("JourneyView.swift"), encoding: .utf8)
+        let tracking = try String(contentsOf: try SourceTree.url("JourneyTrackingStore.swift"), encoding: .utf8)
         for hard in ["\"Train is here\"", "\"Train is at the platform\"", "train on its way", "this train's departure", "the train is here\""] {
             #expect(!journey.contains(hard), "JourneyView still says \(hard)")
+            #expect(!tracking.contains(hard), "JourneyTrackingStore says \(hard)")
         }
-        #expect(journey.contains("vehicle: VehicleWord.word(forMode: leg.mode)"), "each tracker leg carries its vehicle")
+        #expect(tracking.contains("vehicle: VehicleWord.word(forMode: leg.mode)"), "each tracker leg carries its vehicle")
         #expect(journey.contains("vehicleNoun: timed.vehicle"), "the map's vehicle marker says which vehicle")
     }
 }

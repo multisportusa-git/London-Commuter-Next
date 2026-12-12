@@ -33,10 +33,15 @@ public     static let apiKeyHeaderName = "X-API-Key"
     // running the app in the Simulator from the command line without a
     // full archive build).
 public     static var apiKey: String {
-        if let key = ProcessInfo.processInfo.environment["BROKER_API_KEY"], !key.isEmpty {
+        key(environment: ProcessInfo.processInfo.environment, info: { Bundle.main.object(forInfoDictionaryKey: $0) })
+    }
+
+    /// The rule above over a given environment and Info.plist (the seam for `AppDeviceTests`).
+    static func key(environment: [String: String], info: (String) -> Any?) -> String {
+        if let key = environment["BROKER_API_KEY"], !key.isEmpty {
             return key
         }
-        if let key = Bundle.main.object(forInfoDictionaryKey: "BrokerAPIKey") as? String,
+        if let key = info("BrokerAPIKey") as? String,
            !key.isEmpty, key != "$(BROKER_API_KEY)" {
             return key
         }

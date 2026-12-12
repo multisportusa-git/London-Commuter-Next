@@ -149,19 +149,6 @@ public struct Departure: Identifiable, Codable, Sendable {
         return id
     }
 
-    /// True when the live time has actually diverged from the
-    /// scheduled one — the signal for showing a struck-through planned
-    /// time next to the live one (Main.dc.html's row style). Never true
-    /// for TfL, which sets scheduledAt == expectedAt.
-    /// Seconds until the expected time, computed now rather than taken
-    /// from the broker's `secondsToArrive` — which goes stale between
-    /// refreshes and, before broker fix 2026-10-04, counted National Rail
-    /// down to the timetabled time (a delayed train read "DUE").
-    public func liveSecondsToArrive(now: Date) -> Int {
-        guard let expected = DepartureFormatting.date(fromISO8601: expectedAt, near: now) else { return secondsToArrive }
-        return max(0, Int(expected.timeIntervalSince(now)))
-    }
-
     /// How far the expected time is behind the timetabled one, in
     /// seconds (0 when unknown or early). National Rail times can differ
     /// by seconds only, which the old string comparison showed as a delay
@@ -459,12 +446,6 @@ public struct RailCall: Codable, Hashable, Sendable {
         (actualArrival ?? actualDeparture).flatMap(DepartureFormatting.date(fromISO8601:))
     }
 
-    /// Best live time: actual, then expected, then timetabled.
-    public var bestTime: Date? {
-        [actualArrival, actualDeparture, expectedArrival, expectedDeparture, scheduledArrival, scheduledDeparture]
-            .compactMap { $0 }.lazy.compactMap(DepartureFormatting.date(fromISO8601:)).first
-    }
-
     public init(name: String, crs: String? = nil, platform: String? = nil, cancelled: Bool? = nil, scheduledArrival: String? = nil, expectedArrival: String? = nil, actualArrival: String? = nil, scheduledDeparture: String? = nil, expectedDeparture: String? = nil, actualDeparture: String? = nil) {
         self.name = name
         self.crs = crs
@@ -607,8 +588,6 @@ public struct Station: Identifiable, Codable, Hashable, Sendable {
         self.kind = kind
     }
 }
-
-
 
 extension LineStation {
     public var coordinate: Coordinate? {

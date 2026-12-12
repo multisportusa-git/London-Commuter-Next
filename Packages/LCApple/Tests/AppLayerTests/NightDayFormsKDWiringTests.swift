@@ -3,7 +3,7 @@
 @testable import CommuterThemes
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 @testable import ThemeConvoy
 @testable import ThemeGrid
 @testable import ThemeWayfinder
@@ -45,8 +45,8 @@ struct NightDayFormsKDWiringTests {
         let night = SlotContext(tokens: WayfinderTokens.night, send: { _ in })
         #expect(night.declared(.boardEdge) == Color(hex: "#2A2C31"), "the grey edge round the LED board")
         #expect(night.selectedFill == Color(hex: "#2A2C31"), "the selected segment is the lifted plate, not the card")
-        #expect(CommuterContrast.ratio(night.selectedText, night.selectedFill) >= 4.5, "its words still read")
-        #expect(CommuterContrast.ratio(Color(hex: "#2A2C31"), WayfinderTokens.night.colors.boardBackground) > 1.3,
+        #expect(WCAGContrast.ratio(night.selectedText, night.selectedFill) >= 4.5, "its words still read")
+        #expect(WCAGContrast.ratio(Color(hex: "#2A2C31"), WayfinderTokens.night.colors.boardBackground) > 1.3,
                 "the edge is lighter than the board it frames")
     }
 
@@ -100,10 +100,10 @@ struct NightDayFormsKDWiringTests {
         let grounds = [c.background, c.surface, c.surfaceRaised]
         for (name, ink) in [("textPrimary", c.textPrimary), ("textSecondary", c.textSecondary), ("accent", c.accent),
                             ("live", c.live), ("warning", c.warning), ("danger", c.danger), ("info", c.info)] {
-            for g in grounds { #expect(CommuterContrast.ratio(ink, g) >= 4.5, "\(name)") }
+            for g in grounds { #expect(WCAGContrast.ratio(ink, g) >= 4.5, "\(name)") }
         }
-        #expect(CommuterContrast.ratio(c.boardText, c.boardBackground) >= 4.5)
-        #expect(CommuterContrast.ratio(.white, GridTokens.f1Red) >= 4.5)
+        #expect(WCAGContrast.ratio(c.boardText, c.boardBackground) >= 4.5)
+        #expect(WCAGContrast.ratio(.white, GridTokens.f1Red) >= 4.5)
     }
 
     @Test func gridDaysGlowGoesUnderReduceMotionAndHighContrast() {

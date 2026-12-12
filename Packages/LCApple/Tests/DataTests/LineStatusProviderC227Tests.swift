@@ -77,13 +77,12 @@ private final class FailSwitch: @unchecked Sendable {
     }
 }
 
-@Suite("C227: the legacy client's notices opt-in")
-struct LegacyNoticesOptInC227Tests {
-    // The legacy client asks for notices with its own header and never sends the contract level (TripCallTests guards
-    // the second); the broker answers the first on its own (Go `TestNoticesHeaderAloneGivesNotices`).
-    @Test func theLegacyClientAsksWithItsOwnHeader() throws {
-        let source = try SourceTree.read("BrokerClient.swift")
-        #expect(source.contains(#"setValue("1", forHTTPHeaderField: "X-Client-Notices")"#))
-        #expect(!source.contains("X-Client-Contract"))
+@Suite("C227: the app's own client and the contract level")
+struct BrokerClientContractC227Tests {
+    // The app's own client never sends the contract level (TripCallTests guards the provider's). Its line-status call, with
+    // the notices header, went with the original Commute and Leave-by screens (JB, 10 Dec); the suites above guard the
+    // provider's.
+    @Test func theAppsOwnClientNeverSendsTheContractLevel() throws {
+        #expect(!(try SourceTree.read("BrokerClient.swift")).contains("X-Client-Contract"))
     }
 }

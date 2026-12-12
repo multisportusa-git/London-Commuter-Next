@@ -20,18 +20,51 @@ public final class ServiceNoticeFeed {
     @ObservationIgnored private var loading: Set<String> = []
     @ObservationIgnored private let provider: any TransitProvider
     @ObservationIgnored private let now: () -> Date
+    /// The timer of a screen that follows its lines (the app's deadline port; nil: a feed that never follows, as the board's own).
+    @ObservationIgnored private let deadlines: (any DeadlineScheduler)?
+    @ObservationIgnored private var follow: DeadlineHandle?
+    /// The last ask of a followed screen (for tests to await: the question is out before its answer is taken).
+    @ObservationIgnored private(set) var asking: Task<Bool, Never>?
+    /// Bumped whenever following starts or stops, so a deadline of an earlier one does nothing.
+    @ObservationIgnored private var following = 0
 
     /// A line is asked for again after this long; after a failure, sooner.
     static let refreshAfter: TimeInterval = 120
     static let retryAfter: TimeInterval = 30
     /// An answer older than this is shown with "couldn't check".
     static let staleAfter: TimeInterval = 600
+    /// A screen that follows its lines asks this often (the feed asks the broker only when a line is due; review 1 F4).
+    static let askEvery: Duration = .seconds(60)
     /// Lines kept; the oldest go first.
     static let maxKept = 200
 
-    public init(provider: any TransitProvider, now: @escaping () -> Date) {
+    public init(provider: any TransitProvider, deadlines: (any DeadlineScheduler)? = nil, now: @escaping () -> Date) {
         self.provider = provider
+        self.deadlines = deadlines
         self.now = now
+    }
+
+    /// A screen came up with these lines (or its lines changed): asks now, then every `askEvery` until `unfollow()`.
+    public func follow(_ ids: [String]) {
+        following += 1
+        follow?.cancel()
+        follow = nil
+        ask(ids, following)
+    }
+
+    /// The screen went away: nothing more is asked for it.
+    public func unfollow() {
+        following += 1
+        follow?.cancel()
+        follow = nil
+    }
+
+    private func ask(_ ids: [String], _ token: Int) {
+        guard token == following else { return }
+        asking = Task { await load(ids) }
+        follow = deadlines?.schedule(after: Self.askEvery) { [weak self] in
+            Task { @MainActor in self?.ask(ids, token) }
+        }
     }
 
     /// A key for a set of lines: their ids cleaned, once each, sorted, at most 20 ("" when none).

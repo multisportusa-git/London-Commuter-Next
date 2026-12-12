@@ -121,7 +121,7 @@ private func rows(_ departures: [Departure], walk: WalkEstimate?, now: Date) -> 
 // A7: store level. The rider is a 15-minute walk from the planner's boarding stop (the Charlton Church Lane bus stop).
 // OFF: the walk never reaches the model, so the 486 is offered with no leave-by and the hero is "Departs".
 // ON: the same fix gives a walk, so the 7- and 15-minute 486s are judged against it.
-@Suite("Walk-time toggle at the store (SR-82)", .timeLimit(.minutes(10)))
+@Suite("Walk-time toggle at the store (SR-82)")
 @MainActor
 struct WalkTimeToggleStoreJ3bTests {
     let now = C237.london("08:00")
@@ -140,7 +140,7 @@ struct WalkTimeToggleStoreJ3bTests {
         let clock = C237Clock(now)
         let inputs = CommuteStoreInputs(saved: { box.saved }, directionFix: { box.fix }, walkFix: { fix },
                                         isLocked: { box.locked }, includeWalk: { includeWalk })
-        return CommuteTabStore(provider: provider, inputs: inputs, bridge: { nil }, now: { clock.now }, deadlines: GCDDeadlineScheduler(), planDeadline: .seconds(1800))
+        return CommuteTabStore(provider: provider, inputs: inputs, bridge: { nil }, now: { clock.now }, deadlines: HeldDeadlines())
     }
 
     @Test func walkOffGivesNoLeaveByAndAWalkUnknownHero() async {

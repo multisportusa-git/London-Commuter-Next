@@ -11,7 +11,8 @@ public protocol TripAlerting: AnyObject {
     /// A trip was started by the rider: permission to notify is asked now, once, never at launch. A "no" is harmless:
     /// the trip runs the same, the alerts just do not show.
     func tripStarted()
-    func deliver(_ nudge: TripNudge, route: TripAlertRoute)
+    /// `body` is the moment's words, made here in Application (the trip screen's own line): the adapter shows them as they are.
+    func deliver(_ nudge: TripNudge, body: String, route: TripAlertRoute)
     /// The trip ended or was closed: its notifications are taken down (a "Get off next stop" left behind would be wrong).
     func tripEnded()
     /// Change 240 (M1): the one notification that fires by itself if the app is killed (iOS never relaunches a killed app
@@ -47,7 +48,7 @@ public struct TripBackstop: Sendable, Equatable {
 public final class NoTripAlerts: TripAlerting {
     public init() {}
     public func tripStarted() {}
-    public func deliver(_ nudge: TripNudge, route: TripAlertRoute) {}
+    public func deliver(_ nudge: TripNudge, body: String, route: TripAlertRoute) {}
     public func tripEnded() {}
 }
 

@@ -58,17 +58,16 @@ struct TravelerRegistryTests {
     @Test func theRegistryHasTravelerAndLaunchArgumentsReachIt() {
         #expect(TemplateRegistry.template("traveler").id == .traveler)
         #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app", "-template", "traveler"]), stored: nil).id == .traveler)
-        #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app", "-themeSafeMode", "-template", "traveler"]), stored: "traveler").id == .commuter,
-                "safe mode always boots today's path")
-        #expect(!TemplateTraveler.template.isDefault)
+        #expect(TemplateRegistry.launch(DebugLaunch(arguments: ["app", "-themeSafeMode", "-template", "traveler"]), stored: "traveler").id == TemplateRegistry.defaultTemplate.id,
+                "safe mode always boots the default look")
         #expect(TemplateTraveler.template.maxDynamicType == nil, "above the theme's limit the Chassis accessible layout draws")
     }
 
     @Test func settingsLookOffersTravelerWithWayfinder() {
-        let catalogue = LookCatalogue(includeQA: false)
+        let catalogue = LookCatalogue()
         #expect(catalogue.templates.map(\.id).contains(.traveler))
         #expect(catalogue.isBuilt(.wayfinder, for: .traveler))
-        #expect(catalogue.firstTheme(for: .traveler).id == .wayfinder)
+        #expect(catalogue.themes(for: .traveler).first?.id == .wayfinder)
         let picked = catalogue.resolve(template: "traveler", theme: "wayfinder")
         #expect(picked.template.id == .traveler && picked.theme.id == .wayfinder && picked.fallback == nil)
     }
@@ -127,7 +126,7 @@ struct TravelerSlotPresenceTests {
         }
     }
 
-    /// R360: a theme with no TripSkins still gets every trip slot (the Commuter template's token-driven renderers).
+    /// R360: a theme with no TripSkins still gets every trip slot (the skins-only template's token-driven renderers).
     @Test(arguments: [nil] + TripFixture.allCases.map { Optional($0) })
     func aThemeWithNoTripSkinsStillDrawsTheTrip(_ f: TripFixture?) {
         let m = LineProbe.trip(f)
@@ -305,7 +304,7 @@ struct TravelerContrastTests {
 @Suite("Traveler × Wayfinder, × Convoy and × Grid (R358, R361, R362): golden renders")
 @MainActor
 struct TravelerGoldenTests {
-    nonisolated static let goldens: [Golden] = ["wayfinder", "convoy", "grid", "obsidian", "hallows"].flatMap { t in
+    nonisolated static let goldens: [Golden] = ["wayfinder", "convoy", "grid"].flatMap { t in
         ["board", "platform", "find", "trip", "trip-map"].flatMap { s in
             [GoldenVariant.normal, .highContrast].map { Golden(theme: "traveler-\(t)", screen: s, variant: $0) }
         }
@@ -314,7 +313,7 @@ struct TravelerGoldenTests {
     @Test(arguments: goldens)
     func matchesItsGolden(_ g: Golden) {
         let isMap = g.screen == "trip-map"
-        let theme = ThemeRegistry.theme(String(g.theme.dropFirst("traveler-".count)))
+        let theme = TestThemes.theme(String(g.theme.dropFirst("traveler-".count)))
         #expect("traveler-\(theme.id.rawValue)" == g.theme, "the golden's theme is the registered one, not the Wayfinder fallback")
         let screen = GoldenRender.screen(Golden(theme: theme.id.rawValue, screen: isMap ? "trip" : g.screen))
             .chassisMapFeed(isMap ? FakeMapFeed(map: TravelerProbe.mapModel()) : nil)
@@ -323,11 +322,27 @@ struct TravelerGoldenTests {
     }
 }
 
+@Suite("Traveler above the theme's text limit: the theme's skins in one column, v4's recorded renders")
+@MainActor
+struct TravelerLargestTextGoldenTests {
+    nonisolated static let goldens: [Golden] = ["wayfinder", "convoy", "grid"].flatMap { t in
+        ["board", "platform", "find", "trip"].map { Golden(theme: t, screen: $0, variant: .largestText) }
+    }
+
+    @Test(arguments: goldens)
+    func matchesV4(_ g: Golden) {
+        let theme = GoldenRender.theme(g.theme)
+        let png = GoldenRender.png(GoldenRender.screen(g).look(Look(theme: theme, template: TemplateTraveler.template)), variant: .largestText,
+                                   scheme: GoldenRender.scheme(for: theme))
+        GoldenRender.expectMatches(png, golden: g, "in Traveler at the largest text")
+    }
+}
+
 @Suite("Traveler × Convoy (R361): Convoy's sticker edge reaches the sheet through its tokens")
 @MainActor
 struct TravelerConvoyTests {
     @Test func convoyIsBuiltAndOfferedForTraveler() {
-        let catalogue = LookCatalogue(includeQA: false)
+        let catalogue = LookCatalogue()
         #expect(catalogue.isBuilt(.convoy, for: .traveler))
         let picked = catalogue.resolve(template: "traveler", theme: "convoy")
         #expect(picked.template.id == .traveler && picked.theme.id == .convoy && picked.fallback == nil)
@@ -384,9 +399,9 @@ struct TravelerConvoyTests {
 @MainActor
 struct TravelerGridTests {
     @Test func gridIsBuiltAndOfferedForTraveler() {
-        let catalogue = LookCatalogue(includeQA: false)
+        let catalogue = LookCatalogue()
         #expect(catalogue.isBuilt(.grid, for: .traveler))
-        #expect(catalogue.themes(for: .traveler).map(\.id) == [.wayfinder, .convoy, .grid, ThemeID("obsidian"), ThemeID("hallows")])
+        #expect(catalogue.themes(for: .traveler).map(\.id) == [.wayfinder, .convoy, .grid])
         let picked = catalogue.resolve(template: "traveler", theme: "grid")
         #expect(picked.template.id == .traveler && picked.theme.id == .grid && picked.fallback == nil)
     }
@@ -457,8 +472,8 @@ struct TravelerGridTests {
 @MainActor
 struct TravelerThemeLabTests {
     @Test func travelerIsCompleteForEveryFixtureAndVariant() throws {
-        // The shared export (Commuter + Line + Traveler at GoldenRender.now); the test only reads it.
-        let shared = try SharedThemeLabExport.commuterLineAndTraveler()
+        // The shared export (skins-only + Line + Traveler at GoldenRender.now); the test only reads it.
+        let shared = try SharedThemeLabExport.skinsLineAndTraveler()
         let dir = shared.dir, root = shared.root
         #expect(root.templates["traveler"] == "template-traveler/completeness.json")
         let report = try JSONDecoder().decode(ThemeLabExport.Report.self, from: Data(contentsOf: dir.appendingPathComponent("template-traveler/completeness.json")))
@@ -468,25 +483,25 @@ struct TravelerThemeLabTests {
         for status in report.results.values.flatMap({ $0.values }).flatMap({ $0.values }) + report.tripResults.values.flatMap({ $0.values }).flatMap({ $0.values }) {
             #expect(!status.hasPrefix("missing"), "\(status)")
         }
-        #expect(root.complete, "Commuter's own export is unchanged")
+        #expect(root.complete, "skins-only's own export is unchanged")
     }
 }
 
 @Suite("Traveler: the composition root hands the map feed only to a template that places the map")
 @MainActor
 struct TravelerMapWiringTests {
-    /// R338: Commuter and Line place the map too (a band), so every registered template gets the feed; a template that
+    /// R338: skins-only and Line place the map too (a band), so every registered template gets the feed; a template that
     /// placed none would still not even make it.
     @Test func everyTemplateThatPlacesTheMapGetsTheFeed() {
         #expect(TemplateTraveler.template.placesMap)
-        #expect(TemplateRegistry.all.filter(\.placesMap).map(\.id) == [.commuter, .line, .traveler])
+        #expect(TemplateRegistry.all.filter(\.placesMap).map(\.id) == [.line, .traveler])
         let feed = FakeMapFeed(map: nil)
         var asked = 0
         for t in TemplateRegistry.all + [Template(id: TemplateID("nomap"))] {
             let got = TripRoot.mapFeed(for: Look(theme: ThemeWayfinder.theme, template: t)) { asked += 1; return feed }
             #expect((got != nil) == t.placesMap, "\(t.id)")
         }
-        #expect(asked == 3, "the session's feed is not even made for a template that draws no map")
+        #expect(asked == 2, "Line and Traveler: the session's feed is not even made for a template that draws no map")
     }
 
     @Test func oneFeedPerSessionSoThePlacingTokenIsNotChurned() {
@@ -519,7 +534,8 @@ struct TravelerMapPlacingTests {
         return w
     }
 
-    static func spin(_ seconds: Double = 0.6) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+    /// Lets `onAppear`/`onDisappear` run: the same turns as the other hosted views.
+    static func spin() { for _ in 0..<4 { runMainLoopUntilIdle() } }
 
     @Test func aMapWithNoModelStillAsks() {
         let feed = FakeMapFeed(map: nil)
@@ -531,10 +547,10 @@ struct TravelerMapPlacingTests {
         w.close()
     }
 
-    /// R338: Line and Commuter place the map too, so their trips ask for it before the model loads, as Traveler's does.
+    /// R338: Line and skins-only place the map too, so their trips ask for it before the model loads, as Traveler's does.
     @Test func everyTemplatesTripAsksBeforeItsMapLoads() {
         let m = LineProbe.trip(.onBoard)
-        for (template, expected) in [(TemplateTraveler.template, 1), (TemplateRegistry.template("line"), 1), (Template.commuter, 1)] {
+        for (template, expected) in [(TemplateTraveler.template, 1), (TemplateRegistry.template("line"), 1), (Template.skinsOnly, 1)] {
             let feed = FakeMapFeed(map: nil)
             let view = TripScreen(model: m, send: { _ in }).chassisMapFeed(feed)
                 .look(Look(theme: ThemeWayfinder.theme, template: template))

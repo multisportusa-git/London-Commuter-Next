@@ -12,67 +12,33 @@ import Testing
 import ThemeWayfinder
 import ThemeWireframe
 
-// Wiring PR (Change 120): the real trip session and PR-B's trip screen in the composition root. Labs `newTrip` off is
-// today's app (no session built, nothing resumed, the legacy trackers untouched); on, the root uses `AppServices.trip`,
-// resumes once, ends the session it built when the flag goes off, draws the trip screen in the app's theme in the
-// overlay window, closes that screen when the trip goes, and stops the legacy trackers tracking alongside it.
+// Wiring PR (Change 120): the real trip session and PR-B's trip screen in the composition root: the root uses
+// `AppServices.trip`, resumes once, draws the trip screen in the app's theme in the overlay window and closes that screen
+// when the trip goes.
 
 @MainActor
-private final class Flag {
-    var on: Bool
-    init(_ on: Bool) { self.on = on }
+private func root(_ session: ScriptedTripSession?, locked: Bool = false) -> TripRoot {
+    TripRoot(session: { session }, lock: AppLock(locked: locked), now: { Date() })
 }
 
+/// The app's services with a counted, faked trip session.
 @MainActor
-private func root(_ session: ScriptedTripSession?, on: Bool = true, locked: Bool = false) -> (TripRoot, Flag) {
-    let flag = Flag(on)
-    let r = TripRoot(session: { session }, lock: AppLock(locked: locked), isEnabled: { flag.on }, now: { Date() })
-    return (r, flag)
-}
-
-/// The app's services with a test flag store and a counted, faked trip session.
-@MainActor
-private func services(newTrip: Bool) throws -> (AppServices, LabsFlags, () -> Int) {
-    let defaults = try #require(UserDefaults(suiteName: "wiring-\(UUID().uuidString)"))
-    let labs = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: []))
-    labs.set(.newTrip, on: newTrip)
+private func services() -> (AppServices, () -> Int) {
     var built = 0
     let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
-    let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t"), labs: labs) { _ in
+    let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
         built += 1
         return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(status: .denied), store: MemoryStore(),
-                           autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+                           autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
     }
-    return (s, labs, { built })
+    return (s, { built })
 }
 
-@Suite("Wiring: newTrip off is today's app")
+@Suite("Wiring: the app's trip session")
 @MainActor
-struct WiringFlagOffTests {
-    @Test func noSessionIsBuiltResumedOrGated() async throws {
-        let (s, _, built) = try services(newTrip: false)
-        let w = TripRoot.wired(services: s, theme: ThemeWireframe.theme); let r = w.root
-        #expect(r.session == nil && !r.isOn && !r.isBridgeAvailable)
-        await r.resumeOnce()
-        #expect(!r.suppressesLegacyTracking && !r.showsInProgressRow && !r.showsTripScreen && r.pillPresentation == nil)
-        #expect(r.send(.trip(.openTrip)) == false)
-        r.flagTurnedOff()
-        #expect(built() == 0, "nothing built, read or started while off")
-        #expect(r.environmentLock.isLocked == false)
-    }
-
-    @Test func aRunningSessionDoesNotGateTheLegacyTrackersWhileOff() {
-        let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (r, _) = root(session, on: false)
-        #expect(!r.suppressesLegacyTracking && !r.showsInProgressRow)
-    }
-}
-
-@Suite("Wiring: newTrip on")
-@MainActor
-struct WiringFlagOnTests {
+struct WiringSessionTests {
     @Test func theRootUsesTheAppsTripSession() throws {
-        let (s, _, built) = try services(newTrip: true)
+        let (s, built) = services()
         let w = TripRoot.wired(services: s, theme: ThemeWireframe.theme); let r = w.root
         let session = try #require(r.session as? TripSession)
         #expect(session === s.trip && built() == 1)
@@ -84,53 +50,10 @@ struct WiringFlagOnTests {
 
     @Test func resumeRunsExactlyOnce() async {
         let session = ScriptedTripSession()
-        let (r, _) = root(session)
+        let r = root(session)
         await r.resumeOnce()
         await r.resumeOnce()
         #expect(session.resumeCalls == 1)
-    }
-
-    @Test func resumeNeverRunsWithTheFlagOff() async {
-        let session = ScriptedTripSession()
-        let (r, _) = root(session, on: false)
-        await r.resumeOnce()
-        #expect(session.resumeCalls == 0)
-    }
-
-    /// The flag goes off mid-trip: the session that was BUILT ends (the root's `session` already reads nil), the screen
-    /// goes, the lock stays (R136: its badge is drawn whatever the flag; only the hold unlocks), and switching it back
-    /// on builds afresh.
-    @Test func flagOffMidTripEndsTheBuiltSession() async {
-        var builds = 0
-        let flag = Flag(true)
-        let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let r = TripRoot(session: { builds += 1; return session }, isEnabled: { flag.on }, now: { Date() })
-        _ = r.send(.trip(.openTrip))
-        #expect(r.showsTripScreen)
-        await r.resumeOnce()
-        r.lock.lock()
-        flag.on = false
-        #expect(r.session == nil)
-        r.flagTurnedOff()
-        #expect(session.endCalls == 1 && session.current == nil)
-        #expect(!r.isTripOpen && r.pendingStart == nil && r.lock.state.isLocked)
-        flag.on = true
-        _ = r.session
-        #expect(builds == 2, "a fresh session after the flag comes back")
-        await r.resumeOnce()
-        #expect(session.resumeCalls == 2, "and it resumes once again")
-    }
-
-    /// With the real services: the flag going off ends the real session (no model, nothing polled).
-    @Test func flagOffEndsTheRealSession() async throws {
-        let (s, labs, _) = try services(newTrip: true)
-        let w = TripRoot.wired(services: s, theme: ThemeWireframe.theme); let r = w.root
-        let session = try #require(r.session)
-        session.start(TripStartRequest(plan: T.plan([T.busLeg()]), alreadyOnBoard: true))
-        #expect(r.suppressesLegacyTracking)
-        labs.set(.newTrip, on: false)
-        r.flagTurnedOff()
-        #expect(session.current == nil && r.session == nil && !r.suppressesLegacyTracking)
     }
 }
 
@@ -151,7 +74,7 @@ struct WiringTripScreenTests {
     /// The screen's intents go through the root's router: delivered when unlocked, dropped while locked.
     @Test func theScreensIntentsGoThroughTheLockGate() {
         let session = ScriptedTripSession(TripFixtures.make(.atStop))
-        let (r, _) = root(session)
+        let r = root(session)
         let view = TripRoot.tripScreenView(session.current, theme: ThemeWireframe.theme, send: { _ = r.send($0) }, close: { r.closeTripScreen() })
         view.send(.trip(.confirmBoarded))
         #expect(session.sent == [.confirmBoarded])
@@ -162,7 +85,7 @@ struct WiringTripScreenTests {
 
     @Test func theScreenClosesItselfWhenTheTripGoes() {
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (r, _) = root(session)
+        let r = root(session)
         _ = r.send(.trip(.openTrip))
         #expect(r.showsTripScreen && r.pillPresentation == nil)
         session.current = TripFixtures.make(.abandoned)
@@ -178,7 +101,7 @@ struct WiringTripScreenTests {
     /// Back works in every state, the no-trip one included; never while locked.
     @Test func backWorksAndIsGated() {
         let session = ScriptedTripSession(TripFixtures.make(.atStop))
-        let (r, _) = root(session)
+        let r = root(session)
         _ = r.send(.trip(.openTrip))
         r.lock.lock()
         r.closeTripScreen()
@@ -189,31 +112,31 @@ struct WiringTripScreenTests {
     }
 }
 
-@Suite("Wiring: no double tracking")
+@Suite("Wiring: the running trip and its row")
 @MainActor
-struct WiringLegacyGateTests {
-    @Test func aRunningTripStopsTheLegacyTrackers() {
+struct WiringRunningTripTests {
+    @Test func onlyAnUnfinishedTripIsRunning() {
         let session = ScriptedTripSession(TripFixtures.make(.atStop))
-        let (r, _) = root(session)
-        #expect(r.suppressesLegacyTracking)
+        let r = root(session)
+        #expect(r.isTripRunning)
         for finished in [TripFixture.arrived, .abandoned] {
             session.current = TripFixtures.make(finished)
-            #expect(!r.suppressesLegacyTracking, "\(finished)")
+            #expect(!r.isTripRunning, "\(finished)")
         }
         session.current = nil
-        #expect(!r.suppressesLegacyTracking, "no trip: the legacy trackers run as today")
+        #expect(!r.isTripRunning, "no trip")
     }
 
     @Test func noSessionWiredMeansNoGate() {
-        let (r, _) = root(nil)
-        #expect(!r.suppressesLegacyTracking && !r.showsInProgressRow)
+        let r = root(nil)
+        #expect(!r.isTripRunning && !r.showsInProgressRow)
     }
 
     /// K82A D5: `isRiding` is true only once on board (the pill case), whether or not the trip screen is open; before boarding,
-    /// and with no trip, it is false, so the legacy Commute hero only stops judging the walk to the stop when the rider is on the vehicle.
+    /// and with no trip, it is false, so the Commute hero only stops judging the walk to the stop when the rider is on the vehicle.
     @Test func isRidingOnlyOnBoard() {
         let session = ScriptedTripSession(TripFixtures.make(.atStop))
-        let (r, _) = root(session)
+        let r = root(session)
         #expect(!r.isRiding)
         session.current = TripFixtures.make(.onBoard)
         #expect(r.isRiding)
@@ -221,15 +144,13 @@ struct WiringLegacyGateTests {
         #expect(r.isRiding, "the open trip screen does not make the rider walk to the stop again")
         session.current = nil
         #expect(!r.isRiding)
-        let (off, _) = root(ScriptedTripSession(TripFixtures.make(.onBoard)), on: false)
-        #expect(!off.isRiding)
     }
 
     /// Before boarding there is no pill: the row says a trip is running. On board the pill does; with the screen open,
     /// neither is needed.
     @Test func theInProgressRowShowsOnlyWhenNothingElseDoes() {
         let session = ScriptedTripSession(TripFixtures.make(.atStop))
-        let (r, _) = root(session)
+        let r = root(session)
         #expect(r.pillPresentation == nil && r.showsInProgressRow)
         session.current = TripFixtures.make(.onBoard)
         #expect(r.pillPresentation != nil && !r.showsInProgressRow)
@@ -243,7 +164,7 @@ struct WiringLegacyGateTests {
     /// The row's tap is `.trip(.openTrip)` through the router: it opens the screen; locked, nothing happens.
     @Test func theRowOpensTheTripAndRespectsTheLock() {
         let session = ScriptedTripSession(TripFixtures.make(.atStop))
-        let (r, _) = root(session, locked: true)
+        let r = root(session, locked: true)
         #expect(r.send(.trip(.openTrip)) == false && !r.showsTripScreen)
         r.lock.unlock()
         #expect(r.send(.trip(.openTrip)) && r.showsTripScreen)
@@ -254,7 +175,7 @@ struct WiringLegacyGateTests {
     /// The row and the inset render with and without a root (no root: nothing drawn, today's screen).
     @Test func theRowRendersInEveryState() {
         let session = ScriptedTripSession(TripFixtures.make(.atStop))
-        let (r, _) = root(session)
+        let r = root(session)
         let shown = Color.clear.frame(width: 390, height: 200).tripInProgressInset().tripRoot(r)
         #expect(ImageRenderer(content: shown).cgImage != nil)
         let none = Color.clear.frame(width: 390, height: 200).tripInProgressInset()
@@ -264,28 +185,13 @@ struct WiringLegacyGateTests {
 
 // MARK: Review fixes (independent review, 14 Oct)
 
-@Suite("Wiring: review fixes")
+@Suite("Wiring: review fixes", .endsAHangInTheSnapshotRun)
 @MainActor
 struct WiringReviewFixTests {
-    /// Must-fix 2: the hook also disappears under a full-screen cover (Theme Lab, any future cover). With the flag still
-    /// on that must not end the live trip, drop its screen or release the lock without the hold.
-    @Test func theHookDisappearingWithTheFlagOnKeepsTheTrip() async {
-        let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (r, _) = root(session)
-        _ = r.send(.trip(.openTrip))
-        await r.resumeOnce()
-        r.lock.lock()
-        r.flagTurnedOff()
-        #expect(session.endCalls == 0 && session.current != nil, "the live trip carries on")
-        #expect(r.isTripOpen && r.lock.state.isLocked, "screen and lock kept")
-        await r.resumeOnce()
-        #expect(session.resumeCalls == 1, "and the cover closing does not resume again")
-    }
-
     /// Nit 8: once the trip goes, the screen is closed for good, and `.dismiss` has nothing to dismiss.
     @Test func theOpenFlagClearsWhenTheTripGoes() {
         let session = ScriptedTripSession(TripFixtures.make(.onBoard))
-        let (r, _) = root(session)
+        let r = root(session)
         _ = r.send(.trip(.openTrip))
         session.current = nil
         _ = r.send(.trip(.refresh))
@@ -317,7 +223,7 @@ struct WiringReviewFixTests {
         #expect(underWayfinder == underWireframe, "the parent's theme leaked into the overlay's screen")
     }
 
-    /// Should-fix 6: with no root or the flag off, the inset adds nothing: the legacy trackers are exactly today's.
+    /// Should-fix 6: with no root or no trip, the inset adds nothing.
     @Test func theInsetAddsNothingWhenOff() throws {
         func size(_ v: some View) throws -> CGSize {
             let image = try #require(ImageRenderer(content: v).cgImage)
@@ -325,21 +231,19 @@ struct WiringReviewFixTests {
         }
         let plain = try size(Text("Charlton").padding())
         #expect(try size(Text("Charlton").padding().tripInProgressInset()) == plain, "no root")
-        let (off, _) = root(ScriptedTripSession(TripFixtures.make(.atStop)), on: false)
-        #expect(try size(Text("Charlton").padding().tripInProgressInset().tripRoot(off)) == plain, "flag off, trip running")
-        let (idle, _) = root(ScriptedTripSession(), on: true)
-        #expect(try size(Text("Charlton").padding().tripInProgressInset().tripRoot(idle)) == plain, "flag on, no trip")
-        let (on, _) = root(ScriptedTripSession(TripFixtures.make(.atStop)), on: true)
+        let idle = root(ScriptedTripSession())
+        #expect(try size(Text("Charlton").padding().tripInProgressInset().tripRoot(idle)) == plain, "no trip")
+        let on = root(ScriptedTripSession(TripFixtures.make(.atStop)))
         #expect(try size(Text("Charlton").padding().tripInProgressInset().tripRoot(on)).height > plain.height, "the row shows")
     }
 
     /// Nit 9: an intent sent off the main thread is delivered on the main actor, never a trap.
     @Test func anIntentFromOffTheMainThreadIsDelivered() async {
         let session = ScriptedTripSession(TripFixtures.make(.atStop))
-        let (r, _) = root(session)
+        let r = root(session)
         let send: @MainActor (Intent) -> Void = { _ = r.send($0) }
         await Task.detached { WiredTripScreen.deliver(.trip(.confirmBoarded), to: send) }.value
-        for _ in 0..<200 where session.sent.isEmpty { await Task.yield() }
+        await waitUntil { !session.sent.isEmpty }
         #expect(session.sent == [.confirmBoarded])
         WiredTripScreen.deliver(.trip(.undo), to: send)
         #expect(session.sent == [.confirmBoarded, .undo], "on the main thread it is delivered at once")

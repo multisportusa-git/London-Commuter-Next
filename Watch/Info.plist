@@ -27,6 +27,6 @@
 	<key>WKApplication</key>
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>
-	<string>com.coresf.londoncommuter.t6</string>
+	<string>com.coresf.londoncommuter.next</string>
 </dict>
 </plist>

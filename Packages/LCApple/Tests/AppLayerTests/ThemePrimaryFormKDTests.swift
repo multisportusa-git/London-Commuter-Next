@@ -49,7 +49,7 @@ struct ThemePrimaryFormKDTests {
         let nightOnly = Theme(id: ThemeID("kd3-probe"), tokens: KDProbe.night, skins: ThemeWireframe.theme.skins,
                               maxDynamicType: .xxLarge, appearance: .dark)
         #expect(nightOnly.primary == .dark && nightOnly.tokens == KDProbe.night && nightOnly.primaryScheme == .dark)
-        for theme in ThemeRegistry.all where theme.supports != .both {
+        for theme in TestThemes.all where theme.supports != .both {
             #expect(theme.tokens(for: theme.primary) == theme.tokens, "\(theme.id)")
         }
     }
@@ -63,7 +63,7 @@ struct ThemePrimaryFormKDTests {
         #expect(LabVariant.dark.scheme(for: nightFirst) == .light, "the night-first theme's Day form is drawn too")
         #expect(LabVariant.dark.scheme(for: dayFirst) == .dark)
         // A one-form theme: the look pins it to its own form whichever scheme the variant asks for.
-        for theme in ThemeRegistry.all where theme.supports != .both {
+        for theme in TestThemes.all where theme.supports != .both {
             for v in LabVariant.allCases {
                 #expect(theme.scheme(for: v.scheme(for: theme)) == theme.primaryScheme, "\(theme.id) \(v)")
             }

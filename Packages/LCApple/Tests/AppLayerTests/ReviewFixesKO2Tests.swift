@@ -71,7 +71,7 @@ struct StartFreshQAFileOnlyReviewKO2Tests {
 @Suite("KO2 review: an old saved pin still decodes (source)")
 struct OldPinDecodesReviewKO2Tests {
     @Test func pinnedJourneyStartAtIsOptionalWithADefault() throws {
-        let s = try SourceTree.read("Commute.swift")
+        let s = try SourceTree.read("CommuteStore.swift")
         // Synthesized Codable decodes a missing optional key as nil, so a pin saved before this field existed still loads.
         #expect(s.contains("var startAt: Date? = nil"))
         #expect(!s.contains("var startAt: Date\n"))

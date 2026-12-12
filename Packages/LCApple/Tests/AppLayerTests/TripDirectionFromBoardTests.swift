@@ -31,19 +31,13 @@ private func nadine380Board() throws -> BoardWire {
 private let nadine = Station(id: "490010146L", name: "Nadine Street", lat: 51.4846, lon: 0.0390)
 
 @MainActor
-private func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-    for _ in 0..<2000 where !condition() { try await Task.sleep(for: .milliseconds(5)) }
-    if !condition() { Issue.record("waitFor timed out after 10 s", sourceLocation: sourceLocation) }
-}
-
-@MainActor
 private func opened(_ board: BoardWire, id: String, name: String) async throws -> (BoardRowModel, BoardOpenRequest) {
     let p = StubProvider(boards: [.departures: board], caps: .baseline)
-    let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+    let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
     var got: [BoardOpenRequest] = []
     s.onOpenDeparture = { got.append($0) }
     s.start()
-    try await waitFor { !s.model.rows.isEmpty }
+    await waitUntil { !s.model.rows.isEmpty }
     let row = try #require(s.model.rows.first)
     s.send(row.tapIntent)
     s.stop()
@@ -89,7 +83,7 @@ struct DirectionLabelFlagTests {
 
 }
 
-@Suite("R163: the row's direction never changes how the run is matched")
+@Suite("R163: the row's direction never changes how the run is matched", .endsAHang)
 @MainActor
 struct TripDirectionMatchingTests {
     /// A DLR row: TfL's platform word is in `direction`; the broker leaves the label unsigned on purpose (heading only).
@@ -172,7 +166,7 @@ struct BoardRowShownDirectionTests {
     }
 }
 
-@Suite("R163: a row opened on the new Board starts a trip that carries its direction")
+@Suite("R163: a row opened on the new Board starts a trip that carries its direction", .endsAHang)
 @MainActor
 struct TripDirectionFromBoardTests {
     @Test func theOpenRequestCarriesTheRowsDirection() async throws {

@@ -86,7 +86,7 @@ struct BoundSlantX2Tests {
     }
 
     @Test func everyScreenThatDrawsTheBoundGoesThroughTheOneModifier() {
-        for path in ["Sources/CommuterChassis/Trip/TripText.swift", "Sources/TemplateCommuter/CommuterBoardSkins.swift"] {
+        for path in ["Sources/CommuterChassis/Trip/TripText.swift", "Sources/TokenSkins/SkinBoard.swift"] {
             let s = source(path)
             #expect(!s.isEmpty, "\(path) read")
             #expect(!s.contains("Text(heading.text()).italic()") && !s.contains("Text(h.text()).italic()"), "X2-4: \(path) keeps a plain italic")

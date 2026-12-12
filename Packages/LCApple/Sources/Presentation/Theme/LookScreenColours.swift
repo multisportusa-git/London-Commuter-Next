@@ -5,7 +5,7 @@ import SwiftUI
 ///
 /// The Planner, the Find a Station sheet and the landing page are legacy screens: they drew with the legacy Day / Night
 /// palette (`ThemeManager`), while the window and its sheets are pinned to the LOOK's colour scheme (`Look.pinnedScheme`).
-/// On a dark-only look (Obsidian) that gave a pale page under white nav titles and dark system controls. These colours come
+/// On a dark-only look that gave a pale page under white nav titles and dark system controls. These colours come
 /// from the same tokens the new-layer screens draw with (`Theme.drawnTokens`), for the same Appearance choice and system
 /// scheme, so a legacy page and the chrome round it always agree.
 public struct LookScreenColours: Equatable, Sendable {
@@ -31,7 +31,7 @@ extension Look {
         let t = theme.drawnTokens(env.scheme, solid: env.forcedSolid, reduceMotion: false, appearance: choice)
         let c = t.colors
         let readsEverywhere: (Color) -> Bool = {
-            CommuterContrast.ratio($0, c.background) >= 4.5 && CommuterContrast.ratio($0, c.surface) >= 4.5
+            WCAGContrast.ratio($0, c.background) >= 4.5 && WCAGContrast.ratio($0, c.surface) >= 4.5
         }
         let muted = readsEverywhere(c.textSecondary) ? c.textSecondary : c.textPrimary
         let accent = readsEverywhere(c.accentText) ? c.accentText : c.textPrimary

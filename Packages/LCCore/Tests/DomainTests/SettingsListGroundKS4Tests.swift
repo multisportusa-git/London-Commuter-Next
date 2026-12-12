@@ -12,24 +12,6 @@ import SourceTreeSupport  // R-INT: v4 read ../LondonCommuter/X by path; LC Next
 //   sweep: the Stations tab's saved-stations List (MyStationsView) had the same leak and gets the same fix.
 // The scheme rule itself (Core) is pinned too; the wiring is checked in the source, as for KS (the pages are app-target views).
 
-@Suite("KS4: the page's scheme comes from Appearance, not the phone")
-struct SettingsListSchemeKS4Tests {
-    @Test func dayOnADarkPhoneIsLight() {
-        #expect(SettingsChromeScheme.resolve(themeRaw: "day", systemIsDark: true) == .light)
-    }
-
-    @Test func nightOnALightPhoneIsDark() {
-        #expect(SettingsChromeScheme.resolve(themeRaw: "night", systemIsDark: false) == .dark)
-        #expect(SettingsChromeScheme.resolve(themeRaw: "highContrast", systemIsDark: false) == .dark)
-    }
-
-    @Test func autoFollowsThePhone() {
-        #expect(SettingsChromeScheme.resolve(themeRaw: "auto", systemIsDark: true) == .dark)
-        #expect(SettingsChromeScheme.resolve(themeRaw: "auto", systemIsDark: false) == .light)
-        #expect(SettingsChromeScheme.resolve(themeRaw: nil, systemIsDark: true) == .dark)
-    }
-}
-
 @Suite("KS4: the Look page, the saved-routes list and the saved-stations list paint the look's ground (source)")
 struct SettingsListGroundWiringKS4Tests {
     private func source(_ name: String) throws -> String {
@@ -65,14 +47,5 @@ struct SettingsListGroundWiringKS4Tests {
         let list = String(s[..<end.lowerBound])
         #expect(list.contains(".settingsListGround("), "ground, separators and scheme from the shared modifier")
         #expect(list.contains(".listRowBackground(style.tokens.surface)"), "rows sit on the look's surface")
-    }
-
-    // Sweep
-    @Test func theSavedStationsListPaintsItsRowsAndGroundInTheLook() throws {
-        let s = try source("StationSearchView.swift")
-        let at = try #require(s.range(of: "struct MyStationsView"))
-        let body = String(s[at.lowerBound...])
-        #expect(body.contains(".settingsListGround("), "ground, separators and scheme from the shared modifier")
-        #expect(body.contains(".listRowBackground(tokens.surface)"), "rows sit on the look's surface")
     }
 }

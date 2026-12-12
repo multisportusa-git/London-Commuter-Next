@@ -43,7 +43,7 @@ private enum KFRender {
     static func png(_ theme: String, _ mode: NearMeModel.Mode, _ type: DynamicTypeSize, filter: Set<StationModeFilter>, empty: Bool = false, hidden: Int = 0) -> Data? {
         let find = FindBoardModel.make(query: "", results: .empty(Reason("noQuery")), favourites: [], nearby: [], favouriteIDs: [], now: now)
         let view = NearMeScreen(model: model(mode, filter: filter, empty: empty, hidden: hidden), find: find, walkPills: false, send: { _ in })
-            .environment(\.theme, ThemeRegistry.theme(theme))
+            .environment(\.theme, TestThemes.theme(theme))
             .environment(\.dynamicTypeSize, type)
         return GoldenRender.png(view, variant: .normal, scheme: .light)
     }
@@ -96,11 +96,11 @@ struct StationsFilterKFRenderTests {
 
     @Test(arguments: themes)
     func theScrollCueIsDrawnOnTheRowInEveryThemeAndAnUnmeasuredRowShowsIt(_ theme: String) throws {
-        let tokens = ThemeRegistry.theme(theme).drawnTokens(.light, solid: nil, reduceMotion: false)
+        let tokens = TestThemes.theme(theme).drawnTokens(.light, solid: nil, reduceMotion: false)
         func row(_ cue: Bool?) -> Data? {
             let view = NearMeFilterRow(selected: [], tokens: tokens, send: { _ in }, cueOverride: cue)
                 .frame(width: 390).background(tokens.colors.background)
-                .environment(\.theme, ThemeRegistry.theme(theme))
+                .environment(\.theme, TestThemes.theme(theme))
             return GoldenRender.png(view, variant: .normal, scheme: .light)
         }
         let on = row(true), off = row(false), measured = row(nil)

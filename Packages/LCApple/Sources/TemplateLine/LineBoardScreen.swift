@@ -1,6 +1,7 @@
 import Presentation
 import Application
 import SwiftUI
+import Domain
 
 // Line's Station Board (brief 4.1; Change 265, K19): the station heads a list of departures, each with its time in a column
 // (struck through when cancelled), destination and direction, status, operator, coaches and the delay or cancellation
@@ -12,7 +13,10 @@ import SwiftUI
 struct LineBoardView: View {
     let model: BoardModel
     let ctx: SlotContext
+    /// The host's `board` slot: the departures list in the board style the rider chose.
+    let styled: AnyView
     @Environment(\.chassisClock) private var clock
+    @Environment(\.chassisAppearanceChoice) private var choice
 
     var body: some View {
         let plan = LineBoardPlan.make(model, now: clock.now())
@@ -24,7 +28,12 @@ struct LineBoardView: View {
             if built.contains(.boardTabs) { LineBoardTabs(model: model, ctx: ctx) }
             if built.contains(.boardFilters) { LineBoardFilters(model: model, ctx: ctx) }
             if built.contains(.states) { LineBoardState(model: model, ctx: ctx) }
-            LineBoardStrip(model: model, plan: plan, ctx: ctx, showsCalls: built.contains(.callingPoints))
+            // A style draws departures; the Platforms tab is the template's in every style.
+            if choice.boardStyle == .theme || model.selectedTab == .platforms {
+                LineBoardStrip(model: model, plan: plan, ctx: ctx, showsCalls: built.contains(.callingPoints))
+            } else {
+                styled
+            }
             if built.contains(.boardMessages) { LineBoardMessages(model: model, ctx: ctx) }
             LineBoardFooter(model: model, ctx: ctx)
         }
@@ -256,7 +265,7 @@ struct LineBoardStrip: View {
                     case .station:
                         LineStationNode(model: model, ctx: ctx, divider: divider)
                     case .departure(let r):
-                        LineDepartureRow(model: model, row: r, ctx: ctx, divider: divider)
+                        LineDepartureRow(model: model, row: r, ctx: ctx.marked(r.row.routeMark), divider: divider)
                     case .call(_, _, let p):
                         LineCallingTick(point: p, ctx: ctx, above: previousIsCall ? .ahead : .none, below: nextIsCall ? .ahead : .none,
                                         divider: divider)
@@ -399,13 +408,13 @@ struct LineOperatorLine: View {
     @Environment(\.chassisGlyphColours) private var glyphColours
 
     /// The plate style: official colour as a fill, or a white plate framed in it, or none (an operator, the Theme setting, High Contrast).
-    private func plate(_ palette: LinePalette) -> CommuterBadgeStyle {
+    private func plate(_ palette: LinePalette) -> OfficialBadgeStyle {
         guard let badge, !palette.isSolid else { return .plain }
         let official = ChassisOfficial.colour(env: lineSource, glyphs: glyphColours, key: badge)
-        return CommuterBadgeStyle.resolve(official: official, ground: palette.ground, solid: palette.isSolid, words: true)
+        return OfficialBadgeStyle.resolve(official: official, ground: palette.ground, solid: palette.isSolid, words: true)
     }
 
-    private func ink(_ style: CommuterBadgeStyle, _ palette: LinePalette) -> Color {
+    private func ink(_ style: OfficialBadgeStyle, _ palette: LinePalette) -> Color {
         switch style {
         case .plain: palette.quiet
         case let .filled(_, ink): ink
@@ -413,7 +422,7 @@ struct LineOperatorLine: View {
         }
     }
 
-    @ViewBuilder private func plated<V: View>(_ name: V, _ style: CommuterBadgeStyle, _ palette: LinePalette) -> some View {
+    @ViewBuilder private func plated<V: View>(_ name: V, _ style: OfficialBadgeStyle, _ palette: LinePalette) -> some View {
         let radius = palette.tokens.shape.radiusS
         switch style {
         case .plain:

@@ -6,45 +6,7 @@ import SwiftUI
 
 // Q4 (JB, 23 Oct): the landing page shown once per cold launch after the splash. A greeting ("Heya", editable in
 // Settings), "Where to from here?", a bubble-style destination search, and bubbles of quick destinations. It hands the
-// chosen place to the Planner tab through UserDefaults (`planner.prefillDestination`, and `planner.prefillStart` only when
-// the rider changed the start from the current location); the Planner reads and clears them.
-
-// MARK: - Model
-
-/// The landing page's saved settings: the greeting and the bubbles' names, places and order. Robust to bad stored data.
-public final class LandingConfig: ObservableObject {
-    static let greetingKey = "landing.greeting"
-    static let bubblesKey = "landing.bubbles"
-    static let defaultGreeting = LandingRules.defaultGreeting
-
-    private let defaults: any KeyValueStore
-
-    @Published var greeting: String {
-        didSet { defaults.set(greeting, forKey: Self.greetingKey) }
-    }
-    @Published var bubbles: [LandingBubble] {
-        didSet {
-            if let data = try? JSONEncoder().encode(bubbles) { defaults.set(data, forKey: Self.bubblesKey) }
-        }
-    }
-
-public     init(defaults: any KeyValueStore = AppAmbient.standard) {
-        self.defaults = defaults
-        greeting = defaults.string(forKey: Self.greetingKey) ?? Self.defaultGreeting
-        let stored = defaults.data(forKey: Self.bubblesKey).flatMap { try? JSONDecoder().decode([LandingBubble].self, from: $0) }
-        bubbles = LandingRules.sanitised(stored)
-    }
-
-    /// The greeting drawn: empty or blank falls back to "Heya".
-    var shownGreeting: String { LandingRules.shownGreeting(greeting) }
-
-    func rename(_ id: String, to name: String) { bubbles = LandingRules.renamed(bubbles, id: id, to: name) }
-
-    func resetToDefaults() {
-        greeting = Self.defaultGreeting
-        bubbles = LandingRules.defaultBubbles()
-    }
-}
+// chosen place to the Planner tab (`LandingConfig.sendToPlanner`).
 
 // MARK: - Layout
 
@@ -88,10 +50,10 @@ private struct LandingFlow: Layout {
 // MARK: - The page
 
 struct LandingView: View {
-    @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(AppSettings.self) var settings
+    @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
-    @EnvironmentObject var config: LandingConfig
+    @Environment(LandingConfig.self) var config
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -206,11 +168,11 @@ struct LandingView: View {
             StationSearchView(onSelect: { station in
                 withAnimation { destination = station.name }
             })
-            .environmentObject(settings).environment(location).environmentObject(commute)
+            .environment(settings).environment(location).environment(commute)
         }
         .sheet(isPresented: $showStartSearch) {
             StationSearchView(onSelect: { station in startName = station.name })
-                .environmentObject(settings).environment(location).environmentObject(commute)
+                .environment(settings).environment(location).environment(commute)
         }
         .sheet(isPresented: $showFavourites) {
             LandingPlacePicker(title: "Favourites", places: settings.savedStations.map(\.name),
@@ -252,10 +214,7 @@ struct LandingView: View {
 
     /// Hands the place to the Planner (which reads and clears the keys), then leaves the landing page.
     private func open(_ place: String) {
-        let defaults = AppAmbient.standard
-        defaults.set(place, forKey: "planner.prefillDestination")
-        if let startName, !startName.isEmpty { defaults.set(startName, forKey: "planner.prefillStart") }
-        else { defaults.removeObject(forKey: "planner.prefillStart") }
+        config.sendToPlanner(place, from: startName)
         pickerBubble = nil
         showFavourites = false
         commute.selectedTab = .planner
@@ -273,7 +232,7 @@ private extension View {
 }
 
 /// A small sheet listing places; tapping one opens it.
-private struct LandingPlacePicker: View {
+struct LandingPlacePicker: View {
     let title: String
     let places: [String]
     let empty: String
@@ -310,8 +269,8 @@ private struct LandingPlacePicker: View {
 
 /// Settings > Landing page: the greeting, each bubble's name and places, and the bubbles' order.
 struct LandingSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var config: LandingConfig
+    @Environment(AppSettings.self) var settings
+    @Environment(LandingConfig.self) var config
     @Environment(\.colorScheme) private var colorScheme
 
     private var tokens: ThemeTokens {
@@ -321,7 +280,7 @@ struct LandingSettingsPage: View {
     var body: some View {
         List {
             Section {
-                TextField(LandingConfig.defaultGreeting, text: $config.greeting)
+                TextField(LandingRules.defaultGreeting, text: Bindable(config).greeting)
                     .foregroundColor(tokens.ink)
                     .a11yID(A11yID.landingGreetingField)
             } header: {
@@ -349,12 +308,12 @@ struct LandingSettingsPage: View {
                             }
                         }
                         Spacer(minLength: 0)
-                        Button { move(index, by: -1) } label: { Image(systemName: "chevron.up") }
+                        Button { config.move(index, by: -1) } label: { Image(systemName: "chevron.up") }
                             .disabled(index == 0)
                             .buttonStyle(.borderless)
                             .accessibilityLabel("Move \(bubble.name) up")
                             .a11yID(A11yID.landingMoveUp(bubble.id))
-                        Button { move(index, by: 1) } label: { Image(systemName: "chevron.down") }
+                        Button { config.move(index, by: 1) } label: { Image(systemName: "chevron.down") }
                             .disabled(index == config.bubbles.count - 1)
                             .buttonStyle(.borderless)
                             .accessibilityLabel("Move \(bubble.name) down")
@@ -378,19 +337,13 @@ struct LandingSettingsPage: View {
         .navigationTitle("Landing page")
         .navigationBarTitleDisplayMode(.inline)
     }
-
-    private func move(_ index: Int, by delta: Int) {
-        let target = index + delta
-        guard config.bubbles.indices.contains(index), config.bubbles.indices.contains(target) else { return }
-        config.bubbles.swapAt(index, target)
-    }
 }
 
 /// One bubble's name and places.
 struct LandingBubbleEditor: View {
     let bubbleID: String
-    @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var config: LandingConfig
+    @Environment(AppSettings.self) var settings
+    @Environment(LandingConfig.self) var config
     @Environment(\.colorScheme) private var colorScheme
     @State private var newPlace = ""
     @State private var draftName = ""
@@ -449,9 +402,8 @@ struct LandingBubbleEditor: View {
     }
 
     private func addPlace() {
-        let t = newPlace.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !t.isEmpty, let index, config.bubbles.indices.contains(index) else { return }
-        if !config.bubbles[index].places.contains(t) { config.bubbles[index].places.append(t) }
+        guard !newPlace.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, index != nil else { return }
+        config.addPlace(newPlace, to: bubbleID)
         newPlace = ""
     }
 }
@@ -484,8 +436,8 @@ extension TabBarItem {
 /// The same bar drawn on the landing page: a tap leaves the landing and opens that tab (Commute asks To Work / To Home).
 /// M0-K81-theme-3: drawn by `FloatingTabBar` (CommuterFeatures) in the live look, like the main tabs.
 struct LandingTabBar: View {
-    @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(AppSettings.self) var settings
+    @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(AppPrefs.self) private var prefs
     private var stored: String { get { prefs.tabOrder } nonmutating set { prefs.tabOrder = newValue } }
@@ -505,9 +457,9 @@ struct LandingTabBar: View {
         }
         .disabled(settings.isLocked)
         .confirmationDialog("Commute", isPresented: $askDirection, titleVisibility: .visible) {
-            Button("To Work") { commute.choose(.toWork, location: location.directionFix(now: AppAmbient.now())); onDone() }
-            Button("To Home") { commute.choose(.toHome, location: location.directionFix(now: AppAmbient.now())); onDone() }
-            Button("To Custom Leg(s)") { commute.openCustomLegs(location: location.directionFix(now: AppAmbient.now())); onDone() }
+            Button("To Work") { commute.choose(.toWork); onDone() }
+            Button("To Home") { commute.choose(.toHome); onDone() }
+            Button("To Custom Leg(s)") { commute.openCustomLegs(); onDone() }
             Button("Cancel", role: .cancel) {}
         }
     }
@@ -515,7 +467,7 @@ struct LandingTabBar: View {
 
 /// Settings > Button bar order: move a button up or down, or reset to the default order.
 struct TabBarSettingsPage: View {
-    @EnvironmentObject var settings: AppSettings
+    @Environment(AppSettings.self) var settings
     @Environment(AppPrefs.self) private var prefs
     private var stored: String { get { prefs.tabOrder } nonmutating set { prefs.tabOrder = newValue } }
     @Environment(\.colorScheme) private var colorScheme
@@ -570,33 +522,25 @@ struct TabBarSettingsPage: View {
 
 // MARK: - Smart journey start (Q5)
 
-/// JB 23 Oct: no GPS position (Home, Work or any other) starts a journey. At a TfL or rail stop the app only ASKS: with a
-/// known route "start your commute?"; without one, line, direction and time as bubbles. Manual start always works, and
-/// the whole feature is a Settings toggle (Settings > Commute > Smart journey start).
-extension SmartStart {
-    static let enabledKey = "journey.smartStart"
-    static var isEnabled: Bool { AppAmbient.standard.object(forKey: enabledKey) as? Bool ?? true }
-}
-
 struct SmartStartSheet: View {
     let station: Station
     let knownDirection: CommuteDirection?
+    let store: SmartStartStore
     let onClose: () -> Void
 
-    @EnvironmentObject var settings: AppSettings
-    @EnvironmentObject var commute: CommuteStore
+    @Environment(AppSettings.self) var settings
+    @Environment(CommuteStore.self) var commute
     @Environment(RiderLocation.self) var location
     @Environment(\.tripRoot) private var tripRoot
     @Environment(\.colorScheme) private var scheme
 
-    @State private var departures: [Departure] = []
-    @State private var loaded = false
     @State private var showBubbles = false
     @State private var line: String?
     @State private var direction: String?
     @State private var note: String?
 
     private var tokens: ThemeTokens { LCStyle(settings: settings, scheme: scheme).tokens }
+    private var departures: [Departure] { store.departures ?? [] }
     private var lines: [String] { Array(Set(departures.map(\.line))).sorted() }
     private var directions: [String] {
         guard let line else { return [] }
@@ -608,9 +552,9 @@ struct SmartStartSheet: View {
             Text("You are at \(lcDisplayName(station.name))").font(.title3.weight(.bold)).foregroundColor(tokens.ink)
             if let knownDirection, !showBubbles {
                 Text("Start your commute \(knownDirection == .toWork ? "to work" : "to home")?").foregroundColor(tokens.ink)
-                bubble("Yes, start") { commute.choose(knownDirection, location: location.directionFix(now: AppAmbient.now())); onClose() }
+                bubble("Yes, start") { commute.choose(knownDirection); onClose() }
                 bubble("Somewhere else") { showBubbles = true }
-            } else if !loaded {
+            } else if store.departures == nil {
                 ProgressView()
             } else if departures.isEmpty {
                 Text("No services found here right now.").foregroundColor(tokens.muted)
@@ -637,11 +581,7 @@ struct SmartStartSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(tokens.background.ignoresSafeArea())
         .presentationDetents([.medium, .large])
-        .task {
-            let all = (try? await AppAmbient.broker.fetchArrivals(for: station.id)) ?? []
-            departures = all
-            loaded = true
-        }
+        .task { await store.loadDepartures(at: station) }
     }
 
     private func start(line: String, direction: String, minutes: Int) {

@@ -2,6 +2,7 @@ import Presentation
 import Application
 import Domain
 import SwiftUI
+import LookFeature
 
 // Settings S0 (2026-10-07): shared building blocks for the new Settings
 // hub (SettingsHubView.swift) and its six pages (SettingsPages.swift).
@@ -55,8 +56,8 @@ struct SettingsRow: View {
 /// (tap targets into the picker/editor, travel windows) lands in Settings
 /// Phase S2; for S0 this is a read-only preview of what's already saved.
 struct CommuteHeroCard: View {
-    @EnvironmentObject var commute: CommuteStore
-    @EnvironmentObject var settings: AppSettings
+    @Environment(CommuteStore.self) var commute
+    @Environment(AppSettings.self) var settings
     @Environment(\.colorScheme) var colorScheme
     let tokens: ThemeTokens
     /// Q5: tapping the card opens the leg editor, where the rider saves it as the morning or the evening commute.
@@ -74,7 +75,7 @@ struct CommuteHeroCard: View {
                                        initial: commute.morningRoute ?? commute.eveningRoute,
                                        purpose: .morning) { editing = false }
                 }
-                .liveLookUnlessClassic()   // K82A: the sheet is its own presentation; without the look its nav title drew black on black
+                .liveLook(ambient.liveLook)   // K82A: the sheet is its own presentation; without the look its nav title drew black on black
             }
     }
 

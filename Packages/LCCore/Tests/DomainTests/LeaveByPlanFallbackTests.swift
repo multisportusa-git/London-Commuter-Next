@@ -87,17 +87,15 @@ struct LeaveByPlanFallbackTests {
 
     @Test func aDirectServiceStillWorks() {
         // R193 (Change 194): a National Rail row is the plan's train at its time and the way it runs (Dartford placed).
-        let saved = TripPlan.terminusCoordinates
-        defer { TripPlan.terminusCoordinates = saved }
-        TripPlan.terminusCoordinates[TripPlan.placeKey("Dartford")] = .init(latitude: 51.4467, longitude: 0.2188)
-        let plan = TripPlan(routes: [directPlan(boardIn: 900)])
+        let placed = RailFacts(termini: [TripPlan.placeKey("Dartford"): .init(latitude: 51.4467, longitude: 0.2188)])
+        let plan = TripPlan(routes: [directPlan(boardIn: 900)], rail: placed)
         let dartford = train(to: "Dartford", in: 900)
         let r = rows([train(to: "London Cannon Street", in: 600), dartford], plan, walk: tenMinuteWalk)
         #expect(LeaveBy.best(in: r, requireRoute: true, hasDestination: true, plan: plan)?.id == dartford.id)
         // Too tight for the walk: shown as it is, not "nothing to catch". The plan is for that train (R193: a National
         // Rail row is the planned one only at the planned time).
         let tight = train(to: "Dartford", in: 300)
-        let tightPlan = TripPlan(routes: [directPlan(boardIn: 300)])
+        let tightPlan = TripPlan(routes: [directPlan(boardIn: 300)], rail: placed)
         let rt = rows([tight], tightPlan, walk: tenMinuteWalk)
         #expect(LeaveBy.best(in: rt, requireRoute: true, hasDestination: true, plan: tightPlan) == nil)
         guard case .onBoard(let shown) = LeaveBy.fallback(rows: rt, plan: tightPlan, hasDestination: true, now: base) else {

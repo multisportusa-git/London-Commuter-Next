@@ -2,7 +2,7 @@ import Application
 import Domain
 import SwiftUI
 
-// Change 237: the Commute tab in the active template and theme (Labs `newCommute`). The Chassis builds each part from
+// Change 237: the Commute tab in the active template and theme. The Chassis builds each part from
 // the screen model in the theme's tokens (colours, type roles, shapes) and arranges them in order, or hands them to the
 // template's commute renderer (`Template.commute`), which arranges them. No theme draws its own Commute skins yet, so
 // every built template x theme draws this screen with no per-theme code (ADR-023, ADR-032). Like every host: the accessible
@@ -62,7 +62,7 @@ public struct CommuteScreenView: View {
     public var body: some View {
         // A chosen theme always draws in its own tokens (Change 248); above the text-size limit only the arrangement
         // changes (the template's renderer gives way to the one-column order). No theme: the Chassis tokens.
-        let arranged = theme.map { typeSize <= template.textLimit(template.commute, theme: $0) } ?? false
+        let arranged = theme.flatMap { t in template.map { typeSize <= $0.textLimit($0.commute, theme: t) } } ?? false
         let tokens = theme?.drawnTokens(scheme, solid: solid, reduceMotion: reduceMotion, typeSize: typeSize, appearance: appearance)
             ?? ChassisDefaults.tokens.resolved(solid, reduceMotion: reduceMotion)
         let ctx = ChassisLockGate.context(tokens: tokens, send: send, lock: lock)
@@ -74,7 +74,7 @@ public struct CommuteScreenView: View {
             ChassisLockBar(.commute, tint: tokens.controlTint, send: ctx.send)
             ChassisScroll(isStatic: staticLayout) {
                 Group {
-                    if arranged, let screen = template.commute.screen {
+                    if arranged, let screen = template?.commute.screen {
                         screen(model, ctx, slots)
                     } else {
                         VStack(alignment: .leading, spacing: Space.m) {
@@ -95,7 +95,7 @@ public struct CommuteScreenView: View {
             .refreshable { await ChassisLockGate.refresh(refresh, lock: lock)() }
         }
         .foregroundStyle(tokens.colors.textPrimary)
-        .background(ChassisGround(ground: arranged ? template.commute.ground : nil, ctx: ctx, solid: solid).ignoresSafeArea())
+        .background(ChassisGround(ground: arranged ? template?.commute.ground : nil, ctx: ctx, solid: solid).ignoresSafeArea())
         .chassisA11yOverride()
     }
 }
@@ -157,12 +157,7 @@ struct CommuteParts {
     /// The words of a badge with no official colour: they sit on `surfaceRaised`, which is a dark plate in some themes (Wayfinder's
     /// Night Plate) under light-ground `textPrimary`, so take whichever of the theme's two word colours reads better on it.
     static func plainBadgeInk(_ colors: ThemeColors) -> Color {
-        // The theme's own two word roles first (they keep the look); under a Palette accent both can fail on the plate (Monochrome:
-        // black on Night Plate), so white and black are the last resort and one of them always reaches 4.5:1.
-        let plate = colors.surfaceRaised
-        func best(_ c: [Color]) -> Color { c.max { CommuterContrast.ratio($0, plate) < CommuterContrast.ratio($1, plate) }! }
-        let own = best([colors.textPrimary, colors.textOnAccent])
-        return CommuterContrast.ratio(own, plate) >= 4.5 ? own : best([.white, .black])
+        [colors.textPrimary, colors.textOnAccent].max { WCAGContrast.ratio($0, colors.surfaceRaised) < WCAGContrast.ratio($1, colors.surfaceRaised) }!
     }
 
     private func badge(_ text: String, mode: WireMode, lineID: String?) -> some View {

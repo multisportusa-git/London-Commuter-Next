@@ -31,14 +31,8 @@ private func duplicateTubeBoard() throws -> BoardWire {
 }
 
 @MainActor
-private func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-    for _ in 0..<2000 where !condition() { try await Task.sleep(for: .milliseconds(5)) }
-    if !condition() { Issue.record("waitFor timed out after 10 s", sourceLocation: sourceLocation) }
-}
-
-@MainActor
 private func store(_ p: StubProvider, id: String = "CTN", name: String = "Charlton") -> BoardStore {
-    BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+    BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
 }
 
 private let arrivalsCaps = BrokerStatus(status: "ok", apiVersion: "1", capabilities: [.arrivals, .board, .arrivalsBoard])
@@ -86,7 +80,7 @@ struct BoardRowIdentityTests {
     }
 }
 
-@Suite("R89: board store opens a departure")
+@Suite("R89: board store opens a departure", .endsAHang)
 @MainActor
 struct BoardOpenDepartureTests {
     @Test func openServiceOnARailRowOpensThatService() async throws {
@@ -95,7 +89,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 5 }
+        await waitUntil { s.model.rows.count == 5 }
         s.send(.openService(serviceId: "202610127100002"))
         #expect(opened.count == 1)
         let r = try #require(opened.first)
@@ -112,7 +106,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 3 }
+        await waitUntil { s.model.rows.count == 3 }
         let row = try #require(s.model.rows.first { $0.vehicleId == "312" })
         s.send(.openRoute(line: row.line.value, vehicleId: row.vehicleId))
         #expect(opened.count == 1 && opened.first?.departure.vehicleId == "312" && opened.first?.departure.line == "Jubilee")
@@ -126,7 +120,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 1 }
+        await waitUntil { s.model.rows.count == 1 }
         s.send(.openRoute(line: "422", vehicleId: "LJ15JWK"))
         #expect(opened.first?.departure.vehicleId == "LJ15JWK" && opened.first?.departure.mode == "bus" && opened.first?.departure.platform == "B")
         s.stop()
@@ -138,7 +132,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 3 }
+        await waitUntil { s.model.rows.count == 3 }
         s.send(.openRoute(line: "Jubilee", vehicleId: "31")) // a prefix of 312
         s.send(.openRoute(line: "jubilee", vehicleId: "312")) // wrong case
         s.send(.openRoute(line: "Central", vehicleId: "312")) // another line
@@ -156,7 +150,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 5 }
+        await waitUntil { s.model.rows.count == 5 }
         s.send(.openService(serviceId: "20261012710000"))
         s.send(.openService(serviceId: "202610127100002 "))
         #expect(opened.isEmpty)
@@ -169,7 +163,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 3 }
+        await waitUntil { s.model.rows.count == 3 }
         #expect(s.model.rows.map(\.id) == ["Jubilee/312", "Jubilee/312#1", "Jubilee/330"])
         // The row's own id: the repeat is the second row (Wembley Park), whatever is expanded, never the first.
         s.send(s.model.rows[1].tapIntent)
@@ -190,7 +184,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 36 }
+        await waitUntil { s.model.rows.count == 36 }
         let dlr = s.model.rows.filter { $0.mode == .dlr }
         #expect(dlr.count > 1 && dlr.allSatisfy { $0.serviceId == nil && $0.vehicleId == nil })
         let last = try #require(dlr.last)
@@ -211,7 +205,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 2 }
+        await waitUntil { s.model.rows.count == 2 }
         #expect(s.model.rows[0].id != s.model.rows[1].id)
         s.send(s.model.rows[1].tapIntent)
         #expect(opened.last?.departure.destination == "Aldgate" && opened.last?.departure.vehicleId == nil)
@@ -229,9 +223,9 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 5 && s.model.tabs.contains(.arrivals) }
+        await waitUntil { s.model.rows.count == 5 && s.model.tabs.contains(.arrivals) }
         s.send(.selectTab(.arrivals))
-        try await waitFor { s.model.rows.contains { $0.origin != nil } }
+        await waitUntil { s.model.rows.contains { $0.origin != nil } }
         let row = try #require(s.model.rows.first)
         s.send(row.tapIntent)
         #expect(opened.isEmpty && s.model.expandedRowID == row.id, "an arrival is expanded, never opened")
@@ -242,7 +236,7 @@ struct BoardOpenDepartureTests {
         let p = StubProvider(boards: [.departures: try goldenBoard("board-rail")], caps: .baseline)
         let s = store(p)
         s.start()
-        try await waitFor { s.model.rows.count == 5 }
+        await waitUntil { s.model.rows.count == 5 }
         let row = try #require(s.model.rows.first)
         s.send(row.tapIntent)
         #expect(s.model.expandedRowID == row.id)
@@ -255,7 +249,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 5 }
+        await waitUntil { s.model.rows.count == 5 }
         s.send(.openRow(id: "202610127100099"))
         s.send(.openRow(id: ""))
         #expect(opened.isEmpty && s.model.expandedRowID == nil)
@@ -268,14 +262,14 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 5 }
+        await waitUntil { s.model.rows.count == 5 }
         s.send(.openService(serviceId: "202610127100003"))
         #expect(opened.count == 1)
 
         // The next board no longer lists that service.
         await p.replaceBoard(.departures, try goldenBoard("board-bus")) // a different, shorter board
         await s.refresh()
-        try await waitFor { s.model.rows.count == 1 }
+        await waitUntil { s.model.rows.count == 1 }
         s.send(.openService(serviceId: "202610127100003"))
         #expect(opened.count == 1, "the service is no longer on the current board")
         s.stop()
@@ -287,14 +281,14 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 5 && s.model.tabs.contains(.arrivals) }
+        await waitUntil { s.model.rows.count == 5 && s.model.tabs.contains(.arrivals) }
         s.send(.selectTab(.arrivals))
-        try await waitFor { s.model.rows.contains { $0.origin != nil } }
+        await waitUntil { s.model.rows.contains { $0.origin != nil } }
         s.send(.openService(serviceId: "202610127100006")) // an arrival
         s.send(.openService(serviceId: "202610127100001")) // a departure, but this is the arrivals tab
         #expect(opened.isEmpty)
         s.send(.selectTab(.departures))
-        try await waitFor { s.model.rows.count == 5 && s.model.selectedTab == .departures }
+        await waitUntil { s.model.rows.count == 5 && s.model.selectedTab == .departures }
         s.send(.openService(serviceId: "202610127100001"))
         #expect(opened.count == 1)
         s.stop()
@@ -315,7 +309,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { if case .failed = s.model.content { true } else { false } }
+        await waitUntil { if case .failed = s.model.content { true } else { false } }
         s.send(.openService(serviceId: "202610127100001"))
         s.send(.openRoute(line: "Jubilee", vehicleId: "312"))
         #expect(opened.isEmpty)
@@ -326,7 +320,7 @@ struct BoardOpenDepartureTests {
         let p = StubProvider(boards: [.departures: try goldenBoard("board-rail")], caps: .baseline)
         let s = store(p)
         s.start()
-        try await waitFor { s.model.rows.count == 5 }
+        await waitUntil { s.model.rows.count == 5 }
         s.send(.openService(serviceId: "202610127100001"))
         s.send(.openRoute(line: "Jubilee", vehicleId: "312"))
         #expect(s.model.rows.count == 5)
@@ -339,7 +333,7 @@ struct BoardOpenDepartureTests {
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitFor { s.model.rows.count == 5 }
+        await waitUntil { s.model.rows.count == 5 }
         s.send(.selectRow(id: "202610127100001"))
         #expect(s.model.expandedRowID == "202610127100001" && opened.isEmpty)
         s.stop()
@@ -349,8 +343,8 @@ struct BoardOpenDepartureTests {
 // MARK: The bridge entry
 
 @MainActor
-private func makeRoot(_ session: (any TripSessionProviding)?, on: Bool = true, locked: Bool = false) -> TripRoot {
-    TripRoot(session: { session }, lock: AppLock(locked: locked), isEnabled: { on }, now: { Date() })
+private func makeRoot(_ session: (any TripSessionProviding)?, locked: Bool = false) -> TripRoot {
+    TripRoot(session: { session }, lock: AppLock(locked: locked), now: { Date() })
 }
 
 @MainActor
@@ -369,7 +363,7 @@ struct BoardTripBridgeTests {
         let session = ScriptedTripSession()
         let root = makeRoot(session)
         let outcome = root.bridge.trackFromBoard(station: station, departure: boardDeparture(), lineID: "486")
-        #expect(outcome == .started && outcome.replacesLegacy)
+        #expect(outcome == .started && outcome.isAnswered)
         let request = session.started.first
         #expect(session.started.count == 1 && request?.alreadyOnBoard == false && request?.plan.origin == .newBoard)
         #expect(request?.plan.legs.first?.line == LineRef(id: "486", name: "486") && request?.plan.legs.first?.board.id == "490010146N")
@@ -383,10 +377,7 @@ struct BoardTripBridgeTests {
         #expect(session.started.first?.plan.origin == .legacyTrack)
     }
 
-    @Test func unavailableWhenTheBridgeIsOffOrUnwired() {
-        let off = ScriptedTripSession()
-        #expect(makeRoot(off, on: false).bridge.trackFromBoard(station: station, departure: boardDeparture()) == .unavailable)
-        #expect(off.started.isEmpty)
+    @Test func unavailableWhenTheBridgeIsUnwired() {
         #expect(makeRoot(nil).bridge.trackFromBoard(station: station, departure: boardDeparture()) == .unavailable)
     }
 
@@ -413,7 +404,7 @@ struct BoardHeldTripTests {
         let d = dlrRow.departure
         #expect(d.vehicleId == nil && d.serviceId == nil)
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let west = Station(id: "940GZZDLWHM", name: "West Ham", lat: 51.5284, lon: 0.0055)
         #expect(root.bridge.trackFromBoard(station: west, departure: d, lineID: nil) == .started)
         let leg = try #require(session.started.first?.plan.legs.first)
@@ -427,7 +418,7 @@ struct BoardHeldTripTests {
         let d = tubeRow.departure
         #expect(d.vehicleId == nil, "000 is no train number (R127)")
         let session = ScriptedTripSession()
-        let root = TripRoot(session: { session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { session }, lock: AppLock(locked: false), now: { Date() })
         let nwh = Station(id: "940GZZLUNWH", name: "Northwood Hills", lat: 51.600572, lon: -0.409464)
         #expect(root.bridge.trackFromBoard(station: nwh, departure: d, lineID: "metropolitan") == .started)
         let leg = try #require(session.started.first?.plan.legs.first)

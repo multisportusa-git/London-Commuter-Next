@@ -1,4 +1,4 @@
-# CORE closed world, member level (generated, reviewed)
+# UI closed world, member level (generated, reviewed)
 # R-INT 10 Dec: parameter ownership (__shared/__owned) dropped from every name, as closed_world.py names them
 # R-INT 10 Dec, Watch group (BrandMark, WatchPresentation), watchsimulator Debug build. Reasons:
 #   WidgetKit view API: the complication's view picks its layout by family and marks accent/label/background (drawing).
@@ -16,42 +16,14 @@
 #   (CTFontCreateWithName / CTFontCopyPostScriptName / CFErrorGetCode, already listed). No other file, bundle or
 #   system service is reached; nothing is written.
 (extension in Accessibility):Accessibility._AccessibilityNotifications.post()
-(extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>
 (extension in CoreText):Foundation.AttributedString.LineHeight
 (extension in Foundation):CoreGraphics.CGFloat._bridgeToObjectiveC()
-(extension in Foundation):Foundation.Measurement< where A: __C.NSDimension>
-(extension in Foundation):Foundation.Measurement<A>< where A: __C.NSDimension>
-(extension in Foundation):Foundation.Measurement<__C.NSUnitTemperature>< where A: __C.NSDimension>
-(extension in Foundation):Foundation._BridgedStoredNSError.code
-(extension in Foundation):Foundation._BridgedStoredNSError.init(_: A.Code, userInfo: [Swift.String : Any])
-(extension in Foundation):Foundation._KeyValueCodingAndObserving.observe<A>(_: Swift.KeyPath<A, A1>, options: __C.NSKeyValueObservingOptions, changeHandler: (A, Foundation.NSKeyValueObservedChange<A1>) -> ())
-(extension in Foundation):Swift.Array._bridgeToObjectiveC()
-(extension in Foundation):Swift.Dictionary._bridgeToObjectiveC()
-(extension in Foundation):Swift.Error.localizedDescription
-(extension in Foundation):Swift.String._bridgeToObjectiveC()
-(extension in Foundation):Swift.String.init(format: Swift.String, _: Swift.CVarArg...)
-(extension in Foundation):Swift.StringProtocol.capitalized
-(extension in Foundation):Swift.StringProtocol.caseInsensitiveCompare<A where A1: Swift.StringProtocol>(A1)
-(extension in Foundation):Swift.StringProtocol.components(separatedBy: Foundation.CharacterSet)
-(extension in Foundation):Swift.StringProtocol.components<A where A1: Swift.StringProtocol>(separatedBy: A1)
-(extension in Foundation):Swift.StringProtocol.localizedCaseInsensitiveCompare<A where A1: Swift.StringProtocol>(A1)
-(extension in Foundation):Swift.StringProtocol.localizedCaseInsensitiveContains<A where A1: Swift.StringProtocol>(A1)
-(extension in Foundation):Swift.StringProtocol.range<A where A1: Swift.StringProtocol>(of: A1, options: __C.NSStringCompareOptions, range: Swift.Range<Swift.String.Index>?, locale: Foundation.Locale?)
-(extension in Foundation):Swift.StringProtocol.replacingOccurrences<A, B where A1: Swift.StringProtocol, B1: Swift.StringProtocol>(of: A1, with: B1, options: __C.NSStringCompareOptions, range: Swift.Range<Swift.String.Index>?)
-(extension in Foundation):Swift.StringProtocol.trimmingCharacters(in: Foundation.CharacterSet)
 (extension in Foundation):__C.NSNumber.init(integerLiteral: Swift.Int)
 (extension in QuartzCore):__C.CAFrameRateRange.init(minimum: Swift.Float, maximum: Swift.Float, preferred: Swift.Float?)
 (extension in UIKit):__C.UIImage.baselineOffsetFromBottom
 (extension in WidgetKit):SwiftUI.EnvironmentValues.widgetFamily
 (extension in WidgetKit):SwiftUI.View.widgetAccentable(Swift.Bool)
 (extension in WidgetKit):SwiftUI.View.widgetLabel<A where A1: SwiftUI.View>(label: () -> A1)
-(extension in _MapKit_SwiftUI):SwiftUI.ForEach< where C: _MapKit_SwiftUI.MapContent>
-(extension in _MapKit_SwiftUI):SwiftUI.View.mapControls<A where A1: SwiftUI.View>(() -> A1)
-(extension in _MapKit_SwiftUI):SwiftUI.View.mapStyle(_MapKit_SwiftUI.MapStyle)
-(extension in _MapKit_SwiftUI):SwiftUI.View.onMapCameraChange(frequency: _MapKit_SwiftUI.MapCameraUpdateFrequency, _: (_MapKit_SwiftUI.MapCameraUpdateContext) -> ())
-(extension in _MapKit_SwiftUI):_MapKit_SwiftUI.MapContent.annotationTitles(SwiftUI.Visibility)
-(extension in _MapKit_SwiftUI):_MapKit_SwiftUI.MapContent.stroke<A where A1: SwiftUI.ShapeStyle>(_: A1, style: SwiftUI.StrokeStyle)
-(extension in _MapKit_SwiftUI):_MapKit_SwiftUI.MapContent.tint<A where A1: SwiftUI.ShapeStyle>(A1)
 Accessibility.AccessibilityNotification.Announcement
 Accessibility.AccessibilityNotification.Announcement.init(Swift.String)
 Accessibility._AccessibilityNotifications
@@ -96,7 +68,6 @@ C._MKMapRectIntersectsRect
 C._MKMapRectNull
 C._MKMapRectUnion
 C._MKPointOfInterestCategoryPublicTransport
-C._NSFontAttributeName
 C._UIAccessibilityIsReduceMotionEnabled
 C._UIContentSizeCategoryAccessibilityExtraExtraExtraLarge
 C._UIContentSizeCategoryAccessibilityExtraExtraLarge
@@ -121,8 +92,6 @@ C._UIFontTextStyleSubheadline
 C._UIFontTextStyleTitle1
 C._UIFontTextStyleTitle2
 C._UIFontTextStyleTitle3
-C._UIFontWeightRegular
-C._UIFontWeightSemibold
 C._UIGraphicsPopContext
 C._UIGraphicsPushContext
 C._UIWindowDidBecomeKeyNotification
@@ -147,8 +116,6 @@ C._objc_msgSend$addAnnotations:
 C._objc_msgSend$addChildViewController:
 C._objc_msgSend$addGestureRecognizer:
 C._objc_msgSend$addLineToPoint:
-C._objc_msgSend$addObserverForName:object:queue:usingBlock:
-C._objc_msgSend$addOverlay:
 C._objc_msgSend$addOverlay:level:
 C._objc_msgSend$addOverlays:level:
 C._objc_msgSend$addSublayer:
@@ -191,7 +158,6 @@ C._objc_msgSend$distanceFromLocation:
 C._objc_msgSend$drawInRect:
 C._objc_msgSend$endEditing:
 C._objc_msgSend$filterExcludingAllCategories
-C._objc_msgSend$fontWithName:size:
 C._objc_msgSend$frame
 C._objc_msgSend$getRed:green:blue:alpha:
 C._objc_msgSend$grayColor
@@ -240,7 +206,6 @@ C._objc_msgSend$lock
 C._objc_msgSend$mainQueue
 C._objc_msgSend$modalPresentationStyle
 C._objc_msgSend$moveToPoint:
-C._objc_msgSend$overlays
 C._objc_msgSend$overrideUserInterfaceStyle
 C._objc_msgSend$panGestureRecognizer
 C._objc_msgSend$phase
@@ -261,11 +226,9 @@ C._objc_msgSend$removeOverlay:
 C._objc_msgSend$removeOverlays:
 C._objc_msgSend$rootViewController
 C._objc_msgSend$safeAreaInsets
-C._objc_msgSend$scaledValueForValue:
 C._objc_msgSend$scaledValueForValue:compatibleWithTraitCollection:
 C._objc_msgSend$scanHexLongLong:
 C._objc_msgSend$setAccessibilityElementsHidden:
-C._objc_msgSend$setAccessibilityLabel:
 C._objc_msgSend$setAccessibilityViewIsModal:
 C._objc_msgSend$setAdditionalSafeAreaInsets:
 C._objc_msgSend$setAffineTransform:
@@ -306,7 +269,6 @@ C._objc_msgSend$setLineCap:
 C._objc_msgSend$setLineDashPattern:
 C._objc_msgSend$setLineJoin:
 C._objc_msgSend$setLineWidth:
-C._objc_msgSend$setLocale:
 C._objc_msgSend$setMapType:
 C._objc_msgSend$setMinimumPressDuration:
 C._objc_msgSend$setModalInPresentation:
@@ -329,13 +291,11 @@ C._objc_msgSend$setShadowOffset:
 C._objc_msgSend$setShadowOpacity:
 C._objc_msgSend$setShadowRadius:
 C._objc_msgSend$setShowsCompass:
-C._objc_msgSend$setShowsUserLocation:
 C._objc_msgSend$setStartPoint:
 C._objc_msgSend$setState:
 C._objc_msgSend$setStroke
 C._objc_msgSend$setStrokeColor:
 C._objc_msgSend$setText:
-C._objc_msgSend$setTimeZone:
 C._objc_msgSend$setTransform:
 C._objc_msgSend$setType:
 C._objc_msgSend$setUserInteractionEnabled:
@@ -345,19 +305,16 @@ C._objc_msgSend$setZPriority:
 C._objc_msgSend$setZoomEnabled:
 C._objc_msgSend$size
 C._objc_msgSend$sizeThatFits:
-C._objc_msgSend$sizeWithAttributes:
 C._objc_msgSend$state
 C._objc_msgSend$stringFromDate:
 C._objc_msgSend$subviews
 C._objc_msgSend$superview
 C._objc_msgSend$systemBlueColor
-C._objc_msgSend$systemFontOfSize:weight:
 C._objc_msgSend$systemImageNamed:withConfiguration:
 C._objc_msgSend$tabBar
 C._objc_msgSend$traitCollectionWithPreferredContentSizeCategory:
 C._objc_msgSend$translationInView:
 C._objc_msgSend$unlock
-C._objc_msgSend$userLocation
 C._objc_msgSend$view
 C._objc_msgSend$viewForAnnotation:
 C._objc_msgSend$whiteColor
@@ -372,147 +329,39 @@ Combine.ObservableObject.Combine.ObservableObject.ObjectWillChangePublisher
 Combine.ObservableObject.ObjectWillChangePublisher
 Combine.ObservableObject.objectWillChange
 Combine.ObservableObjectPublisher
-Combine.ObservableObjectPublisher.send()
 Combine.Published
 Combine.Published.Publisher
 Combine.Published.init(initialValue: A)
 Combine.Published.projectedValue
-Combine.Published<(stop: Domain.Station, tripKey: Swift.String)?>
 Combine.Published<A>
-Combine.Published<AppFeature.(StoredDetour in _6FDC2039A38D11F0534E3DFBB981DC83)?>
-Combine.Published<AppFeature.AppFont>
-Combine.Published<AppFeature.AppPalette>
-Combine.Published<AppFeature.AppTheme>
-Combine.Published<AppFeature.BoardColor>
-Combine.Published<AppFeature.BoardContentMode>
-Combine.Published<AppFeature.BoardDensity>
-Combine.Published<AppFeature.BoardStyle>
-Combine.Published<AppFeature.CommutePeriod>
-Combine.Published<AppFeature.CommuteRoute?>
-Combine.Published<AppFeature.JourneyPriority>
-Combine.Published<AppFeature.MapMarkerStyle>
-Combine.Published<Domain.AppTab>
 Combine.Published<Domain.GlyphColourMode>
-Combine.Published<Domain.Station?>
-Combine.Published<Domain.TripPlan>
-Combine.Published<Domain.WalkEstimate?>
-Combine.Published<Foundation.Date?>
 Combine.Published<Presentation.AppearanceChoice>
-Combine.Published<Swift.Bool>
-Combine.Published<Swift.Double>
-Combine.Published<Swift.Double?>
-Combine.Published<Swift.Int>
-Combine.Published<Swift.Set<AppFeature.TransitMode>>
-Combine.Published<Swift.String>
-Combine.Published<[AppFeature.SavedRoute]>
-Combine.Published<[AppFeature.SettingsRoute]>
-Combine.Published<[Domain.Station]>
 Combine.Publisher
 CoreFoundation.CGFloat
 DeveloperToolsSupport.Preview
 DeveloperToolsSupport.Preview.ViewTraits
 DeveloperToolsSupport.PreviewRegistry
 DeveloperToolsSupport.PreviewTrait
-DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>
 Foundation.AttributeContainer
 Foundation.AttributeContainer.init()
 Foundation.AttributeDynamicLookup
 Foundation.AttributeDynamicLookup.subscript
-Foundation.AttributeDynamicLookup.subscript<A where A: Foundation.AttributedStringKey>(dynamicMember: Swift.KeyPath<Foundation.AttributeScopes.FoundationAttributes, A>)
 Foundation.AttributeScopes.FoundationAttributes
 Foundation.AttributeScopes.FoundationAttributes.InlinePresentationIntentAttribute
 Foundation.AttributeScopes.FoundationAttributes.inlinePresentationIntent
 Foundation.AttributedString
 Foundation.AttributedString.init()
-Foundation.AttributedString.init(_: Swift.String, attributes: Foundation.AttributeContainer)
 Foundation.AttributedString.subscript
 Foundation.AttributedStringKey
-Foundation.Calendar
-Foundation.Calendar.Component
-Foundation.Calendar.Component.Type
-Foundation.Calendar.Component.hour(Foundation.Calendar.Component.Type)
-Foundation.Calendar.Component.minute(Foundation.Calendar.Component.Type)
-Foundation.Calendar.MatchingPolicy
-Foundation.Calendar.MatchingPolicy.Type
-Foundation.Calendar.MatchingPolicy.nextTime(Foundation.Calendar.MatchingPolicy.Type)
-Foundation.Calendar.RepeatedTimePolicy
-Foundation.Calendar.RepeatedTimePolicy.Type
-Foundation.Calendar.RepeatedTimePolicy.first(Foundation.Calendar.RepeatedTimePolicy.Type)
-Foundation.Calendar.SearchDirection
-Foundation.Calendar.SearchDirection.Type
-Foundation.Calendar.SearchDirection.forward(Foundation.Calendar.SearchDirection.Type)
-Foundation.Calendar.date(bySettingHour: Swift.Int, minute: Swift.Int, second: Swift.Int, of: Foundation.Date, matchingPolicy: Foundation.Calendar.MatchingPolicy, repeatedTimePolicy: Foundation.Calendar.RepeatedTimePolicy, direction: Foundation.Calendar.SearchDirection)
-Foundation.Calendar.dateComponents(_: Swift.Set<Foundation.Calendar.Component>, from: Foundation.Date)
-Foundation.CharacterSet
-Foundation.CharacterSet.init(charactersIn: Swift.String)
-Foundation.CharacterSet.inverted
-Foundation.CharacterSet.union(Foundation.CharacterSet)
-Foundation.Data
-Foundation.Date
-Foundation.Date._bridgeToObjectiveC()
-Foundation.Date.addingTimeInterval(Swift.Double)
-Foundation.Date.init(timeIntervalSince1970: Swift.Double)
-Foundation.Date.init(timeIntervalSinceReferenceDate: Swift.Double)
-Foundation.Date.timeIntervalSince(Foundation.Date)
-Foundation.Date.timeIntervalSince1970
-Foundation.Date.timeIntervalSinceReferenceDate
-Foundation.DateComponents
-Foundation.DateComponents.hour
-Foundation.DateComponents.minute
-Foundation.FloatingPointFormatStyle
-Foundation.FloatingPointFormatStyle.init(locale: Foundation.Locale)
-Foundation.FloatingPointFormatStyle.precision(Foundation.NumberFormatStyleConfiguration.Precision)
-Foundation.FloatingPointFormatStyle<A>
-Foundation.FloatingPointFormatStyle<Swift.Double>
-Foundation.FormatStyle
-Foundation.IndexSet
-Foundation.IndexSet.init(integer: Swift.Int)
-Foundation.JSONDecoder
-Foundation.JSONDecoder.__allocating_init()
-Foundation.JSONDecoder.decode<A where A: Swift.Decodable>(_: A.Type, from: Foundation.Data)
-Foundation.JSONDecoder.init()
-Foundation.JSONEncoder
-Foundation.JSONEncoder.__allocating_init()
-Foundation.JSONEncoder.encode<A where A: Swift.Encodable>(A)
-Foundation.JSONEncoder.init()
-Foundation.Locale
-Foundation.Locale._bridgeToObjectiveC()
-Foundation.Locale.init(identifier: Swift.String)
-Foundation.Measurement
-Foundation.Measurement.init(value: Swift.Double, unit: A)
-Foundation.Measurement<A>
-Foundation.MeasurementFormatUnitUsage
-Foundation.MeasurementFormatUnitUsage<__C.NSUnitTemperature>
 Foundation.NSKeyValueObservation
 Foundation.NSKeyValueObservedChange
 Foundation.NSKeyValueObservedChange.newValue
 Foundation.NSKeyValueObservedChange.oldValue
-Foundation.NSKeyValueObservedChange<A1>
 Foundation.Notification
-Foundation.NumberFormatStyleConfiguration.Precision
-Foundation.TimeZone
-Foundation.TimeZone._bridgeToObjectiveC()
-Foundation.TimeZone.init(identifier: Swift.String)
-Foundation.URL
-Foundation.URL._bridgeToObjectiveC()
-Foundation.URL.appendingPathComponent(Swift.String)
-Foundation.URL.init(fileURLWithPath: Swift.String)
-Foundation.URL.init(string: Swift.String)
-Foundation.URL.path
-Foundation.URL.standardizedFileURL
-Foundation.URLError
-Foundation.URLError.Code
-Foundation.URLError._nsError
-Foundation.UUID
-Foundation.UUID.init()
-Foundation._BridgedStoredNSError
 Foundation._KeyValueCodingAndObserving
-Foundation._convertNSErrorToError(__C.NSError?)
 ObjectiveC.ObjCBool
 ObjectiveC._convertBoolToObjCBool(Swift.Bool)
 ObjectiveC._convertObjCBoolToBool(ObjectiveC.ObjCBool)
-Swift.SuspendingClock.now
-Swift.print
 UIKit._UIKitNumericRawRepresentable
 WidgetKit.WidgetFamily
 WidgetKit.WidgetFamily.Type
@@ -520,50 +369,6 @@ WidgetKit.WidgetFamily.accessoryCircular(WidgetKit.WidgetFamily.Type)
 WidgetKit.WidgetFamily.accessoryCorner(WidgetKit.WidgetFamily.Type)
 WidgetKit.WidgetFamily.accessoryInline(WidgetKit.WidgetFamily.Type)
 WidgetKit.WidgetFamily.accessoryRectangular(WidgetKit.WidgetFamily.Type)
-_MapKit_SwiftUI.Annotation
-_MapKit_SwiftUI.Annotation.init<A where A == SwiftUI.Text, A1: Swift.StringProtocol>(_: A1, coordinate: __C.CLLocationCoordinate2D, anchor: SwiftUI.UnitPoint, content: () -> B)
-_MapKit_SwiftUI.Annotation<A, B>
-_MapKit_SwiftUI.Annotation<SwiftUI.Text, B>
-_MapKit_SwiftUI.DefaultUserAnnotationContent
-_MapKit_SwiftUI.Map
-_MapKit_SwiftUI.Map.init<A where A == _MapKit_SwiftUI.MapContentView<Swift.Never, A1>, A1: _MapKit_SwiftUI.MapContent>(position: SwiftUI.Binding<_MapKit_SwiftUI.MapCameraPosition>, bounds: _MapKit_SwiftUI.MapCameraBounds?, interactionModes: _MapKit_SwiftUI.MapInteractionModes, scope: SwiftUI.Namespace.ID?, content: () -> A1)
-_MapKit_SwiftUI.Map<A>
-_MapKit_SwiftUI.Map<_MapKit_SwiftUI.MapContentView<Swift.Never, A1>>
-_MapKit_SwiftUI.MapCameraBounds
-_MapKit_SwiftUI.MapCameraPosition
-_MapKit_SwiftUI.MapCameraUpdateContext
-_MapKit_SwiftUI.MapCameraUpdateContext.region
-_MapKit_SwiftUI.MapCameraUpdateFrequency
-_MapKit_SwiftUI.MapCompass
-_MapKit_SwiftUI.MapCompass.init(scope: SwiftUI.Namespace.ID?)
-_MapKit_SwiftUI.MapContent
-_MapKit_SwiftUI.MapContentView
-_MapKit_SwiftUI.MapContentView<Swift.Never, A1>
-_MapKit_SwiftUI.MapInteractionModes
-_MapKit_SwiftUI.MapPolyline
-_MapKit_SwiftUI.MapPolyline.ContourStyle
-_MapKit_SwiftUI.MapPolyline.init(coordinates: [__C.CLLocationCoordinate2D], contourStyle: _MapKit_SwiftUI.MapPolyline.ContourStyle)
-_MapKit_SwiftUI.MapProxy
-_MapKit_SwiftUI.MapProxy.convert<A where A: SwiftUI.CoordinateSpaceProtocol>(_: __C.CGPoint, from: A)
-_MapKit_SwiftUI.MapProxy.convert<A where A: SwiftUI.CoordinateSpaceProtocol>(_: __C.CLLocationCoordinate2D, to: A)
-_MapKit_SwiftUI.MapReader
-_MapKit_SwiftUI.MapReader.init(content: (_MapKit_SwiftUI.MapProxy) -> A)
-_MapKit_SwiftUI.MapReader<A>
-_MapKit_SwiftUI.MapStyle
-_MapKit_SwiftUI.MapStyle.Elevation
-_MapKit_SwiftUI.MapStyle.StandardEmphasis
-_MapKit_SwiftUI.Marker
-_MapKit_SwiftUI.Marker.init< where A == SwiftUI.Label<SwiftUI.Text, SwiftUI.Image>>(_: SwiftUI.LocalizedStringKey, systemImage: Swift.String, coordinate: __C.CLLocationCoordinate2D)
-_MapKit_SwiftUI.Marker<A>
-_MapKit_SwiftUI.Marker<SwiftUI.Label<SwiftUI.Text, SwiftUI.Image>>
-_MapKit_SwiftUI.PointOfInterestCategories
-_MapKit_SwiftUI.TupleMapContent
-_MapKit_SwiftUI.TupleMapContent.init(A)
-_MapKit_SwiftUI.TupleMapContent<A>
-_MapKit_SwiftUI.UserAnnotation
-_MapKit_SwiftUI.UserAnnotation.init< where A == _MapKit_SwiftUI.DefaultUserAnnotationContent>()
-_MapKit_SwiftUI.UserAnnotation<A>
-_MapKit_SwiftUI.UserAnnotation<_MapKit_SwiftUI.DefaultUserAnnotationContent>
 __C.CAFrameRateRange
 __C.CGAffineTransform
 __C.CGColorRef
@@ -580,9 +385,7 @@ __C.MKMapPoint
 __C.MKMapRect
 __C.MKPointOfInterestCategory
 __C.NSArray
-__C.NSAttributedStringKey
 __C.NSBundle
-__C.NSComparisonResult
 __C.NSData
 __C.NSDate
 __C.NSDictionary
@@ -601,7 +404,6 @@ __C.NSURL
 __C.NSUnitTemperature
 __C.OS_os_log
 __C.UIColor
-__C.UIFont
 __C.UIWindow
 __C.UIWindowLevel
 __C.os_log_type_t
@@ -619,9 +421,7 @@ objc.MKPointOfInterestFilter
 objc.MKPolyline
 objc.MKPolylineRenderer
 objc.MKStandardMapConfiguration
-objc.MKUserLocation
 objc.NSBundle
-objc.NSDateFormatter
 objc.NSISO8601DateFormatter
 objc.NSJSONSerialization
 objc.NSLock
@@ -635,7 +435,6 @@ objc.NSUnitTemperature
 objc.UIAlertController
 objc.UIBezierPath
 objc.UIColor
-objc.UIFont
 objc.UIFontMetrics
 objc.UIGestureRecognizer
 objc.UIGraphicsImageRenderer
@@ -665,15 +464,6 @@ static (extension in DeveloperToolsSupport):DeveloperToolsSupport.PreviewRegistr
 static (extension in Foundation):CoreGraphics.CGFloat._conditionallyBridgeFromObjectiveC(_: __C.NSNumber, result: inout CoreGraphics.CGFloat?)
 static (extension in Foundation):CoreGraphics.CGFloat._forceBridgeFromObjectiveC(_: __C.NSNumber, result: inout CoreGraphics.CGFloat?)
 static (extension in Foundation):CoreGraphics.CGFloat._unconditionallyBridgeFromObjectiveC(__C.NSNumber?)
-static (extension in Foundation):Foundation.FormatStyle.measurement< where A == (extension in Foundation):Foundation.Measurement<__C.NSUnitTemperature>< where A: __C.NSDimension>.FormatStyle>(width: (extension in Foundation):Foundation.Measurement<__C.NSUnitTemperature>< where A: __C.NSDimension>.FormatStyle.UnitWidth, usage: Foundation.MeasurementFormatUnitUsage<__C.NSUnitTemperature>, hidesScaleName: Swift.Bool, numberFormatStyle: Foundation.FloatingPointFormatStyle<Swift.Double>?)
-static (extension in Foundation):Foundation.Measurement< where A: __C.NSDimension>
-static (extension in Foundation):Foundation.MeasurementFormatUnitUsage< where A == __C.NSUnitTemperature>
-static (extension in Foundation):Swift.Array._unconditionallyBridgeFromObjectiveC(__C.NSArray?)
-static (extension in Foundation):Swift.Dictionary._unconditionallyBridgeFromObjectiveC(__C.NSDictionary?)
-static (extension in Foundation):Swift.Set._unconditionallyBridgeFromObjectiveC(__C.NSSet?)
-static (extension in Foundation):Swift.String._conditionallyBridgeFromObjectiveC(_: __C.NSString, result: inout Swift.String?)
-static (extension in Foundation):Swift.String._forceBridgeFromObjectiveC(_: __C.NSString, result: inout Swift.String?)
-static (extension in Foundation):Swift.String._unconditionallyBridgeFromObjectiveC(__C.NSString?)
 static (extension in ObjectiveC):__C.NSObject.== infix(__C.NSObject, __C.NSObject)
 static (extension in UIKit):UIKit._UIKitNumericRawRepresentable.+ infix(A, A.RawValue)
 static (extension in WidgetKit):SwiftUI.ContainerBackgroundPlacement.widget
@@ -684,35 +474,38 @@ static DeveloperToolsSupport.PreviewRegistry.fileID
 static DeveloperToolsSupport.PreviewRegistry.line
 static DeveloperToolsSupport.PreviewRegistry.makePreview()
 static DeveloperToolsSupport.PreviewRegistry.preview
-static Foundation.AttributedString.+= infix(inout Foundation.AttributedString, Foundation.AttributedString)
-static Foundation.CharacterSet.alphanumerics
-static Foundation.CharacterSet.whitespaces
-static Foundation.CharacterSet.whitespacesAndNewlines
-static Foundation.Data.== infix(Foundation.Data, Foundation.Data)
-static Foundation.Data._unconditionallyBridgeFromObjectiveC(__C.NSData?)
-static Foundation.Date.< infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.<= infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.== infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.> infix(Foundation.Date, Foundation.Date)
-static Foundation.Date.distantPast
-static Foundation.Notification._unconditionallyBridgeFromObjectiveC(__C.NSNotification?)
-static Foundation.NumberFormatStyleConfiguration.Precision.fractionLength(Swift.Int)
-static Foundation.URL.== infix(Foundation.URL, Foundation.URL)
-static Foundation.URL._unconditionallyBridgeFromObjectiveC(__C.NSURL?)
-static Foundation.URLError.Code.cancelled
-static Foundation.URLError.Code.networkConnectionLost
-static Foundation.URLError.Code.notConnectedToInternet
-static Foundation.URLError.Code.timedOut
-static Foundation.UUID.== infix(Foundation.UUID, Foundation.UUID)
-static _MapKit_SwiftUI.MapCameraPosition.region(__C.MKCoordinateRegion)
-static _MapKit_SwiftUI.MapCameraUpdateFrequency.continuous
-static _MapKit_SwiftUI.MapCameraUpdateFrequency.onEnd
-static _MapKit_SwiftUI.MapInteractionModes.all
-static _MapKit_SwiftUI.MapPolyline.ContourStyle.straight
-static _MapKit_SwiftUI.MapStyle.Elevation.automatic
-static _MapKit_SwiftUI.MapStyle.StandardEmphasis.automatic
-static _MapKit_SwiftUI.MapStyle.StandardEmphasis.muted
-static _MapKit_SwiftUI.MapStyle.standard(elevation: _MapKit_SwiftUI.MapStyle.Elevation, emphasis: _MapKit_SwiftUI.MapStyle.StandardEmphasis, pointsOfInterest: _MapKit_SwiftUI.PointOfInterestCategories, showsTraffic: Swift.Bool)
-static _MapKit_SwiftUI.PointOfInterestCategories.excludingAll
-static _MapKit_SwiftUI.PointOfInterestCategories.including([__C.MKPointOfInterestCategory])
-_Concurrency.Task.sleep
+C._UITextContentType*
+__C.UIKeyboardType*
+__C.UITextContentType*
+CoreGraphics.CGFloat
+# Written by hand, kept by --regen (patterns): text-field constants of ordinary screens, and the runtime-issue log that
+# SwiftUI's own inlined code writes in a Release build (a custom environment key or a ForEach is enough to bring it in)
+C.__os_log_impl*
+C._os_log_type_enabled*
+__C.OS_os_log*
+__C.os_log_type_t*
+static (extension in os):__C.os_log_type_t.fault*
+(extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>.objectWillChange
+(extension in CoreGraphics):__C.CGMutablePathRef.addLine(to: __C.CGPoint, transform: __C.CGAffineTransform)
+(extension in CoreGraphics):__C.CGMutablePathRef.move(to: __C.CGPoint, transform: __C.CGAffineTransform)
+(extension in SwiftUI):DeveloperToolsSupport.Preview.init(_: Swift.String?, traits: DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>..., body: @Swift.MainActor () -> SwiftUI.View)
+(extension in SwiftUI):__C.UIColor.init(SwiftUI.Color)
+Combine.Published<A>.Publisher
+DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>...
+Swift.ManagedBuffer
+Swift.ManagedBuffer.create(minimumCapacity:makingHeaderWith:)
+Swift.ManagedBuffer.firstElementAddress
+Swift.ManagedBuffer.headerAddress
+Swift.Unmanaged
+SwiftUI.Font.init(_:) {__C.CTFontRef}
+Foundation.AttributeDynamicLookup.subscript(dynamicMember:)
+Foundation.AttributedString.init(_:attributes:)
+Foundation._KeyValueCodingAndObserving.observe(_:options:changeHandler:)
+SwiftUI.AttributeDynamicLookup.subscript {Foundation.AttributeScopes, Foundation.AttributedStringKey}
+SwiftUI.AttributeDynamicLookup.subscript(dynamicMember:) {Foundation.AttributeScopes}
+SwiftUI.AttributeScopes.SwiftUIAttributes
+SwiftUI.AttributeScopes.SwiftUIAttributes.FontAttribute
+SwiftUI.AttributeScopes.SwiftUIAttributes.FontAttribute {Foundation.AttributedStringKey}
+SwiftUI.AttributeScopes.SwiftUIAttributes.font {Foundation.AttributeScopes}
+static Foundation.AttributedString.+= infix(_:_:)
+static Foundation.Notification._unconditionallyBridgeFromObjectiveC(_:)

@@ -26,7 +26,7 @@ struct LockEverywhereKURenderTests {
                        locked: Bool = false) -> (screens: Set<LockControlScreen>, png: Data?) {
         let rec = LockControlRecorder()
         let content = view
-            .look(Look(theme: ThemeRegistry.theme(theme), template: template))
+            .look(Look(theme: TestThemes.theme(theme), template: template))
             .appLock(AppLockState(isLocked: locked))
             .environment(\.dynamicTypeSize, size)
             .recordingLockControls(into: rec)
@@ -61,7 +61,7 @@ struct LockEverywhereKURenderTests {
         let sample = try #require(LookPreviewSample.model(now: now))
         for template in TemplateRegistry.all {
             for theme in Self.themes {
-                let look = Look(theme: ThemeRegistry.theme(theme), template: template)
+                let look = Look(theme: TestThemes.theme(theme), template: template)
                 let card = AnyView(LookPreviewCard(model: sample, now: now, look: look, spoken: "sample"))
                 #expect(drawn(card, theme: theme, template: template).screens.isEmpty, "\(template.id) x \(theme): the card carries a lock control")
             }
@@ -74,7 +74,7 @@ struct LockEverywhereKURenderTests {
         let sample = try #require(LookPreviewSample.model(now: now))
         for template in TemplateRegistry.all {
             for theme in Self.themes {
-                let look = Look(theme: ThemeRegistry.theme(theme), template: template)
+                let look = Look(theme: TestThemes.theme(theme), template: template)
                 let card = AnyView(LookPreviewCard(model: sample, now: now, look: look, spoken: "sample"))
                 let png = try #require(drawn(card, theme: theme, template: template).png, "\(template.id) x \(theme)")
                 let px = try #require(GoldenRender.pixels(png))

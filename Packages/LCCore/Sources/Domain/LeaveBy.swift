@@ -34,9 +34,6 @@ public struct WalkEstimate: Equatable, Sendable {
     /// Beyond this you are not "walking to the station" - leave-by maths
     /// would be noise.
     public var isWalkable: Bool { seconds <= 45 * 60 }
-    public var distanceLabel: String {
-        metres >= 1000 ? String(format: "%.1f km", Double(metres) / 1000) : "\(Int((Double(metres) / 10).rounded()) * 10) m"
-    }
 }
 
 public enum LeaveBy {
@@ -70,17 +67,6 @@ public enum LeaveBy {
             switch reach {
             case .leave, .leaveNow, .unknown, .boardNow, .wait: return true
             case .tooTight, .beforeArrival: return false
-            }
-        }
-        public var isBoardNow: Bool {
-            if case .boardNow = reach { return !isCancelled }
-            return false
-        }
-        /// You are at the stop and this one has not left yet.
-        public var isAtStopReach: Bool {
-            switch reach {
-            case .boardNow, .wait: return !isCancelled
-            default: return false
             }
         }
     }
@@ -230,24 +216,6 @@ public enum LeaveBy {
     /// hero falls to `fallback` (`.planned`: "NEXT ON YOUR PLAN"). A station board (no destination) is unchanged.
     public static func heroRow(in rows: [Row], hasDestination: Bool, plan: TripPlan) -> Row? {
         best(in: rows, requireRoute: hasDestination, hasDestination: hasDestination, plan: plan)
-    }
-
-    /// Whether the board should move to the planner's boarding stop: nothing on this board serves the trip and the plan
-    /// boards elsewhere. Review 1 (B2): never when the leg starts at this very station (by place key), or when this board
-    /// lists the leg's line. On the refresh that loads the plan no rail row matches yet (no calls, no termini), and
-    /// following the leg's NaPTAN id (910GCHARLTN) left a legacy board with "No departures", stuck.
-    public static func followsPlannerBoardingStop(departures: [Departure], plan: TripPlan, leg: JourneyLeg, station: Station) -> Bool {
-        // Review 2 (N1): the two stay rules are for National Rail legs only. A bus stop named after a station ("Charlton
-        // Station", place key "charlton") is another stop, and a stop listing the same bus route the other way (Nadine
-        // Street L, a 486 to Bexleyheath) is not the planner's stop (M): those still follow, as before.
-        if leg.mode?.lowercased() == "national-rail" {
-            if let from = leg.from, !TripPlan.placeKey(from).isEmpty, TripPlan.placeKey(from) == TripPlan.placeKey(station.name) {
-                return false
-            }
-            let line = TripPlan.lineKey(leg.lineName?.isEmpty == false ? leg.lineName! : leg.label)
-            if !line.isEmpty, departures.contains(where: { TripPlan.lineKey($0.line) == line }) { return false }
-        }
-        return !departures.contains { plan.route(for: $0) != nil || plan.route(for: $0, lineOnly: true) != nil }
     }
 
     /// What the hero says when `best` finds nothing to aim for (R68, Change 141).

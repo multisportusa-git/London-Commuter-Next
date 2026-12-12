@@ -1,3 +1,4 @@
+@testable import TestSupport
 @testable import Presentation
 @testable import Application
 @testable import Domain
@@ -15,7 +16,7 @@ import Testing
 //  - Line colours (FINDING-KG-LINE-COLOUR): each Underground line draws its own colour in Standard (District green, not Tube red),
 //    so the model carries the line names to the glyphs; one tube plate per line, at most three.
 
-@Suite("KG2: rail glyph plan and line names", .timeLimit(.minutes(5)))
+@Suite("KG2: rail glyph plan and line names", .endsAHang)
 @MainActor
 struct RailGlyphKG2Tests {
     private typealias Plan = NearMeGlyphPlan
@@ -91,10 +92,10 @@ struct RailGlyphKG2Tests {
     private func loaded(_ stations: [Station]) async -> NearMeStore {
         let provider = NearMeProvider()
         provider.handler = { _ in .success(stations) }
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let cache = NearbyCacheStore(defaults: UserDefaults(suiteName: "kg2.\(UUID().uuidString)")!)
         let s = NearMeStore(provider: provider, find: find, cache: cache, settings: .init(radiusM: 1500, includeBus: false, stationTypes: "rail"),
-                            timing: NearMeStoreTests.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                            timing: NearMeStoreTests.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         s.updateLocation(.fix(NearMeStoreTests.here))
         await waitForLookup(s)
         return s

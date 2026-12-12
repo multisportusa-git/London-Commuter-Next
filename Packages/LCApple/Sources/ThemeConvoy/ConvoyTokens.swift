@@ -2,12 +2,12 @@ import Application
 import Presentation
 import Foundation
 import SwiftUI
-import TemplateCommuter
+import TokenSkins
 
 // Convoy (spec 10.2 H; design kit `docs/design/volumes/source/kit.js` "convoy"; Volume 3 page H, Change 155): a
 // warm cream ground (Future State PDF, sampled #F4F1EA), white cards, navy ink, a yellow Action plate and a door palette, in Baloo 2 (display,
 // title, numerals) and Nunito (body, caption, board). Sticker outlines (2.5 pt ink) and a chunky offset shadow are
-// the ADR-026 shape tokens, drawn by `tokenPlate` (the Commuter renderers' plates); High Contrast keeps the outline in the solid
+// the ADR-026 shape tokens, drawn by `tokenPlate` (the shared skins' plates); High Contrast keeps the outline in the solid
 // foreground and drops the shadow.
 //
 // Contrast (WCAG 2.x, sRGB; every pair is checked by ConvoyContrastTests):
@@ -23,7 +23,7 @@ import TemplateCommuter
 //   danger #B3222A        on ground 5.86:1, on card 6.61:1 (also the board's alert colour on the white board)
 //   info = accent         5.51:1 / 6.13:1
 //   ground on ink (selected chip) 12.92:1
-// Commuter template (Change 219, deck: navy board, navy plates, yellow numerals and primary action): the board and the
+// Shared skins (Change 219, deck: navy board, navy plates, yellow numerals and primary action): the board and the
 // plates are Ink with white words, so the roles read on navy (ConvoyContrastTests checks every pair):
 //   white #FFFFFF         on Ink 14.57:1;  plateSecondary #B9C9DE on Ink 8.6:1;  Action #FFD23F on Ink 10.09:1
 //   boardAlert #FF9AA2    on Ink 7.2:1 (danger #B3222A is 2.2:1 there, so the board's alert is the light coral)
@@ -51,11 +51,12 @@ enum ConvoyTokens {
     static let nunitoRegular = "Nunito-Regular"
     static let nunitoBold = "Nunito-Bold"
     static let nunitoSemiBold = "Nunito-SemiBold"
+    static let nunitoHeavy = "Nunito-ExtraBold"
 
     static let fonts: [ThemeFont] = [
         ThemeFont(balooHeavy, file: "Baloo2-wght", in: .module), ThemeFont(balooBold, file: "Baloo2-wght", in: .module),
         ThemeFont(nunitoRegular, file: "Nunito-wght", in: .module), ThemeFont(nunitoBold, file: "Nunito-wght", in: .module),
-        ThemeFont(nunitoSemiBold, file: "Nunito-wght", in: .module),
+        ThemeFont(nunitoSemiBold, file: "Nunito-wght", in: .module), ThemeFont(nunitoHeavy, file: "Nunito-wght", in: .module),
     ]
 
     static let tokens = ThemeTokens(
@@ -66,7 +67,7 @@ enum ConvoyTokens {
             info: accent, separator: Color(hex: "#DAD5C8"),
             boardBackground: ink, boardText: Color(hex: "#FFFFFF"), boardAlert: Color(hex: "#FF9AA2"),
             extra: [
-                // The Commuter renderers' role colours (TemplateCommuter), so the deck's navy plates and yellow marks are
+                // The shared skins' role colours (TokenSkins), so the deck's navy plates and yellow marks are
                 // tokens, not skin code. Fills are `.fill`, ink and marks `.ink`, so High Contrast resolves them solid.
                 .plateFill: ExtraColor(ink, solidRole: .fill),
                 .plateText: ExtraColor(Color(hex: "#FFFFFF"), solidRole: .ink),
@@ -100,11 +101,12 @@ enum ConvoyTokens {
             accentText: Color(hex: "#1F4CB8")),
         type: ThemeTypography(
             display: TypeRole(.custom(balooHeavy, fallback: .rounded), .heavy, .largeTitle, lineHeightEm: Self.balooLineHeight),
-            title: TypeRole(.custom(balooBold, fallback: .rounded), .bold, .title3, lineHeightEm: Self.balooLineHeight),
-            body: TypeRole(.custom(nunitoRegular, fallback: .rounded), .regular, .subheadline),
+            title: TypeRole(.custom(balooBold, fallback: .rounded), .bold, .title3, lineHeightEm: Self.balooLineHeight,
+                            boldFamily: .custom(balooHeavy, fallback: .rounded)),
+            body: TypeRole(.custom(nunitoRegular, fallback: .rounded), .regular, .subheadline, boldFamily: .custom(nunitoBold, fallback: .rounded)),
             caption: TypeRole(.custom(nunitoBold, fallback: .rounded), .bold, .caption2, uppercase: true),
             numerals: TypeRole(.custom(balooHeavy, fallback: .rounded), .heavy, .title3, lineHeightEm: Self.balooLineHeight),
-            board: TypeRole(.custom(nunitoSemiBold, fallback: .rounded), .semibold, .footnote, uppercase: true)),
+            board: TypeRole(.custom(nunitoSemiBold, fallback: .rounded), .semibold, .footnote, uppercase: true, boldFamily: .custom(nunitoHeavy, fallback: .rounded))),
         shape: ThemeShape(radiusS: 10, radiusM: 16, radiusL: 22, stroke: 2.5,
                           outline: ShapeOutline(width: 2.5, color: ink),
                           offsetShadow: OffsetShadow(x: 0, y: 3, color: ink)),

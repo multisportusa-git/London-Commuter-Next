@@ -65,13 +65,12 @@ struct QACommuteScratchR277Tests {
         #expect(SavedPrefs.commuteStore(for: real, qaSession: false) === real)
     }
 
-    /// Review: lanes that avoid the commute overrides (`-qaHour 18`, `-labs`, `-qaBoardId`) still flipped and pinned on
+    /// Review: lanes that avoid the commute overrides (`-qaHour 18`, `-qaBoardId`) still flipped and pinned on
     /// JB's prefs: any QA launch argument makes a QA session. A launch from the home screen (no arguments, or only the
     /// system's own) does not.
     @Test func anyQALaunchArgumentMakesAQASession() {
         #expect(DebugLaunch(arguments: ["app", "-qa.commute.home", "e30="]).isQASession)
         #expect(DebugLaunch(arguments: ["app", "-qaTab", "commute", "-qaHour", "18"]).isQASession)
-        #expect(DebugLaunch(arguments: ["app", "-labs", "newBoard,newTrip"]).isQASession)
         #expect(DebugLaunch(arguments: ["app", "-qaBoardId", "HUBLBG"]).isQASession)
         #expect(DebugLaunch(arguments: ["app", "-now", "2026-10-25T01:30:00Z"]).isQASession)
         #expect(!DebugLaunch(arguments: ["app"]).isQASession)
@@ -120,11 +119,12 @@ struct QACommuteScratchR277Tests {
         // R-INT (10 Dec): v4 applied the scratch rule inside the stores' inits; LC Next applies it where the stores are
         // built, the composition root, and the stores take the store they are given (they read no process state).
         let scene = try SourceTree.read("LondonCommuterScene.swift")
-        #expect(scene.contains("commute = CommuteStore(defaults: SavedPrefs.commuteStore(for: standard, qaSession: launch.isQASession,"))
-        #expect(scene.contains("settings = AppSettings(defaults: SavedPrefs.settingsStore(for: standard,"), "AppSettings takes its store through the rule")
-        let debug = try #require(scene.range(of: "#if DEBUG\n        // R277"), "the scratch rule is the DEBUG branch")
-        #expect(scene[debug.upperBound...].contains("#else\n        settings = AppSettings(defaults: standard)"), "release builds use the real store")
-        for file in ["Commute.swift", "AppSettings.swift"] {
+        #expect(scene.contains("commute = CommuteStore(defaults: AppDefaults.commute(launch),"))
+        #expect(scene.contains("settings = AppSettings(defaults: AppDefaults.current)"), "AppSettings takes its store through the rule")
+        let device = try SourceTree.read("AppDefaults.swift")
+        #expect(device.contains("return SavedPrefs.commuteStore(for: .standard, qaSession: launch.isQASession, resume: launch.resumesQASession)"))
+        #expect(device.components(separatedBy: "#else\n        return standard\n        #endif").count == 3, "release builds use the real store")
+        for file in ["CommuteStore.swift", "AppSettings.swift"] {
             #expect(!(try SourceTree.read(file)).contains("DebugLaunch.current"), "\(file) reads no process state")
         }
     }
@@ -166,10 +166,9 @@ struct QACommuteScratchR277Tests {
             #expect(!source.contains("RecentStations.standard"), "\(file.lastPathComponent) records recents through the real defaults")
             #expect(!source.contains("recents: .standard"), "\(file.lastPathComponent) records recents through the real defaults")
         }
-        let content = try SourceTree.read("ContentView.swift")
-        // R-INT (10 Dec): the session's recents are made once by the composition root and read through AppAmbient.
-        #expect(try SourceTree.read("LondonCommuterScene.swift").contains("AppAmbient.recents = RecentStations.session(qaSession: launch.isQASession)"))
-        let wired = content.components(separatedBy: "recents: AppAmbient.recents").count - 1
-        #expect(wired == 2, "the Find sheet and the Near me tab both take the session's recents")
+        // The session's recents are made once by the composition root and reach every store through `ScreenStores`.
+        #expect(try SourceTree.read("LondonCommuterScene.swift").contains("recents = RecentStations.session(qaSession: launch.isQASession)"))
+        let wired = try SourceTree.read("ScreenStores.swift").components(separatedBy: "recents: recents").count - 1
+        #expect(wired == 2, "Find (the sheet and the Near me tab) and Find a Station take the session's recents")
     }
 }

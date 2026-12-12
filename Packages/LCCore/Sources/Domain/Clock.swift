@@ -17,6 +17,24 @@ public struct Clock: Sendable {
         return c
     }()
 
+    /// A date formatter with nothing left to the machine: its format, locale and zone are given (London by default).
+    /// This file is the only place in the core that makes a formatter or a `Calendar`: a new one starts with the
+    /// phone's zone and locale, so the layer check refuses the names everywhere else (scoped_exceptions.txt). Never inlined, so that a Release
+    /// build keeps the making here too.
+    @inline(never) public static func formatter(_ format: String, locale: String = "en_GB", timeZone: TimeZone = london) -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: locale)
+        f.timeZone = timeZone
+        f.dateFormat = format
+        return f
+    }
+    /// An ISO-8601 formatter (GMT, "2026-10-14T07:13:00Z"), with or without fractions of a second.
+    @inline(never) public static func iso8601(fraction: Bool = false) -> ISO8601DateFormatter {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = fraction ? [.withInternetDateTime, .withFractionalSeconds] : [.withInternetDateTime]
+        return f
+    }
+
     private let fixed: Date?
     private let hourOverride: Int?
     /// Where "now" comes from when not pinned: Device's wall clock (trial COA B: Domain never reads it).
@@ -67,31 +85,5 @@ public struct Clock: Sendable {
         c.hour = minuteOfDay / 60
         c.minute = minuteOfDay % 60
         return calendar.date(from: c)
-    }
-
-    /// "yyyyMMdd" of the London date (planner requests and cache keys).
-    public static func dayString(_ date: Date) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d%02d%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-    }
-
-    /// Whether `date`'s London clock time falls inside a commute window
-    /// (minutes of day, start <= end: Route Setup cannot express a window
-    /// that wraps past midnight).
-    public static func isWithin(window start: Int, _ end: Int, at date: Date) -> Bool {
-        let m = minuteOfDay(date)
-        return m >= start && m <= end
-    }
-
-    /// The day a commute window refers to (tomorrow once today's has
-    /// passed) and the first minute of it still ahead, rounded down to ten
-    /// minutes inside the window so a planner key changes at most every
-    /// ten minutes.
-    public static func plannedWindow(now: Date, start: Int, end: Int) -> (day: Date, startMinute: Int, isToday: Bool) {
-        let nowMinute = minuteOfDay(now)
-        if nowMinute > end {
-            return (calendar.date(byAdding: .day, value: 1, to: now) ?? now, start, false)
-        }
-        return (now, max(start, nowMinute / 10 * 10), true)
     }
 }

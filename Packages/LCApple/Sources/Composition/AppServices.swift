@@ -11,22 +11,23 @@ import Foundation
 public final class AppServices {
     public let provider: BrokerProvider
     public let hub: BoardFeedHub
-    public let labs: LabsFlags
 
-    public convenience init(endpoint: BrokerEndpoint, labs: LabsFlags = .shared) {
-        self.init(endpoint: endpoint, labs: labs, makeTrip: nil)
+    public convenience init(endpoint: BrokerEndpoint) {
+        self.init(endpoint: endpoint, makeTrip: nil)
     }
 
     /// `makeTrip`: tests build the trip session from fakes; nil builds the app's own (`defaultTrip`).
-    init(endpoint: BrokerEndpoint, labs: LabsFlags, makeTrip: (@MainActor (AppServices) -> TripSession)?) {
-        provider = BrokerProvider(endpoint: endpoint, transport: Self.transport(.current))
-        hub = BoardFeedHub(provider: provider, now: { Date() })  // the wall clock, as v4
-        self.labs = labs
+    init(endpoint: BrokerEndpoint, makeTrip: (@MainActor (AppServices) -> TripSession)?) {
+        // The wall clock, as v4 (not `-now`), handed over by name: a default argument that reads it would be read here.
+        let wall = Clock.wall
+        provider = BrokerProvider(endpoint: endpoint, transport: Self.transport(.current), counter: RequestCounter(started: wall.now()),
+                                  now: { wall.now() })
+        hub = BoardFeedHub(provider: provider, now: { wall.now() })
         self.makeTrip = makeTrip ?? { $0.defaultTrip() }
     }
 
     /// Change 227: the line statuses behind the trip screen's service notices (one cache for the app).
-    public private(set) lazy var notices = ServiceNoticeFeed(provider: provider, now: { Date() })  // the wall clock, as v4 (not `-now`)
+    public private(set) lazy var notices = ServiceNoticeFeed(provider: provider, deadlines: GCDDeadlineScheduler(), now: { Clock.wall.now() })  // the wall clock, as v4 (not `-now`)
 
     /// The transport every provider call goes through: the app's one transport (`AppTransport.shared`: KG `-replay`,
     /// `-qaOffline`), or under DEBUG `-qaUnavailable` one over it that adds
@@ -58,7 +59,7 @@ public final class AppServices {
 
     private var phaseChange: Task<Void, Never>?
 
-    // MARK: Trip (PR-A3, Labs `newTrip`)
+    // MARK: Trip (PR-A3)
 
     /// RR: told every location the trip's own GPS delivers (the app's ride recorder listens; nil: nobody does). Set at launch,
     /// read when the trip session is built, so the app never reaches into `TripSession`.
@@ -71,46 +72,14 @@ public final class AppServices {
     /// moments are then a haptic only, not a notification.
     public var isTripScreenShowing: @MainActor () -> Bool = { false }
 
-    /// The one trip session, built on first use and only while Labs `newTrip` is on. With it off this is nil and
-    /// nothing is built, read (no snapshot), started (no location, no polling) or resumed: the app is exactly
-    /// today's. PR-C takes it as a parameter; the lead wires it after B and C merge.
-    public var trip: TripSession? {
-        guard labs.isOn(.newTrip) else {
-            endTrip()
-            return nil
-        }
+    /// The one trip session, built on first use: until then nothing is read (no snapshot), started (no location, no
+    /// polling) or resumed. `TripRoot.resumeOnce` resumes it at launch.
+    public var trip: TripSession {
         if let builtTrip { return builtTrip }
         let session = makeTrip(self)
         session.isTripScreenShowing = { [weak self] in self?.isTripScreenShowing() ?? false }
         builtTrip = session
-        watchLabs()
         return session
-    }
-
-    /// Labs `newTrip` switched off while a session exists: the trip ends at once (no pill, no screen, no polling,
-    /// no location, no snapshot) and the session is dropped; switched on again, a fresh one is built on first use.
-    private func watchLabs() {
-        withObservationTracking {
-            _ = labs.isOn(.newTrip)
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in self?.labsChanged() }
-        }
-    }
-
-    private func labsChanged() {
-        guard builtTrip != nil else { return }
-        if labs.isOn(.newTrip) { watchLabs() } else { endTrip() }
-    }
-
-    private func endTrip() {
-        builtTrip?.end()
-        builtTrip = nil
-    }
-
-    /// At launch: resume a trip from its snapshot, only when Labs `newTrip` is on.
-    public func resumeTripIfNeeded() async {
-        guard labs.isOn(.newTrip), let trip else { return }
-        await trip.resumeIfNeeded()
     }
 
     private static var qaTripStartedFresh = false
@@ -123,7 +92,7 @@ public final class AppServices {
         if let fault = QAFault(launch: .current) {
             tripProvider = BrokerProvider(endpoint: provider.endpoint,
                                           transport: QAFaultTransport(base: Self.transport(.current), fault: fault),
-                                          counter: provider.counter)
+                                          counter: provider.counter, now: { Clock.wall.now() })
         }
         #endif
         // One clock for the trip and a replayed ride (`-now`, `-qaHour`), so the ride's fixes are fresh on the trip's clock.
@@ -133,12 +102,12 @@ public final class AppServices {
         replayed = Self.replayLocationSource(launch: .current, clock: clock)
         if replayed == nil { replayed = Self.qaPositionLocationSource(launch: .current, clock: clock) }
         #endif
-        let system = SystemLocationSource()
+        let system = SystemLocationSource(now: { Clock.wall.now() })
         system.onLocations = { [weak self] locations in self?.tripLocationsObserver?(locations) }
         let location: any LocationSource = replayed ?? system
         let file = FileTripSnapshotStore.standard(qa: DebugLaunch.current.isQASession)
         // KO / P1-C-9: a QA run's trip file is dropped at the first build of the session, so a trip left running by the last
-        // QA launch never hides this one's `-qaTab` (unless `-qaResume`). Later builds (Labs toggled) keep the live trip's file.
+        // QA launch never hides this one's `-qaTab` (unless `-qaResume`). Later builds keep the live trip's file.
         if !Self.qaTripStartedFresh { Self.qaTripStartedFresh = true; file?.startFresh(for: DebugLaunch.current) }
         let store: any TripSnapshotStoring = file ?? NoTripSnapshotStore()
         return TripSession(provider: tripProvider, clock: clock, location: location, store: store, alerts: SystemTripAlerts(), railNetwork: RailNetwork.shared,
@@ -170,5 +139,21 @@ public final class AppServices {
 /// The app's one live look, built from the real stores and this launch (Composition: it sees Device and LookFeature).
 extension LiveLook {
     @MainActor public static let shared = LiveLook(args: .current, store: LabsLook(defaults: AppDefaults.current),
-                                                   glyphStore: GlyphColourStore(defaults: AppDefaults.current))
+                                                   glyphStore: GlyphColourStore(defaults: AppDefaults.current), shop: .shared)
+}
+
+/// The app's one shop (goal 3): the App Store, or what `-qaOwns` says. A change of what is owned redraws the live look.
+extension ShopStore {
+    @MainActor public static let shared: ShopStore = {
+        let shop = ShopStore(access: .lcNext, purchases: purchases(.current))
+        shop.ownedChanged = { LiveLook.shared.reload() }
+        return shop
+    }()
+
+    nonisolated public static func purchases(_ launch: DebugLaunch) -> any Purchases {
+        #if DEBUG
+        if let owns = launch.string(.qaOwns) { return QAPurchases(owns) }
+        #endif
+        return StoreKitPurchases()
+    }
 }

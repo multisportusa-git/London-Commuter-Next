@@ -11,7 +11,7 @@ import Testing
 // PR-A3 robustness (plan section 8): the rider's GPS in every bad state, clocks that move back, DST and midnight,
 // polls in flight when the trip ends, no work without a trip, and Labs `newTrip` off = nothing at all.
 
-@Suite("TripSession: location, clocks, concurrency, Labs")
+@Suite("TripSession: location, clocks, concurrency, Labs", .endsAHang)
 @MainActor
 struct TripRobustnessTests {
     // MARK: LocationSource → RiderFix gate
@@ -135,7 +135,7 @@ struct TripRobustnessTests {
     @Test func aPollInFlightWhenTheTripIsReplacedIsDropped() async {
         let provider = GatedProvider()
         let clock = TripTestClock(T.t0)
-        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)], id: "A")))
         let poll = Task { await session.tick() }
         await provider.untilEntered()
@@ -152,7 +152,7 @@ struct TripRobustnessTests {
     @Test func aPollInFlightWhenTheTripIsClosedIsDropped() async {
         let provider = GatedProvider()
         let clock = TripTestClock(T.t0)
-        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)])))
         let poll = Task { await session.tick() }
         await provider.untilEntered()
@@ -166,32 +166,31 @@ struct TripRobustnessTests {
         let provider = ScriptedProvider()
         let clock = TripTestClock(T.t0)
         provider.arrivals = { _ in .fresh([], asOf: clock.now) }
+        let deadlines = HeldDeadlines()
         let session = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: MemoryStore(),
-                                  autoPoll: true, sleep: { _ in try await Task.sleep(for: .milliseconds(5)) }, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+                                  autoPoll: true, sleep: { try await deadlines.pause(for: $0) }, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         session.start(TripStartRequest(plan: T.plan([T.busLeg(walk: nil)])))
         #expect(session.isPolling)
-        for _ in 0..<200 where provider.log.count < 4 { try await Task.sleep(for: .milliseconds(5)) }
+        while provider.log.count < 4, !Task.isCancelled { await deadlines.fireWhenAsked() }
         #expect(provider.log.count >= 4)
+        await waitUntil { !deadlines.pending.isEmpty }   // between polls: no call is on its way
         session.userClosed()
         #expect(!session.isPolling)
-        // Change 127 (flaky, log 5 vs 4): a call issued before the close is logged on the provider's own executor and
-        // can land after the close returns. Exactly that one is allowed; a further call (the loop or the tick going on
-        // after the close) fails.
+        // Change 127 (flaky, log 5 vs 4) allowed the one call already on its way; closed between two polls, there is none.
         let count = provider.log.count
-        try await Task.sleep(for: .milliseconds(90))
-        #expect(provider.log.count <= count + 1, "no poll after the trip ended")
+        await waitUntil { deadlines.pending.isEmpty }   // the loop has left its wait, for good
+        #expect(provider.log.count == count, "no poll after the trip ended")
     }
 
     @Test func noTripNoWork() async throws {
         let provider = ScriptedProvider()
         let loc = FakeLocation()
-        let store = MemoryStore()
+        let store = MemoryStore(), deadlines = HeldDeadlines()
         let session = TripSession(provider: provider, now: { T.t0 }, location: loc, store: store, autoPoll: true,
-                                  sleep: { _ in try await Task.sleep(for: .milliseconds(5)) }, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+                                  sleep: { try await deadlines.pause(for: $0) }, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         await session.resumeIfNeeded()
         await session.tick()
-        try await Task.sleep(for: .milliseconds(30))
-        #expect(session.current == nil && !session.isPolling)
+        #expect(session.current == nil && !session.isPolling && deadlines.pending.isEmpty, "no loop was begun")
         #expect(provider.log.isEmpty && loc.starts == 0 && store.loads == 1)
         session.send(.confirmBoarded)
         #expect(session.current == nil)
@@ -225,51 +224,25 @@ struct TripRobustnessTests {
         #expect(rig.session.current?.instruction.isComplete == true || rig.session.current?.instruction.kind == .fallback)
     }
 
-    // MARK: Labs newTrip off = today's app
+    // MARK: The session is built on first use
 
-    func services(newTrip: Bool) -> (AppServices, () -> Int) {
-        let defaults = UserDefaults(suiteName: "pra3-\(UUID().uuidString)") ?? .standard
-        let labs = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: newTrip ? ["-labs", "newTrip"] : []))
-        if !newTrip { labs.set(.newTrip, on: false) }  // Change 222: New Trip is on by default; off is an explicit choice
+    func services() -> (AppServices, () -> Int) {
         var built = 0
         let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
-        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t"), labs: labs) { _ in
+        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
             built += 1
-            return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+            return TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         }
         return (s, { built })
     }
 
-    @Test func withNewTripOffNothingIsBuilt() {
-        let (s, built) = services(newTrip: false)
-        #expect(s.trip == nil)
-        #expect(built() == 0)
-    }
-
-    @Test func withNewTripOffNothingIsReadStartedOrResumed() async {
-        let store = MemoryStore(TripSnapshot(savedAt: T.t0, plan: T.plan([T.busLeg()]), legIndex: 0,
-                                             legs: [LegMemory(legID: "leg-bus", phase: .onBoard)]).encoded())
-        let loc = FakeLocation()
-        let defaults = UserDefaults(suiteName: "pra3-\(UUID().uuidString)") ?? .standard
-        let labs = LabsFlags(defaults: defaults, launch: DebugLaunch(arguments: []))
-        labs.set(.newTrip, on: false)  // Change 222: off is an explicit choice now
-        let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
-        let s = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t"), labs: labs) { _ in
-            TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: loc, store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
-        }
-        await s.resumeTripIfNeeded()
-        #expect(store.loads == 0, "no snapshot read")
-        #expect(loc.starts == 0, "no location started")
-        #expect(s.trip == nil, "nothing resumed")
-    }
-
-    @Test func withNewTripOnTheSessionIsBuiltOnceOnFirstUse() async {
-        let (s, built) = services(newTrip: true)
+    @Test func theSessionIsBuiltOnceOnFirstUse() async {
+        let (s, built) = services()
         #expect(built() == 0, "not at launch")
         let a = s.trip
         let b = s.trip
-        #expect(a != nil && a === b && built() == 1)
-        await s.resumeTripIfNeeded()
-        #expect(a?.current == nil)
+        #expect(a === b && built() == 1)
+        await a.resumeIfNeeded()
+        #expect(a.current == nil)
     }
 }

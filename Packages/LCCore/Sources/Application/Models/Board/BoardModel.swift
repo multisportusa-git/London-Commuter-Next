@@ -116,6 +116,8 @@ public struct BoardRowModel: Sendable, Equatable, Identifiable {
     /// R241: the phone's clock is too far from the broker's to correct (`BoardData.clockUnknown`): the countdown says it
     /// does not know (the dash) rather than count a guess.
     public var clockUnknown: Bool = false
+    /// How the row is drawn against the saved route (Settings › Boards); nil: as ever. Never spoken.
+    public var routeMark: RouteMark?
     /// What a scrolling screen holds the rider's place by: stable across polls (the id may carry a moving time, R150).
     public var anchorID: String { scrollKey.isEmpty ? id : scrollKey }
 
@@ -339,13 +341,7 @@ public struct BoardModel: Sendable, Equatable {
 
 /// London clock times and ages.
 public enum BoardFormat {
-    static let clockFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
-        f.locale = Locale(identifier: "en_GB")
-        f.timeZone = Clock.london
-        return f
-    }()
+    static let clockFormatter = Clock.formatter("HH:mm")
 
     public static func clock(_ date: Date) -> String { clockFormatter.string(from: date) }
 

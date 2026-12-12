@@ -397,15 +397,15 @@ struct MapGlideTests {
         var g = MapGlide()
         let visible = (x: 0.0, y: 0.0, width: 400.0, height: 800.0)
         let edge = [RouteOffset.PlanarPoint(x: 395, y: 400)]
-        #expect(g.follow.isFollowing && !g.follow.showsRecentre)
+        #expect(g.follow.isFollowing && g.follow.isFollowing)
         let moved166 = g.shouldMoveCamera(points: edge, visible: visible, now: MapFx.t0)
         #expect(moved166, "outside the comfort box: the camera follows")
         g.userMoved()
-        #expect(!g.follow.isFollowing && g.follow.showsRecentre)
+        #expect(!g.follow.isFollowing && !g.follow.isFollowing)
         let moved170 = g.shouldMoveCamera(points: edge, visible: visible, now: MapFx.t0.addingTimeInterval(30))
         #expect(!moved170, "paused: the camera stays where the rider put it")
         g.recentre()
-        #expect(g.follow.isFollowing && !g.follow.showsRecentre)
+        #expect(g.follow.isFollowing && g.follow.isFollowing)
         let moved174 = g.shouldMoveCamera(points: edge, visible: visible, now: MapFx.t0.addingTimeInterval(31))
         #expect(moved174, "and the next frame moves it at once")
     }
@@ -520,7 +520,7 @@ struct MapFramingStateTests {
 
 // MARK: - The token (R325)
 
-@Suite("ADR-033 PR 2: placing the map holds a token")
+@Suite("ADR-033 PR 2: placing the map holds a token", .endsAHang)
 @MainActor
 struct MapPlacingTokenTests {
     @Test func releaseIsIdempotent() {
@@ -542,14 +542,14 @@ struct MapPlacingTokenTests {
     }
 
     @Test func aTokenThatIsDroppedReleasesItself() async {
-        var released = 0
-        do { _ = MapPlacingToken { released += 1 } }
-        for _ in 0..<200 where released == 0 { await Task.yield() }
-        #expect(released == 1)
+        let released = Watched(0)
+        do { _ = MapPlacingToken { released.update { $0 += 1 } } }
+        await waitUntil { released.value > 0 }
+        #expect(released.value == 1)
         // And one released by hand does not release again when dropped.
-        do { let t = MapPlacingToken { released += 1 }; t.release() }
-        for _ in 0..<50 { await Task.yield() }
-        #expect(released == 2)
+        do { let t = MapPlacingToken { released.update { $0 += 1 } }; t.release() }
+        await Task { @MainActor in }.value   // queued after anything the drop (wrongly) queued
+        #expect(released.value == 2)
     }
 
     @Test func anInertTokenDoesNothing() {

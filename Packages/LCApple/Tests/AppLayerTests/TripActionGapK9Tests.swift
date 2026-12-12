@@ -28,7 +28,7 @@ struct TripActionGapK9Tests {
 
     @Test("every template that draws the trip's actions applies the rule")
     func everyTemplateUsesIt() throws {
-        for file in ["CommuterChassis/Trip/TripChassisView.swift", "TemplateCommuter/CommuterTripSkins.swift",
+        for file in ["CommuterChassis/Trip/TripChassisView.swift", "TokenSkins/SkinTrip.swift",
                      "TemplateLine/LineTripScreen.swift", "ThemeWireframe/WireframeTrip.swift"] {
             let text = try SourceTree.read((file as NSString).lastPathComponent)
             #expect(text.contains("TripActionLayout"), "\(file) draws actions without the End trip gap")

@@ -13,7 +13,7 @@ import TestSupport
 // flag or heading and its modes, so two stops of one name differ; (c) a Saved row has a walk time from the rider's fix;
 // (d) the list ends clear of the floating tab bar.
 
-@Suite("N8: Near me parity with the legacy Stations screen", .timeLimit(.minutes(5)))
+@Suite("N8: Near me parity with the legacy Stations screen", .endsAHang)
 @MainActor
 struct NearMeParityN8Tests {
     private let now = Date(timeIntervalSince1970: 1_791_000_000)
@@ -22,10 +22,10 @@ struct NearMeParityN8Tests {
         let provider = NearMeProvider()
         provider.handler = { call in .success(call.types == "bus" ? buses : stations) }
         let defaults = UserDefaults(suiteName: "n8.\(UUID().uuidString)")!
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let store = NearMeStore(provider: provider, find: find, cache: NearbyCacheStore(defaults: defaults),
                                 settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail,underground,interchange"),
-                                timing: NearMeStoreTests.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                                timing: NearMeStoreTests.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         store.updateLocation(.fix(fix))
         await waitForLookup(store)
         return store
@@ -72,11 +72,11 @@ struct NearMeParityN8Tests {
         }
         let provider = BrokerProvider(endpoint: BrokerEndpoint(baseURL: URL(string: "https://broker.test")!, apiKeyHeader: "X-API-Key", apiKey: "k"),
                                       transport: Routing())
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let defaults = UserDefaults(suiteName: "n8.\(UUID().uuidString)")!
         let store = NearMeStore(provider: provider, find: find, cache: NearbyCacheStore(defaults: defaults),
                                 settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail,underground,national-rail,interchange,bus-station,river"),
-                                timing: NearMeStoreTests.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                                timing: NearMeStoreTests.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         store.updateLocation(.fix(NearMeStoreTests.here))
         await waitForLookup(store)
         #expect(build(store).sections.last?.rows.map(\.id) == ["490A", "CTN", "940GZZDLCUS", "940GZZDLNGW"])
@@ -152,8 +152,8 @@ struct NearMeParityN8Tests {
         let defaults = UserDefaults(suiteName: "n8.\(UUID().uuidString)")!
         let cache = NearbyCacheStore(defaults: defaults)
         cache.save(saved)
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
-        let s = NearMeStore(provider: provider, find: find, cache: cache, timing: NearMeStoreTests.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
+        let s = NearMeStore(provider: provider, find: find, cache: cache, timing: NearMeStoreTests.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         s.updateLocation(.fix(NearMeStoreTests.here))
         let home = NearMeStoreTests.st("490H", "Charlton House", d: 0, kind: "bus-stop", lat: 51.4905, lon: 0.0316, modes: ["bus"])
         #expect(build(s, saved: [home]).sections.first?.rows.first?.walk == nil)

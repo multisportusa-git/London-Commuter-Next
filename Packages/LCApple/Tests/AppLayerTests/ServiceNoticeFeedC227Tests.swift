@@ -16,7 +16,9 @@ import Testing
 private actor NoticeProvider: TransitProvider {
     var answer: LineStatusAnswer
     var boards: [BoardKind: BoardWire] = [:]
-    private(set) var asked: [[String]] = []
+    /// Every ask, in order; a test can wait on it.
+    nonisolated let asks = Watched<[[String]]>([])
+    var asked: [[String]] { asks.value }
     init(_ answer: LineStatusAnswer, boards: [BoardKind: BoardWire] = [:]) {
         self.answer = answer
         self.boards = boards
@@ -31,7 +33,8 @@ private actor NoticeProvider: TransitProvider {
     func searchStations(_ query: String) async throws(ProviderError) -> [Station] { [] }
     func nearbyStations(lat: Double, lon: Double) async throws(ProviderError) -> [Station] { [] }
     func lineStatus(_ lineIDs: [String]) async -> LineStatusAnswer {
-        asked.append(lineIDs)
+        asks.update { $0.append(lineIDs) }
+        await letTheQuestionBeSeen()
         return answer
     }
 }
@@ -45,14 +48,9 @@ private let diverted = LineStatusAnswer.statuses([LineStatusWire(
     lineId: "380", lineName: "380", severity: 0, severityDescription: "Special Service", reason: diversion, isGoodService: false,
     notices: [ServiceNoticeWire(severity: 0, severityDescription: "Special Service", text: diversion, wholeRoute: true)])])
 
-@Suite("C227: notices on the new screens")
+@Suite("C227: notices on the new screens", .endsAHang)
 @MainActor
 struct ServiceNoticeFeedC227Tests {
-    func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-        for _ in 0..<2000 where !condition() { try await Task.sleep(for: .milliseconds(5)) }
-        if !condition() { Issue.record("waitFor timed out after 10 s", sourceLocation: sourceLocation) }
-    }
-
     // MARK: Feed
 
     @Test func nothingIsClaimedUntilAnAnswerArrives() async {
@@ -146,9 +144,9 @@ struct ServiceNoticeFeedC227Tests {
         """
         let board = try JSONDecoder().decode(BoardWire.self, from: Data(json.utf8))
         let p = NoticeProvider(diverted, boards: [.departures: board])
-        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "490001345A", stationName: "Woolwich Dockyard", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "490001345A", stationName: "Woolwich Dockyard", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         store.start()
-        try await waitFor { !store.model.notices.isEmpty }
+        await waitUntil { !store.model.notices.isEmpty }
         #expect(store.model.notices.first?.lineID == "380")
         #expect(store.model.notices.first?.display == .expanded)
         #expect(await p.asked.first == ["380"])
@@ -159,15 +157,45 @@ struct ServiceNoticeFeedC227Tests {
         let json = #"{"board":"departures","generatedAt":"2026-10-17T08:00:00Z","messages":[],"rows":[]}"#
         let board = try JSONDecoder().decode(BoardWire.self, from: Data(json.utf8))
         let p = NoticeProvider(diverted, boards: [.departures: board])
-        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "X", stationName: "X", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let store = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "X", stationName: "X", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         store.start()
-        try await Task.sleep(for: .milliseconds(200))
+        await waitUntil { store.model.freshness != .none }
+        await store.noticesLoad?.value   // none, or one this board (wrongly) began
         #expect(store.model.notices.isEmpty)
         #expect(await p.asked.isEmpty)
         store.stop()
     }
 
     // MARK: Trip screen
+
+    /// 11 Dec 2026: the trip screen's minute cadence is the feed's (it was a loop in the view), on the app's deadline port
+    /// (an Application store does not sleep): asked at once, then each minute while the screen follows; unfollow stops it.
+    @Test func theFeedAsksAgainEveryMinuteWhileTheScreenFollows() async {
+        let clock = Clock(), deadlines = HeldDeadlines()
+        let p = NoticeProvider(diverted)
+        let feed = ServiceNoticeFeed(provider: p, deadlines: deadlines, now: { clock.t })
+        feed.follow(["380"])
+        await waitUntil { p.asks.value.count == 1 && deadlines.pending.count == 1 }
+        #expect(deadlines.pending == [.seconds(60)], "the next ask a minute on")
+        _ = await feed.asking?.value   // the answer is in: a line still being asked for is not asked again
+        clock.t += 121; deadlines.fireNext()
+        await waitUntil { p.asks.value.count == 2 && deadlines.pending.count == 1 }
+        #expect(deadlines.pending == [.seconds(60)])
+        feed.unfollow()
+        #expect(deadlines.pending.isEmpty, "the screen went away: nothing more is asked")
+        clock.t += 121; deadlines.fireNext()
+        #expect(await p.asked.count == 2)
+        #expect(ServiceNoticeFeed.askEvery == .seconds(60))
+    }
+
+    /// The board's own feed has no deadline port: following asks once and arms nothing.
+    @Test func aFeedWithoutDeadlinesAsksOnce() async {
+        let p = NoticeProvider(diverted)
+        let feed = ServiceNoticeFeed(provider: p, now: { Date() })
+        feed.follow(["380"])
+        await waitUntil { p.asks.value.count == 1 }
+        #expect(await p.asked.count == 1)
+    }
 
     @Test func theTripScreenCarriesTheNoticesForItsRides() async {
         let feed = ServiceNoticeFeed(provider: NoticeProvider(diverted), now: { Date() })

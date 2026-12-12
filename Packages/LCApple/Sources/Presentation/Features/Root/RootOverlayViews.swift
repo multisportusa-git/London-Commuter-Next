@@ -61,35 +61,31 @@ struct RootOverlayContent: View {
     let screen: TripScreenFactory?
 
     var body: some View {
-        // R136: the cover and its badge follow the lock whatever Labs `newTrip` says; the pill, the trip screen and the
-        // replacement question stay behind the flag.
         let locked = root.showsLockCover
         ZStack {
-            if root.isOn {
-                // While locked only the badge is reachable by VoiceOver (with its unlock action).
-                Group {
-                    if root.showsTripScreen {
-                        TripScreenHost(root: root, locked: locked, screen: screen)
-                            .reportsInteractiveFrame()
-                    } else if root.isPillShowing {
-                        // The Chassis tick (the footer's own clock): the pill's age counts up with the footer's.
-                        ChassisTick { date in
-                            if let pill = root.pillPresentation(at: date) { OnBoardPillView(root: root, pill: pill) }
-                        }
-                        .padding(.top, 4)
-                        .padding(.horizontal, 12)
-                        .frame(maxHeight: .infinity, alignment: .top)
+            // While locked only the badge is reachable by VoiceOver (with its unlock action).
+            Group {
+                if root.showsTripScreen {
+                    TripScreenHost(root: root, locked: locked, screen: screen)
+                        .reportsInteractiveFrame()
+                } else if root.isPillShowing {
+                    // The Chassis tick (the footer's own clock): the pill's age counts up with the footer's.
+                    ChassisTick { date in
+                        if let pill = root.pillPresentation(at: date) { OnBoardPillView(root: root, pill: pill) }
                     }
-                    if root.pendingStart != nil {
-                        ReplacementQuestion(root: root)
-                            .reportsInteractiveFrame()
-                    } else if root.startFailed {
-                        StartFailedMessage(root: root)
-                            .reportsInteractiveFrame()
-                    }
+                    .padding(.top, 4)
+                    .padding(.horizontal, 12)
+                    .frame(maxHeight: .infinity, alignment: .top)
                 }
-                .accessibilityHidden(locked)
+                if root.pendingStart != nil {
+                    ReplacementQuestion(root: root)
+                        .reportsInteractiveFrame()
+                } else if root.startFailed {
+                    StartFailedMessage(root: root)
+                        .reportsInteractiveFrame()
+                }
             }
+            .accessibilityHidden(locked)
             if locked {
                 LockCoverView(lock: root.lock)
             }

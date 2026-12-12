@@ -24,12 +24,12 @@ import Testing
 @Suite("Change 164: Line's find placeholder is the theme's readable secondary")
 @MainActor
 struct FindPlaceholderChange164Tests {
-    /// "template/theme": Line in every registered theme, and Grid's own Commuter skin (its find field is Grid's).
-    nonisolated static let looks = ["line/wayfinder", "line/wireframe", "line/convoy", "line/grid", "commuter/grid"]
+    /// "template/theme": Line in every registered theme, and Grid's own skins-only skin (its find field is Grid's).
+    nonisolated static let looks = ["line/wayfinder", "line/wireframe", "line/convoy", "line/grid", "skins-only/grid"]
 
     static func look(_ id: String) -> Look {
         let parts = id.split(separator: "/").map(String.init)
-        return Look(theme: ThemeRegistry.theme(parts[1]), template: TemplateRegistry.template(parts[0]))
+        return Look(theme: TestThemes.theme(parts[1]), template: TemplateRegistry.orSkinsOnly(parts[0]))
     }
 
     static func model(query: String) -> FindBoardModel {
@@ -111,6 +111,17 @@ struct FindPlaceholderChange164Tests {
             let empty = try C149.hosted(Self.screen("", look: look), appearance: appearance, name: "c164-\(file)-\(tag)-empty")
             let typed = try C149.hosted(Self.screen(" ", look: look), appearance: appearance, name: "c164-\(file)-\(tag)-typed")
             Self.check(Self.placeholder(empty: empty, typed: typed, colour: Self.expected(look.theme.tokens(for: form))), "\(name) live \(tag)")
+        }
+    }
+
+    /// A phone with Reduce Transparency on: the live field draws the solid black and white form. These are the colours GitHub's machine,
+    /// which has that setting on, gave the test above before the harness stopped taking it from the Mac.
+    @Test func withReduceTransparencyTheLiveFieldIsSolidBlackOrWhite() throws {
+        let look = Self.look("line/wayfinder")
+        for (appearance, ink) in [(NSAppearance.Name.aqua, 0.0), (.darkAqua, 255.0)] {
+            let drawn = try ["", " "].map { try C149.hosted(Self.screen($0, look: look), appearance: appearance, reduceTransparency: true, name: "c164-solid") }
+            let p = Self.placeholder(empty: drawn[0], typed: drawn[1], colour: (ink, ink, ink))
+            #expect(p.pixels > 50 && p.distance == 0, "\(appearance.rawValue): drawn in \(p.ink)")
         }
     }
 }

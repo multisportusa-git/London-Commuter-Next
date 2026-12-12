@@ -11,7 +11,7 @@ import Testing
 // ADR-033 PR 2, the session side of the map host: `refreshMap(at:)` (R324), the placing token (R325), the location failure
 // time (R321), and `TripMapFeed`, the adapter the Chassis host reads. Each was checked red (mutations in the PR description).
 
-@Suite("ADR-033 PR 2: the trip session feeds the map host")
+@Suite("ADR-033 PR 2: the trip session feeds the map host", .endsAHang)
 @MainActor
 struct TripMapFeedTests {
     private static let onRoute = (lat: 51.4845, lon: 0.03)
@@ -62,7 +62,7 @@ struct TripMapFeedTests {
     @Test func aDroppedTokenStopsPlacing() async {
         let r = await MapRig.onBus(place: false)
         do { _ = r.session.placeMap() }
-        for _ in 0..<200 where r.map != nil { await Task.yield() }
+        await waitUntil { r.map == nil }
         #expect(r.map == nil, "a screen that goes away without ending its placement cannot leave the map on")
     }
 

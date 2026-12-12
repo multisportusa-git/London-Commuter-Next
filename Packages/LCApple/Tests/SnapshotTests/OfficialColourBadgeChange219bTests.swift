@@ -8,7 +8,7 @@ import CommuterThemes
 import Foundation
 import SwiftUI
 import Testing
-@testable import TemplateCommuter
+@testable import TokenSkins
 
 // JB, 17 Oct, every theme: the mode glyphs retain their official colours (lines their line colours, buses red) as Classic did; where
 // that colour is too close to what the badge sits on, the alternative: the colour as a frame, a white plate, a black glyph.
@@ -29,41 +29,41 @@ struct OfficialBadgeStyleTests {
 
     @Test func aColourThatReadsOnItsGroundIsTheFill() {
         // Bus red on white (4.6:1): filled, white glyph.
-        #expect(CommuterBadgeStyle.resolve(official: Self.busRed, ground: Self.white, solid: false) == .filled(fill: Self.busRed, ink: .white))
+        #expect(OfficialBadgeStyle.resolve(official: Self.busRed, ground: Self.white, solid: false) == .filled(fill: Self.busRed, ink: .white))
         // Circle yellow on navy: filled, black glyph (the better of the two on yellow).
-        #expect(CommuterBadgeStyle.resolve(official: Self.circleYellow, ground: Self.navy, solid: false) == .filled(fill: Self.circleYellow, ink: .black))
+        #expect(OfficialBadgeStyle.resolve(official: Self.circleYellow, ground: Self.navy, solid: false) == .filled(fill: Self.circleYellow, ink: .black))
     }
 
     @Test func aColourTooCloseToItsGroundIsTheFramedAlternative() {
         // Circle yellow on white (1.4:1) and Northern black on navy (1.3:1): the colour as a frame, white plate, black glyph.
-        #expect(CommuterBadgeStyle.resolve(official: Self.circleYellow, ground: Self.white, solid: false) == .framed(line: Self.circleYellow))
-        #expect(CommuterBadgeStyle.resolve(official: Self.northernBlack, ground: Self.navy, solid: false) == .framed(line: Self.northernBlack))
+        #expect(OfficialBadgeStyle.resolve(official: Self.circleYellow, ground: Self.white, solid: false) == .framed(line: Self.circleYellow))
+        #expect(OfficialBadgeStyle.resolve(official: Self.northernBlack, ground: Self.navy, solid: false) == .framed(line: Self.northernBlack))
     }
 
     @Test func noColourOrHighContrastIsThePlainThemeBadge() {
-        #expect(CommuterBadgeStyle.resolve(official: nil, ground: Self.white, solid: false) == .plain)
-        #expect(CommuterBadgeStyle.resolve(official: Self.busRed, ground: Self.white, solid: true) == .plain, "High Contrast drops the colour")
+        #expect(OfficialBadgeStyle.resolve(official: nil, ground: Self.white, solid: false) == .plain)
+        #expect(OfficialBadgeStyle.resolve(official: Self.busRed, ground: Self.white, solid: true) == .plain, "High Contrast drops the colour")
     }
 
     /// A glyph is white on its colour as Classic draws it, wherever white reaches 3:1 (DLR 3.06, Victoria 3.3, the river bus 4.0);
     /// black only where it does not (Overground 2.8, Circle yellow). Words (a line number) take the better of the two (4.5:1).
     @Test func aGlyphIsWhiteWhereWhiteReaches3To1() {
         let dlr = Color.rgb(0, 0xA4 / 255, 0xA7 / 255), victoria = Color.rgb(0, 0x98 / 255, 0xD4 / 255), overground = Color.rgb(0xEE / 255, 0x7C / 255, 0x0E / 255)
-        #expect(CommuterBadgeStyle.resolve(official: dlr, ground: Self.white, solid: false) == .filled(fill: dlr, ink: .white))
-        #expect(CommuterBadgeStyle.resolve(official: victoria, ground: Self.white, solid: false) == .filled(fill: victoria, ink: .white))
-        #expect(CommuterBadgeStyle.resolve(official: overground, ground: Self.navy, solid: false) == .filled(fill: overground, ink: .black))
+        #expect(OfficialBadgeStyle.resolve(official: dlr, ground: Self.white, solid: false) == .filled(fill: dlr, ink: .white))
+        #expect(OfficialBadgeStyle.resolve(official: victoria, ground: Self.white, solid: false) == .filled(fill: victoria, ink: .white))
+        #expect(OfficialBadgeStyle.resolve(official: overground, ground: Self.navy, solid: false) == .filled(fill: overground, ink: .black))
         // Words on DLR (white is 3.06:1, black 6.9:1): the better one, black.
-        #expect(CommuterBadgeStyle.resolve(official: dlr, ground: Self.white, solid: false, words: true) == .filled(fill: dlr, ink: .black))
-        #expect(CommuterBadgeStyle.resolve(official: Self.busRed, ground: Self.white, solid: false, words: true) == .filled(fill: Self.busRed, ink: .white))
+        #expect(OfficialBadgeStyle.resolve(official: dlr, ground: Self.white, solid: false, words: true) == .filled(fill: dlr, ink: .black))
+        #expect(OfficialBadgeStyle.resolve(official: Self.busRed, ground: Self.white, solid: false, words: true) == .filled(fill: Self.busRed, ink: .white))
     }
 
     @Test func contrastIsWCAG() {
-        #expect(abs(CommuterContrast.ratio(Self.white, Self.northernBlack) - 21) < 0.01)
-        #expect(abs(CommuterContrast.ratio(Self.white, Self.white) - 1) < 0.001)
+        #expect(abs(WCAGContrast.ratio(Self.white, Self.northernBlack) - 21) < 0.01)
+        #expect(abs(WCAGContrast.ratio(Self.white, Self.white) - 1) < 0.001)
     }
 }
 
-@Suite("Official colours: the host's source reaches the Commuter screens")
+@Suite("Official colours: the host's source reaches the skins-only screens")
 @MainActor
 struct OfficialBadgeRenderTests {
     typealias S = RenderersSupport
@@ -80,7 +80,7 @@ struct OfficialBadgeRenderTests {
         let find = AnyView(FindBoardScreen(model: LabData.find(now: S.now), send: { _ in }))
         let screens: [(String, AnyView)] = [("board", AnyView(S.board)), ("find", find), ("trip", AnyView(S.trip))]
         for id in ["wayfinder", "convoy"] {
-            let theme = ThemeRegistry.theme(id)
+            let theme = TestThemes.theme(id)
             for (name, screen) in screens {
                 let plain = try #require(png(screen, theme, source: nil)), coloured = try #require(png(screen, theme, source: source(red)))
                 #expect(plain != coloured, "\(id) \(name): the official colour changed nothing")

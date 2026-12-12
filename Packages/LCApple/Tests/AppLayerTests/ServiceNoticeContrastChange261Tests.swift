@@ -3,6 +3,7 @@
 @testable import CommuterThemes
 import SwiftUI
 import Testing
+import TestSupport
 
 // Change 261 (K16, P1): the disruption / service-notice cards drew the theme's `textPrimary` (Ink) on `surfaceRaised`
 // (Wayfinder's Night Plate): dark text on a near-black card, unreadable, on the Board tab and the trip screen (phone 953e9068,
@@ -28,7 +29,7 @@ struct ServiceNoticeContrastChange261Tests {
     }
 
     @Test func everyThemeLightAndDarkReadsOnItsCard() {
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             for appearance in [Appearance.light, .dark] where theme.supports.contains(appearance) {
                 let scheme: ColorScheme = appearance == .light ? .light : .dark
                 let tokens = theme.drawnTokens(scheme, solid: nil, reduceMotion: false)
@@ -40,7 +41,7 @@ struct ServiceNoticeContrastChange261Tests {
     /// A theme drawn at a large text size takes its large-text tokens: same colours, and the check holds there too.
     @Test func everyThemeAtLargeTextAndInHighContrastReadsOnItsCard() {
         let solid = SolidContrast(foreground: .black, background: .white)
-        for theme in ThemeRegistry.all {
+        for theme in TestThemes.all {
             let t = theme.drawnTokens(.light, solid: nil, reduceMotion: false, typeSize: .accessibility3)
             check(ServiceNoticeColours(t), background: t.colors.background, .light, "\(theme.id) large text")
             let s = theme.drawnTokens(.light, solid: solid, reduceMotion: false)
@@ -56,7 +57,7 @@ struct ServiceNoticeContrastChange261Tests {
 
     /// The bug itself, stated on the tokens: Wayfinder's text colour is Ink and its raised surface is the Night Plate.
     @Test func theCardDoesNotUseTheRaisedSurfaceUnderThemeText() {
-        let w = ThemeRegistry.theme("wayfinder").tokens
+        let w = TestThemes.theme("wayfinder").tokens
         #expect(Pair.ratio(w.colors.textPrimary, on: w.colors.surfaceRaised) < 4.5, "premise: Ink on the Night Plate is the failing pair")
         #expect(ServiceNoticeColours(w).fill != w.colors.surfaceRaised)
     }

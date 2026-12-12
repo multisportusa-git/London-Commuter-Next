@@ -79,7 +79,7 @@ private func keys(_ b: BoardWire) -> [String] { BoardRowIdentity.scrollKeys(b.ro
     }
 }
 
-@Suite("Change 263: the board model's place keys across a refresh")
+@Suite("Change 263: the board model's place keys across a refresh", .endsAHang)
 @MainActor
 struct BoardModelPlaceKeysChange263Tests {
     @Test func theModelsRowsKeepTheirAnchorIDsWhileTheirIdsMoveWithTheTime() async throws {
@@ -87,14 +87,14 @@ struct BoardModelPlaceKeysChange263Tests {
             #"{"line":"DLR","mode":"dlr","platform":"3","destination":"\#(dest)","expectedAt":"\#(at)","scheduledAt":"\#(at)","secondsToArrive":300}"#
         }
         let p = StubProvider(boards: [.departures: try board([dlr("Stratford International", "2026-10-12T07:05:00Z"), dlr("Woolwich Arsenal", "2026-10-12T07:10:00Z")])], caps: .baseline)
-        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "940GZZDLWHM", stationName: "West Ham", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "940GZZDLWHM", stationName: "West Ham", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         s.start()
-        for _ in 0..<2000 where s.model.rows.count != 2 { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { s.model.rows.count == 2 }
         let before = s.model.rows
         #expect(before.count == 2)
         await p.replaceBoard(.departures, try board([dlr("Stratford International", "2026-10-12T07:05:30Z"), dlr("Woolwich Arsenal", "2026-10-12T07:10:30Z")]))
         await s.refresh()
-        for _ in 0..<2000 where s.model.rows.first?.id == before.first?.id { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { s.model.rows.first?.id != before.first?.id }
         let after = s.model.rows
         #expect(after.map(\.anchorID) == before.map(\.anchorID))
         #expect(Set(after.map(\.anchorID)).count == 2 && after.allSatisfy { !$0.anchorID.isEmpty })
@@ -220,11 +220,11 @@ struct BoardModelPlaceKeysChange263Tests {
     }
 
     @Test func everyBoardRowSiteReportsItsPlace() throws {
-        // The Line rail (every piece), the Commuter rows and platform groups (Wayfinder, Convoy and Grid draw them) and the
+        // The Line rail (every piece), the skins-only rows and platform groups (Wayfinder, Convoy and Grid draw them) and the
         // Wireframe test skin. The Traveler template arranges the theme's own slots, so it is covered by these.
         let line = try Self.source("TemplateLine/LineBoardScreen.swift")
         #expect(line.contains(".chassisScrollAnchor(piece.anchorID)"))
-        let commuter = try Self.source("TemplateCommuter/CommuterBoardSkins.swift")
+        let commuter = try Self.source("TokenSkins/SkinBoard.swift")
         #expect(commuter.contains(".chassisScrollAnchor(r.anchorID)"))
         #expect(commuter.contains(#".chassisScrollAnchor("platform-\(g.id)")"#))
         let wireframe = try Self.source("ThemeWireframe/ThemeWireframe.swift")

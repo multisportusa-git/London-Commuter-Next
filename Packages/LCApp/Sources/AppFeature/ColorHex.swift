@@ -42,3 +42,15 @@ extension Color {
         )
     }
 }
+
+extension Color {
+    /// "#RRGGBB" of this colour (sRGB), for contrast checks; nil when the colour cannot be converted (never a
+    /// made-up black).
+    var hexString: String? {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a),
+              r.isFinite, g.isFinite, b.isFinite else { return nil }
+        func byte(_ x: CGFloat) -> Int { Int((min(1, max(0, x)) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", byte(r), byte(g), byte(b))
+    }
+}

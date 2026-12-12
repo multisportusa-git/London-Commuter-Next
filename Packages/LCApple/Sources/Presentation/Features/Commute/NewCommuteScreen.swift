@@ -2,8 +2,7 @@ import Application
 import Domain
 import SwiftUI
 
-/// The new Commute tab (Labs `newCommute`, Change 237), in the active template and theme. The app swaps it in as the
-/// Commute tab's contents (never nested inside the legacy CommuteView). It polls only while `isActive` (the app in
+/// The Commute tab's contents (Change 237), in the active template and theme. It polls only while `isActive` (the app in
 /// front), from the store's one loop.
 public struct NewCommuteScreen: View {
     let store: CommuteTabStore

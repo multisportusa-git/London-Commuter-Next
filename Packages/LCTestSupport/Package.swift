@@ -7,5 +7,5 @@ let package = Package(
     name: "LCTestSupport",
     platforms: [.iOS(.v17), .watchOS(.v10), .macOS(.v14)],
     products: [.library(name: "SourceTreeSupport", targets: ["SourceTreeSupport"])],
-    targets: [.target(name: "SourceTreeSupport")]
+    targets: [.target(name: "SourceTreeSupport", swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")])]
 )

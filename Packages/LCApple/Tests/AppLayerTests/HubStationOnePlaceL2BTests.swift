@@ -126,7 +126,7 @@ enum JubNGW {
             .fresh([T.call("940GZZLUCYF", "Canary Wharf Underground Station", HCWestHam.iso("2026-10-13T15:13:01Z")),
                     T.call("940GZZLUCWR", "Canada Water Underground Station", HCWestHam.iso("2026-10-13T15:16:02Z"))], asOf: JubNGW.now)
         }
-        let root = TripRoot(session: { r.session }, lock: AppLock(locked: false), isEnabled: { true }, now: { Date() })
+        let root = TripRoot(session: { r.session }, lock: AppLock(locked: false), now: { Date() })
         let row = Departure(line: "Jubilee", mode: "tube", platform: "", direction: "", destination: "Stanmore Underground Station",
                             expectedAt: at, scheduledAt: at, secondsToArrive: 0, operatorName: nil, status: nil, currentLocation: nil,
                             vehicleId: vehicle, serviceId: nil)

@@ -83,7 +83,7 @@ struct LockReviewTests {
         window.contentView = host
         func settle() {
             host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            runMainLoopUntilIdle()
         }
         settle()
         host.rootView = root(true)

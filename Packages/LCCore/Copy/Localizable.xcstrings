@@ -3796,39 +3796,6 @@
         }
       }
     },
-    "trip.gotOffAt": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You got off at {stop}"
-          }
-        }
-      }
-    },
-    "trip.gotOffAt.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Got off · {stop}"
-          }
-        }
-      }
-    },
-    "trip.gotOffAt.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You got off at {stop}"
-          }
-        }
-      }
-    },
     "trip.changeTo": {
       "extractionState": "manual",
       "localizations": {
@@ -5677,39 +5644,6 @@
         }
       }
     },
-    "trip.action.stillOn": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I'm still on"
-          }
-        }
-      }
-    },
-    "trip.action.stillOn.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Still on"
-          }
-        }
-      }
-    },
-    "trip.action.stillOn.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I'm still on board"
-          }
-        }
-      }
-    },
     "trip.action.madeIt": {
       "extractionState": "manual",
       "localizations": {
@@ -7201,7 +7135,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On board \u00b7 {line} to {stop} \u00b7 {direction}"
+            "value": "On board · {line} to {stop} · {direction}"
           }
         }
       }
@@ -7212,7 +7146,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{line} \u00b7 {stop} \u00b7 {direction}"
+            "value": "{line} · {stop} · {direction}"
           }
         }
       }
@@ -7234,7 +7168,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On board \u00b7 {line} towards {towards} \u00b7 {direction}"
+            "value": "On board · {line} towards {towards} · {direction}"
           }
         }
       }
@@ -7245,7 +7179,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{line} \u00b7 {towards} \u00b7 {direction}"
+            "value": "{line} · {towards} · {direction}"
           }
         }
       }
@@ -8944,39 +8878,6 @@
         }
       }
     },
-    "look.template.commuter": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commuter"
-          }
-        }
-      }
-    },
-    "look.template.commuter.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commuter"
-          }
-        }
-      }
-    },
-    "look.template.commuter.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commuter"
-          }
-        }
-      }
-    },
     "look.template.line": {
       "extractionState": "manual",
       "localizations": {
@@ -9072,39 +8973,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wayfinder"
-          }
-        }
-      }
-    },
-    "look.theme.wireframe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wireframe (test)"
-          }
-        }
-      }
-    },
-    "look.theme.wireframe.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wireframe"
-          }
-        }
-      }
-    },
-    "look.theme.wireframe.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wireframe, test look"
           }
         }
       }
@@ -9472,72 +9340,6 @@
         }
       }
     },
-    "look.applies.classicNext": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic starts next time you open the app."
-          }
-        }
-      }
-    },
-    "look.applies.classicNext.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic: next launch"
-          }
-        }
-      }
-    },
-    "look.applies.classicNext.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic starts next time you open the app."
-          }
-        }
-      }
-    },
-    "look.applies.leaveClassicNext": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The new screens come back next time you open the app."
-          }
-        }
-      }
-    },
-    "look.applies.leaveClassicNext.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New screens: next launch"
-          }
-        }
-      }
-    },
-    "look.applies.leaveClassicNext.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The new screens come back next time you open the app."
-          }
-        }
-      }
-    },
     "look.glyph.header": {
       "extractionState": "manual",
       "localizations": {
@@ -9769,46 +9571,13 @@
         }
       }
     },
-    "look.newScreensOnly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The look applies to the new screens. Turn on New Board or New Trip in Labs to see it."
-          }
-        }
-      }
-    },
-    "look.newScreensOnly.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Applies to the new screens"
-          }
-        }
-      }
-    },
-    "look.newScreensOnly.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The look applies to the new screens. Turn on New Board or New Trip in Labs to see it."
-          }
-        }
-      }
-    },
     "look.safeMode": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Safe mode is on, so this run uses the plain look."
+            "value": "Safe mode is on, so this run uses the default look."
           }
         }
       }
@@ -9830,7 +9599,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Safe mode is on, so this run uses the plain look."
+            "value": "Safe mode is on, so this run uses the default look."
           }
         }
       }
@@ -9897,501 +9666,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "{theme} isn't ready for {template} yet, so {chosen} is chosen."
-          }
-        }
-      }
-    },
-    "look.template.classic": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic"
-          }
-        }
-      }
-    },
-    "look.template.classic.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic"
-          }
-        }
-      }
-    },
-    "look.template.classic.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic"
-          }
-        }
-      }
-    },
-    "look.classic.detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The original screens"
-          }
-        }
-      }
-    },
-    "look.classic.detail.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Original screens"
-          }
-        }
-      }
-    },
-    "look.classic.detail.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "the original screens"
-          }
-        }
-      }
-    },
-    "look.voice.classic": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic, template, the original screens"
-          }
-        }
-      }
-    },
-    "look.voice.classic.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic, template, the original screens"
-          }
-        }
-      }
-    },
-    "look.voice.classic.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic, template, the original screens"
-          }
-        }
-      }
-    },
-    "look.classic.note": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic uses the original look."
-          }
-        }
-      }
-    },
-    "look.classic.note.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Original look"
-          }
-        }
-      }
-    },
-    "look.classic.note.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic uses the original look."
-          }
-        }
-      }
-    },
-    "look.classic.except": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic uses the original look, except {screens}, turned on in Labs."
-          }
-        }
-      }
-    },
-    "look.classic.except.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Original look, except {screens}"
-          }
-        }
-      }
-    },
-    "look.classic.except.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic uses the original look, except {screens}, turned on in Labs."
-          }
-        }
-      }
-    },
-    "look.screens.themed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uses this look: {themed}. Not themed yet: {rest}."
-          }
-        }
-      }
-    },
-    "look.screens.themed.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This look: {themed}"
-          }
-        }
-      }
-    },
-    "look.screens.themed.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uses this look: {themed}. Not themed yet: {rest}."
-          }
-        }
-      }
-    },
-    "look.screens.allThemed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uses this look: {themed}."
-          }
-        }
-      }
-    },
-    "look.screens.allThemed.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This look: {themed}"
-          }
-        }
-      }
-    },
-    "look.screens.allThemed.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uses this look: {themed}."
-          }
-        }
-      }
-    },
-    "look.list.and": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{first} and {last}"
-          }
-        }
-      }
-    },
-    "look.list.and.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{first} and {last}"
-          }
-        }
-      }
-    },
-    "look.list.and.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{first} and {last}"
-          }
-        }
-      }
-    },
-    "look.screen.newBoard": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Board"
-          }
-        }
-      }
-    },
-    "look.screen.newBoard.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Board"
-          }
-        }
-      }
-    },
-    "look.screen.newBoard.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Board"
-          }
-        }
-      }
-    },
-    "look.screen.newNavigation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Navigation"
-          }
-        }
-      }
-    },
-    "look.screen.newNavigation.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Navigation"
-          }
-        }
-      }
-    },
-    "look.screen.newNavigation.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Navigation"
-          }
-        }
-      }
-    },
-    "look.screen.newTrip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trip"
-          }
-        }
-      }
-    },
-    "look.screen.newTrip.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trip"
-          }
-        }
-      }
-    },
-    "look.screen.newTrip.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trip"
-          }
-        }
-      }
-    },
-    "look.screen.newNearMe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Near Me"
-          }
-        }
-      }
-    },
-    "look.screen.newNearMe.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Near Me"
-          }
-        }
-      }
-    },
-    "look.screen.newNearMe.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Near Me"
-          }
-        }
-      }
-    },
-    "look.screen.newPlanner": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Planner"
-          }
-        }
-      }
-    },
-    "look.screen.newPlanner.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Planner"
-          }
-        }
-      }
-    },
-    "look.screen.newPlanner.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Planner"
-          }
-        }
-      }
-    },
-    "look.screen.newCommute": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commute"
-          }
-        }
-      }
-    },
-    "look.screen.newCommute.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commute"
-          }
-        }
-      }
-    },
-    "look.screen.newCommute.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commute"
-          }
-        }
-      }
-    },
-    "look.screen.newSettings": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings"
-          }
-        }
-      }
-    },
-    "look.screen.newSettings.short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings"
-          }
-        }
-      }
-    },
-    "look.screen.newSettings.spoken": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings"
           }
         }
       }
@@ -11283,6 +10557,402 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planning your route"
+          }
+        }
+      }
+    },
+    "board.style.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Board style"
+          }
+        }
+      }
+    },
+    "board.style.header.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Board style"
+          }
+        }
+      }
+    },
+    "board.style.header.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Board style"
+          }
+        }
+      }
+    },
+    "board.style.theme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme"
+          }
+        }
+      }
+    },
+    "board.style.theme.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme"
+          }
+        }
+      }
+    },
+    "board.style.theme.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme"
+          }
+        }
+      }
+    },
+    "board.style.theme.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The theme's own departures list."
+          }
+        }
+      }
+    },
+    "board.style.theme.detail.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The theme's own departures list."
+          }
+        }
+      }
+    },
+    "board.style.theme.detail.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The theme's own departures list."
+          }
+        }
+      }
+    },
+    "board.style.splitFlap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split-flap"
+          }
+        }
+      }
+    },
+    "board.style.splitFlap.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split-flap"
+          }
+        }
+      }
+    },
+    "board.style.splitFlap.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split-flap"
+          }
+        }
+      }
+    },
+    "board.style.splitFlap.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A station departures sign in columns. The flaps show while the font is Theme default."
+          }
+        }
+      }
+    },
+    "board.style.splitFlap.detail.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A station departures sign in columns. The flaps show while the font is Theme default."
+          }
+        }
+      }
+    },
+    "board.style.splitFlap.detail.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A station departures sign in columns. The flaps show while the font is Theme default."
+          }
+        }
+      }
+    },
+    "board.style.minimal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimal"
+          }
+        }
+      }
+    },
+    "board.style.minimal.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimal"
+          }
+        }
+      }
+    },
+    "board.style.minimal.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimal"
+          }
+        }
+      }
+    },
+    "board.style.minimal.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Big times on the page, nothing around them."
+          }
+        }
+      }
+    },
+    "board.style.minimal.detail.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Big times on the page, nothing around them."
+          }
+        }
+      }
+    },
+    "board.style.minimal.detail.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Big times on the page, nothing around them."
+          }
+        }
+      }
+    },
+    "board.style.widget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        }
+      }
+    },
+    "board.style.widget.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        }
+      }
+    },
+    "board.style.widget.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        }
+      }
+    },
+    "board.style.widget.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next departure on one card, the few after it below."
+          }
+        }
+      }
+    },
+    "board.style.widget.detail.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next departure on one card, the few after it below."
+          }
+        }
+      }
+    },
+    "board.style.widget.detail.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next departure on one card, the few after it below."
+          }
+        }
+      }
+    },
+    "board.showAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All {n} departures"
+          }
+        }
+      }
+    },
+    "board.showAll.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All {n}"
+          }
+        }
+      }
+    },
+    "board.showAll.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All {n} departures"
+          }
+        }
+      }
+    },
+    "board.showFewer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show fewer"
+          }
+        }
+      }
+    },
+    "board.showFewer.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fewer"
+          }
+        }
+      }
+    },
+    "board.showFewer.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show fewer"
+          }
+        }
+      }
+    },
+    "board.route.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No route is saved yet, so nothing is bold or gray. Set Home and Work on the Commute tab."
+          }
+        }
+      }
+    },
+    "board.route.none.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No route saved"
+          }
+        }
+      }
+    },
+    "board.route.none.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No route is saved yet, so nothing is bold or gray. Set Home and Work on the Commute tab."
           }
         }
       }
@@ -15577,35 +15247,431 @@
         }
       }
     },
-    "settings.labsFooter": {
+    "shop.plus": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The new Station Board, Trip, Commute and Near me are on by default. Turn one off to go back."
+            "value": "LC Plus"
           }
         }
       }
     },
-    "settings.labsFooter.short": {
+    "shop.plus.short": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Labs screens are on by default. Turn one off to go back."
+            "value": "LC Plus"
           }
         }
       }
     },
-    "settings.labsFooter.spoken": {
+    "shop.plus.spoken": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The new Station Board, Trip, Commute and Near me are on by default. Turn one off to go back."
+            "value": "L C Plus"
+          }
+        }
+      }
+    },
+    "shop.plus.opens": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens {looks}. One payment, yours to keep."
+          }
+        }
+      }
+    },
+    "shop.plus.opens.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens {looks}"
+          }
+        }
+      }
+    },
+    "shop.plus.opens.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens {looks}. One payment, yours to keep."
+          }
+        }
+      }
+    },
+    "shop.buy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy for {price}"
+          }
+        }
+      }
+    },
+    "shop.buy.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{price}"
+          }
+        }
+      }
+    },
+    "shop.buy.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy for {price}"
+          }
+        }
+      }
+    },
+    "shop.buy.noPrice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy LC Plus"
+          }
+        }
+      }
+    },
+    "shop.buy.noPrice.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy"
+          }
+        }
+      }
+    },
+    "shop.buy.noPrice.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy L C Plus"
+          }
+        }
+      }
+    },
+    "shop.owned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have LC Plus."
+          }
+        }
+      }
+    },
+    "shop.owned.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owned"
+          }
+        }
+      }
+    },
+    "shop.owned.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have L C Plus."
+          }
+        }
+      }
+    },
+    "shop.restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchases"
+          }
+        }
+      }
+    },
+    "shop.restore.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        }
+      }
+    },
+    "shop.restore.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchases"
+          }
+        }
+      }
+    },
+    "shop.locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to buy"
+          }
+        }
+      }
+    },
+    "shop.locked.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        }
+      }
+    },
+    "shop.locked.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked, double tap to buy"
+          }
+        }
+      }
+    },
+    "shop.voice.locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name}, locked, double tap to buy"
+          }
+        }
+      }
+    },
+    "shop.voice.locked.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name}, locked"
+          }
+        }
+      }
+    },
+    "shop.voice.locked.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name}, locked, double tap to buy"
+          }
+        }
+      }
+    },
+    "shop.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for approval. It opens as soon as the purchase is approved."
+          }
+        }
+      }
+    },
+    "shop.waiting.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for approval"
+          }
+        }
+      }
+    },
+    "shop.waiting.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for approval. It opens as soon as the purchase is approved."
+          }
+        }
+      }
+    },
+    "shop.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store couldn't do that. Please try again later."
+          }
+        }
+      }
+    },
+    "shop.failed.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store not available"
+          }
+        }
+      }
+    },
+    "shop.failed.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store couldn't do that. Please try again later."
+          }
+        }
+      }
+    },
+    "shop.noticeOK": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "shop.noticeOK.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "shop.noticeOK.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "shop.nothingToRestore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no purchases to restore on this Apple account."
+          }
+        }
+      }
+    },
+    "shop.nothingToRestore.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to restore"
+          }
+        }
+      }
+    },
+    "shop.nothingToRestore.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no purchases to restore on this Apple account."
+          }
+        }
+      }
+    },
+    "shop.fallback": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{look} needs a purchase, so {shown} is shown."
+          }
+        }
+      }
+    },
+    "shop.fallback.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{look} needs a purchase"
+          }
+        }
+      }
+    },
+    "shop.fallback.spoken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{look} needs a purchase, so {shown} is shown."
           }
         }
       }

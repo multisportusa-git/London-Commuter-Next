@@ -16,62 +16,48 @@ import Testing
 // unlocks (only the badge's one-second hold, or its VoiceOver action).
 
 @MainActor
-private final class R136Flag {
-    var on: Bool
-    init(_ on: Bool) { self.on = on }
+private func r136Root(locked: Bool = false) -> TripRoot {
+    TripRoot(session: { ScriptedTripSession(TripFixtures.make(.onBoard)) }, lock: AppLock(locked: locked), now: { Date() })
 }
 
-@MainActor
-private func r136Root(on: Bool, locked: Bool = false) -> (TripRoot, R136Flag) {
-    let flag = R136Flag(on)
-    let root = TripRoot(session: { ScriptedTripSession(TripFixtures.make(.onBoard)) }, lock: AppLock(locked: locked),
-                        isEnabled: { flag.on }, now: { Date() })
-    return (root, flag)
-}
-
-@Suite("R136: one lock for every rider (newTrip off too)")
+@Suite("R136: one lock for every rider")
 @MainActor
 struct LockEverywhereFlagTests {
     /// The legacy lock button locks the root lock, and screens below read it, with `newTrip` off.
-    @Test func theRootLockIsOnWithNewTripOff() {
-        let (root, _) = r136Root(on: false)
+    @Test func theSettingsLockLocksTheRoot() {
+        let root = r136Root()
         #expect(root.legacyLockChanged(to: true) == true && root.lock.state.isLocked)
-        #expect(root.environmentLock.isLocked, "newTrip off: the screens below read the same lock")
+        #expect(root.environmentLock.isLocked, "the screens below read the same lock")
     }
 
     /// The root's own lock intent works with `newTrip` off (the Chassis lock control sends it).
-    @Test func theLockIntentLocksWithNewTripOff() {
-        let (root, _) = r136Root(on: false)
+    @Test func theLockIntentLocks() {
+        let root = r136Root()
         #expect(root.send(.toggleLock) == true && root.lock.state.isLocked)
-        // Trip intents are still newTrip-only.
-        #expect(root.send(.trip(.openTrip)) == false && !root.isTripOpen)
+        #expect(root.send(.trip(.openTrip)) == false && !root.isTripOpen, "locked: nothing is routed")
     }
 
     /// The legacy flag going false (a tap on a legacy lock button) never unlocks while the cover is up, newTrip off
     /// or on.
-    @Test(arguments: [false, true])
-    func aLegacyTapNeverUnlocks(_ on: Bool) {
-        let (root, _) = r136Root(on: on, locked: true)
+    @Test func aLegacyTapNeverUnlocks() {
+        let root = r136Root(locked: true)
         root.isCoverInstalled = true      // the overlay window is up: the badge can be held
         #expect(root.legacyLockChanged(to: false) == true, "put back to locked: only the hold unlocks")
         #expect(root.lock.state.isLocked && root.environmentLock.isLocked)
     }
 
     /// The hold unlocks with `newTrip` off.
-    @Test func theHoldUnlocksWithNewTripOff() {
-        let (root, _) = r136Root(on: false, locked: true)
+    @Test func theHoldUnlocks() {
+        let root = r136Root(locked: true)
         #expect(root.lock.holdBegan())
         #expect(root.lock.holdRecognized() && !root.lock.state.isLocked && !root.environmentLock.isLocked)
         #expect(root.legacyLockChanged(to: false) == false, "the legacy mirror follows")
     }
 
-    /// Labs `newTrip` switched off while locked: the badge stays (it is drawn whatever the flag), so the lock stays
-    /// until the hold. Before R136 the flag going off dropped the lock without the hold.
     /// Fail-safe (review, IMPORTANT 1): with no cover installed (no scene found, the window taken down) there is no
     /// badge to hold, so a legacy lock-button tap unlocks instead of leaving the rider locked until they kill the app.
-    @Test(arguments: [false, true])
-    func withNoCoverALegacyTapUnlocks(_ on: Bool) {
-        let (root, _) = r136Root(on: on, locked: true)
+    @Test func withNoCoverALegacyTapUnlocks() {
+        let root = r136Root(locked: true)
         #expect(!root.isCoverInstalled, "nothing installed in a test")
         #expect(root.legacyLockChanged(to: false) == false && !root.lock.state.isLocked, "no badge: the tap unlocks")
         // The cover comes up: from then on only the hold unlocks.
@@ -82,32 +68,22 @@ struct LockEverywhereFlagTests {
         root.isCoverInstalled = false
         #expect(root.legacyLockChanged(to: false) == false && !root.lock.state.isLocked)
     }
-
-    @Test func theFlagGoingOffKeepsTheLock() {
-        let (root, flag) = r136Root(on: true)
-        root.lock.lock()
-        flag.on = false
-        root.flagTurnedOff()
-        #expect(root.lock.state.isLocked && root.environmentLock.isLocked, "only the hold unlocks")
-    }
 }
 
 @Suite("R136: the lock cover and the lock button")
 @MainActor
 struct LockEverywhereCoverTests {
     /// The badge (and the window's shields) follow the lock, not Labs `newTrip`.
-    @Test(arguments: [false, true])
-    func theCoverShowsWhateverTheFlag(_ on: Bool) {
-        let (root, _) = r136Root(on: on)
+    @Test func theCoverShowsWhileLocked() {
+        let root = r136Root()
         #expect(!root.showsLockCover)
         root.lockButtonTapped()
         #expect(root.showsLockCover && root.lock.state.isLocked)
     }
 
     /// A tap on a lock button only ever locks: tapping it again (or a pocket tap) never unlocks.
-    @Test(arguments: [false, true])
-    func aTapNeverUnlocks(_ on: Bool) {
-        let (root, _) = r136Root(on: on)
+    @Test func aTapNeverUnlocks() {
+        let root = r136Root()
         root.lockButtonTapped()
         root.lockButtonTapped()
         #expect(root.lock.state.isLocked, "only the one-second hold or the VoiceOver action unlocks")
@@ -313,27 +289,26 @@ struct LockRestoreLedgerTests {
 
 /// Review IMPORTANT 1 (b): the badge is really drawn with Labs `newTrip` off. The overlay's content reports the lock
 /// badge's frame (the window uses it to let the hold through), so drawing the cover only with the flag on fails here.
-@Suite("R136: the badge is drawn whatever the flag")
+@Suite("R136: the badge is drawn while locked")
 @MainActor
 struct LockBadgeDrawnTests {
-    @Test(arguments: [false, true])
-    func theBadgeIsDrawnWhenLocked(_ on: Bool) {
+    @Test func theBadgeIsDrawnWhenLocked() {
         for locked in [true, false] {
-            let (root, _) = r136Root(on: on, locked: locked)
+            let root = r136Root(locked: locked)
             let regions = OverlayRegions()
             let host = NSHostingView(rootView: RootOverlayContent(root: root, regions: regions, screen: nil))
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 390, height: 844), styleMask: [.titled],
                                   backing: .buffered, defer: false)
             window.contentView = host
             host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+            runMainLoopUntilIdle()
             host.layoutSubtreeIfNeeded()
             if locked {
                 let badge = regions.lockBadge
                 #expect(badge != nil && (badge?.width ?? 0) > 20 && (badge?.height ?? 0) > 20,
-                        "newTrip \(on), locked: the press-and-hold badge is drawn (\(String(describing: badge)))")
+                        "locked: the press-and-hold badge is drawn (\(String(describing: badge)))")
             } else {
-                #expect(regions.lockBadge == nil, "newTrip \(on), unlocked: no badge")
+                #expect(regions.lockBadge == nil, "unlocked: no badge")
             }
         }
     }
