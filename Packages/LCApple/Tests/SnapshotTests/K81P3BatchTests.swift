@@ -131,7 +131,7 @@ struct K81P3BatchTests {
         let host = hosted(bar, width: width)
         for _ in 0..<4 {
             host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            runMainLoopUntilIdle()
         }
         return store.all
     }
