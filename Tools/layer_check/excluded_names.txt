@@ -3,7 +3,7 @@
 # checker; v3.1 review m1.) One Python regex per line, matched against a closed-world name. A line starting "core: " applies
 # to CORE only (P2: UI waits use Task.sleep / ContinuousClock, and UI may write diagnostics (print, os_log: write-only,
 # no device state read: decision D4, J28); Domain and Application never read a clock or write a log; Domain never
-# waits, and Application only paces (six named stores, scoped), deadlines go through DeadlineScheduler).
+# waits, and Application only paces (three named stores, scoped), deadlines go through DeadlineScheduler).
 #  - a line of core_members_reviewed.txt or ui_members_reviewed.txt that matches is an error (a device name can never be
 #    allowed for a whole class);
 #  - a CORE or UI object may use a matching name only through scoped_exceptions.txt (that object, that name, a reason).
