@@ -1,0 +1,18 @@
+[
+  {
+    "lineId": "380",
+    "lineName": "380",
+    "severity": 0,
+    "severityDescription": "Special Service",
+    "reason": "WOODLAND TERRACE, SE7: Route 380 is on diversion in both directions until 17:00 on Friday 30 October due to an unsafe structure...",
+    "isGoodService": false
+  },
+  {
+    "lineId": "486",
+    "lineName": "486",
+    "severity": 10,
+    "severityDescription": "Good Service",
+    "reason": "",
+    "isGoodService": true
+  }
+]

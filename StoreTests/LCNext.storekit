@@ -1,0 +1,32 @@
+{
+  "identifier": "LCNEXT01",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "6700000002",
+      "localizations": [
+        {
+          "description": "Every template and theme of version 1.0",
+          "displayName": "LC Plus",
+          "locale": "en_GB"
+        }
+      ],
+      "productID": "com.coresf.londoncommuter.next.plus",
+      "referenceName": "Plus",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_GB",
+    "_storefront": "GBR",
+    "_failTransactionsEnabled": false,
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

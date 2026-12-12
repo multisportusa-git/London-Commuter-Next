@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "1",
+    "scheduledDeparture": "2026-10-12T08:47:00+01:00",
+    "actualDeparture": "2026-10-12T08:48:00+01:00"
+  },
+  {
+    "name": "Woolwich Dockyard",
+    "crs": "WWD",
+    "scheduledDeparture": "2026-10-12T08:50:00+01:00",
+    "expectedDeparture": "2026-10-12T08:51:00+01:00"
+  },
+  {
+    "name": "Woolwich Arsenal",
+    "crs": "WWA",
+    "platform": "2",
+    "scheduledArrival": "2026-10-12T08:53:00+01:00",
+    "expectedArrival": "2026-10-12T08:54:00+01:00"
+  }
+]

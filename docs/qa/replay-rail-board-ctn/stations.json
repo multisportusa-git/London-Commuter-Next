@@ -1,0 +1,386 @@
+[
+ {
+  "path": "/v1/stations/nearby",
+  "body": [
+   {
+    "id": "CTN",
+    "name": "Charlton",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.48681,
+    "lon": 0.03126,
+    "kind": "station",
+    "distanceM": 0
+   },
+   {
+    "id": "WCB",
+    "name": "Westcombe Park",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4842,
+    "lon": 0.01839,
+    "kind": "station",
+    "distanceM": 934
+   },
+   {
+    "id": "WWD",
+    "name": "Woolwich Dockyard",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4912,
+    "lon": 0.0541,
+    "kind": "station",
+    "distanceM": 1649
+   },
+   {
+    "id": "MZH",
+    "name": "Maze Hill",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4822,
+    "lon": 0.002,
+    "kind": "station",
+    "distanceM": 2082
+   },
+   {
+    "id": "WWA",
+    "name": "Woolwich Arsenal",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4891,
+    "lon": 0.0693,
+    "kind": "station",
+    "distanceM": 2637
+   },
+   {
+    "id": "GNW",
+    "name": "Greenwich",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4781,
+    "lon": -0.0149,
+    "kind": "station",
+    "distanceM": 3328
+   },
+   {
+    "id": "PLU",
+    "name": "Plumstead",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4896,
+    "lon": 0.0845,
+    "kind": "station",
+    "distanceM": 3686
+   },
+   {
+    "id": "DEP",
+    "name": "Deptford",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4793,
+    "lon": -0.0265,
+    "kind": "station",
+    "distanceM": 4071
+   },
+   {
+    "id": "ABW",
+    "name": "Abbey Wood",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4912,
+    "lon": 0.1203,
+    "kind": "station",
+    "distanceM": 6163
+   },
+   {
+    "id": "BVD",
+    "name": "Belvedere",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.49,
+    "lon": 0.1522,
+    "kind": "station",
+    "distanceM": 8352
+   },
+   {
+    "id": "LBG",
+    "name": "London Bridge",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.5052,
+    "lon": -0.0864,
+    "kind": "station",
+    "distanceM": 8371
+   },
+   {
+    "id": "CST",
+    "name": "London Cannon Street",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.5113,
+    "lon": -0.0904,
+    "kind": "station",
+    "distanceM": 8823
+   },
+   {
+    "id": "ERH",
+    "name": "Erith",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4813,
+    "lon": 0.1763,
+    "kind": "station",
+    "distanceM": 10026
+   },
+   {
+    "id": "SLD",
+    "name": "Slade Green",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.465,
+    "lon": 0.179,
+    "kind": "station",
+    "distanceM": 10477
+   },
+   {
+    "id": "CHX",
+    "name": "London Charing Cross",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.508,
+    "lon": -0.1247,
+    "kind": "station",
+    "distanceM": 11015
+   },
+   {
+    "id": "DFD",
+    "name": "Dartford",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4476,
+    "lon": 0.2195,
+    "kind": "station",
+    "distanceM": 13698
+   },
+   {
+    "id": "GLM",
+    "name": "Gillingham (Kent)",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.386,
+    "lon": 0.551,
+    "kind": "station",
+    "distanceM": 34000
+   }
+  ]
+ },
+ {
+  "path": "/v1/stations/search",
+  "body": [
+   {
+    "id": "CTN",
+    "name": "Charlton",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.48681,
+    "lon": 0.03126,
+    "kind": "station",
+    "distanceM": 0
+   },
+   {
+    "id": "WCB",
+    "name": "Westcombe Park",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4842,
+    "lon": 0.01839,
+    "kind": "station",
+    "distanceM": 934
+   },
+   {
+    "id": "WWD",
+    "name": "Woolwich Dockyard",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4912,
+    "lon": 0.0541,
+    "kind": "station",
+    "distanceM": 1649
+   },
+   {
+    "id": "MZH",
+    "name": "Maze Hill",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4822,
+    "lon": 0.002,
+    "kind": "station",
+    "distanceM": 2082
+   },
+   {
+    "id": "WWA",
+    "name": "Woolwich Arsenal",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4891,
+    "lon": 0.0693,
+    "kind": "station",
+    "distanceM": 2637
+   },
+   {
+    "id": "GNW",
+    "name": "Greenwich",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4781,
+    "lon": -0.0149,
+    "kind": "station",
+    "distanceM": 3328
+   },
+   {
+    "id": "PLU",
+    "name": "Plumstead",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4896,
+    "lon": 0.0845,
+    "kind": "station",
+    "distanceM": 3686
+   },
+   {
+    "id": "DEP",
+    "name": "Deptford",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4793,
+    "lon": -0.0265,
+    "kind": "station",
+    "distanceM": 4071
+   },
+   {
+    "id": "ABW",
+    "name": "Abbey Wood",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4912,
+    "lon": 0.1203,
+    "kind": "station",
+    "distanceM": 6163
+   },
+   {
+    "id": "BVD",
+    "name": "Belvedere",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.49,
+    "lon": 0.1522,
+    "kind": "station",
+    "distanceM": 8352
+   },
+   {
+    "id": "LBG",
+    "name": "London Bridge",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.5052,
+    "lon": -0.0864,
+    "kind": "station",
+    "distanceM": 8371
+   },
+   {
+    "id": "CST",
+    "name": "London Cannon Street",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.5113,
+    "lon": -0.0904,
+    "kind": "station",
+    "distanceM": 8823
+   },
+   {
+    "id": "ERH",
+    "name": "Erith",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4813,
+    "lon": 0.1763,
+    "kind": "station",
+    "distanceM": 10026
+   },
+   {
+    "id": "SLD",
+    "name": "Slade Green",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.465,
+    "lon": 0.179,
+    "kind": "station",
+    "distanceM": 10477
+   },
+   {
+    "id": "CHX",
+    "name": "London Charing Cross",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.508,
+    "lon": -0.1247,
+    "kind": "station",
+    "distanceM": 11015
+   },
+   {
+    "id": "DFD",
+    "name": "Dartford",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4476,
+    "lon": 0.2195,
+    "kind": "station",
+    "distanceM": 13698
+   },
+   {
+    "id": "GLM",
+    "name": "Gillingham (Kent)",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.386,
+    "lon": 0.551,
+    "kind": "station",
+    "distanceM": 34000
+   }
+  ]
+ }
+]

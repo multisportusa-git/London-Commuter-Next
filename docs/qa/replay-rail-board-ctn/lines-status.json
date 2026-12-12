@@ -1,0 +1,35 @@
+{
+ "path": "/v1/lines/status",
+ "body": [
+  {
+   "lineId": "southeastern",
+   "lineName": "Southeastern",
+   "severity": 0,
+   "severityDescription": "Special Service",
+   "reason": "https://www.nationalrail.co.uk/service-disruptions/charlton-20261012/",
+   "isGoodService": false,
+   "notices": [
+    {
+     "severity": 0,
+     "severityDescription": "Special Service",
+     "text": "https://www.nationalrail.co.uk/service-disruptions/charlton-20261012/"
+    }
+   ]
+  },
+  {
+   "lineId": "thameslink",
+   "lineName": "Thameslink",
+   "severity": 0,
+   "severityDescription": "Special Service",
+   "reason": "https://www.nationalrail.co.uk/service-disruptions/charlton-20261012/",
+   "isGoodService": false,
+   "notices": [
+    {
+     "severity": 0,
+     "severityDescription": "Special Service",
+     "text": "https://www.nationalrail.co.uk/service-disruptions/charlton-20261012/"
+    }
+   ]
+  }
+ ]
+}

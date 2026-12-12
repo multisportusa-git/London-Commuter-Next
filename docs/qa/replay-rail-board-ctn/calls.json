@@ -1,0 +1,367 @@
+[
+ {
+  "path": "/v1/rail/services/202610127100001/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "1",
+    "scheduledDeparture": "2026-10-12T08:04:00+01:00",
+    "expectedDeparture": "2026-10-12T08:04:00+01:00"
+   },
+   {
+    "name": "Westcombe Park",
+    "crs": "WCB",
+    "scheduledArrival": "2026-10-12T08:07:00+01:00",
+    "expectedArrival": "2026-10-12T08:07:00+01:00"
+   },
+   {
+    "name": "Maze Hill",
+    "crs": "MZH",
+    "scheduledArrival": "2026-10-12T08:10:00+01:00",
+    "expectedArrival": "2026-10-12T08:10:00+01:00"
+   },
+   {
+    "name": "London Bridge",
+    "crs": "LBG",
+    "scheduledArrival": "2026-10-12T08:13:00+01:00",
+    "expectedArrival": "2026-10-12T08:13:00+01:00"
+   },
+   {
+    "name": "London Cannon Street",
+    "crs": "CST",
+    "scheduledArrival": "2026-10-12T08:18:00+01:00",
+    "expectedArrival": "2026-10-12T08:18:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100002/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "2",
+    "scheduledDeparture": "2026-10-12T08:09:00+01:00",
+    "expectedDeparture": "2026-10-12T08:09:00+01:00"
+   },
+   {
+    "name": "Woolwich Dockyard",
+    "crs": "WWD",
+    "scheduledArrival": "2026-10-12T08:12:00+01:00",
+    "expectedArrival": "2026-10-12T08:12:00+01:00"
+   },
+   {
+    "name": "Woolwich Arsenal",
+    "crs": "WWA",
+    "scheduledArrival": "2026-10-12T08:15:00+01:00",
+    "expectedArrival": "2026-10-12T08:15:00+01:00"
+   },
+   {
+    "name": "Plumstead",
+    "crs": "PLU",
+    "scheduledArrival": "2026-10-12T08:18:00+01:00",
+    "expectedArrival": "2026-10-12T08:18:00+01:00"
+   },
+   {
+    "name": "Abbey Wood",
+    "crs": "ABW",
+    "scheduledArrival": "2026-10-12T08:23:00+01:00",
+    "expectedArrival": "2026-10-12T08:23:00+01:00"
+   },
+   {
+    "name": "Belvedere",
+    "crs": "BVD",
+    "scheduledArrival": "2026-10-12T08:26:00+01:00",
+    "expectedArrival": "2026-10-12T08:26:00+01:00"
+   },
+   {
+    "name": "Erith",
+    "crs": "ERH",
+    "scheduledArrival": "2026-10-12T08:29:00+01:00",
+    "expectedArrival": "2026-10-12T08:29:00+01:00"
+   },
+   {
+    "name": "Dartford",
+    "crs": "DFD",
+    "scheduledArrival": "2026-10-12T08:32:00+01:00",
+    "expectedArrival": "2026-10-12T08:32:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100003/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "1",
+    "scheduledDeparture": "2026-10-12T08:13:00+01:00",
+    "expectedDeparture": "2026-10-12T08:16:00+01:00"
+   },
+   {
+    "name": "Westcombe Park",
+    "crs": "WCB",
+    "scheduledArrival": "2026-10-12T08:16:00+01:00",
+    "expectedArrival": "2026-10-12T08:19:00+01:00"
+   },
+   {
+    "name": "Maze Hill",
+    "crs": "MZH",
+    "scheduledArrival": "2026-10-12T08:19:00+01:00",
+    "expectedArrival": "2026-10-12T08:22:00+01:00"
+   },
+   {
+    "name": "Greenwich",
+    "crs": "GNW",
+    "scheduledArrival": "2026-10-12T08:22:00+01:00",
+    "expectedArrival": "2026-10-12T08:25:00+01:00"
+   },
+   {
+    "name": "Deptford",
+    "crs": "DEP",
+    "scheduledArrival": "2026-10-12T08:27:00+01:00",
+    "expectedArrival": "2026-10-12T08:30:00+01:00"
+   },
+   {
+    "name": "London Bridge",
+    "crs": "LBG",
+    "scheduledArrival": "2026-10-12T08:30:00+01:00",
+    "expectedArrival": "2026-10-12T08:33:00+01:00"
+   },
+   {
+    "name": "London Charing Cross",
+    "crs": "CHX",
+    "scheduledArrival": "2026-10-12T08:33:00+01:00",
+    "expectedArrival": "2026-10-12T08:36:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100004/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "2",
+    "scheduledDeparture": "2026-10-12T08:19:00+01:00",
+    "expectedDeparture": "2026-10-12T08:19:00+01:00"
+   },
+   {
+    "name": "Woolwich Dockyard",
+    "crs": "WWD",
+    "scheduledArrival": "2026-10-12T08:22:00+01:00",
+    "expectedArrival": "2026-10-12T08:22:00+01:00"
+   },
+   {
+    "name": "Woolwich Arsenal",
+    "crs": "WWA",
+    "scheduledArrival": "2026-10-12T08:25:00+01:00",
+    "expectedArrival": "2026-10-12T08:25:00+01:00"
+   },
+   {
+    "name": "Abbey Wood",
+    "crs": "ABW",
+    "scheduledArrival": "2026-10-12T08:28:00+01:00",
+    "expectedArrival": "2026-10-12T08:28:00+01:00"
+   },
+   {
+    "name": "Erith",
+    "crs": "ERH",
+    "scheduledArrival": "2026-10-12T08:33:00+01:00",
+    "expectedArrival": "2026-10-12T08:33:00+01:00"
+   },
+   {
+    "name": "Dartford",
+    "crs": "DFD",
+    "scheduledArrival": "2026-10-12T08:36:00+01:00",
+    "expectedArrival": "2026-10-12T08:36:00+01:00"
+   },
+   {
+    "name": "Gillingham (Kent)",
+    "crs": "GLM",
+    "scheduledArrival": "2026-10-12T08:39:00+01:00",
+    "expectedArrival": "2026-10-12T08:39:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100005/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "1",
+    "scheduledDeparture": "2026-10-12T08:24:00+01:00",
+    "expectedDeparture": "2026-10-12T08:24:00+01:00"
+   },
+   {
+    "name": "Westcombe Park",
+    "crs": "WCB",
+    "scheduledArrival": "2026-10-12T08:27:00+01:00",
+    "expectedArrival": "2026-10-12T08:27:00+01:00"
+   },
+   {
+    "name": "Maze Hill",
+    "crs": "MZH",
+    "scheduledArrival": "2026-10-12T08:30:00+01:00",
+    "expectedArrival": "2026-10-12T08:30:00+01:00"
+   },
+   {
+    "name": "London Bridge",
+    "crs": "LBG",
+    "scheduledArrival": "2026-10-12T08:33:00+01:00",
+    "expectedArrival": "2026-10-12T08:33:00+01:00"
+   },
+   {
+    "name": "London Cannon Street",
+    "crs": "CST",
+    "scheduledArrival": "2026-10-12T08:38:00+01:00",
+    "expectedArrival": "2026-10-12T08:38:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100006/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "2",
+    "scheduledDeparture": "2026-10-12T08:29:00+01:00"
+   },
+   {
+    "name": "Woolwich Dockyard",
+    "crs": "WWD",
+    "scheduledArrival": "2026-10-12T08:32:00+01:00"
+   },
+   {
+    "name": "Woolwich Arsenal",
+    "crs": "WWA",
+    "scheduledArrival": "2026-10-12T08:35:00+01:00"
+   },
+   {
+    "name": "Plumstead",
+    "crs": "PLU",
+    "scheduledArrival": "2026-10-12T08:38:00+01:00"
+   },
+   {
+    "name": "Abbey Wood",
+    "crs": "ABW",
+    "scheduledArrival": "2026-10-12T08:43:00+01:00"
+   },
+   {
+    "name": "Erith",
+    "crs": "ERH",
+    "scheduledArrival": "2026-10-12T08:46:00+01:00"
+   },
+   {
+    "name": "Dartford",
+    "crs": "DFD",
+    "scheduledArrival": "2026-10-12T08:49:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100007/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "1",
+    "scheduledDeparture": "2026-10-12T08:34:00+01:00",
+    "expectedDeparture": "2026-10-12T08:34:00+01:00"
+   },
+   {
+    "name": "Westcombe Park",
+    "crs": "WCB",
+    "scheduledArrival": "2026-10-12T08:37:00+01:00",
+    "expectedArrival": "2026-10-12T08:37:00+01:00"
+   },
+   {
+    "name": "Maze Hill",
+    "crs": "MZH",
+    "scheduledArrival": "2026-10-12T08:40:00+01:00",
+    "expectedArrival": "2026-10-12T08:40:00+01:00"
+   },
+   {
+    "name": "Greenwich",
+    "crs": "GNW",
+    "scheduledArrival": "2026-10-12T08:43:00+01:00",
+    "expectedArrival": "2026-10-12T08:43:00+01:00"
+   },
+   {
+    "name": "Deptford",
+    "crs": "DEP",
+    "scheduledArrival": "2026-10-12T08:48:00+01:00",
+    "expectedArrival": "2026-10-12T08:48:00+01:00"
+   },
+   {
+    "name": "London Bridge",
+    "crs": "LBG",
+    "scheduledArrival": "2026-10-12T08:51:00+01:00",
+    "expectedArrival": "2026-10-12T08:51:00+01:00"
+   },
+   {
+    "name": "London Charing Cross",
+    "crs": "CHX",
+    "scheduledArrival": "2026-10-12T08:54:00+01:00",
+    "expectedArrival": "2026-10-12T08:54:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100008/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "2",
+    "scheduledDeparture": "2026-10-12T08:39:00+01:00",
+    "expectedDeparture": "2026-10-12T08:39:00+01:00"
+   },
+   {
+    "name": "Woolwich Dockyard",
+    "crs": "WWD",
+    "scheduledArrival": "2026-10-12T08:42:00+01:00",
+    "expectedArrival": "2026-10-12T08:42:00+01:00"
+   },
+   {
+    "name": "Woolwich Arsenal",
+    "crs": "WWA",
+    "scheduledArrival": "2026-10-12T08:45:00+01:00",
+    "expectedArrival": "2026-10-12T08:45:00+01:00"
+   },
+   {
+    "name": "Plumstead",
+    "crs": "PLU",
+    "scheduledArrival": "2026-10-12T08:48:00+01:00",
+    "expectedArrival": "2026-10-12T08:48:00+01:00"
+   },
+   {
+    "name": "Abbey Wood",
+    "crs": "ABW",
+    "scheduledArrival": "2026-10-12T08:53:00+01:00",
+    "expectedArrival": "2026-10-12T08:53:00+01:00"
+   },
+   {
+    "name": "Belvedere",
+    "crs": "BVD",
+    "scheduledArrival": "2026-10-12T08:56:00+01:00",
+    "expectedArrival": "2026-10-12T08:56:00+01:00"
+   },
+   {
+    "name": "Erith",
+    "crs": "ERH",
+    "scheduledArrival": "2026-10-12T08:59:00+01:00",
+    "expectedArrival": "2026-10-12T08:59:00+01:00"
+   },
+   {
+    "name": "Dartford",
+    "crs": "DFD",
+    "scheduledArrival": "2026-10-12T09:02:00+01:00",
+    "expectedArrival": "2026-10-12T09:02:00+01:00"
+   }
+  ]
+ }
+]

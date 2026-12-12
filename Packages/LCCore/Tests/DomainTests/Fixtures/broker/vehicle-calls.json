@@ -1,0 +1,12 @@
+[
+  {
+    "stopId": "490005184W",
+    "stopName": "Charlton House",
+    "expectedAt": "2026-10-12T07:08:00Z"
+  },
+  {
+    "stopId": "490010956E",
+    "stopName": "Shooters Hill Police Station",
+    "expectedAt": "2026-10-12T07:12:00Z"
+  }
+]

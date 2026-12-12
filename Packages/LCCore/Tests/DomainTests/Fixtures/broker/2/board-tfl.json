@@ -1,0 +1,71 @@
+{
+  "board": "departures",
+  "generatedAt": "2026-10-12T07:00:00Z",
+  "rows": [
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "2",
+      "direction": "Eastbound",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-12T07:01:00Z",
+      "scheduledAt": "2026-10-12T07:01:00Z",
+      "secondsToArrive": 60,
+      "currentLocation": "At Canary Wharf",
+      "vehicleId": "305",
+      "directionLabel": {
+        "sign": "Eastbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "1",
+      "direction": "Westbound",
+      "destination": "Stanmore Underground Station",
+      "expectedAt": "2026-10-12T07:03:30Z",
+      "scheduledAt": "2026-10-12T07:03:30Z",
+      "secondsToArrive": 210,
+      "currentLocation": "Left Canning Town",
+      "vehicleId": "312",
+      "directionLabel": {
+        "sign": "Westbound",
+        "heading": null,
+        "headingBasis": null,
+        "bearingDeg": null
+      },
+      "timeBasis": "live"
+    },
+    {
+      "line": "Jubilee",
+      "mode": "tube",
+      "platform": "3",
+      "destination": "Stratford Underground Station",
+      "expectedAt": "2026-10-12T07:06:00Z",
+      "scheduledAt": "2026-10-12T07:06:00Z",
+      "secondsToArrive": 360,
+      "vehicleId": "330",
+      "directionEstimate": "Northbound",
+      "directionLabel": {
+        "sign": null,
+        "heading": "N",
+        "headingBasis": "destination",
+        "bearingDeg": 353
+      },
+      "stopId": "940GZZLUNGW",
+      "destinationId": "940GZZLUSTD",
+      "timeBasis": "live"
+    }
+  ],
+  "messages": [
+    {
+      "category": "RealTime",
+      "text": "North Greenwich: the lift to the Jubilee line is out of service."
+    }
+  ],
+  "stopStatus": "live"
+}

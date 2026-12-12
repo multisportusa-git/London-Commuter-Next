@@ -1,0 +1,78 @@
+@testable import Presentation
+@testable import Application
+@testable import Domain
+@testable import Device
+@testable import LookFeature
+@testable import Composition
+@testable import TestSupport
+import Foundation
+import Testing
+
+// K82A (device, build 53, skins-only x Obsidian). App-target wiring is checked on the source (the repo's #filePath rule).
+//  - D1 the Route legs sheet (opened from Settings' route card and from the Commute direction dialog) drew its nav title black
+//    on black: a sheet is its own presentation and needs the live look like the Planner and Find sheets.
+//  - D2 the Weather cover overprinted "Done" on the temperature: Done sits in its own bar above the page, in the look.
+//  - D3 Settings (hub, Maps, About & Data, Button bar order) drew a light page on a dark look: they take the live look's colours.
+//  - D5 the legacy Commute hero said "Too tight" for a bus the rider was already on: while riding it says so instead.
+//  - D6 Near Me labels name only the modes left on.
+//  - D7 the Ansight enrolment row exists only in DEBUG builds (Release archives carry none of it).
+
+private func app(_ file: String) throws -> String {
+    try SourceTree.read(file)
+}
+
+@Suite("K82A: owed defects")
+@MainActor
+struct OwedDefectsK82Tests {
+    @Test("D1: every sheet that hosts the Route legs editor is drawn in the live look")
+    func legsSheetsAreLive() throws {
+        for (file, anchor) in [("SettingsComponents.swift", "CommuteRouteEditor(trip: nil,"), ("ContentView.swift", "private var customLegsSheet")] {
+            let src = try app(file)
+            let tail = src.components(separatedBy: anchor)[1]
+            let block = file == "SettingsComponents.swift" ? tail.components(separatedBy: "private var card")[0] : tail.components(separatedBy: "private var weatherCover")[0]
+            #expect(block.contains("liveLook(ambient.liveLook)"), "\(file): the legs sheet is not in the live look")
+        }
+    }
+
+    @Test("D2: Done is in its own bar, not stacked over the page")
+    func weatherDone() throws {
+        let src = try app("ContentView.swift")
+        let cover = src.components(separatedBy: "private var weatherCover")[1].components(separatedBy: "/// Q5")[0]
+        #expect(!cover.contains("ZStack"), "Done must not overlay the temperature")
+        #expect(cover.contains("VStack") && cover.contains("liveLook(ambient.liveLook)"))
+    }
+
+    @Test("D3: the Settings hub and pages take the live look's colours and chrome")
+    func settingsFollowLook() throws {
+        for file in ["SettingsHubView.swift", "SettingsPages.swift"] {
+            let src = try app(file)
+            #expect(!src.contains("ThemeManager.tokens("), "\(file) still draws with the legacy palette")
+        }
+        let content = try app("ContentView.swift")
+        let tab = content.components(separatedBy: "private var settingsTab")[1].components(separatedBy: "/// The commute the Board")[0]
+        #expect(tab.contains("liveLook(ambient.liveLook)"))
+        #expect(!(try app("SettingsPages.swift")).contains("settingsNavBar(theme:"))
+    }
+
+    @Test("D6: Near Me labels are made from the modes left on")
+    func nearMeLabels() throws {
+        let src = try SourceTree.read("NearMeModelBuilder.swift")
+        #expect(src.contains("ModeSelection.visibleModes("))
+    }
+
+    @Test("D5: boarding or ending a ride rebuilds the Commute tab at once, not at the next poll")
+    func ridingChangeRebuilds() throws {
+        let src = try app("CommuteTab.swift")
+        #expect(src.contains(".onChange(of: tripRoot?.isRiding)"), "the Commute tab must re-evaluate when isRiding flips")
+        var riding = false
+        var reads = 0
+        let inputs = CommuteStoreInputs(saved: { CommuteSaved() }, isRiding: { reads += 1; return riding })
+        let now = Date()
+        let store = CommuteTabStore(provider: CommuteFakeProvider(journey: { _ in .fresh([], asOf: now) }, arrivals: { _ in .fresh([], asOf: now) }),
+                                    inputs: inputs, now: { now }, deadlines: HeldDeadlines(), qaPlanFailures: 0)
+        let before = reads
+        riding = true
+        store.inputsChanged()
+        #expect(reads > before, "inputsChanged re-reads isRiding when the rider boards")
+    }
+}

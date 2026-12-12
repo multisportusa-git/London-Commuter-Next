@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "apiVersion": "1",
+  "capabilities": [
+    "arrivals",
+    "arrivals-unavailable-modes",
+    "board",
+    "board-hub-buses",
+    "board-stop-status",
+    "callingPoints",
+    "client-contract-2",
+    "direction-label",
+    "fares",
+    "line-sequence-branch",
+    "lineStatus",
+    "planner-no-journey",
+    "planner-stop-ids",
+    "platforms",
+    "routeGeometry",
+    "row-time-basis",
+    "tube-via",
+    "unknown-stop-404",
+    "vehiclePositions"
+  ]
+}

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  iPhone app privacy manifest (PREP rehearsal rg, 10 Dec 2026). Evidence, from `nm -u` / `otool -s __TEXT __objc_methname`
+  on the Release archive binary and the source:
+  - UserDefaults CA92.1: _OBJC_CLASS_$_NSUserDefaults, standardUserDefaults, initWithSuiteName: (app-only QA suites,
+    Packages/LCApple/Sources/Device/SavedPrefsStores.swift, RecentStationsStores.swift); the iPhone target has no App Group.
+  - File timestamp C617.1: _NSURLContentModificationDateKey, URLResourceValues.contentModificationDate on files in the
+    app's own container (Packages/LCApple/Sources/Device/RidesFolder.swift, Diagnostics.swift; Packages/LCApp/Sources/
+    AppDevice/RideRecorder.swift: Documents/Rides).
+  - Not used (no symbol): systemUptime, mach_absolute_time, disk space, active keyboards. `sysctl` is used for the
+    process start time (KERN_PROC_PID, BoardMilestonesLive.swift:26), not boot time; it is not on Apple's list.
+  Collected: precise location (lat/lon sent to the broker: BrokerClient.swift:375-378 nearby stations, Commute.swift:695
+  journey from/to) and search text (BrokerClient.swift:331-332 `q`), for app functionality only, never linked, no tracking.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePreciseLocation</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeSearchHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

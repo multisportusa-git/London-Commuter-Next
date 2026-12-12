@@ -1,0 +1,11 @@
+{
+  "totalPence": 460,
+  "display": "£4.60",
+  "chargeLevel": "Peak",
+  "peakPence": 460,
+  "offPeakPence": 370,
+  "zones": "1-3",
+  "payment": "Contactless or Oyster, pay as you go",
+  "source": "TfL fares",
+  "match": "exact"
+}
