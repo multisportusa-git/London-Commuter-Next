@@ -1,3 +1,4 @@
+@testable import TestSupport
 @testable import Presentation
 @testable import Application
 @testable import Domain
@@ -12,7 +13,7 @@ import Testing
 // empty map panel must say what is true: with Location on it never says "turn on Location"; when the selected modes have no place
 // on the map it says so and offers the nearest one (a tap shows it); only a denied/off Location says "turn on Location".
 
-@Suite("M0-FIX3: empty Stations map panel", .timeLimit(.minutes(5)))
+@Suite("M0-FIX3: empty Stations map panel", .endsAHang)
 @MainActor
 struct NearMeEmptyMapM0Fix3Tests {
     private let now = Date(timeIntervalSince1970: 1_791_000_000)
@@ -22,10 +23,10 @@ struct NearMeEmptyMapM0Fix3Tests {
         let provider = NearMeProvider()
         provider.handler = { call in .success(call.types == "bus" ? buses : stations) }
         let defaults = UserDefaults(suiteName: "m0f3.\(UUID().uuidString)")!
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let s = NearMeStore(provider: provider, find: find, cache: NearbyCacheStore(defaults: defaults),
                             settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail"),
-                            timing: St.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                            timing: St.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         return (s, provider)
     }
 

@@ -305,7 +305,7 @@ final class NameBox: @unchecked Sendable {
     func has(_ n: String) -> Bool { lock.lock(); defer { lock.unlock() }; return names.contains(n) }
 }
 
-@Suite("FontFallbackTests: a custom font that is missing or fails to register is the system font of its role")
+@Suite("FontFallbackTests: a custom font that is missing or fails to register is the system font of its role", .endsAHangInTheSnapshotRun)
 struct FontFallbackTests {
     static func file(_ name: String) -> URL {
         FileManager.default.temporaryDirectory.appendingPathComponent("p0b-\(UUID().uuidString)-\(name)")
@@ -393,21 +393,28 @@ struct FontFallbackTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let calls = CallCounter()
         let names = NameBox()
+        // The registration finishes only once a second caller has come: each says so just before it calls, and the two
+        // threads below (this one and `other`) are there however few the pool gives.
+        let arrived = DispatchSemaphore(value: 0), ended = DispatchSemaphore(value: 0)
         let r = FontRegistry(register: { _ in
             calls.hit()
-            Thread.sleep(forTimeInterval: 0.002)
+            arrived.wait(); arrived.wait()
             names.add("P0bBusy")
             return .init(ok: true, alreadyRegistered: false)
         }, lookup: { names.has($0) })
         let f = ThemeFont("P0bBusy", url: url)
         let outcomes = CallCounter()
+        let other = Thread { arrived.signal(); _ = r.register([f]); ended.signal() }
+        other.start()
         DispatchQueue.concurrentPerform(iterations: 64) { i in
+            arrived.signal()
             if i.isMultiple(of: 2) {
                 if r.register([f])["P0bBusy"] == .registered { outcomes.hit() }
             } else {
                 _ = r.isAvailable("P0bBusy")
             }
         }
+        ended.wait()
         #expect(calls.count == 1)
         #expect(outcomes.count == 32, "every caller sees the one outcome")
         #expect(r.isAvailable("P0bBusy"), "available once registered, even if a lookup ran before")

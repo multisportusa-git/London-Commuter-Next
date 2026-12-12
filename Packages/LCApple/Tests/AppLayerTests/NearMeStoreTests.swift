@@ -4,6 +4,7 @@
 @testable import Presentation
 @testable import LookFeature
 @testable import Composition
+@testable import TestSupport
 import Foundation
 import Testing
 
@@ -15,8 +16,7 @@ import Testing
 final class NearMeProvider: TransitProvider, @unchecked Sendable {
     struct Call: Equatable { let lat: Double; let lon: Double; let radius: Int?; let types: String? }
     private let lock = NSLock()
-    private var _calls: [Call] = []
-    private var _arrivalCalls: [String] = []
+    private let _calls = Watched<[Call]>([]), _arrivalCalls = Watched<[String]>([])
     private var _handler: @Sendable (Call) async -> Result<[Station], ProviderError> = { _ in .success([]) }
     private var _arrivals: @Sendable (String) async -> FetchResult<[Departure]> = { _ in .fresh([], asOf: Date()) }
     // The test swaps these on the main actor while the store's tasks read them: both go through the lock.
@@ -29,21 +29,21 @@ final class NearMeProvider: TransitProvider, @unchecked Sendable {
         set { lock.withLock { _arrivals = newValue } }
     }
 
-    var calls: [Call] { lock.withLock { _calls } }
+    var calls: [Call] { _calls.value }
     var wideCalls: [Call] { calls.filter { $0.types != "bus" } }
     var busCalls: [Call] { calls.filter { $0.types == "bus" } }
-    var arrivalCalls: [String] { lock.withLock { _arrivalCalls } }
+    var arrivalCalls: [String] { _arrivalCalls.value }
 
     func nearbyStations(lat: Double, lon: Double) async throws(ProviderError) -> [Station] {
         try await nearbyStations(lat: lat, lon: lon, radius: nil, types: nil)
     }
     func nearbyStations(lat: Double, lon: Double, radius: Int?, types: String?) async throws(ProviderError) -> [Station] {
         let call = Call(lat: lat, lon: lon, radius: radius, types: types)
-        lock.withLock { _calls.append(call) }
+        _calls.update { $0.append(call) }
         return try await handler(call).get()
     }
     func stationArrivals(stationID: String, modes: String?) async -> FetchResult<[Departure]> {
-        lock.withLock { _arrivalCalls.append(stationID) }
+        _arrivalCalls.update { $0.append(stationID) }
         return await arrivals(stationID)
     }
     func searchStations(_ query: String) async throws(ProviderError) -> [Station] { [] }
@@ -62,11 +62,13 @@ final class Clock252: @unchecked Sendable {
     func advance(_ s: Double) { lock.withLock { t = t.addingTimeInterval(s) } }
 }
 
-@Suite("Change 252a: Near me store")
+@Suite("Change 252a: Near me store", .endsAHang)
 @MainActor
 struct NearMeStoreTests {
-    static let timing = NearMeStore.Timing(wideRetry: .milliseconds(1), busRetry: .milliseconds(1),
+    nonisolated static let timing = NearMeStore.Timing(wideRetry: .milliseconds(1), busRetry: .milliseconds(1),
                                            emptyRetry: .milliseconds(8), poll: .milliseconds(40))
+    /// The store's retries come at once; its departures poll comes when the test fires it.
+    nonisolated static func deadlines() -> HeldDeadlines { HeldDeadlines(atOnce: [timing.wideRetry, timing.emptyRetry]) }
     // Charlton (51.4865, 0.0316); ~0.0018 deg of latitude is ~200 m.
     nonisolated static let here = NearMeStore.Fix(lat: 51.4865, lon: 0.0316, accuracy: 10, at: nil)
     nonisolated static let near = NearMeStore.Fix(lat: 51.4871, lon: 0.0316, accuracy: 10, at: nil)   // ~67 m
@@ -90,6 +92,7 @@ struct NearMeStoreTests {
         let provider: NearMeProvider
         let clock: Clock252
         let cache: NearbyCacheStore
+        let deadlines: HeldDeadlines
     }
 
     func rig(settings: NearMeStore.Settings = .init(radiusM: 1500, includeBus: true, stationTypes: "rail,underground,interchange"),
@@ -100,13 +103,10 @@ struct NearMeStoreTests {
         defaults.removePersistentDomain(forName: "n252a.\(suite)")
         let cache = NearbyCacheStore(defaults: defaults)
         if let saved { cache.save(saved) }
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
-        let store = NearMeStore(provider: provider, find: find, cache: cache, settings: settings, timing: Self.timing, now: { clock.now })
-        return Rig(store: store, provider: provider, clock: clock, cache: cache)
-    }
-
-    func until(_ what: String = "", _ cond: @MainActor () -> Bool) async {
-        for _ in 0..<3000 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
+        let deadlines = Self.deadlines()
+        let store = NearMeStore(provider: provider, find: find, cache: cache, settings: settings, timing: Self.timing, deadlines: deadlines, now: { clock.now })
+        return Rig(store: store, provider: provider, clock: clock, cache: cache, deadlines: deadlines)
     }
 
     /// Wide answers `stations`, buses answer `buses`.
@@ -120,7 +120,7 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)], buses: [Self.bus("490A", d: 50)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.provider.wideCalls.map(\.radius) == [3000])
         #expect(r.provider.wideCalls.first?.types == "rail,underground,interchange")
         #expect(r.provider.busCalls.map(\.radius) == [600])
@@ -131,7 +131,7 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.dropPin(lat: 51.5, lon: 0.1)
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.provider.wideCalls.map(\.radius) == [1500])
         let first = r.provider.wideCalls.first
         #expect(first?.lat == 51.5)
@@ -142,7 +142,7 @@ struct NearMeStoreTests {
         let r = rig(settings: .init(radiusM: 1500, includeBus: false, stationTypes: "rail"))
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.provider.busCalls.isEmpty)
     }
 
@@ -151,7 +151,7 @@ struct NearMeStoreTests {
         answer(r.provider, stations: (0..<40).map { Self.st("S\($0)", "S\($0)", d: $0) },
                buses: (0..<30).map { Self.bus("490\($0)", d: 100 + $0) })
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.nearby.count == 70)
         #expect(r.store.pinned.count == 60)
     }
@@ -161,15 +161,15 @@ struct NearMeStoreTests {
         let gate = Gate()
         r.provider.handler = { call in
             if call.types == "bus" { return .success([Self.bus("490A", d: 50)]) }
-            while !gate.isOpen, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+            await gate.wait()
             return .success([Self.st("CTN", "Charlton", d: 300)])
         }
         r.store.updateLocation(.fix(Self.here))
-        await until { !r.store.nearby.isEmpty }
+        await waitUntil { !r.store.nearby.isEmpty }
         #expect(r.store.nearby.map(\.id) == ["490A"])
         #expect(r.store.status == .loading)
         gate.open()
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.nearby.map(\.id) == ["490A", "CTN"])
     }
 
@@ -178,28 +178,28 @@ struct NearMeStoreTests {
         let gate = Gate()
         r.provider.handler = { call in
             if call.types == "bus" { return .success([Self.bus("490A", d: 50)]) }
-            while !gate.isOpen, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+            await gate.wait()
             return .success([Self.st("CTN", "Charlton", d: 300)])
         }
         r.store.updateLocation(.fix(Self.here))
-        await until { !r.store.nearby.isEmpty }
+        await waitUntil { !r.store.nearby.isEmpty }
         #expect(r.store.title == .nearYou)
         #expect(r.store.selected?.id == "490A")
         #expect(r.store.walkMinutes(for: Self.bus("490A", d: 50)) != nil)
         gate.open()
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
     }
 
     @Test func locationBackAtTheSameSpotLooksAgain() async {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         r.store.updateLocation(.denied)
         #expect(r.store.status == .noLocation)
         r.store.updateLocation(.fix(Self.here))
         #expect(r.store.status == .loading)
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.title == .nearYou)
     }
 
@@ -217,7 +217,7 @@ struct NearMeStoreTests {
             return n.next() <= 2 ? .failure(.offline) : .success([Self.st("CTN", "Charlton", d: 300)])
         }
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.nearby.map(\.id) == ["490A", "CTN"])
     }
 
@@ -229,7 +229,7 @@ struct NearMeStoreTests {
             return n.next() == 1 ? .failure(.timedOut) : .success([Self.st("CTN", "Charlton", d: 300)])
         }
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.status == .loaded)
         #expect(r.provider.wideCalls.count == 2)
     }
@@ -238,11 +238,11 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)], buses: [Self.bus("490A", d: 50)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         r.provider.handler = { call in call.types == "bus" ? .failure(.timedOut) : .success([Self.st("CTN", "Charlton", d: 300)]) }
         r.store.updateLocation(.fix(Self.far))
-        await until { r.provider.busCalls.count >= 3 }
-        await until { r.store.status == .loaded }
+        await waitUntil { r.provider.busCalls.count >= 3 }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.nearby.contains { $0.id == "490A" })
     }
 
@@ -250,7 +250,7 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status != .loading && r.store.status != .idle }
+        await waitUntil { r.store.status != .loading && r.store.status != .idle }
         #expect(r.store.status == .empty(radiusM: 3000))
     }
 
@@ -260,13 +260,13 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         let loadedAt = r.clock.now
         r.clock.advance(120)
         r.provider.handler = { _ in .failure(.offline) }
         r.store.updateLocation(.fix(Self.far))
-        await until { r.store.status != .loaded }
-        await until { r.store.status == .offline(since: loadedAt) }
+        await waitUntil { r.store.status != .loaded }
+        await waitUntil { r.store.status == .offline(since: loadedAt) }
         #expect(r.store.status == .offline(since: loadedAt))
         #expect(r.store.nearby.map(\.id) == ["CTN"])
         #expect(r.store.needsRetry)
@@ -276,10 +276,10 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         r.provider.handler = { _ in .failure(.upstream(status: 502)) }
         r.store.updateLocation(.fix(Self.far))
-        await until { if case .failed = r.store.status { true } else { false } }
+        await waitUntil { if case .failed = r.store.status { true } else { false } }
         guard case .failed(let why) = r.store.status else { Issue.record("expected failed, got \(r.store.status)"); return }
         #expect(why.code == "upstream")
         #expect(r.store.nearby.map(\.id) == ["CTN"])
@@ -295,26 +295,29 @@ struct NearMeStoreTests {
             return n.next() <= 2 ? .failure(.timedOut) : .success([Self.st("CTN", "Charlton", d: 300)])
         }
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.status == .loaded)
         #expect(r.provider.wideCalls.count == 3)
     }
 
     @Test func aNewerFixSupersedesAnOlderSlowLoad() async {
         let r = rig()
+        let slow = Gate()
         r.provider.handler = { call in
-            if call.types == "bus" { return .success([]) }
+            if call.types == "bus" { return .success(call.lat == Self.here.lat ? [Self.bus("490A", d: 50)] : []) }
             if call.lat == Self.here.lat {
-                try? await Task.sleep(for: .milliseconds(200))
+                await slow.wait(endsOnCancel: false)
                 return .success([Self.st("OLD", "Old", d: 10)])
             }
             return .success([Self.st("NEW", "New", d: 10)])
         }
         r.store.updateLocation(.fix(Self.here))
-        try? await Task.sleep(for: .milliseconds(30))
+        await waitUntil { !r.store.nearby.isEmpty }   // its bus stops are drawn; only its slow search is out
+        let older = r.store.loadTask
         r.store.updateLocation(.fix(Self.far))
-        await until { r.store.nearby.map(\.id) == ["NEW"] }
-        try? await Task.sleep(for: .milliseconds(300))
+        await waitUntil { r.store.nearby.map(\.id) == ["NEW"] }
+        slow.open()
+        await older?.value   // the older load has had its late answer
         #expect(r.store.nearby.map(\.id) == ["NEW"])
         #expect(r.store.status == .loaded)
     }
@@ -323,13 +326,13 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         let before = r.provider.calls.count
         r.store.updateLocation(.fix(Self.near))
-        try? await Task.sleep(for: .milliseconds(80))
+        await r.store.loadTask?.value   // the first load, or one this fix (wrongly) began
         #expect(r.provider.calls.count == before)
         r.store.updateLocation(.fix(Self.far))
-        await until { r.provider.calls.count > before }
+        await waitUntil { r.provider.calls.count > before }
         #expect(r.provider.calls.count > before)
     }
 
@@ -337,10 +340,10 @@ struct NearMeStoreTests {
         let r = rig()
         r.provider.handler = { _ in .failure(.offline) }
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.needsRetry }
+        await waitUntil { r.store.needsRetry }
         r.provider.handler = { call in .success(call.types == "bus" ? [] : [Self.st("CTN", "Charlton", d: 300)]) }
         r.store.updateLocation(.fix(Self.near))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.status == .loaded)
         #expect(!r.store.needsRetry)
     }
@@ -349,7 +352,7 @@ struct NearMeStoreTests {
         let r = rig()
         r.store.updateLocation(.fix(.init(lat: .nan, lon: 0.03, accuracy: nil, at: nil)))
         r.store.updateLocation(.fix(.init(lat: 0, lon: 0, accuracy: nil, at: nil)))
-        try? await Task.sleep(for: .milliseconds(50))
+        await r.store.loadTask?.value   // none, or one these (wrongly) began
         #expect(r.provider.calls.isEmpty)
         #expect(r.store.fix == nil)
     }
@@ -361,7 +364,7 @@ struct NearMeStoreTests {
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)], buses: [Self.bus("490A", d: 50)])
         let revision = r.store.framingRevision
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.selected?.id == "CTN")
         #expect(r.store.framingRevision > revision)
     }
@@ -371,11 +374,11 @@ struct NearMeStoreTests {
         let stations = [Self.st("CTN", "Charlton", d: 300), Self.st("WWA", "Woolwich", d: 900)]
         answer(r.provider, stations: stations)
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         r.store.select(stations[1])
         r.store.updateLocation(.fix(Self.far))
         // The second lookup has landed (not just been asked): a loaded runner cannot pass or fail this early (KN).
-        await until { r.provider.wideCalls.count >= 2 && r.store.status == .loaded }
+        await waitUntil { r.provider.wideCalls.count >= 2 && r.store.status == .loaded }
         #expect(r.store.selected?.id == "WWA")
     }
 
@@ -383,11 +386,11 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)], buses: [Self.bus("490A", d: 50)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         r.store.select(Self.bus("490A", d: 50))
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)], buses: [])
         r.store.updateLocation(.fix(Self.far))
-        await until { r.provider.wideCalls.count >= 2 && r.store.status == .loaded }
+        await waitUntil { r.provider.wideCalls.count >= 2 && r.store.status == .loaded }
         #expect(r.store.selected?.id == "CTN")
     }
 
@@ -397,8 +400,10 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
-        r.provider.handler = { _ in try? await Task.sleep(for: .milliseconds(200)); return .success([]) }
+        await waitUntil { r.store.status == .loaded }
+        let slow = Gate()
+        defer { slow.open() }
+        r.provider.handler = { _ in await slow.wait(); return .success([]) }
         r.store.dropPin(lat: 51.5, lon: 0.1)
         #expect(r.store.pin != nil)
         #expect(r.store.nearby.isEmpty && r.store.selected == nil)
@@ -416,7 +421,7 @@ struct NearMeStoreTests {
         r.store.backToYou()
         #expect(r.store.pin == nil)
         #expect(r.store.nearby.map(\.id) == ["CTN"], "the saved list is drawn at once")
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.title == .nearYou)
     }
 
@@ -425,11 +430,11 @@ struct NearMeStoreTests {
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         #expect(r.cache.load() == nil)
         r.store.dropPin(lat: 51.5, lon: 0.1)
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.cache.load() == nil, "stations around a dropped pin are not 'near you'")
         r.store.backToYou()
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.cache.load()?.stations.map(\.id) == ["CTN"])
     }
 
@@ -467,7 +472,7 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.title == .nearYou)
         r.store.updateLocation(.denied)
         #expect(r.store.status == .noLocation)
@@ -480,7 +485,7 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.walkMinutes(for: r.store.nearby[0]) == 4)
     }
 
@@ -494,8 +499,8 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
-        try? await Task.sleep(for: .milliseconds(50))
+        await waitUntil { r.store.status == .loaded }
+        await r.store.find.lookupTask?.value   // none, or Find's own (wrongly) begun
         #expect(r.provider.calls.allSatisfy { $0.radius != nil }, "Find's own nearby lookup must not run alongside")
     }
 
@@ -505,7 +510,7 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         return r
     }
 
@@ -513,7 +518,7 @@ struct NearMeStoreTests {
         let r = await selectedRig()
         r.provider.arrivals = { _ in .fresh([Self.dep("486", "North Greenwich", secs: 120)], asOf: Date(timeIntervalSince1970: 1_791_000_005)) }
         r.store.setActive(true)
-        await until { r.store.departures.freshness == .live }
+        await waitUntil { r.store.departures.freshness == .live }
         #expect(r.store.departures.stationID == "CTN")
         #expect(r.store.departures.rows.count == 1)
         #expect(r.store.departures.fetchedAt == Date(timeIntervalSince1970: 1_791_000_005), "countdowns count from the fetch time")
@@ -524,9 +529,10 @@ struct NearMeStoreTests {
         let first = Date(timeIntervalSince1970: 1_791_000_005)
         r.provider.arrivals = { _ in .fresh([Self.dep("486", "North Greenwich", secs: 120)], asOf: first) }
         r.store.setActive(true)
-        await until { r.store.departures.freshness == .live }
+        await waitUntil { r.store.departures.freshness == .live }
         r.provider.arrivals = { _ in .offline(lastGood: nil, since: nil) }
-        await until { r.store.departures.freshness != .live }
+        await r.deadlines.fireWhenAsked()
+        await waitUntil { r.store.departures.freshness != .live }
         #expect(r.store.departures.freshness == .old(offline: true))
         #expect(r.store.departures.rows.count == 1)
         #expect(r.store.departures.fetchedAt == first, "the age is the last good fetch's, not now")
@@ -536,7 +542,7 @@ struct NearMeStoreTests {
         let r = await selectedRig()
         r.provider.arrivals = { _ in .stale([Self.dep("486", "North Greenwich", secs: 120)], age: .seconds(90), because: Reason("upstream")) }
         r.store.setActive(true)
-        await until { r.store.departures.freshness != .loading }
+        await waitUntil { r.store.departures.freshness != .loading }
         #expect(r.store.departures.freshness == .old(offline: false))
         #expect(r.store.departures.fetchedAt == r.clock.now.addingTimeInterval(-90))
     }
@@ -545,7 +551,7 @@ struct NearMeStoreTests {
         let r = await selectedRig()
         r.provider.arrivals = { _ in .refused(Reason("upstream")) }
         r.store.setActive(true)
-        await until { r.store.departures.freshness != .loading }
+        await waitUntil { r.store.departures.freshness != .loading }
         #expect(r.store.departures.freshness == .unavailable(offline: false))
         #expect(r.store.departures.rows.isEmpty)
     }
@@ -554,7 +560,7 @@ struct NearMeStoreTests {
         let r = await selectedRig()
         r.provider.arrivals = { _ in .fresh([], asOf: Date()) }
         r.store.setActive(true)
-        await until { r.store.departures.freshness == .live }
+        await waitUntil { r.store.departures.freshness == .live }
         #expect(r.store.departures.rows.isEmpty)
         #expect(r.store.departures.notice == nil)
     }
@@ -563,7 +569,7 @@ struct NearMeStoreTests {
         let r = await selectedRig()
         r.provider.arrivals = { _ in .refused(Reason("partial", detail: "DLR times unavailable")) }
         r.store.setActive(true)
-        await until { r.store.departures.freshness != .loading }
+        await waitUntil { r.store.departures.freshness != .loading }
         #expect(r.store.departures.notice == "DLR times unavailable")
         #expect(r.store.departures.freshness != .live)
     }
@@ -571,32 +577,36 @@ struct NearMeStoreTests {
     @Test func inactiveStopsPollingAndComingBackFetchesAtOnce() async {
         let r = await selectedRig()
         r.store.setActive(true)
-        await until { r.provider.arrivalCalls.count >= 2 }
+        await r.deadlines.fireWhenAsked()
+        await waitUntil { r.provider.arrivalCalls.count >= 2 }
+        let poll = r.store.pollTask
         r.store.setActive(false)
-        try? await Task.sleep(for: .milliseconds(30))
+        await poll?.value   // the poll itself has ended
         let stopped = r.provider.arrivalCalls.count
-        try? await Task.sleep(for: .milliseconds(200))
+        #expect(r.store.pollTask == nil && r.deadlines.pending.isEmpty, "nothing is left that could ask")
         #expect(r.provider.arrivalCalls.count == stopped, "no fetching while the tab is away or the app is in the background")
         r.store.setActive(true)
-        await until { r.provider.arrivalCalls.count > stopped }
+        await waitUntil { r.provider.arrivalCalls.count > stopped }
         #expect(r.provider.arrivalCalls.count > stopped)
     }
 
     @Test func noSelectionNoFetching() async {
         let r = rig()
         r.store.setActive(true)
-        try? await Task.sleep(for: .milliseconds(120))
+        #expect(r.store.pollTask == nil && r.deadlines.pending.isEmpty, "no poll was begun")
         #expect(r.provider.arrivalCalls.isEmpty)
     }
 
     @Test func pickingAnotherStationDropsTheOldRowsAtOnce() async {
         let r = await selectedRig()
+        let slow = Gate()
+        defer { slow.open() }
         r.provider.arrivals = { id in
-            if id == "WWA" { try? await Task.sleep(for: .milliseconds(300)) }
+            if id == "WWA" { await slow.wait() }
             return .fresh([Self.dep("486", "North Greenwich", secs: 120)], asOf: Date())
         }
         r.store.setActive(true)
-        await until { r.store.departures.freshness == .live }
+        await waitUntil { r.store.departures.freshness == .live }
         r.store.select(Self.st("WWA", "Woolwich", d: 900))
         #expect(r.store.departures.stationID == "WWA")
         #expect(r.store.departures.freshness == .loading)
@@ -609,7 +619,7 @@ struct NearMeStoreTests {
         let rail = Self.st("WWA", "Woolwich Arsenal", d: 120, lat: 51.4905, lon: 0.0690, modes: ["national-rail"])
         answer(r.provider, stations: [tfl, rail])
         r.store.updateLocation(.fix(.init(lat: 51.4888, lon: 0.0692, accuracy: 5, at: nil)))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.linked[tfl.id]?.id == "WWA")
         #expect(!r.store.pinned.contains { $0.id == "WWA" })
         r.provider.arrivals = { id in
@@ -617,7 +627,7 @@ struct NearMeStoreTests {
                         : .fresh([Self.dep("DLR", "Bank", secs: 300), Self.dep("DLR", "Lewisham", secs: 60)], asOf: Date())
         }
         r.store.setActive(true)
-        await until { r.store.departures.rows.count == 3 }
+        await waitUntil { r.store.departures.rows.count == 3 }
         #expect(r.store.departures.rows.map(\.secondsToArrive) == [60, 100, 300])
     }
 
@@ -631,13 +641,13 @@ struct NearMeStoreTests {
         let rail = Self.st("WWA", "Woolwich Arsenal", d: 120, lat: 51.4905, lon: 0.0690, modes: ["national-rail"])
         answer(r.provider, stations: [tfl, rail])
         r.store.updateLocation(.fix(.init(lat: 51.4888, lon: 0.0692, accuracy: 5, at: nil)))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         let asOf = Self.twinPrimaryAsOf
         r.provider.arrivals = { id in
             id == "WWA" ? twin : .fresh([Self.dep("DLR", "Bank", secs: 300), Self.dep("DLR", "Lewisham", secs: 60)], asOf: asOf)
         }
         r.store.setActive(true)
-        await until { r.store.departures.stationID == tfl.id && r.store.departures.freshness != .loading }
+        await waitUntil { r.store.departures.stationID == tfl.id && r.store.departures.freshness != .loading }
         return r
     }
 
@@ -679,7 +689,7 @@ struct NearMeStoreTests {
         let ctn = Self.st("CTN", "Charlton", d: 300), wwa = Self.st("WWA", "Woolwich", d: 900)
         answer(r.provider, stations: [ctn, wwa], buses: [Self.bus("490A", d: 50)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         r.store.select(wwa)
         // What was saved is bus stops alone, so coming back selects the bus stop first.
         r.cache.save(NearbyCache(lat: Self.here.lat, lon: Self.here.lon, fetchedAt: Date(timeIntervalSince1970: 1_790_999_900),
@@ -687,15 +697,15 @@ struct NearMeStoreTests {
         let gate = Gate()
         r.provider.handler = { call in
             if call.types == "bus" { return .success([Self.bus("490A", d: 50)]) }
-            while !gate.isOpen, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+            await gate.wait()
             return .success([ctn, wwa])
         }
         r.store.dropPin(lat: 51.5, lon: 0.1)
         r.store.backToYou()
-        await until { r.store.selected?.id == "490A" }
+        await waitUntil { r.store.selected?.id == "490A" }
         #expect(r.store.selected?.id == "490A")
         gate.open()
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.selected.map(NearMeReach.isBusStop) == false, "the station beats the bus stop; the old pick was cleared with the pin")
     }
 
@@ -706,15 +716,15 @@ struct NearMeStoreTests {
         let gate = Gate()
         r.provider.handler = { call in
             if call.types == "bus" { return .success([Self.bus("490A", d: 50)]) }
-            while !gate.isOpen, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+            await gate.wait()
             return .success([Self.st("CTN", "Charlton", d: 300)])
         }
         r.store.updateLocation(.fix(Self.here))
-        await until { !r.store.nearby.isEmpty && !r.provider.wideCalls.isEmpty }
+        await waitUntil { !r.store.nearby.isEmpty && !r.provider.wideCalls.isEmpty }
         r.store.updateLocation(.fix(.init(lat: 51.4866, lon: 0.0316, accuracy: 10, at: nil)))   // ~11 m on
         r.store.updateLocation(.fix(Self.near))                                                  // ~67 m on
         gate.open()
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.provider.wideCalls.count == 1, "a slow search must not restart on every settling GPS fix")
     }
 
@@ -723,7 +733,7 @@ struct NearMeStoreTests {
         let ctn = Self.st("CTN", "Charlton", d: 300)
         answer(r.provider, stations: [ctn])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         let before = r.provider.wideCalls.count
         let seen = Counter()
         r.provider.handler = { call in
@@ -731,7 +741,7 @@ struct NearMeStoreTests {
             return .success(seen.next() == 1 ? [] : [ctn])   // a glitch, then the truth
         }
         r.store.updateLocation(.fix(.init(lat: 51.4883, lon: 0.0316, accuracy: 10, at: nil)))   // ~200 m on
-        await until { r.provider.wideCalls.count >= before + 2 && r.store.status == .loaded }
+        await waitUntil { r.provider.wideCalls.count >= before + 2 && r.store.status == .loaded }
         #expect(r.store.nearby.map(\.id) == ["CTN"], "a glitch must not blank a good list")
         #expect(r.store.status == .loaded)
     }
@@ -740,10 +750,10 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         answer(r.provider, stations: [])
         r.store.updateLocation(.fix(.init(lat: 51.4883, lon: 0.0316, accuracy: 10, at: nil)))
-        await until { if case .empty = r.store.status { return true } else { return false } }
+        await waitUntil { if case .empty = r.store.status { return true } else { return false } }
         #expect(r.store.status == .empty(radiusM: 3000), "the station search reached 3000 m, not the setting")
         #expect(r.store.nearby.isEmpty)
     }
@@ -755,7 +765,7 @@ struct NearMeStoreTests {
         let buses = [Self.bus("490A", d: 50)]
         answer(r.provider, stations: [ctn], buses: buses)
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         let before = r.provider.wideCalls.count
         let seen = Counter()
         r.provider.handler = { call in
@@ -763,7 +773,7 @@ struct NearMeStoreTests {
             return .success(seen.next() == 1 ? [] : [ctn])   // a glitch, then the truth
         }
         r.store.updateLocation(.fix(.init(lat: 51.4883, lon: 0.0316, accuracy: 10, at: nil)))   // ~200 m on
-        await until { r.provider.wideCalls.count >= before + 2 && r.store.status == .loaded }
+        await waitUntil { r.provider.wideCalls.count >= before + 2 && r.store.status == .loaded }
         #expect(r.store.nearby.contains { $0.id == "CTN" }, "a glitch must not leave a bus-only list")
         #expect(r.cache.load()?.stations.contains { $0.id == "CTN" } == true, "and a bus-only list is never what is saved")
         #expect(r.store.selected.map { sel in r.store.nearby.contains { $0.id == sel.id } } ?? true,
@@ -775,10 +785,10 @@ struct NearMeStoreTests {
         let buses = [Self.bus("490A", d: 50)]
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)], buses: buses)
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         answer(r.provider, stations: [], buses: buses)
         r.store.updateLocation(.fix(.init(lat: 51.4883, lon: 0.0316, accuracy: 10, at: nil)))
-        await until { r.store.status == .loaded && !r.store.nearby.contains { $0.id == "CTN" } }
+        await waitUntil { r.store.status == .loaded && !r.store.nearby.contains { $0.id == "CTN" } }
         #expect(r.store.nearby.map(\.id) == ["490A"], "asked twice, the answer is the answer")
     }
 
@@ -788,11 +798,11 @@ struct NearMeStoreTests {
         let buses = [Self.bus("490A", d: 50)]
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)], buses: buses)
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.selected?.id == "CTN")
         answer(r.provider, stations: [], buses: buses)
         r.store.updateLocation(.fix(.init(lat: 51.4883, lon: 0.0316, accuracy: 10, at: nil)))
-        await until { r.store.status == .loaded && !r.store.nearby.contains { $0.id == "CTN" } }
+        await waitUntil { r.store.status == .loaded && !r.store.nearby.contains { $0.id == "CTN" } }
         #expect(r.store.selected?.id == "490A", "Charlton is no longer listed, so it is no longer the card")
         #expect(r.store.departures.stationID == "490A", "and its departures are no longer polled")
     }
@@ -803,15 +813,15 @@ struct NearMeStoreTests {
         let buses = [Self.bus("490A", d: 50)]
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)], buses: buses)
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         if let ctn = r.store.nearby.first(where: { $0.id == "CTN" }) { r.store.select(ctn) }
         answer(r.provider, stations: [], buses: buses)
         r.store.updateLocation(.fix(.init(lat: 51.4883, lon: 0.0316, accuracy: 10, at: nil)))   // ~200 m on
-        await until { r.store.status == .loaded && !r.store.nearby.contains { $0.id == "CTN" } }
+        await waitUntil { r.store.status == .loaded && !r.store.nearby.contains { $0.id == "CTN" } }
         #expect(r.store.selected?.id == "490A")
         answer(r.provider, stations: [Self.st("WWA", "Woolwich Arsenal", d: 200)], buses: buses)
         r.store.updateLocation(.fix(.init(lat: 51.4900, lon: 0.0316, accuracy: 10, at: nil)))   // ~190 m on
-        await until { r.store.status == .loaded && r.store.nearby.contains { $0.id == "WWA" } }
+        await waitUntil { r.store.status == .loaded && r.store.nearby.contains { $0.id == "WWA" } }
         #expect(r.store.selected?.id == "WWA", "the bus stop was the store's default, so a station found later takes over")
     }
 
@@ -819,10 +829,10 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         answer(r.provider, stations: [])
         r.store.updateLocation(.fix(.init(lat: 51.4883, lon: 0.0316, accuracy: 10, at: nil)))
-        await until { if case .empty = r.store.status { return true } else { return false } }
+        await waitUntil { if case .empty = r.store.status { return true } else { return false } }
         #expect(r.store.selected == nil, "no station is listed, so none is selected")
         #expect(r.store.departures.stationID == nil)
     }
@@ -831,12 +841,12 @@ struct NearMeStoreTests {
         let r = rig()
         answer(r.provider, stations: [Self.st("CTN", "Charlton", d: 300)], buses: [Self.bus("490A", d: 50)])
         r.store.updateLocation(.fix(Self.here))
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.nearby.contains { $0.id == "490A" })
         let wwa = Self.st("WWA", "Woolwich", d: 200, lat: 51.4955, lon: 0.0316)
         r.provider.handler = { call in call.types == "bus" ? .failure(.offline) : .success([wwa]) }
         r.store.updateLocation(.fix(.init(lat: 51.4955, lon: 0.0316, accuracy: 10, at: nil)))   // ~1 km on
-        await until { r.store.status == .loaded && r.store.nearby.contains { $0.id == "WWA" } }
+        await waitUntil { r.store.status == .loaded && r.store.nearby.contains { $0.id == "WWA" } }
         #expect(!r.store.nearby.contains { $0.id == "490A" }, "a bus stop a kilometre back is not near this place")
         #expect(r.cache.load()?.stations.contains { $0.id == "490A" } != true, "and is never saved as this place's list")
     }
@@ -847,14 +857,14 @@ struct NearMeStoreTests {
         let pickable = Self.bus("490B", d: 50)
         r.provider.handler = { call in
             if call.types == "bus" { return .success([pickable]) }
-            while !gate.isOpen, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+            await gate.wait()
             return .success([Self.st("CTN", "Charlton", d: 300)])
         }
         r.store.dropPin(lat: 51.5, lon: 0.1)
-        await until { !r.store.nearby.isEmpty }
+        await waitUntil { !r.store.nearby.isEmpty }
         r.store.select(pickable)
         gate.open()
-        await until { r.store.status == .loaded }
+        await waitUntil { r.store.status == .loaded }
         #expect(r.store.selected?.id == "490B", "the rider's own pick is never replaced by the wide answer")
     }
 }
@@ -865,10 +875,3 @@ final class Counter: @unchecked Sendable {
     func next() -> Int { lock.withLock { n += 1; return n } }
 }
 
-/// Holds the wide search until the test lets it land, so load on the runner cannot reorder the two answers.
-final class Gate: @unchecked Sendable {
-    private let lock = NSLock()
-    private var opened = false
-    var isOpen: Bool { lock.withLock { opened } }
-    func open() { lock.withLock { opened = true } }
-}

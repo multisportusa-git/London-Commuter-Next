@@ -98,6 +98,8 @@ public final class BoardStore {
     @ObservationIgnored private var filter: BoardFilter = .all
     @ObservationIgnored private var expanded: String?
     @ObservationIgnored private var openPlatform: String?
+    /// Times the 250 ms in which station changes collapse into the last one.
+    @ObservationIgnored private let deadlines: any DeadlineScheduler
     @ObservationIgnored private var pendingStation: Task<Void, Never>?
     @ObservationIgnored private var capabilities: BrokerStatus = .baseline
     @ObservationIgnored private var rawState: LoadState<BoardData> = .loading
@@ -108,7 +110,7 @@ public final class BoardStore {
     @ObservationIgnored public var routeScope: BoardRouteScope? {
         didSet { routeScopeChanged() }
     }
-    @ObservationIgnored private var subscription: Task<Void, Never>?
+    @ObservationIgnored private(set) var subscription: Task<Void, Never>?
     @ObservationIgnored private var feed: BoardFeed?
     /// S3 acceptance 10: ends the cold-start interval begun when this store was made (once, at the first live board).
     @ObservationIgnored private var firstBoard: (@Sendable (_ rows: Int) -> Void)?
@@ -128,12 +130,13 @@ public final class BoardStore {
     /// `pin`: a QA run's pinned station, shown instead of `stationID`/`stationName`.
     public init(hub: BoardFeedHub, provider: any TransitProvider, stationID: String, stationName: String, modes: String?,
                 pin: BoardPin? = nil, notices: ServiceNoticeFeed? = nil, gazetteer: StationGazetteer?,
-                milestones: any BoardMilestones = NoBoardMilestones(), now: @escaping () -> Date) {
+                milestones: any BoardMilestones = NoBoardMilestones(), deadlines: any DeadlineScheduler, now: @escaping () -> Date) {
         let id = pin?.id ?? stationID, name = pin?.name ?? stationName
         self.pin = pin
         self.gazetteer = gazetteer
         self.hub = hub
         self.provider = provider
+        self.deadlines = deadlines
         self.firstBoard = milestones.firstBoardBegan()
         self.notices = notices ?? ServiceNoticeFeed(provider: provider, now: now)
         self.stationID = id
@@ -211,9 +214,9 @@ public final class BoardStore {
     public func setStation(id: String, name: String, modes: String?) {
         guard pin == nil else { return }
         pendingStation?.cancel()
-        pendingStation = Task { [weak self] in
+        pendingStation = Task { [weak self, deadlines] in
             do {
-                try await Task.sleep(for: .milliseconds(250))
+                try await deadlines.pause(for: .milliseconds(250))
             } catch {
                 return // superseded
             }
@@ -365,11 +368,12 @@ public final class BoardStore {
     }
 
     /// Asks for the status of the board's lines (the feed asks again only after two minutes), then redraws.
+    @ObservationIgnored private(set) var noticesLoad: Task<Void, Never>?
     private func loadNotices() {
         let ids = noticeRides.map(\.lineID)
         guard !ids.isEmpty else { return }
         let station = stationID
-        Task { [weak self, notices] in
+        noticesLoad = Task { [weak self, notices] in
             guard await notices.load(ids), let self, self.stationID == station else { return }
             self.rebuild()
         }

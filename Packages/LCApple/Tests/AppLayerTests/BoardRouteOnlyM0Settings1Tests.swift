@@ -37,21 +37,16 @@ private func scope(destination: String = "", line: String = "") -> BoardRouteSco
 }
 
 @MainActor
-private func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-    for _ in 0..<2000 where !condition() { try await Task.sleep(for: .milliseconds(5)) }
-    if !condition() { Issue.record("waitFor timed out after 10 s", sourceLocation: sourceLocation) }
-}
-
-@MainActor
 private func loaded(_ scope: BoardRouteScope?) async throws -> BoardStore {
     let p = StubProvider(boards: [.departures: try mixedBoard()], caps: .baseline)
-    let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "940GZZLUWYP", stationName: "Wembley Park", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+    let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "940GZZLUWYP", stationName: "Wembley Park", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
     s.routeScope = scope
     s.start()
-    try await waitFor { s.model.freshness != .none }
+    await waitUntil { s.model.freshness != .none }
     return s
 }
 
+@Suite(.endsAHang)
 @MainActor
 struct BoardRouteOnlyM0Settings1Tests {
     @Test func settingOffShowsEveryRow() async throws {
@@ -111,13 +106,13 @@ struct BoardRouteOnlyM0Settings1Tests {
 
     @Test func theWatchRelayStillGetsTheWholeBoard() async throws {
         let p = StubProvider(boards: [.departures: try mixedBoard()], caps: .baseline)
-        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "940GZZLUWYP", stationName: "Wembley Park", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "940GZZLUWYP", stationName: "Wembley Park", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         s.routeScope = scope(destination: "Morden")
-        var relayed = 0
-        s.onLiveBoard = { d, _ in relayed = d.board.rows.count }
+        let relayed = Watched(0)
+        s.onLiveBoard = { d, _ in relayed.update { $0 = d.board.rows.count } }
         s.start()
-        try await waitFor { relayed > 0 }
-        #expect(relayed == 3 && s.model.rows.count == 1)
+        await waitUntil { relayed.value > 0 }
+        #expect(relayed.value == 3 && s.model.rows.count == 1)
         s.stop()
     }
 }

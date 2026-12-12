@@ -61,7 +61,7 @@ private extension WatchRelay {
     func answeredStationName() async -> String? { await handle(["request": "departures"])["stationName"] as? String }
 }
 
-@Suite("Watch relay (R17): same payloads, main actor, one reply")
+@Suite("Watch relay (R17): same payloads, main actor, one reply", .endsAHang)
 @MainActor
 struct WatchRelayTests {
     // MARK: (a) Golden: the application context and the reply, key for key and value for value
@@ -137,7 +137,8 @@ struct WatchRelayTests {
 
     @Test func aCancelledRequestStillGetsOneReply() async {
         let r = relay(Sent(), fetch: { _, _ in
-            try await Task.sleep(nanoseconds: 5_000_000_000)
+            await Gate().wait()   // never opened: only the cancellation ends it
+            try Task.checkCancellation()
             return board
         })
         let counter = Sent()          // reused as a main-actor box

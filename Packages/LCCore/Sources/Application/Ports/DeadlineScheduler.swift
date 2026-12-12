@@ -7,6 +7,18 @@ public protocol DeadlineScheduler: Sendable {
     func schedule(after wait: Duration, _ fire: @escaping @Sendable () -> Void) -> DeadlineHandle
 }
 
+extension DeadlineScheduler {
+    /// Suspends for `wait` on this port; throws when the calling task is cancelled first (a superseded debounce or poll).
+    func pause(for wait: Duration) async throws {
+        try Task.checkCancellation()
+        let (due, signal) = AsyncStream<Void>.makeStream()
+        let handle = schedule(after: wait) { signal.finish() }
+        defer { handle.cancel() }
+        for await _ in due {}   // ends when the deadline fires, or on cancellation
+        try Task.checkCancellation()
+    }
+}
+
 /// Cancels a scheduled deadline; cancelling after it fired, or twice, does nothing.
 public struct DeadlineHandle: Sendable {
     private let onCancel: @Sendable () -> Void

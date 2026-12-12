@@ -69,7 +69,7 @@ struct OwedDefectsK82Tests {
         let inputs = CommuteStoreInputs(saved: { CommuteSaved() }, isRiding: { reads += 1; return riding })
         let now = Date()
         let store = CommuteTabStore(provider: CommuteFakeProvider(journey: { _ in .fresh([], asOf: now) }, arrivals: { _ in .fresh([], asOf: now) }),
-                                    inputs: inputs, now: { now }, deadlines: GCDDeadlineScheduler(), planDeadline: .seconds(1800), qaPlanFailures: 0)
+                                    inputs: inputs, now: { now }, deadlines: HeldDeadlines(), qaPlanFailures: 0)
         let before = reads
         riding = true
         store.inputsChanged()

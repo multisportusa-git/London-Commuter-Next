@@ -534,7 +534,8 @@ struct TravelerMapPlacingTests {
         return w
     }
 
-    static func spin(_ seconds: Double = 0.6) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+    /// Lets `onAppear`/`onDisappear` run: the same turns as the other hosted views.
+    static func spin() { for _ in 0..<4 { runMainLoopUntilIdle() } }
 
     @Test func aMapWithNoModelStillAsks() {
         let feed = FakeMapFeed(map: nil)

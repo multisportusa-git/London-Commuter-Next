@@ -32,7 +32,7 @@ struct BoardHeaderGlyphSnapshotN9Tests {
     /// Nadine Street's board with no row, as the store builds it (the station's id says it is a bus stop).
     private func emptyBusBoard() -> BoardModel {
         let p = StubProvider(boards: [:], caps: .baseline)
-        return BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "490010146N", stationName: "Nadine Street", modes: "bus", gazetteer: StationGazetteer.bundled, now: { Date() }).model
+        return BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "490010146N", stationName: "Nadine Street", modes: "bus", gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() }).model
     }
 
     /// The same board with the header glyph set by hand (the memberwise init: every other field as the model has it).

@@ -73,7 +73,7 @@ struct LookLiveDrawnChange295Tests {
         let live = LiveLook(args: args, store: LabsLook(defaults: d), glyphStore: GlyphColourStore(defaults: d), shop: nil)
         let base = URL(string: "https://broker.test") ?? URL(fileURLWithPath: "/")
         let services = AppServices(endpoint: BrokerEndpoint(baseURL: base, apiKeyHeader: "X-Test", apiKey: "t")) { _ in
-            TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))  // R-INT: ra's required scheduler, as AppLayer's LookLiveChange295Tests
+            TripSession(provider: ScriptedProvider(), now: { T.t0 }, location: FakeLocation(status: .denied), store: MemoryStore(), autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())  // R-INT: ra's required scheduler, as AppLayer's LookLiveChange295Tests
         }
         let wiring = TripRoot.wired(services: services, live: live, launch: args)
         let factory = try #require(wiring.screen)

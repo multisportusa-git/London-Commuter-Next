@@ -520,7 +520,7 @@ struct MapFramingStateTests {
 
 // MARK: - The token (R325)
 
-@Suite("ADR-033 PR 2: placing the map holds a token")
+@Suite("ADR-033 PR 2: placing the map holds a token", .endsAHang)
 @MainActor
 struct MapPlacingTokenTests {
     @Test func releaseIsIdempotent() {
@@ -542,14 +542,14 @@ struct MapPlacingTokenTests {
     }
 
     @Test func aTokenThatIsDroppedReleasesItself() async {
-        var released = 0
-        do { _ = MapPlacingToken { released += 1 } }
-        for _ in 0..<200 where released == 0 { await Task.yield() }
-        #expect(released == 1)
+        let released = Watched(0)
+        do { _ = MapPlacingToken { released.update { $0 += 1 } } }
+        await waitUntil { released.value > 0 }
+        #expect(released.value == 1)
         // And one released by hand does not release again when dropped.
-        do { let t = MapPlacingToken { released += 1 }; t.release() }
-        for _ in 0..<50 { await Task.yield() }
-        #expect(released == 2)
+        do { let t = MapPlacingToken { released.update { $0 += 1 } }; t.release() }
+        await Task { @MainActor in }.value   // queued after anything the drop (wrongly) queued
+        #expect(released.value == 2)
     }
 
     @Test func anInertTokenDoesNothing() {

@@ -4,12 +4,13 @@
 @testable import Device
 @testable import LookFeature
 @testable import Composition
+@testable import TestSupport
 import Foundation
 import Testing
 
 // Change 252b (lane N): the Near me card, markers, list and status lines, built from the store (NearMeModelBuilder).
 
-@Suite("Change 252b: Near me model", .timeLimit(.minutes(5)))
+@Suite("Change 252b: Near me model", .endsAHang)
 @MainActor
 struct NearMeModelBuilderTests {
     private let now = Date(timeIntervalSince1970: 1_791_000_000)
@@ -20,9 +21,9 @@ struct NearMeModelBuilderTests {
         let defaults = UserDefaults(suiteName: "n252b.\(UUID().uuidString)")!
         let cache = NearbyCacheStore(defaults: defaults)
         if let saved { cache.save(saved) }
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let s = NearMeStore(provider: provider, find: find, cache: cache, settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail"),
-                            timing: NearMeStoreTests.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                            timing: NearMeStoreTests.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         return (s, provider)
     }
 

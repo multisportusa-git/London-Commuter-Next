@@ -115,13 +115,13 @@ struct BoardModesOffKQTests {
 
     @Test func theStoreAskedForNoModesDrawsItFromTheFirstFrame() {
         let p = NearbyScriptProvider([])
-        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: ModeSelection.noneParam, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: ModeSelection.noneParam, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         #expect(s.model.content == .empty(Phrase(.stateModesOff)))
     }
 
     @Test func theStoreFollowsTheSettingBothWays() {
         let p = NearbyScriptProvider([])
-        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, now: { Date() })
+        let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         #expect(s.model.content == .loading)
         s.applyStation(id: "CTN", name: "Charlton", modes: ModeSelection.noneParam)
         #expect(s.model.content == .empty(Phrase(.stateModesOff)))
@@ -139,28 +139,25 @@ struct FindModesKQTests {
 
     private func store(favourites: [Station] = []) -> (FindBoardStore, NearbyScriptProvider) {
         let p = NearbyScriptProvider([.success([bank, canning, charlton])])
-        return (FindBoardStore(provider: p, favourites: favourites, search: nil, now: { Date() }), p)
+        return (FindBoardStore(provider: p, favourites: favourites, search: nil, deadlines: ImmediateDeadlines(), now: { Date() }), p)
     }
 
-    private func settle(_ p: NearbyScriptProvider) async {
-        for _ in 0..<100 where p.calls < 1 { try? await Task.sleep(for: .milliseconds(20)) }
-        try? await Task.sleep(for: .milliseconds(80))
-    }
+    private func settle(_ s: FindBoardStore) async { await s.lookupTask?.value }
 
     private func nearbyIDs(_ s: FindBoardStore) -> [String] { s.model.sections.first { $0.section == .nearby }?.rows.map(\.id) ?? [] }
 
     @Test func nearbyKeepsOnlyStationsAnEnabledModeServes() async {
-        let (s, p) = store()
+        let (s, _) = store()
         s.modesParam = "tube,rail"
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(p)
+        await settle(s)
         #expect(Set(nearbyIDs(s)) == ["HUBBAN", "CTN"], "Canning Town is DLR only")
     }
 
     @Test func switchingModesAfterTheListLoadedRedrawsIt() async {
-        let (s, p) = store()
+        let (s, _) = store()
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(p)
+        await settle(s)
         #expect(Set(nearbyIDs(s)) == ["HUBBAN", "HUBCAN", "CTN"])
         s.modesParam = "dlr"
         #expect(nearbyIDs(s) == ["HUBCAN"])
@@ -176,15 +173,15 @@ struct FindModesKQTests {
     }
 
     @Test func noModesAtAllLeavesNothingNearbyAndNeverCrashes() async {
-        let (s, p) = store()
+        let (s, _) = store()
         s.modesParam = ModeSelection.noneParam
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(p)
+        await settle(s)
         #expect(nearbyIDs(s).isEmpty)
     }
 }
 
-@Suite("KQ P1-E-4: the Near me list honours the modes")
+@Suite("KQ P1-E-4: the Near me list honours the modes", .endsAHang)
 @MainActor
 struct NearMeModesKQTests {
     private let now = Date(timeIntervalSince1970: 1_791_000_000)
@@ -196,10 +193,10 @@ struct NearMeModesKQTests {
         let provider = NearMeProvider()
         provider.handler = { call in .success(call.types == "bus" ? [] : stations) }
         let defaults = UserDefaults(suiteName: "kq.\(UUID().uuidString)")!
-        let find = FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() })
+        let find = FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         let store = NearMeStore(provider: provider, find: find, cache: NearbyCacheStore(defaults: defaults),
                                 settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail,underground,interchange"),
-                                timing: NearMeStoreTests.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                                timing: NearMeStoreTests.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         store.updateLocation(.fix(NearMeStoreTests.here))
         await boundedWait { store.status != .loaded }
         return store

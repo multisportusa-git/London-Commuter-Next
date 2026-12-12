@@ -30,7 +30,7 @@ private final class StubbornStore: TripSnapshotStoring, @unchecked Sendable {
 struct TripSnapshotEndAndQaR281R282Tests {
     func session(_ store: any TripSnapshotStoring, provider: ScriptedProvider = ScriptedProvider()) -> (TripSession, TripTestClock) {
         let clock = TripTestClock(T.t0)
-        let s = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: GCDDeadlineScheduler(qos: .userInitiated))
+        let s = TripSession(provider: provider, now: { clock.now }, location: FakeLocation(status: .denied), store: store, autoPoll: false, railNetwork: { RailNetwork.shared }, railCallsScheduler: HeldDeadlines())
         return (s, clock)
     }
 

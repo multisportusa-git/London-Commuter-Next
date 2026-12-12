@@ -4,43 +4,45 @@
 @testable import Presentation
 @testable import LookFeature
 @testable import Composition
+@testable import TestSupport
 import Foundation
 import Testing
 
 // Lane KN (21 Oct): the Near me suites (N8, N9, 252b) failed on a loaded runner with "load ended as .loading" (train/20 job
 // 22426, KJ3 job 22391): their wait gave up after 10 s of wall clock while the store, starved of the main actor, had not yet
 // run. The store has no deadline; the wait did. A wait for the store ends when the store answers, never because a clock ran
-// out; the suite's .timeLimit ends a real hang.
+// out; the suite's .endsAHang ends a real hang.
 
-@Suite("KN: a wait for the Near me store ends when the store answers, not when a clock runs out", .timeLimit(.minutes(5)))
+@Suite("KN: a wait for the Near me store ends when the store answers, not when a clock runs out", .endsAHang)
 @MainActor
 struct NearMeWaitKNTests {
-    /// The machine stalls past the wait's own deadline before the store can answer: the store's answer is let through only
-    /// once the wait has run longer than its deadline, the way a starved runner delivers it. Deterministic: before the
-    /// deadline the answer is held; after it, the store cannot have run yet when the wait next decides.
+    /// The store's answer is held until the wait has looked, found nothing and gone to sleep: a wait that gives up instead of
+    /// waiting for the store ends here as `.loading`. (Until 12 Dec 2026 the hold was 100 ms of wall clock.)
     @Test func aStoreSlowerThanTheWaitsDeadlineIsStillWaitedFor() async {
         let provider = NearMeProvider()
         let gate = Gate()
         provider.handler = { call in
-            while !gate.isOpen, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(5)) }
+            await gate.wait()
             return .success(call.types == "bus" ? [] : [NearMeStoreTests.st("CTN", "Charlton", d: 300)])
         }
         let defaults = UserDefaults(suiteName: "kn.\(UUID().uuidString)")!
-        let store = NearMeStore(provider: provider, find: FindBoardStore(provider: provider, favourites: [], search: nil, now: { Date() }),
+        let store = NearMeStore(provider: provider, find: FindBoardStore(provider: provider, favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() }),
                                 cache: NearbyCacheStore(defaults: defaults),
                                 settings: .init(radiusM: 1500, includeBus: true, stationTypes: "rail"),
-                                timing: NearMeStoreTests.timing, now: { Date(timeIntervalSince1970: 1_791_000_000) })
+                                timing: NearMeStoreTests.timing, deadlines: NearMeStoreTests.deadlines(), now: { Date(timeIntervalSince1970: 1_791_000_000) })
         store.updateLocation(.fix(NearMeStoreTests.here))
-        let start = ContinuousClock.now
+        var looks = 0
         await boundedWait {
-            if ContinuousClock.now - start > .milliseconds(100) { gate.open() }
+            looks += 1
+            // The test's main actor is free again only once the wait is asleep, so this opens the gate then.
+            if looks == 1 { Task { @MainActor in gate.open() } }
             return store.status == .idle || store.status == .loading
         }
         #expect(store.status == .loaded, "the wait ended as \(store.status): it gave up on a slow store instead of waiting for it")
         #expect(store.nearby.map(\.id) == ["CTN"])
     }
 
-    /// No deadline does not mean a hang: a cancelled test (its .timeLimit) ends the wait.
+    /// No deadline does not mean a hang: a cancelled test (its .endsAHang) ends the wait.
     @Test func aCancelledWaitEnds() async {
         let waiting = Task { @MainActor in await boundedWait { true } }
         waiting.cancel()

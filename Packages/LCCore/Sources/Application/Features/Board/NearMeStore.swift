@@ -169,6 +169,8 @@ public final class NearMeStore {
     @ObservationIgnored private let cache: NearbyCacheStore?
     @ObservationIgnored private var settings: Settings
     @ObservationIgnored private let timing: Timing
+    /// Times the retries and the departures poll.
+    @ObservationIgnored private let deadlines: any DeadlineScheduler
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let boardModes: (Station) -> String?
     /// When and where the rows on screen were found (a lookup or the saved list).
@@ -176,15 +178,16 @@ public final class NearMeStore {
     @ObservationIgnored private var listOrigin: (lat: Double, lon: Double)?
     /// Where the last successful lookup was made (the saved list does not count: it is replaced by a fresh one).
     @ObservationIgnored private var lookupOrigin: (lat: Double, lon: Double)?
-    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private(set) var loadTask: Task<Void, Never>?
     /// Where the load still running was asked from (nil when none is running): fixes close to it ask nothing new.
     @ObservationIgnored private var loadOrigin: (lat: Double, lon: Double)?
-    @ObservationIgnored private var pollTask: Task<Void, Never>?
+    @ObservationIgnored private(set) var pollTask: Task<Void, Never>?
     @ObservationIgnored private var active = false
 
     public init(provider: any TransitProvider, find: FindBoardStore, cache: NearbyCacheStore? = nil, settings: Settings = Settings(),
-                timing: Timing = .live, boardModes: @escaping (Station) -> String? = { _ in nil }, now: @escaping () -> Date) {
+                timing: Timing = .live, boardModes: @escaping (Station) -> String? = { _ in nil }, deadlines: any DeadlineScheduler, now: @escaping () -> Date) {
         self.provider = provider
+        self.deadlines = deadlines
         self.find = find
         self.cache = cache
         self.settings = settings
@@ -434,11 +437,11 @@ public final class NearMeStore {
     }
 
     private func runLoad(lat: Double, lon: Double, aroundYou: Bool, retried: Bool) async {
-        let provider = provider, timing = timing, s = settings
+        let provider = provider, timing = timing, deadlines = deadlines, s = settings
         let wideRadius = NearMeReach.wideRadius(setting: s.radiusM, aroundYou: aroundYou)
         let busRadius = NearMeReach.busRadius(setting: s.radiusM)
-        async let wide = Self.fetchWide(provider, lat: lat, lon: lon, radius: wideRadius, types: s.stationTypes, retryAfter: timing.wideRetry)
-        async let buses = Self.fetchBuses(provider, lat: lat, lon: lon, radius: busRadius, include: s.includeBus, retryAfter: timing.busRetry)
+        async let wide = Self.fetchWide(provider, lat: lat, lon: lon, radius: wideRadius, types: s.stationTypes, retryAfter: timing.wideRetry, deadlines: deadlines)
+        async let buses = Self.fetchBuses(provider, lat: lat, lon: lon, radius: busRadius, include: s.includeBus, retryAfter: timing.busRetry, deadlines: deadlines)
         // Bus stops usually come back first: draw them at once rather than wait for the slow station search (Change 97).
         // nil when the bus search failed twice: the bus stops already on the map stay.
         let fetchedBuses = await buses
@@ -485,7 +488,7 @@ public final class NearMeStore {
             let glitch = (merged.isEmpty && !nearby.isEmpty) || (!stationsBack && listHadStations)
             if glitch, !retried, let lo = listOrigin, Self.metres((lat, lon), lo) < 500 {
                 status = .loading
-                do { try await Task.sleep(for: timing.emptyRetry) } catch { return }
+                do { try await deadlines.pause(for: timing.emptyRetry) } catch { return }
                 if !Task.isCancelled { await runLoad(lat: lat, lon: lon, aroundYou: aroundYou, retried: true) }
                 return
             }
@@ -508,7 +511,7 @@ public final class NearMeStore {
             // A real failure (a slow uncached search timing out twice) with nothing on screen is tried once more.
             // Bus stops alone are not an answer to the station search.
             guard nearby.allSatisfy(NearMeReach.isBusStop), !retried else { return }
-            do { try await Task.sleep(for: timing.emptyRetry) } catch { return }
+            do { try await deadlines.pause(for: timing.emptyRetry) } catch { return }
             if !Task.isCancelled, nearby.allSatisfy(NearMeReach.isBusStop) {
                 status = .loading
                 await runLoad(lat: lat, lon: lon, aroundYou: aroundYou, retried: true)
@@ -538,7 +541,7 @@ public final class NearMeStore {
     }
 
     private nonisolated static func fetchWide(_ provider: any TransitProvider, lat: Double, lon: Double, radius: Int, types: String,
-                                              retryAfter: Duration) async -> Result<[Station], ProviderError> {
+                                              retryAfter: Duration, deadlines: any DeadlineScheduler) async -> Result<[Station], ProviderError> {
         // A 3 km TfL search is slow uncached; one retry covers a timeout before giving up.
         var failure: ProviderError = .offline
         for attempt in 0..<2 {
@@ -548,21 +551,21 @@ public final class NearMeStore {
                 failure = error
             }
             if attempt == 0 {
-                do { try await Task.sleep(for: retryAfter) } catch { return .failure(failure) }
+                do { try await deadlines.pause(for: retryAfter) } catch { return .failure(failure) }
             }
         }
         return .failure(failure)
     }
 
     private nonisolated static func fetchBuses(_ provider: any TransitProvider, lat: Double, lon: Double, radius: Int, include: Bool,
-                                               retryAfter: Duration) async -> [Station]? {
+                                               retryAfter: Duration, deadlines: any DeadlineScheduler) async -> [Station]? {
         guard include else { return [] }
         for attempt in 0..<2 {
             do throws(ProviderError) {
                 return try await provider.nearbyStations(lat: lat, lon: lon, radius: radius, types: "bus")
             } catch {
                 if attempt == 0 {
-                    do { try await Task.sleep(for: retryAfter) } catch { return nil }
+                    do { try await deadlines.pause(for: retryAfter) } catch { return nil }
                 }
             }
         }
@@ -575,12 +578,12 @@ public final class NearMeStore {
         pollTask?.cancel()
         pollTask = nil
         guard active, let station = selected else { return }
-        let interval = timing.poll
+        let interval = timing.poll, deadlines = deadlines
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
                 await self.fetchDepartures(for: station)
-                do { try await Task.sleep(for: interval) } catch { return }
+                do { try await deadlines.pause(for: interval) } catch { return }
             }
         }
     }

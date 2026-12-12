@@ -45,14 +45,11 @@ struct NearMeChange239Tests {
 
     func store(_ outcomes: [Result<[Station], ProviderError>], favourites: [Station] = []) -> (FindBoardStore, NearbyScriptProvider) {
         let p = NearbyScriptProvider(outcomes)
-        return (FindBoardStore(provider: p, favourites: favourites, search: nil, now: { Date() }), p)
+        return (FindBoardStore(provider: p, favourites: favourites, search: nil, deadlines: ImmediateDeadlines(), now: { Date() }), p)
     }
 
     /// Waits for the lookup to land (it runs on a task).
-    func settle(_ s: FindBoardStore, calls: Int = 1, _ p: NearbyScriptProvider) async {
-        for _ in 0..<100 where p.calls < calls { try? await Task.sleep(for: .milliseconds(20)) }
-        try? await Task.sleep(for: .milliseconds(60))
-    }
+    func settle(_ s: FindBoardStore) async { await s.lookupTask?.value }
 
     func nearbyRows(_ s: FindBoardStore) -> [StationRowModel] { s.model.sections.first { $0.section == .nearby }?.rows ?? [] }
 
@@ -68,7 +65,7 @@ struct NearMeChange239Tests {
     @Test func nothingNearSaysSoNotBlank() async {
         let (s, p) = store([.success([])])
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(s, p)
+        await settle(s)
         #expect(s.model.searchState == Phrase(.findNearbyNone))
         #expect(nearbyRows(s).isEmpty)
     }
@@ -77,7 +74,7 @@ struct NearMeChange239Tests {
     @Test func offlineWithNothingLoadedSaysOffline() async {
         let (s, p) = store([.failure(.offline)])
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(s, p)
+        await settle(s)
         #expect(s.model.searchState == Phrase(.findNearbyOfflineNone))
         #expect(nearbyRows(s).isEmpty)
     }
@@ -86,11 +83,11 @@ struct NearMeChange239Tests {
     @Test func offlineAfterRowsKeepsThemMarkedCached() async {
         let (s, p) = store([.success([Self.bank]), .failure(.offline)])
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(s, p)
+        await settle(s)
         #expect(nearbyRows(s).map(\.id) == ["HUBBAN"])
         #expect(nearbyRows(s).first?.name.source.isLive == true, "fresh while fresh")
         s.updateLocation(.fix(lat: 51.5001, lon: -0.1))
-        await settle(s, calls: 2, p)
+        await settle(s)
         let rows = nearbyRows(s)
         #expect(rows.map(\.id) == ["HUBBAN"], "the last answer stays")
         if case .cached = rows.first?.name.source {} else { Issue.record("kept rows must be marked cached, not live") }
@@ -101,9 +98,9 @@ struct NearMeChange239Tests {
     @Test func failedLookupKeepsRowsAndSaysSo() async {
         let (s, p) = store([.success([Self.bank]), .failure(.upstream(status: 503))])
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(s, p)
+        await settle(s)
         s.updateLocation(.fix(lat: 51.5001, lon: -0.1))
-        await settle(s, calls: 2, p)
+        await settle(s)
         #expect(nearbyRows(s).map(\.id) == ["HUBBAN"])
         #expect(s.model.searchState == Phrase(.findNearbyFailed))
     }
@@ -112,7 +109,7 @@ struct NearMeChange239Tests {
     @Test func permissionRevokedDropsNearbyRows() async {
         let (s, p) = store([.success([Self.bank])])
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(s, p)
+        await settle(s)
         #expect(nearbyRows(s).count == 1)
         s.updateLocation(.denied)
         #expect(nearbyRows(s).isEmpty)
@@ -123,9 +120,9 @@ struct NearMeChange239Tests {
     @Test func recoveryClearsTheNote() async {
         let (s, p) = store([.failure(.offline), .success([Self.bank])])
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(s, p)
+        await settle(s)
         s.updateLocation(.fix(lat: 51.5001, lon: -0.1))
-        await settle(s, calls: 2, p)
+        await settle(s)
         #expect(s.model.searchState == nil)
         #expect(nearbyRows(s).first?.name.source.isLive == true)
     }
@@ -141,9 +138,9 @@ struct NearMeChange239Tests {
     @Test func waitingAfterAFailureKeepsCachedRows() async {
         let (s, p) = store([.success([Self.bank]), .failure(.offline)])
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(s, p)
+        await settle(s)
         s.updateLocation(.fix(lat: 51.5001, lon: -0.1))
-        await settle(s, calls: 2, p)
+        await settle(s)
         s.updateLocation(.waiting)
         if case .cached = nearbyRows(s).first?.name.source {} else { Issue.record("rows must stay cached") }
         #expect(s.model.searchState?.key == CopyKey.findNearbyOffline)
@@ -153,10 +150,10 @@ struct NearMeChange239Tests {
     @Test func retryIsOfferedOnlyAfterAFailure() async {
         let (s, p) = store([.failure(.offline), .success([Self.bank])])
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(s, p)
+        await settle(s)
         #expect(s.nearMeNeedsRetry)
         s.updateLocation(.fix(lat: 51.5, lon: -0.1))
-        await settle(s, calls: 2, p)
+        await settle(s)
         #expect(!s.nearMeNeedsRetry)
     }
 
@@ -164,10 +161,10 @@ struct NearMeChange239Tests {
     @Test func loadNearbyStaysSilent() async {
         let (s, p) = store([.success([Self.bank]), .failure(.offline)])
         s.loadNearby(lat: 51.5, lon: -0.1)
-        await settle(s, p)
+        await settle(s)
         #expect(nearbyRows(s).count == 1 && s.model.searchState == nil)
         s.loadNearby(lat: 51.5, lon: -0.1)
-        await settle(s, calls: 2, p)
+        await settle(s)
         #expect(nearbyRows(s).isEmpty && s.model.searchState == nil)
     }
 

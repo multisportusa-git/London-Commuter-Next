@@ -84,7 +84,7 @@ enum C149 {
         var previous = capture()
         var png = previous
         for _ in 0..<10 {
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            runMainLoopUntilIdle()
             png = capture()
             if png != nil, png == previous { break }
             previous = png

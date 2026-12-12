@@ -66,17 +66,11 @@ enum L2ARows {
 }
 
 @MainActor
-private func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-    for _ in 0..<2000 where !condition() { try await Task.sleep(for: .milliseconds(5)) }
-    if !condition() { Issue.record("timed out after 10 s", sourceLocation: sourceLocation) }
-}
-
-@MainActor
-@Suite struct BoardRowTapLineNameL2ATests {
+@Suite(.endsAHang) struct BoardRowTapLineNameL2ATests {
     /// The board as the app makes it for `-qaBoardId HUBWEH -qaBoardName "West Ham" -qaBoardMode tube`.
     func board(_ json: String) -> BoardStore {
         let p = L2ARows.provider(board: json)
-        return BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "HUBWEH", stationName: "West Ham", modes: "tube", gazetteer: StationGazetteer.bundled, now: { Date() })
+        return BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "HUBWEH", stationName: "West Ham", modes: "tube", gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
     }
 
     @Test(arguments: [L2ARows.central(), L2ARows.central("Jubilee"), L2ARows.hammersmith, L2ARows.mixed])
@@ -85,7 +79,7 @@ private func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation =
         var opened: [BoardOpenRequest] = []
         s.onOpenDeparture = { opened.append($0) }
         s.start()
-        try await waitUntil { s.model.rows.count == 2 }
+        await waitUntil { s.model.rows.count == 2 }
         let ids = s.model.rows.map(\.id)
         for (n, id) in ids.enumerated() {
             s.send(.openRow(id: id))
@@ -107,7 +101,7 @@ private func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation =
             root.dismissStartFailed()
         }
         s.start()
-        try await waitUntil { s.model.rows.count == 2 }
+        await waitUntil { s.model.rows.count == 2 }
         for row in s.model.rows { s.send(.openRow(id: row.id)) }
         #expect(outcomes == [.started, .started], "rows \(s.model.rows.map(\.id))")
         #expect(session.started.map { $0.plan.legs.count } == [1, 1])
@@ -127,7 +121,7 @@ private func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation =
             root.keepCurrentTrip()
         }
         s.start()
-        try await waitUntil { s.model.rows.count == 2 }
+        await waitUntil { s.model.rows.count == 2 }
         for row in s.model.rows { s.send(.openRow(id: row.id)) }
         #expect(outcomes["Central"] == .awaitingReplacementConfirm, "\(outcomes)")
         #expect(outcomes["Hammersmith & City"] == .awaitingReplacementConfirm, "\(outcomes)")

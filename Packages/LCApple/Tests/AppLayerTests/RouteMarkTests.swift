@@ -32,15 +32,15 @@ private func scope(_ destination: String, _ show: BoardRouteScope.Show) -> Board
 private func loaded(_ scope: BoardRouteScope?) async throws -> BoardStore {
     let p = StubProvider(boards: [.departures: try board()], caps: .baseline)
     let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "940GZZLUWYP", stationName: "Wembley Park", modes: nil,
-                       gazetteer: StationGazetteer.bundled, now: { Date() })
+                       gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
     s.routeScope = scope
     s.start()
-    for _ in 0..<2000 where s.model.freshness == .none { try await Task.sleep(for: .milliseconds(5)) }
+    await waitUntil { s.model.freshness != .none }
     try #require(s.model.rows.count > 0, "the board loaded")
     return s
 }
 
-@Suite("Bold your route, Gray everything else")
+@Suite("Bold your route, Gray everything else", .endsAHang)
 @MainActor
 struct RouteMarkTests {
     @Test("M1: each toggle marks exactly its own rows", arguments: [

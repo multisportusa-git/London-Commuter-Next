@@ -21,7 +21,7 @@ public actor BoardFeed {
     /// Holds each service's time steady between polls (R12).
     private var steady = SteadyBoard()
     private var active: Bool
-    private var loop: Task<Void, Never>?
+    private(set) var loop: Task<Void, Never>?
     /// R236: each started loop has a number; a loop that ends clears the handle only if it is still the current one.
     public private(set) var loopGeneration = 0
     /// Set by a failure polling cannot fix (unauthorized, not found, bad

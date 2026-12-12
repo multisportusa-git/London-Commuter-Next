@@ -4,6 +4,7 @@
 @testable import Device
 @testable import LookFeature
 @testable import Composition
+@testable import TestSupport
 import Foundation
 import Testing
 
@@ -36,20 +37,18 @@ final class SequencedSearchProvider: TransitProvider, @unchecked Sendable {
 @Suite("Find keeps its last results offline (Change 170 review)")
 @MainActor
 struct FindBoardStoreOfflineTests {
-    /// Waits for the debounced search to land (it sleeps 300 ms before asking).
-    func settle(_ store: FindBoardStore, until done: (FindBoardModel) -> Bool) async {
-        for _ in 0..<100 where !done(store.model) { try? await Task.sleep(for: .milliseconds(20)) }
-    }
+    /// Waits for the debounced search to land (the debounce fires at once here).
+    func settle(_ store: FindBoardStore) async { await store.searchTask?.value }
 
     @Test func offlineAfterAResultKeepsTheResultsSaidToBeOld() async {
         let woolwich = Station(id: "910GWOLWXR", name: "Woolwich")
-        let store = FindBoardStore(provider: SequencedSearchProvider([.success([woolwich]), .failure(.offline)]), favourites: [], search: nil, now: { Date() })
+        let store = FindBoardStore(provider: SequencedSearchProvider([.success([woolwich]), .failure(.offline)]), favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         store.send(.setQuery("Wool"))
-        await settle(store) { $0.sections.contains { $0.section == .results } }
+        await settle(store)
         #expect(store.model.sections.contains { $0.section == .results }, "the first search shows its result")
 
         store.send(.setQuery("Woolw"))
-        await settle(store) { $0.searchState != nil && $0.searchState != Phrase(.stateLoading) }
+        await settle(store)
         let results = store.model.sections.first { $0.section == .results }?.rows ?? []
         #expect(results.count == 1, "offline: the last results stay on screen, not dropped")
         let line = store.model.searchState?.text() ?? ""
@@ -57,9 +56,9 @@ struct FindBoardStoreOfflineTests {
     }
 
     @Test func offlineWithNothingLoadedSaysSo() async {
-        let store = FindBoardStore(provider: SequencedSearchProvider([.failure(.offline)]), favourites: [], search: nil, now: { Date() })
+        let store = FindBoardStore(provider: SequencedSearchProvider([.failure(.offline)]), favourites: [], search: nil, deadlines: ImmediateDeadlines(), now: { Date() })
         store.send(.setQuery("Wool"))
-        await settle(store) { $0.searchState != nil && $0.searchState != Phrase(.stateLoading) }
+        await settle(store)
         #expect(!store.model.sections.contains { $0.section == .results })
         #expect(store.model.searchState == Phrase(.stateOfflineNoData))
     }

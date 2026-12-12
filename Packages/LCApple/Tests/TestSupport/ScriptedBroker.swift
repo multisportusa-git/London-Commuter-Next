@@ -7,8 +7,8 @@ import Foundation
 public final class ScriptedBroker: BrokerAPI, @unchecked Sendable {
     public typealias Journeys = @Sendable (_ from: String, _ to: String, _ modes: String?, _ time: String?) throws -> [JourneyRoute]
     private let lock = NSLock()
-    private var _asks: [String] = []
-    public var asks: [String] { lock.withLock { _asks } }
+    private let _asks = Watched<[String]>([])
+    public var asks: [String] { _asks.value }
     private let journeys: Journeys?
     private let search: (@Sendable (String) async throws -> [Station])?
     private let nearby: (@Sendable (Int?) async throws -> [Station])?
@@ -22,7 +22,7 @@ public final class ScriptedBroker: BrokerAPI, @unchecked Sendable {
         self.journeys = journeys; self.search = search; self.nearby = nearby; self.arrivals = arrivals; self.sequence = sequence; self.fare = fare
     }
 
-    private func note(_ parts: String?...) { lock.withLock { _asks.append(parts.map { $0 ?? "-" }.joined(separator: " ")) } }
+    private func note(_ parts: String?...) { _asks.update { $0.append(parts.map { $0 ?? "-" }.joined(separator: " ")) } }
     private func offline<T>() throws -> T { throw URLError(.notConnectedToInternet) }
 
     public func fetchArrivalsReport(for id: String, modes: String?) async throws -> (departures: [Departure], unavailableNotice: String?) {

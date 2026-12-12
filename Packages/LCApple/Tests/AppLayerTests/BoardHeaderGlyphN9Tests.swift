@@ -13,26 +13,21 @@ import Testing
 // departure showed the red bus. The pin is the model's (every template draws `headerGlyph`), so it is fixed in the model: rows still
 // decide when there are some (a hub is called by its leading mode), then the station's own id and modes, then the pin.
 
-@Suite("N9: the board header glyph with no row to say it")
+@Suite("N9: the board header glyph with no row to say it", .endsAHang)
 @MainActor
 struct BoardHeaderGlyphN9Tests {
-    private func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-        for _ in 0..<2000 where !condition() { try await Task.sleep(for: .milliseconds(5)) }
-        if !condition() { Issue.record("waitFor timed out after 10 s", sourceLocation: sourceLocation) }
-    }
-
     private func store(_ id: String, _ name: String, modes: String? = nil) throws -> (BoardStore, StubProvider) {
         let json = #"{"board":"departures","generatedAt":"2026-10-12T08:00:02+01:00","messages":[],"rows":[]}"#
         let board = try JSONDecoder().decode(BoardWire.self, from: Data(json.utf8))
         let p = StubProvider(boards: [.departures: board], caps: .baseline)
-        return (BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: modes, gazetteer: StationGazetteer.bundled, now: { Date() }), p)
+        return (BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: id, stationName: name, modes: modes, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() }), p)
     }
 
     @Test func aBusStopWithNoDeparturesStillShowsABus() async throws {
         let (s, _) = try store("490010146N", "Nadine Street", modes: "bus")
         #expect(s.model.headerGlyph == .bus, "loading: the stop's own glyph, not a pin")
         s.start()
-        try await waitFor { s.model.freshness != .none }
+        await waitUntil { s.model.freshness != .none }
         #expect(s.model.rows.isEmpty)
         #expect(s.model.headerGlyph == .bus, "No departures in the next hour: still a bus stop")
         #expect(s.model.headerGlyph.symbolName == "bus.fill")

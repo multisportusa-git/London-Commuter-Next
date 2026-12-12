@@ -56,19 +56,19 @@ public final class ScreenStores {
         let pin: BoardPin? = nil
         #endif
         return BoardStore(hub: hub, provider: provider, stationID: station.id, stationName: station.name, modes: modes, pin: pin,
-                          gazetteer: gazetteer, milestones: boardMilestones, now: now)
+                          gazetteer: gazetteer, milestones: boardMilestones, deadlines: deadlines, now: now)
     }
 
     /// Find a board, and the Stations tab's search.
     public func find(favourites: [Station], modes: String?) -> FindBoardStore {
-        let store = FindBoardStore(provider: provider, favourites: favourites, search: search, recents: recents, now: now)
+        let store = FindBoardStore(provider: provider, favourites: favourites, search: search, recents: recents, deadlines: deadlines, now: now)
         store.modesParam = modes
         return store
     }
 
     public func nearMe(find: FindBoardStore, settings: NearMeStore.Settings, modes: String?,
                        boardModes: @escaping (Station) -> String?) -> NearMeStore {
-        let store = NearMeStore(provider: provider, find: find, cache: nearbyCache, settings: settings, boardModes: boardModes, now: now)
+        let store = NearMeStore(provider: provider, find: find, cache: nearbyCache, settings: settings, boardModes: boardModes, deadlines: deadlines, now: now)
         store.modesParam = modes
         return store
     }

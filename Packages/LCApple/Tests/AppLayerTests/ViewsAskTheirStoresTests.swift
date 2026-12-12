@@ -9,38 +9,13 @@ import Testing
 // the F6 retry loop, the hours shown, the journey projection's poll, the DEBUG QA board pin, the direction fix and its clock,
 // the ride recorder's auto-start setting and the launch prune. Each now lives in an Application store; the views send.
 
-/// Holds each deadline until the test fires it (no wall-clock wait).
-final class HeldDeadlines: DeadlineScheduler, @unchecked Sendable {
-    final class Entry: @unchecked Sendable {
-        let wait: Duration, fire: @Sendable () -> Void
-        var cancelled = false, fired = false
-        init(wait: Duration, fire: @escaping @Sendable () -> Void) { self.wait = wait; self.fire = fire }
-    }
-    private let lock = NSLock()
-    private var entries: [Entry] = []
-    func schedule(after wait: Duration, _ fire: @escaping @Sendable () -> Void) -> DeadlineHandle {
-        let entry = Entry(wait: wait, fire: fire)
-        lock.withLock { entries.append(entry) }
-        return DeadlineHandle { [lock] in lock.withLock { entry.cancelled = true } }
-    }
-    /// The deadlines neither cancelled nor fired, oldest first.
-    var pending: [Duration] { lock.withLock { entries.filter { !$0.cancelled && !$0.fired }.map(\.wait) } }
-    /// Fires the oldest pending deadline, as the adapter would when its time came.
-    func fireNext() {
-        let next: Entry? = lock.withLock {
-            let e = entries.first { !$0.cancelled && !$0.fired }
-            e?.fired = true
-            return e
-        }
-        next?.fire()
-    }
-}
-
 /// Apple Weather, scripted (calls counted; fails while `error` is set).
 private final class Weather: WeatherSource, @unchecked Sendable {
-    var error: (any Error)?, calls = 0, hours: [WeatherReport.Hour] = []
+    var error: (any Error)?, hours: [WeatherReport.Hour] = []
+    private let asked = Watched(0)
+    var calls: Int { asked.value }
     func report(at place: Coordinate) async throws -> WeatherReport {
-        calls += 1
+        asked.update { $0 += 1 }
         if let error { throw error }
         return WeatherReport(symbol: "sun.max", celsius: 14, apparentCelsius: 12, condition: "Clear", hours: hours, days: [])
     }
@@ -54,7 +29,7 @@ private let eight = C237.london("08:00")
 // MARK: Weather (WeatherView.swift:67-76, :146)
 
 @MainActor
-@Suite("The Weather tab asks its store (11 Dec 2026)", .timeLimit(.minutes(5)))
+@Suite("The Weather tab asks its store (11 Dec 2026)", .endsAHang)
 struct ForecastScheduleTests {
     let time = C237Clock(eight)
     let place = ForecastStore.place(location: nil, home: C237.home)
@@ -62,8 +37,8 @@ struct ForecastScheduleTests {
     @Test func whileShownTheStoreTriesAFailedCallAgainOnItsOwnSchedule() async {
         let source = Weather(), deadlines = HeldDeadlines()
         source.error = URLError(.notConnectedToInternet)
-        var lines: [String] = []
-        let s = ForecastStore(source: source, deadlines: deadlines, verify: { lines.append($0) }, now: { [time] in time.now })
+        let lines = Watched<[String]>([])
+        let s = ForecastStore(source: source, deadlines: deadlines, verify: { line in lines.update { $0.append(line) } }, now: { [time] in time.now })
         let place = place
         await s.shown { place }
         #expect(source.calls == 1 && s.failures == 1 && deadlines.pending == [.seconds(15)], "F6: 15 s after the first failure")
@@ -75,9 +50,9 @@ struct ForecastScheduleTests {
         source.error = nil
         time.advance(30)
         deadlines.fireNext()
-        await boundedWait { source.calls < 3 }
+        await waitUntil { lines.value.contains("[LC-VERIFY] weather OK") }   // the last thing a good answer does
         #expect(s.failures == 0 && s.weather != nil && deadlines.pending.isEmpty, "loaded: nothing more to try")
-        #expect(lines.contains("[LC-VERIFY] weather OK") && lines.contains { $0.hasPrefix("[LC-VERIFY] weather FAILED 1 ") })
+        #expect(lines.value.contains("[LC-VERIFY] weather OK") && lines.value.contains { $0.hasPrefix("[LC-VERIFY] weather FAILED 1 ") })
     }
 
     @Test func leavingTheTabStopsTheTries() async {
@@ -103,7 +78,7 @@ struct ForecastScheduleTests {
 // MARK: The journey projection's poll (ContentView.swift:285-291)
 
 @MainActor
-@Suite("The board's journeys keep themselves live (11 Dec 2026)", .timeLimit(.minutes(5)))
+@Suite("The board's journeys keep themselves live (11 Dec 2026)", .endsAHang)
 struct BoardJourneysPollTests {
     let fastest = PlannerPreference(enabledModes: "tube", priority: "fastest", byPreferredMode: false)
 
@@ -119,7 +94,7 @@ struct BoardJourneysPollTests {
         let fastest = fastest
         s.keepLive { .init(from: C237.home, to: C237.work, preference: fastest) }
         deadlines.fireNext()
-        await boundedWait { broker.asks.isEmpty }
+        await boundedWait { broker.asks.isEmpty || deadlines.pending.isEmpty }
         #expect(broker.asks == ["journey CTN 940GZZLUCYF - fastest - -"] && deadlines.pending == [.seconds(8)])
         s.setActive(false)
         deadlines.fireNext()
@@ -136,7 +111,7 @@ struct BoardJourneysPollTests {
 // MARK: The DEBUG QA board pin (ContentView.swift:371-375, 384-388, 402-405)
 
 @MainActor
-@Suite("A QA run's board pin is the store's (11 Dec 2026)", .timeLimit(.minutes(5)))
+@Suite("A QA run's board pin is the store's (11 Dec 2026)", .endsAHang)
 struct BoardPinTests {
     @Test func theLaunchArgumentsMakeThePin() {
         let pin = BoardPin.qa(DebugLaunch(arguments: ["-qaBoardId", "LBG", "-qaBoardName", "London Bridge", "-qaBoardLat", "51.5", "-qaBoardLon", "-0.08"]))
@@ -150,7 +125,7 @@ struct BoardPinTests {
         let p = StubProvider(boards: [.departures: try goldenBoard("board-rail")], caps: caps)
         let pin = BoardPin(id: "LBG", name: "London Bridge", lat: 51.5, lon: -0.08)
         let s = BoardStore(hub: BoardFeedHub(provider: p, now: { Date() }), provider: p, stationID: "CTN", stationName: "Charlton", modes: nil,
-                           pin: pin, gazetteer: StationGazetteer.bundled, now: { Date() })
+                           pin: pin, gazetteer: StationGazetteer.bundled, deadlines: HeldDeadlines(), now: { Date() })
         #expect(s.request.stationID == "LBG")
         var watched: [String] = [], opened: [BoardOpenRequest] = []
         s.onLiveBoard = { _, name in watched.append(name) }
