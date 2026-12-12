@@ -1,0 +1,504 @@
+{
+ "path": "/v1/stations/CTN/board",
+ "body": {
+  "board": "departures",
+  "generatedAt": "2026-10-12T08:00:00+01:00",
+  "rows": [
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "London Cannon Street",
+    "expectedAt": "2026-10-12T08:04:00+01:00",
+    "scheduledAt": "2026-10-12T08:04:00+01:00",
+    "secondsToArrive": 238,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100001",
+    "directionEstimate": "Westbound",
+    "destinations": [
+     {
+      "name": "London Cannon Street",
+      "crs": "CST"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Westcombe Park",
+      "crs": "WCB",
+      "scheduledAt": "2026-10-12T08:07:00+01:00",
+      "expectedAt": "2026-10-12T08:07:00+01:00"
+     },
+     {
+      "name": "Maze Hill",
+      "crs": "MZH",
+      "scheduledAt": "2026-10-12T08:10:00+01:00",
+      "expectedAt": "2026-10-12T08:10:00+01:00"
+     },
+     {
+      "name": "London Bridge",
+      "crs": "LBG",
+      "scheduledAt": "2026-10-12T08:13:00+01:00",
+      "expectedAt": "2026-10-12T08:13:00+01:00"
+     },
+     {
+      "name": "London Cannon Street",
+      "crs": "CST",
+      "scheduledAt": "2026-10-12T08:18:00+01:00",
+      "expectedAt": "2026-10-12T08:18:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "W",
+     "headingBasis": "destination",
+     "bearingDeg": 288
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "2",
+    "destination": "Dartford",
+    "expectedAt": "2026-10-12T08:09:00+01:00",
+    "scheduledAt": "2026-10-12T08:09:00+01:00",
+    "secondsToArrive": 538,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100002",
+    "directionEstimate": "Eastbound",
+    "destinations": [
+     {
+      "name": "Dartford",
+      "crs": "DFD"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Woolwich Dockyard",
+      "crs": "WWD",
+      "scheduledAt": "2026-10-12T08:12:00+01:00",
+      "expectedAt": "2026-10-12T08:12:00+01:00"
+     },
+     {
+      "name": "Woolwich Arsenal",
+      "crs": "WWA",
+      "scheduledAt": "2026-10-12T08:15:00+01:00",
+      "expectedAt": "2026-10-12T08:15:00+01:00"
+     },
+     {
+      "name": "Plumstead",
+      "crs": "PLU",
+      "scheduledAt": "2026-10-12T08:18:00+01:00",
+      "expectedAt": "2026-10-12T08:18:00+01:00"
+     },
+     {
+      "name": "Abbey Wood",
+      "crs": "ABW",
+      "scheduledAt": "2026-10-12T08:23:00+01:00",
+      "expectedAt": "2026-10-12T08:23:00+01:00"
+     },
+     {
+      "name": "Belvedere",
+      "crs": "BVD",
+      "scheduledAt": "2026-10-12T08:26:00+01:00",
+      "expectedAt": "2026-10-12T08:26:00+01:00"
+     },
+     {
+      "name": "Erith",
+      "crs": "ERH",
+      "scheduledAt": "2026-10-12T08:29:00+01:00",
+      "expectedAt": "2026-10-12T08:29:00+01:00"
+     },
+     {
+      "name": "Dartford",
+      "crs": "DFD",
+      "scheduledAt": "2026-10-12T08:32:00+01:00",
+      "expectedAt": "2026-10-12T08:32:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "E",
+     "headingBasis": "destination",
+     "bearingDeg": 107
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "London Charing Cross",
+    "expectedAt": "2026-10-12T08:16:00+01:00",
+    "scheduledAt": "2026-10-12T08:13:00+01:00",
+    "secondsToArrive": 958,
+    "operator": "Southeastern",
+    "status": "Delayed",
+    "serviceId": "202610127100003",
+    "directionEstimate": "Westbound",
+    "destinations": [
+     {
+      "name": "London Charing Cross",
+      "crs": "CHX"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Westcombe Park",
+      "crs": "WCB",
+      "scheduledAt": "2026-10-12T08:16:00+01:00",
+      "expectedAt": "2026-10-12T08:19:00+01:00"
+     },
+     {
+      "name": "Maze Hill",
+      "crs": "MZH",
+      "scheduledAt": "2026-10-12T08:19:00+01:00",
+      "expectedAt": "2026-10-12T08:22:00+01:00"
+     },
+     {
+      "name": "Greenwich",
+      "crs": "GNW",
+      "scheduledAt": "2026-10-12T08:22:00+01:00",
+      "expectedAt": "2026-10-12T08:25:00+01:00"
+     },
+     {
+      "name": "Deptford",
+      "crs": "DEP",
+      "scheduledAt": "2026-10-12T08:27:00+01:00",
+      "expectedAt": "2026-10-12T08:30:00+01:00"
+     },
+     {
+      "name": "London Bridge",
+      "crs": "LBG",
+      "scheduledAt": "2026-10-12T08:30:00+01:00",
+      "expectedAt": "2026-10-12T08:33:00+01:00"
+     },
+     {
+      "name": "London Charing Cross",
+      "crs": "CHX",
+      "scheduledAt": "2026-10-12T08:33:00+01:00",
+      "expectedAt": "2026-10-12T08:36:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "W",
+     "headingBasis": "destination",
+     "bearingDeg": 288
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "2",
+    "destination": "Gillingham (Kent)",
+    "expectedAt": "2026-10-12T08:19:00+01:00",
+    "scheduledAt": "2026-10-12T08:19:00+01:00",
+    "secondsToArrive": 1138,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100004",
+    "directionEstimate": "Eastbound",
+    "destinations": [
+     {
+      "name": "Gillingham (Kent)",
+      "crs": "GLM"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Woolwich Dockyard",
+      "crs": "WWD",
+      "scheduledAt": "2026-10-12T08:22:00+01:00",
+      "expectedAt": "2026-10-12T08:22:00+01:00"
+     },
+     {
+      "name": "Woolwich Arsenal",
+      "crs": "WWA",
+      "scheduledAt": "2026-10-12T08:25:00+01:00",
+      "expectedAt": "2026-10-12T08:25:00+01:00"
+     },
+     {
+      "name": "Abbey Wood",
+      "crs": "ABW",
+      "scheduledAt": "2026-10-12T08:28:00+01:00",
+      "expectedAt": "2026-10-12T08:28:00+01:00"
+     },
+     {
+      "name": "Erith",
+      "crs": "ERH",
+      "scheduledAt": "2026-10-12T08:33:00+01:00",
+      "expectedAt": "2026-10-12T08:33:00+01:00"
+     },
+     {
+      "name": "Dartford",
+      "crs": "DFD",
+      "scheduledAt": "2026-10-12T08:36:00+01:00",
+      "expectedAt": "2026-10-12T08:36:00+01:00"
+     },
+     {
+      "name": "Gillingham (Kent)",
+      "crs": "GLM",
+      "scheduledAt": "2026-10-12T08:39:00+01:00",
+      "expectedAt": "2026-10-12T08:39:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "E",
+     "headingBasis": "destination",
+     "bearingDeg": 107
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "London Cannon Street",
+    "expectedAt": "2026-10-12T08:24:00+01:00",
+    "scheduledAt": "2026-10-12T08:24:00+01:00",
+    "secondsToArrive": 1438,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100005",
+    "directionEstimate": "Westbound",
+    "destinations": [
+     {
+      "name": "London Cannon Street",
+      "crs": "CST"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Westcombe Park",
+      "crs": "WCB",
+      "scheduledAt": "2026-10-12T08:27:00+01:00",
+      "expectedAt": "2026-10-12T08:27:00+01:00"
+     },
+     {
+      "name": "Maze Hill",
+      "crs": "MZH",
+      "scheduledAt": "2026-10-12T08:30:00+01:00",
+      "expectedAt": "2026-10-12T08:30:00+01:00"
+     },
+     {
+      "name": "London Bridge",
+      "crs": "LBG",
+      "scheduledAt": "2026-10-12T08:33:00+01:00",
+      "expectedAt": "2026-10-12T08:33:00+01:00"
+     },
+     {
+      "name": "London Cannon Street",
+      "crs": "CST",
+      "scheduledAt": "2026-10-12T08:38:00+01:00",
+      "expectedAt": "2026-10-12T08:38:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "W",
+     "headingBasis": "destination",
+     "bearingDeg": 288
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "2",
+    "destination": "Dartford",
+    "expectedAt": "",
+    "scheduledAt": "2026-10-12T08:29:00+01:00",
+    "secondsToArrive": 1738,
+    "operator": "Southeastern",
+    "status": "Cancelled",
+    "serviceId": "202610127100006",
+    "directionEstimate": "Eastbound",
+    "destinations": [
+     {
+      "name": "Dartford",
+      "crs": "DFD"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Woolwich Dockyard",
+      "crs": "WWD",
+      "scheduledAt": "2026-10-12T08:32:00+01:00"
+     },
+     {
+      "name": "Woolwich Arsenal",
+      "crs": "WWA",
+      "scheduledAt": "2026-10-12T08:35:00+01:00"
+     },
+     {
+      "name": "Plumstead",
+      "crs": "PLU",
+      "scheduledAt": "2026-10-12T08:38:00+01:00"
+     },
+     {
+      "name": "Abbey Wood",
+      "crs": "ABW",
+      "scheduledAt": "2026-10-12T08:43:00+01:00"
+     },
+     {
+      "name": "Erith",
+      "crs": "ERH",
+      "scheduledAt": "2026-10-12T08:46:00+01:00"
+     },
+     {
+      "name": "Dartford",
+      "crs": "DFD",
+      "scheduledAt": "2026-10-12T08:49:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "E",
+     "headingBasis": "destination",
+     "bearingDeg": 107
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "London Charing Cross",
+    "expectedAt": "2026-10-12T08:34:00+01:00",
+    "scheduledAt": "2026-10-12T08:34:00+01:00",
+    "secondsToArrive": 2038,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100007",
+    "directionEstimate": "Westbound",
+    "destinations": [
+     {
+      "name": "London Charing Cross",
+      "crs": "CHX"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Westcombe Park",
+      "crs": "WCB",
+      "scheduledAt": "2026-10-12T08:37:00+01:00",
+      "expectedAt": "2026-10-12T08:37:00+01:00"
+     },
+     {
+      "name": "Maze Hill",
+      "crs": "MZH",
+      "scheduledAt": "2026-10-12T08:40:00+01:00",
+      "expectedAt": "2026-10-12T08:40:00+01:00"
+     },
+     {
+      "name": "Greenwich",
+      "crs": "GNW",
+      "scheduledAt": "2026-10-12T08:43:00+01:00",
+      "expectedAt": "2026-10-12T08:43:00+01:00"
+     },
+     {
+      "name": "Deptford",
+      "crs": "DEP",
+      "scheduledAt": "2026-10-12T08:48:00+01:00",
+      "expectedAt": "2026-10-12T08:48:00+01:00"
+     },
+     {
+      "name": "London Bridge",
+      "crs": "LBG",
+      "scheduledAt": "2026-10-12T08:51:00+01:00",
+      "expectedAt": "2026-10-12T08:51:00+01:00"
+     },
+     {
+      "name": "London Charing Cross",
+      "crs": "CHX",
+      "scheduledAt": "2026-10-12T08:54:00+01:00",
+      "expectedAt": "2026-10-12T08:54:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "W",
+     "headingBasis": "destination",
+     "bearingDeg": 288
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "2",
+    "destination": "Dartford",
+    "expectedAt": "2026-10-12T08:39:00+01:00",
+    "scheduledAt": "2026-10-12T08:39:00+01:00",
+    "secondsToArrive": 2338,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100008",
+    "directionEstimate": "Eastbound",
+    "destinations": [
+     {
+      "name": "Dartford",
+      "crs": "DFD"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Woolwich Dockyard",
+      "crs": "WWD",
+      "scheduledAt": "2026-10-12T08:42:00+01:00",
+      "expectedAt": "2026-10-12T08:42:00+01:00"
+     },
+     {
+      "name": "Woolwich Arsenal",
+      "crs": "WWA",
+      "scheduledAt": "2026-10-12T08:45:00+01:00",
+      "expectedAt": "2026-10-12T08:45:00+01:00"
+     },
+     {
+      "name": "Plumstead",
+      "crs": "PLU",
+      "scheduledAt": "2026-10-12T08:48:00+01:00",
+      "expectedAt": "2026-10-12T08:48:00+01:00"
+     },
+     {
+      "name": "Abbey Wood",
+      "crs": "ABW",
+      "scheduledAt": "2026-10-12T08:53:00+01:00",
+      "expectedAt": "2026-10-12T08:53:00+01:00"
+     },
+     {
+      "name": "Belvedere",
+      "crs": "BVD",
+      "scheduledAt": "2026-10-12T08:56:00+01:00",
+      "expectedAt": "2026-10-12T08:56:00+01:00"
+     },
+     {
+      "name": "Erith",
+      "crs": "ERH",
+      "scheduledAt": "2026-10-12T08:59:00+01:00",
+      "expectedAt": "2026-10-12T08:59:00+01:00"
+     },
+     {
+      "name": "Dartford",
+      "crs": "DFD",
+      "scheduledAt": "2026-10-12T09:02:00+01:00",
+      "expectedAt": "2026-10-12T09:02:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "E",
+     "headingBasis": "destination",
+     "bearingDeg": 107
+    }
+   }
+  ],
+  "messages": []
+ }
+}

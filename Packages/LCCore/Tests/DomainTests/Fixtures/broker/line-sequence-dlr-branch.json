@@ -1,0 +1,148 @@
+{
+  "lineId": "dlr",
+  "lineName": "DLR",
+  "direction": "Stratford International  ↔  Woolwich Arsenal ",
+  "stations": [
+    {
+      "id": "940GZZDLSIT",
+      "name": "Stratford International DLR Station",
+      "lat": 51.545265,
+      "lon": -0.009638,
+      "chainage": 0
+    },
+    {
+      "id": "940GZZDLSTD",
+      "name": "Stratford DLR Station",
+      "lat": 51.541758,
+      "lon": -0.003287,
+      "chainage": 587
+    },
+    {
+      "id": "940GZZDLSHS",
+      "name": "Stratford High Street DLR Station",
+      "lat": 51.538196,
+      "lon": -0.001078,
+      "chainage": 1012
+    },
+    {
+      "id": "940GZZDLABR",
+      "name": "Abbey Road DLR Station",
+      "lat": 51.531926,
+      "lon": 0.003737,
+      "chainage": 1784
+    },
+    {
+      "id": "940GZZDLWHM",
+      "name": "West Ham DLR Station",
+      "lat": 51.527894,
+      "lon": 0.004482,
+      "chainage": 2236
+    },
+    {
+      "id": "940GZZDLSTL",
+      "name": "Star Lane DLR Station",
+      "lat": 51.520786,
+      "lon": 0.004156,
+      "chainage": 3026
+    },
+    {
+      "id": "940GZZDLCGT",
+      "name": "Canning Town DLR Station",
+      "lat": 51.514127,
+      "lon": 0.008101,
+      "chainage": 3816
+    },
+    {
+      "id": "940GZZDLWSV",
+      "name": "West Silvertown DLR Station",
+      "lat": 51.502838,
+      "lon": 0.02246,
+      "chainage": 5416
+    },
+    {
+      "id": "940GZZDLPDK",
+      "name": "Pontoon Dock DLR Station",
+      "lat": 51.502212,
+      "lon": 0.032115,
+      "chainage": 6087
+    },
+    {
+      "id": "940GZZDLLCA",
+      "name": "London City Airport DLR Station",
+      "lat": 51.503416,
+      "lon": 0.048739,
+      "chainage": 7245
+    },
+    {
+      "id": "940GZZDLKGV",
+      "name": "King George V DLR Station",
+      "lat": 51.502003,
+      "lon": 0.062624,
+      "chainage": 8218
+    },
+    {
+      "id": "940GZZDLWLA",
+      "name": "Woolwich Arsenal DLR Station",
+      "lat": 51.490009,
+      "lon": 0.069127,
+      "chainage": 9625
+    }
+  ],
+  "stationIndex": 4,
+  "path": [
+    [
+      51.545265,
+      -0.009638
+    ],
+    [
+      51.541758,
+      -0.003287
+    ],
+    [
+      51.538196,
+      -0.001078
+    ],
+    [
+      51.531926,
+      0.003737
+    ],
+    [
+      51.527894,
+      0.004482
+    ],
+    [
+      51.520786,
+      0.004156
+    ],
+    [
+      51.514127,
+      0.008101
+    ],
+    [
+      51.502838,
+      0.02246
+    ],
+    [
+      51.502212,
+      0.032115
+    ],
+    [
+      51.503416,
+      0.048739
+    ],
+    [
+      51.502003,
+      0.062624
+    ],
+    [
+      51.490009,
+      0.069127
+    ]
+  ],
+  "directionLabel": {
+    "sign": null,
+    "heading": "SE",
+    "headingBasis": "destination",
+    "bearingDeg": 133
+  }
+}

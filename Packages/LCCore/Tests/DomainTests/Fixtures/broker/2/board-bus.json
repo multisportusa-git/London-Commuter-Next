@@ -1,0 +1,29 @@
+{
+  "board": "departures",
+  "generatedAt": "2026-10-12T07:00:00Z",
+  "rows": [
+    {
+      "line": "422",
+      "mode": "bus",
+      "platform": "B",
+      "destination": "North Greenwich",
+      "expectedAt": "2026-10-12T07:05:00Z",
+      "scheduledAt": "2026-10-12T07:05:00Z",
+      "secondsToArrive": 300,
+      "vehicleId": "LJ15JWK",
+      "directionEstimate": "Westbound",
+      "stopLetter": "B",
+      "towards": "North Greenwich",
+      "stopId": "490000159B",
+      "destinationId": "490000173RF",
+      "timeBasis": "live"
+    }
+  ],
+  "messages": [
+    {
+      "category": "RealTime",
+      "text": "North Greenwich: the lift to the Jubilee line is out of service."
+    }
+  ],
+  "stopStatus": "live"
+}

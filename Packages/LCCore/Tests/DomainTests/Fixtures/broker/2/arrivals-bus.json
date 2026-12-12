@@ -1,0 +1,14 @@
+[
+  {
+    "line": "422",
+    "mode": "bus",
+    "platform": "B",
+    "destination": "North Greenwich",
+    "expectedAt": "2026-10-12T07:05:00Z",
+    "scheduledAt": "2026-10-12T07:05:00Z",
+    "secondsToArrive": 300,
+    "vehicleId": "LJ15JWK",
+    "stopLetter": "B",
+    "towards": "North Greenwich"
+  }
+]

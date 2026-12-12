@@ -1,0 +1,14 @@
+[
+  {
+    "category": "Delay",
+    "description": "Thameslink services delayed (reason code 104)"
+  },
+  {
+    "category": "Alert",
+    "description": "Trains between Charlton and Dartford may be cancelled."
+  },
+  {
+    "category": "Cancellation",
+    "description": "Southeastern service cancelled (reason code 819)"
+  }
+]

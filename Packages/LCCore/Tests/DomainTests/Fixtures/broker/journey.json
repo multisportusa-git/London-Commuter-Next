@@ -1,0 +1,110 @@
+[
+  {
+    "durationMinutes": 17,
+    "departureTime": "2026-10-12T08:00:00",
+    "arrivalTime": "2026-10-12T08:17:00",
+    "legs": [
+      {
+        "label": "Walk",
+        "color": "#5B6670",
+        "mode": "walking",
+        "from": "Charlton Road",
+        "to": "Charlton Rail Station",
+        "path": [
+          [
+            51.4868,
+            0.0313
+          ],
+          [
+            51.4886,
+            0.0333
+          ]
+        ],
+        "durationMinutes": 4,
+        "departureTime": "2026-10-12T08:00:00",
+        "arrivalTime": "2026-10-12T08:04:00",
+        "toId": "910GCHRLTN",
+        "directionLabel": {
+          "sign": null,
+          "heading": "NE",
+          "headingBasis": "alighting",
+          "bearingDeg": 35
+        },
+        "fromLat": 51.4868,
+        "fromLon": 0.0313,
+        "toLat": 51.4886,
+        "toLon": 0.0333
+      },
+      {
+        "label": "Southeastern",
+        "color": "#2C3E57",
+        "mode": "national-rail",
+        "from": "Charlton Rail Station",
+        "to": "London Bridge Rail Station",
+        "path": [
+          [
+            51.4886,
+            0.0333
+          ],
+          [
+            51.481,
+            0.0136
+          ],
+          [
+            51.5055,
+            -0.0865
+          ]
+        ],
+        "durationMinutes": 13,
+        "departureTime": "2026-10-12T08:04:00",
+        "arrivalTime": "2026-10-12T08:17:00",
+        "lineId": "southeastern",
+        "lineName": "Southeastern",
+        "directions": [
+          "London Cannon Street Rail Station"
+        ],
+        "stops": [
+          "Westcombe Park Rail Station",
+          "London Bridge Rail Station"
+        ],
+        "stopCoords": [
+          [
+            51.4842,
+            0.01839
+          ],
+          [
+            51.50502,
+            -0.08609
+          ]
+        ],
+        "stopIds": [
+          "",
+          ""
+        ],
+        "fromId": "910GCHRLTN",
+        "toId": "910GLNDNBDE",
+        "directionLabel": {
+          "sign": null,
+          "heading": "W",
+          "headingBasis": "alighting",
+          "bearingDeg": 283
+        },
+        "fromLat": 51.4886,
+        "fromLon": 0.0333,
+        "toLat": 51.5055,
+        "toLon": -0.0865
+      }
+    ],
+    "transferNote": "no changes",
+    "fare": {
+      "totalPence": 460,
+      "display": "£4.60",
+      "chargeLevel": "Peak",
+      "peakPence": 460,
+      "offPeakPence": 370,
+      "zones": "1-3",
+      "payment": "Contactless or Oyster, pay as you go",
+      "source": "TfL fares"
+    }
+  }
+]
