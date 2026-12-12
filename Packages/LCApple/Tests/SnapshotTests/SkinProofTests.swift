@@ -86,8 +86,10 @@ enum SkinProof {
             .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) }
     }
 
-    /// The states that draw a favourite's star, the one mark another Mac rounds differently (`GoldenRender.sameDrawing`): a digest cannot
-    /// say how far apart two renders are, so these also have their picture, in `Goldens/proofs`.
+    /// The states that draw a system symbol another macOS draws differently: a digest cannot say how far apart two renders are, so these
+    /// also have their picture, in `Goldens/proofs`. The star (find) differs by edge rounding (`GoldenRender.sameDrawing`). The offline
+    /// board's `wifi.slash` is Apple's own drawing and differs by up to 27 of 255 on 24 pixels between macOS 27.0 (GitHub's machine)
+    /// and 27.2: no allowance covers that, so it has a second picture, `@macOS27.0`, taken there, and only a Mac on 27.0 reads it.
     static let pictured = ["board-F06", "board-F06-F16", "board-F06-F17", "find-idle", "find-idle-F16", "find-idle-dark"]
 
     /// Every state of `theme` draws what its manifest records. A state with a picture may differ from its digest by edge rounding only.
@@ -117,7 +119,9 @@ enum SkinProof {
             }
             guard now[e.name] != stored[e.name] else { continue }
             let png = GoldenRender.png(e.view, variant: e.variant, scheme: e.scheme)
-            if let a = png.flatMap(GoldenRender.pixels), let b = kept.flatMap(GoldenRender.pixels), GoldenRender.sameDrawing(a, b) { continue }
+            let os = ProcessInfo.processInfo.operatingSystemVersion
+            let there = GoldenRender.bundledFolder.flatMap { try? Data(contentsOf: $0.appendingPathComponent("proofs/\(theme)-\(e.name)@macOS\(os.majorVersion).\(os.minorVersion).png")) }
+            if let a = png.flatMap(GoldenRender.pixels), [kept, there].contains(where: { $0.flatMap(GoldenRender.pixels).map { GoldenRender.sameDrawing(a, $0) } ?? false }) { continue }
             changed.append(e.name)
             if let png { GoldenRender.keepRecorded(png, as: "\(theme)-\(e.name).png") }
         }
