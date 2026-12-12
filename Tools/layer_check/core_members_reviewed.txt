@@ -1,0 +1,50 @@
+# CORE closed world, member level (generated, reviewed)
+# R-INT 10 Dec: parameter ownership (__shared/__owned) dropped from every name, as closed_world.py names them
+# R-INT 10 Dec, added by the iOS device Release build (optimised: inlined, specialised, lowered forms of names already
+# listed from Debug). C maths: sincos_stret (sin+cos fused), ldexp (Double scaling); memcmp (inlined byte equality of
+# Data/String); JSONDecoder/Encoder.init() (allocating init inlined; JSONDecoder listed); Data's inline storage fields;
+# CGSize / NSDateFormatter / NSISO8601DateFormatter type metadata (values and formatters already listed).
+C._CFBooleanGetTypeID
+C._CFGetTypeID
+C._CGRectContainsPoint
+C._CGRectEqualToRect
+C._CGRectGetMaxY
+C._CGRectGetMinY
+C._CGRectIntersectsRect
+C.___isPlatformVersionAtLeast
+C.___sincos_stret
+C._ldexp
+C._memcmp
+C._objc_msgSend$JSONObjectWithData:options:error:
+C._objc_msgSend$boolValue
+C._objc_msgSend$dataWithJSONObject:options:error:
+C._objc_msgSend$dateFromString:
+C._objc_msgSend$doubleValue
+C._objc_msgSend$integerValue
+C._objc_msgSend$isValidJSONObject:
+C._objc_msgSend$lock
+C._objc_msgSend$setDateFormat:
+C._objc_msgSend$setFormatOptions:
+C._objc_msgSend$stringFromDate:
+C._objc_msgSend$unlock
+CoreGraphics.CGFloat
+CoreGraphics.CGFloat.isFinite
+__C.CGPoint
+__C.CGRect
+__C.CGSize
+__C.NSComparisonResult
+__C.NSData
+__C.NSDataBase64*
+__C.NSDate
+__C.NSDateFormatter
+__C.NSDictionary
+__C.NSError
+__C.NSISO8601DateFormatter
+__C.NSLocale
+__C.NSString
+__C.NSStringCompareOptions
+__C.NSTimeZone
+objc.NSISO8601DateFormatter
+objc.NSJSONSerialization
+objc.NSLock
+objc.NSNumber

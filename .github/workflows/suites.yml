@@ -1,0 +1,26 @@
+# Required: the suites of every PR (core in three zones, data, device, app layer, replay, and the app package on a simulator); no snapshot.
+# The work is Tools/ci.sh suites; the same command runs on this Mac. Code-owned (.github/).
+name: suites
+on:
+  pull_request:
+  push: { branches: [main] }
+permissions: { contents: read }
+concurrency: { group: "suites-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  suites:
+    runs-on: xcode-27      # GitHub's Xcode 27 image; ci.sh refuses any Xcode but 27.2
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+        with: { persist-credentials: false }
+      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - run: bash Tools/ci.sh suites "$RUNNER_TEMP/out"
+      - if: failure()
+        run: cat "$RUNNER_TEMP/out/summary.txt"; tail -n 30 "$RUNNER_TEMP"/out/*build.log 2>/dev/null || true
+      - if: failure()     # the logs, and the pictures that differ
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: suites
+          path: |
+            ${{ runner.temp }}/out/*.log
+            ${{ runner.temp }}/out/golden-failures

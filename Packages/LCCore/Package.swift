@@ -1,19 +1,16 @@
 // swift-tools-version: 6.0
-// The inner layers. Plain Swift + Foundation only: this package also builds and tests on Linux, so no Apple UI or
-// device framework can get into Domain or Application without the Linux build failing.
+// Trial (PREP, 10 Dec): v4 CommuterCore as LC Next Domain, CommuterCopy as Application, COA-B rule.
 import PackageDescription
-
 let package = Package(
     name: "LCCore",
-    platforms: [.iOS(.v17), .macOS(.v14)],
-    products: [
-        .library(name: "Domain", targets: ["Domain"]),
-        .library(name: "Application", targets: ["Application"]),
-    ],
+    platforms: [.iOS(.v17), .watchOS(.v10), .macOS(.v14)],
+    products: [.library(name: "Domain", targets: ["Domain"]), .library(name: "Application", targets: ["Application"])],
+    // rk (10 Dec): the source-text checks' file locator is test-only, in its own package; only DomainTests uses it.
+    dependencies: [.package(path: "../LCTestSupport")],
     targets: [
-        .target(name: "Domain"),                                   // what a departure is; no I/O
-        .target(name: "Application", dependencies: ["Domain"]),    // use cases, ports (protocols), screen state
-        .testTarget(name: "DomainTests", dependencies: ["Domain"]),
-        .testTarget(name: "ApplicationTests", dependencies: ["Application", "Domain"]),
+        .target(name: "Domain", swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]),
+        .target(name: "Application", dependencies: ["Domain"], swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]),  // words: Copy/CopyTable.generated.swift (no resources)
+        .testTarget(name: "DomainTests", dependencies: ["Domain", "Application", .product(name: "SourceTreeSupport", package: "LCTestSupport")],
+                    resources: [.copy("Fixtures")], swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]),
     ]
 )
