@@ -30,7 +30,7 @@ struct StationSearchView: View {
     @State private var query = ""
     @State private var store = ambient.stores.stationSearch()
     @State private var searchTask: Task<Void, Never>?
-    @State private var mode: ViewMode = .list
+    @State private var mode: ViewMode
     /// One-time visual cue for the List|Map toggle — product audit
     /// 2026-10-06, fix B: the Map mode (and the Nearby-stations feature
     /// behind it) had no affordance anywhere else in the app pointing to
@@ -43,6 +43,11 @@ struct StationSearchView: View {
 
     /// M0-K81 (theme-2): the sheet draws in the live look and Appearance, so it agrees with
     /// the window's pinned scheme and its system chrome (Cancel pill, segmented control, search field).
+    /// Opens on the list; on the map for `AppFeatureTests` (the segment cannot be tapped there).
+    init(opensOn mode: ViewMode = .list, onSelect: @escaping (Station) -> Void) {
+        _mode = State(initialValue: mode); self.onSelect = onSelect
+    }
+
     private var screen: ThemeManager.Resolved { ThemeManager.resolved(settings: settings, scheme: systemScheme) }
     private var tokens: ThemeTokens { screen.tokens }
     private var isDarkMap: Bool { screen.isDark }

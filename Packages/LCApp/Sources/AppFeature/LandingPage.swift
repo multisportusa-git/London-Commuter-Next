@@ -232,7 +232,7 @@ private extension View {
 }
 
 /// A small sheet listing places; tapping one opens it.
-private struct LandingPlacePicker: View {
+struct LandingPlacePicker: View {
     let title: String
     let places: [String]
     let empty: String

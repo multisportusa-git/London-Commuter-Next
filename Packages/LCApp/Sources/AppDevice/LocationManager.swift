@@ -13,8 +13,13 @@ public final class LocationManager: NSObject, CLLocationManagerDelegate {
     private let launch: DebugLaunch
     private let now: @MainActor () -> Date
 
-    public init(launch: DebugLaunch, now: @escaping @MainActor () -> Date) {
-        manager = CLLocationManager()
+    public convenience init(launch: DebugLaunch, now: @escaping @MainActor () -> Date) {
+        self.init(launch: launch, now: now, manager: CLLocationManager())
+    }
+
+    /// Over a given manager (the seam for `AppDeviceTests`).
+    init(launch: DebugLaunch, now: @escaping @MainActor () -> Date, manager: CLLocationManager) {
+        self.manager = manager
         self.launch = launch; self.now = now
         var request: () -> Void = {}
         model = RiderLocation(request: { request() })

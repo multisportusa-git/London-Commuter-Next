@@ -12,9 +12,13 @@ public final class RidesFolderSink: RideFileSink {
     private var handle: FileHandle?
     private let queue = DispatchQueue(label: "LondonCommuter.RideRecorder")
     /// R280: one serial queue, so a launch prune and a ride-close prune never overlap.
-    private static let pruneQueue = DispatchQueue(label: "LondonCommuter.RidesPrune", qos: .utility)
+    static let pruneQueue = DispatchQueue(label: "LondonCommuter.RidesPrune", qos: .utility)
 
-    public init() {}
+    private let directory: URL
+
+    public convenience init() { self.init(directory: Self.directory) }
+    /// Over a given folder (the seam for `AppDeviceTests`).
+    init(directory: URL) { self.directory = directory }
 
     public static var directory: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Rides", isDirectory: true)
@@ -23,7 +27,7 @@ public final class RidesFolderSink: RideFileSink {
     public var build: String { Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?" }
 
     public func open(name: String) -> String? {
-        let dir = Self.directory
+        let dir = directory
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appendingPathComponent(name)
         FileManager.default.createFile(atPath: url.path, contents: nil)
@@ -44,7 +48,7 @@ public final class RidesFolderSink: RideFileSink {
     }
 
     public func prune(protecting open: String?) {
-        let dir = Self.directory
+        let dir = directory
         let live = open.map { dir.appendingPathComponent($0) }
         Self.pruneQueue.async {
             let outcome = RidesFolder(directory: dir).prune(protecting: live)
@@ -55,7 +59,7 @@ public final class RidesFolderSink: RideFileSink {
     }
 
     /// Every ride file on the phone, newest first.
-    public static func allRides() -> [URL] {
+    public static func allRides(in directory: URL = directory) -> [URL] {
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         return files.filter { $0.pathExtension == "jsonl" }.sorted { $0.lastPathComponent > $1.lastPathComponent }
     }

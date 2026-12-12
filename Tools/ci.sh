@@ -6,7 +6,7 @@
 #   layers    project, the two builds of record from clean (each holds the Watch app and its
 #             complication; the simulator one signed to run locally and checked to carry its entitlements), the words
 #             table, LayerRules, CORE / UI / DEVICE (checks.sh)
-#   suites    the per-PR suites (core in three zones, apple); no snapshot
+#   suites    the per-PR suites (core in three zones, apple, and app on a simulator made for the run); no snapshot
 #   snapshot  the snapshot suite (nightly)
 #   store     the purchase tests on Apple's StoreKit, inside the app on a simulator made for the run and deleted after it
 #   probes    the checker's probes. With CI_BASE set (a PR), only when the PR touches what they judge: the job itself always
@@ -58,7 +58,7 @@ case $what in
     python3 -I Tools/sim_entitlements.py "$O/ios_debug" || die "a simulator binary lacks its entitlements"
     build ios_release LCNext Release 'generic/platform=iOS' BROKER_API_KEY=ci-dummy CODE_SIGNING_ALLOWED=NO   # not a key: Release refuses none
     bash Tools/checks.sh "$O/ios_debug" "$O/ios_release" || die "a layer check is red" ;;
-  suites) bash Tools/suites.sh "$O" core apple || die "a suite is red" ;;
+  suites) bash Tools/suites.sh "$O" core apple app || die "a suite is red" ;;
   snapshot) bash Tools/suites.sh "$O" snapshot || die "the snapshot suite is red" ;;
   store)
     project

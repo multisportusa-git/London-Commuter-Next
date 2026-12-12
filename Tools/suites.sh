@@ -1,12 +1,12 @@
 #!/bin/bash
-# suites.sh <out dir> [core] [apple] [snapshot] (or all, the default): v4's suites on LC Next (macOS), the one runner for
-# this Mac and CI. Per PR: `core apple`. `snapshot` (about 27 min on this Mac) is its own mode: nightly, or when views change.
+# suites.sh <out dir> [core] [apple] [app] [snapshot] (or all, the default): the suites of LC Next, the one runner for
+# this Mac and CI. Per PR: `core apple app`. `app` is the iOS-only package LCApp, on a simulator made for the run. `snapshot` (about 27 min on this Mac) is its own mode: nightly, or when views change.
 # 10 Dec, root cause of a false "652/652": a failed test build was logged as exit 0 ($? read after $(date) in the same
 # line) and `swift test --skip-build` then ran the previous tree's binary. So here: a failed build stops the run (exit 1,
 # no test runs, so --skip-build can only run what this build produced), and exit codes are captured on their own line.
 set -u
 here=$(cd "$(dirname "$0")/.." && pwd); O=$1; shift; what=" ${*:-all} "; mkdir -p "$O"; S="$O/summary.txt"; : > "$S"; fail=0
-for w in $what; do case $w in core|apple|snapshot|all) ;; *) echo "suites.sh: unknown suite $w"; exit 2;; esac; done
+for w in $what; do case $w in core|apple|app|snapshot|all) ;; *) echo "suites.sh: unknown suite $w"; exit 2;; esac; done
 wants() { case "$what" in *" $1 "*|*" all "*) return 0;; *) return 1;; esac; }
 say() { echo "$*" | tee -a "$S"; }
 build() {  # <package> <label>: build tests; a failure stops the run
@@ -34,6 +34,22 @@ if wants apple; then
   # red on a busy Mac; the same suites by themselves on the same busy Mac: 1.2 s).
   run Packages/LCApple AppLayerTests Europe/London '^AppLayerTests\.' --no-parallel
   run Packages/LCApple ReplayTests Europe/London '^ReplayTests\.' --skip fullCorpusReport
+fi
+if wants app; then   # iOS only (UIKit, WeatherKit): xcodebuild on a simulator made for the run and deleted after it; one process per layer's tests
+  sim=$(xcrun simctl create "LCNext app $$" "iPhone 16 Pro") || { say "app: no simulator made"; exit 1; }
+  trap 'xcrun simctl shutdown "$sim" 2>/dev/null; xcrun simctl delete "$sim"' EXIT
+  xc() { (cd "$here/Packages/LCApp" && TZ=Europe/London xcodebuild "$@" -scheme LCApp -destination "id=$sim" -derivedDataPath "$O/app_dd" ARCHS=arm64); }
+  t0=$(date +%s); xc build-for-testing > "$O/app_build.log" 2>&1; rc=$?
+  if [ $rc -ne 0 ]; then say "app TEST BUILD FAILED (exit $rc, $(( $(date +%s)-t0 ))s): no test of it runs; see app_build.log"; exit 1; fi
+  say "app test build ok $(( $(date +%s)-t0 ))s"
+  xcrun simctl boot "$sim" && xcrun simctl bootstatus "$sim" > /dev/null; rc=$?
+  [ $rc -eq 0 ] || { say "app: the simulator did not boot (exit $rc)"; exit 1; }
+  for t in AppDeviceTests AppFeatureTests AppSceneTests; do
+    t0=$(date +%s); xc test-without-building -only-testing:$t > "$O/$t.log" 2>&1; rc=$?
+    say "$t exit $rc $(( $(date +%s)-t0 ))s: $(grep -E 'Test run with' "$O/$t.log" | tail -1)"
+    [ $rc -eq 0 ] || fail=1
+    grep -qE 'Test run with [1-9]' "$O/$t.log" || { say "$t RAN NO TEST: a filter that matches nothing is a failure"; fail=1; }
+  done
 fi
 if wants snapshot; then run Packages/LCApple SnapshotTests Europe/London '^SnapshotTests\.'; fi
 [ $fail -eq 0 ] && say "SUITES PASS" || say "SUITES FAIL"; exit $fail

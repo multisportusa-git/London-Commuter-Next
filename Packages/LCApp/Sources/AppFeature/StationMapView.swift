@@ -166,7 +166,7 @@ struct StationMapView: UIViewRepresentable {
     }
 }
 
-private final class StationAnnotation: NSObject, MKAnnotation {
+final class StationAnnotation: NSObject, MKAnnotation {
     var station: Station
     // MKAnnotation requires `coordinate` to be a settable `{ get set }`
     // property, not `let` — MapKit doesn't actually mutate it here (a
@@ -186,7 +186,7 @@ private final class StationAnnotation: NSObject, MKAnnotation {
 /// 28pt circle pin, colored by the station's first mode, with a callout
 /// showing the name and (when available) an 80m/min walk estimate from
 /// `distanceM` — see apple-maps-implementation-plan.md §2.5.
-private final class StationPinView: MKAnnotationView {
+final class StationPinView: MKAnnotationView {
     static let reuseID = "StationPinView"
 
     private let circle = UIView()

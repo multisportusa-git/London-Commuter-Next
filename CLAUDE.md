@@ -16,6 +16,8 @@ Adding a feature: Domain type, Application store and port, Device adapter, Prese
 ## Run the checks (the same scripts as CI)
 - After each change (seconds): `swift test --package-path Tools/LayerRules`, and the test module of what you changed:
   `cd Packages/LCApple && swift test --no-parallel --filter '^AppLayerTests\.'` (`--no-parallel`: see `Tools/suites.sh`).
+  `Packages/LCApp` (its adapters, screens and root) is iOS only: `Tools/suites.sh <out> app`, on a simulator it makes and deletes. A new
+  view in `AppFeature` needs a case in `Tests/AppFeatureTests/Screens.swift`.
 - Once, on the finished change: `Tools/ci.sh layers <out>` and `Tools/ci.sh suites <out>`.
 - Views changed: also `Tools/ci.sh snapshot <out>` (about 27 min; CI runs it nightly).
 - Purchases changed: also `Tools/ci.sh store <out>` (needs a simulator; the table of products is `LookAccess.lcNext`).
