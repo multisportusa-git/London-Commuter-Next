@@ -34,6 +34,7 @@ actor StubProvider: TransitProvider {
     }
     func board(_ request: BoardRequest) async throws(ProviderError) -> Sourced<BoardWire> {
         asked.update { $0.append(request) }
+        await letTheQuestionBeSeen()
         guard let b = boards[request.kind] else { throw .notFound }
         return Sourced(b, source: .liveNationalRail, asOf: Date())
     }

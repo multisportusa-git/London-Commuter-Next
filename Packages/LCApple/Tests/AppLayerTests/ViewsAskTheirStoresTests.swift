@@ -16,6 +16,7 @@ private final class Weather: WeatherSource, @unchecked Sendable {
     var calls: Int { asked.value }
     func report(at place: Coordinate) async throws -> WeatherReport {
         asked.update { $0 += 1 }
+        await letTheQuestionBeSeen()
         if let error { throw error }
         return WeatherReport(symbol: "sun.max", celsius: 14, apparentCelsius: 12, condition: "Clear", hours: hours, days: [])
     }
@@ -96,6 +97,7 @@ struct BoardJourneysPollTests {
         deadlines.fireNext()
         await boundedWait { broker.asks.isEmpty || deadlines.pending.isEmpty }
         #expect(broker.asks == ["journey CTN 940GZZLUCYF - fastest - -"] && deadlines.pending == [.seconds(8)])
+        await s.refresh?.value   // the answer is in: a refresh under way is not joined by another
         s.setActive(false)
         deadlines.fireNext()
         await boundedWait { deadlines.pending.isEmpty }

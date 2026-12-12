@@ -83,6 +83,8 @@ public final class BoardJourneys {
     /// The poll's timer (its own threads: see `DeadlineScheduler`).
     @ObservationIgnored private let deadlines: any DeadlineScheduler
     @ObservationIgnored private var poll: DeadlineHandle?
+    /// The last silent refresh (for tests to await: the question is out before its answer is taken).
+    @ObservationIgnored private(set) var refresh: Task<Void, Never>?
     /// Bumped whenever the poll starts or stops, so a tick for an earlier one does nothing.
     @ObservationIgnored private var polling = 0
     /// What to ask, read at each refresh; nil until the board has started (Change 39: never the placeholder station).
@@ -135,7 +137,7 @@ public final class BoardJourneys {
     private func refreshSilently() {
         guard active, let ask else { return }
         let a = ask()
-        Task { await load(from: a.from, to: a.to, preference: a.preference, silent: true) }
+        refresh = Task { await load(from: a.from, to: a.to, preference: a.preference, silent: true) }
     }
 
     /// Best effort. `silent` (timer, foreground) keeps the current journeys and skips a refresh already under way; a full

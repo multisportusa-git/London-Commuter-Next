@@ -34,6 +34,7 @@ private actor NoticeProvider: TransitProvider {
     func nearbyStations(lat: Double, lon: Double) async throws(ProviderError) -> [Station] { [] }
     func lineStatus(_ lineIDs: [String]) async -> LineStatusAnswer {
         asks.update { $0.append(lineIDs) }
+        await letTheQuestionBeSeen()
         return answer
     }
 }
@@ -176,6 +177,7 @@ struct ServiceNoticeFeedC227Tests {
         feed.follow(["380"])
         await waitUntil { p.asks.value.count == 1 && deadlines.pending.count == 1 }
         #expect(deadlines.pending == [.seconds(60)], "the next ask a minute on")
+        _ = await feed.asking?.value   // the answer is in: a line still being asked for is not asked again
         clock.t += 121; deadlines.fireNext()
         await waitUntil { p.asks.value.count == 2 && deadlines.pending.count == 1 }
         #expect(deadlines.pending == [.seconds(60)])

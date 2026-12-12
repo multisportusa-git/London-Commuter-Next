@@ -184,7 +184,7 @@ final class LayerRulesTests: XCTestCase {
         /// The names this file gives to something of a port type, and the public values made from one of them with no type written.
         let held = Set(matches(#"\b(\w+)\s*:\s*([^,={}\n]*)"#, all).filter { !portNames(in: s.substring(with: $0.range(at: 2)), table: table).isEmpty }.map { s.substring(with: $0.range(at: 1)) })
         found += matches(modifiers + #"(?:let|var)\s+(\w+)[ \t]*=[ \t]*([^\n;]*)"#, all).filter { m in
-            s.substring(with: m.range(at: 2)).split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "_") }).contains { held.contains(String($0)) }
+            held.contains { matches(#"\b\#($0)\b(?!\s*[?!]?\.)"#, m.range(at: 2)).isEmpty == false }   // the port itself, not what it answered
         }
         /// A closure parameter that is given a port: its own parameter list names one, and an arrow follows.
         let lends = #"\(((?:[^()]|\([^()]*\))*)\)\s*(?:async\s*)?(?:throws(?:\([^)]*\))?\s*)?->"#
@@ -216,6 +216,7 @@ final class LayerRulesTests: XCTestCase {
         for s in ["public final class S { let standard: any KeyValueStore\n public let n: Int\n private var b: any BrokerAPI }", "public init(store: any KeyValueStore, b: any BrokerAPI) {}",
                   "public func show(_ t: any Trip, in store: any KeyValueStore) -> Bool { true }", "public struct Fake: BrokerAPI { public let calls: Int }",
                   "// public let standard: any KeyValueStore", "let inner: any KeyValueStore\n public var count = 0\n public let name = \"inner\"",
+                  "let inner: any KeyValueStore\n public lazy var total = inner.double(forKey: k)",
                   "public func sort(by less: (Int, Int) -> Bool, in store: any KeyValueStore) {}", "public init(make: () -> any KeyValueStore) {}", "public var n: Int { (store as any KeyValueStore).n }", "public extension S { func go() { let s: Int = f() } }"] {
             XCTAssertEqual(Self.handedOutPorts(in: s, table: table), [], s)
         }

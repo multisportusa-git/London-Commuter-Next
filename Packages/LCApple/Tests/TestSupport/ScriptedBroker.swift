@@ -26,28 +26,28 @@ public final class ScriptedBroker: BrokerAPI, @unchecked Sendable {
     private func offline<T>() throws -> T { throw URLError(.notConnectedToInternet) }
 
     public func fetchArrivalsReport(for id: String, modes: String?) async throws -> (departures: [Departure], unavailableNotice: String?) {
-        note("arrivals", id, modes)
+        note("arrivals", id, modes); await letTheQuestionBeSeen()
         return (try arrivals?(id) ?? offline(), nil)
     }
     public func fetchFare(from: String, to: String, lines: [String], rides: String?, time: String?, date: String?) async -> JourneyFare? {
-        note("fare", from, to, lines.joined(separator: "+"), rides, time, date)
+        note("fare", from, to, lines.joined(separator: "+"), rides, time, date); await letTheQuestionBeSeen()
         return fare
     }
     public func fetchJourneyRoutes(from: String, to: String, modes: String?, priority: String?, time: String?, date: String?) async throws -> [JourneyRoute] {
-        note("journey", from, to, modes, priority, time, date)
+        note("journey", from, to, modes, priority, time, date); await letTheQuestionBeSeen()
         return try journeys?(from, to, modes, time) ?? offline()
     }
     public func fetchLineSequence(lineId: String, stationId: String, towards: String?) async throws -> LineSequence {
-        note("sequence", lineId, stationId, towards)
+        note("sequence", lineId, stationId, towards); await letTheQuestionBeSeen()
         return try sequence?(lineId) ?? offline()
     }
     public func searchStations(query: String) async throws -> [Station] {
-        note("search", query)
+        note("search", query); await letTheQuestionBeSeen()
         guard let search else { return try offline() }
         return try await search(query)
     }
     public func fetchNearbyStations(lat: Double, lon: Double, radius: Int?, types: String?) async throws -> [Station] {
-        note("nearby", "\(lat),\(lon)", radius.map(String.init), types)
+        note("nearby", "\(lat),\(lon)", radius.map(String.init), types); await letTheQuestionBeSeen()
         guard let nearby else { return try offline() }
         return try await nearby(radius)
     }

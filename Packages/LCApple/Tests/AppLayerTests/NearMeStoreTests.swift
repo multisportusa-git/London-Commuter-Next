@@ -40,10 +40,12 @@ final class NearMeProvider: TransitProvider, @unchecked Sendable {
     func nearbyStations(lat: Double, lon: Double, radius: Int?, types: String?) async throws(ProviderError) -> [Station] {
         let call = Call(lat: lat, lon: lon, radius: radius, types: types)
         _calls.update { $0.append(call) }
+        await letTheQuestionBeSeen()
         return try await handler(call).get()
     }
     func stationArrivals(stationID: String, modes: String?) async -> FetchResult<[Departure]> {
         _arrivalCalls.update { $0.append(stationID) }
+        await letTheQuestionBeSeen()
         return await arrivals(stationID)
     }
     func searchStations(_ query: String) async throws(ProviderError) -> [Station] { [] }

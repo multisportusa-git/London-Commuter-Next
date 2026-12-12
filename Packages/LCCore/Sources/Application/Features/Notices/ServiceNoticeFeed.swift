@@ -23,6 +23,8 @@ public final class ServiceNoticeFeed {
     /// The timer of a screen that follows its lines (the app's deadline port; nil: a feed that never follows, as the board's own).
     @ObservationIgnored private let deadlines: (any DeadlineScheduler)?
     @ObservationIgnored private var follow: DeadlineHandle?
+    /// The last ask of a followed screen (for tests to await: the question is out before its answer is taken).
+    @ObservationIgnored private(set) var asking: Task<Bool, Never>?
     /// Bumped whenever following starts or stops, so a deadline of an earlier one does nothing.
     @ObservationIgnored private var following = 0
 
@@ -59,7 +61,7 @@ public final class ServiceNoticeFeed {
 
     private func ask(_ ids: [String], _ token: Int) {
         guard token == following else { return }
-        Task { await load(ids) }
+        asking = Task { await load(ids) }
         follow = deadlines?.schedule(after: Self.askEvery) { [weak self] in
             Task { @MainActor in self?.ask(ids, token) }
         }

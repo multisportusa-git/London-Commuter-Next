@@ -46,6 +46,13 @@ public final class Watched<Value: Sendable>: Observable, @unchecked Sendable {
     }
 }
 
+/// A fake calls this between noting a question and answering it. Whoever waited for the question has then run before the answer comes, every
+/// time: a test that goes on at the question but needs the answer fails on every run, not once in many (12 Dec: GitHub's machine, a hang in
+/// `theFeedAsksAgainEveryMinuteWhileTheScreenFollows`, which had been green here and there). No clock: whole turns of the main actor.
+public func letTheQuestionBeSeen() async {
+    for _ in 0..<8 { await MainActor.run {}; await Task.yield() }
+}
+
 /// Holds a fake's answer until the test opens it.
 public final class Gate: Sendable {
     private let opened = Watched(false)
