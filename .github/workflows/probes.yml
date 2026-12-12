@@ -1,0 +1,20 @@
+# Required: the layer checker's probes, when a PR touches the checks, the project or the package structure (ci.sh decides).
+# The work is Tools/ci.sh probes; the same command runs on this Mac. Code-owned (.github/).
+name: probes
+on:
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "probes-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  probes:
+    runs-on: xcode-27      # GitHub's Xcode 27 image; ci.sh refuses any Xcode but 27.2
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - run: bash Tools/ci.sh xcodegen "$RUNNER_TEMP/xcodegen"
+      - run: bash Tools/ci.sh probes "$RUNNER_TEMP/out"
+        env: { CI_BASE: "origin/${{ github.base_ref }}" }
+      - if: failure()
+        run: tail -n 60 "$RUNNER_TEMP"/out/*.log "$RUNNER_TEMP"/out/summary.txt 2>/dev/null || true

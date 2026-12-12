@@ -1,0 +1,511 @@
+# UI closed world, member level (generated, reviewed)
+# R-INT 10 Dec: parameter ownership (__shared/__owned) dropped from every name, as closed_world.py names them
+# R-INT 10 Dec, Watch group (BrandMark, WatchPresentation), watchsimulator Debug build. Reasons:
+#   WidgetKit view API: the complication's view picks its layout by family and marks accent/label/background (drawing).
+#   Date(timeIntervalSince1970:): a fixed date value for the preview model (no clock read).
+# R-INT 10 Dec, added by the iOS device Release build (optimised forms of Debug-listed names): Combine.Published<X>
+# specialisations of the listed Combine.Published<A> (AppFeature's legacy settings models); CGFloat/String ObjC bridging
+# helpers (bridging listed); os_log_impl/os_log_type_enabled/OS_os_log/os_log_type_t (os.Logger, listed, inlined);
+# sincos_stret (maths); JSONDecoder/Encoder.init(); URL == (value equality); CGColorRef, MKMapPoint/MKMapRect,
+# NSAttributedStringKey, UIWindow, os_unfair_lock_s, CoreFoundation.CGFloat: type metadata of listed types/functions.
+# Reviewed group "UI drawing resources: fonts of the UI's own bundles" (LC Next fix, 10 Dec; replaces the FontFiles port).
+#   Reason: fonts are a drawing concern of the UI, as in v4. Presentation's FontRegistry finds a theme's font file in that
+#   theme's own Bundle.module (URLForResource:withExtension:subdirectory:, the rule already allowed for a theme's images
+#   and strings), checks the file is there (NSFileManager fileExistsAtPath:) so a missing file is never handed to
+#   CoreText, registers it for this process (CTFontManagerRegisterFontsForURL) and asks CoreText whether a face exists
+#   (CTFontCreateWithName / CTFontCopyPostScriptName / CFErrorGetCode, already listed). No other file, bundle or
+#   system service is reached; nothing is written.
+(extension in Accessibility):Accessibility._AccessibilityNotifications.post()
+(extension in CoreText):Foundation.AttributedString.LineHeight
+(extension in Foundation):CoreGraphics.CGFloat._bridgeToObjectiveC()
+(extension in Foundation):__C.NSNumber.init(integerLiteral: Swift.Int)
+(extension in QuartzCore):__C.CAFrameRateRange.init(minimum: Swift.Float, maximum: Swift.Float, preferred: Swift.Float?)
+(extension in UIKit):__C.UIImage.baselineOffsetFromBottom
+(extension in WidgetKit):SwiftUI.EnvironmentValues.widgetFamily
+(extension in WidgetKit):SwiftUI.View.widgetAccentable(Swift.Bool)
+(extension in WidgetKit):SwiftUI.View.widgetLabel<A where A1: SwiftUI.View>(label: () -> A1)
+Accessibility.AccessibilityNotification.Announcement
+Accessibility.AccessibilityNotification.Announcement.init(Swift.String)
+Accessibility._AccessibilityNotifications
+C._CFErrorGetCode
+C._CGAffineTransformMakeRotation
+C._CGAffineTransformMakeScale
+C._CGBitmapContextCreate
+C._CGBitmapContextCreateImage
+C._CGColorSpaceCreateDeviceRGB
+C._CGContextAddPath
+C._CGContextFillEllipseInRect
+C._CGContextRotateCTM
+C._CGContextScaleCTM
+C._CGContextSetLineCap
+C._CGContextSetLineJoin
+C._CGContextSetLineWidth
+C._CGContextSetStrokeColorWithColor
+C._CGContextStrokeEllipseInRect
+C._CGContextStrokePath
+C._CGContextTranslateCTM
+C._CGPathCreateMutable
+C._CGPathIsEmpty
+C._CGRectGetHeight
+C._CGRectGetMaxX
+C._CGRectGetMaxY
+C._CGRectGetMidX
+C._CGRectGetMidY
+C._CGRectGetMinX
+C._CGRectGetMinY
+C._CGRectGetWidth
+C._CGRectInset
+C._CGRectIntersectsRect
+C._CLLocationCoordinate2DIsValid
+C._CTFontCopyPostScriptName
+C._CTFontCreateWithName
+C._CTFontManagerRegisterFontsForURL
+C._MKCoordinateRegionMakeWithDistance
+C._MKMapPointForCoordinate
+C._MKMapPointsPerMeterAtLatitude
+C._MKMapRectInset
+C._MKMapRectIntersectsRect
+C._MKMapRectNull
+C._MKMapRectUnion
+C._MKPointOfInterestCategoryPublicTransport
+C._UIAccessibilityIsReduceMotionEnabled
+C._UIContentSizeCategoryAccessibilityExtraExtraExtraLarge
+C._UIContentSizeCategoryAccessibilityExtraExtraLarge
+C._UIContentSizeCategoryAccessibilityExtraLarge
+C._UIContentSizeCategoryAccessibilityLarge
+C._UIContentSizeCategoryAccessibilityMedium
+C._UIContentSizeCategoryExtraExtraExtraLarge
+C._UIContentSizeCategoryExtraExtraLarge
+C._UIContentSizeCategoryExtraLarge
+C._UIContentSizeCategoryExtraSmall
+C._UIContentSizeCategoryLarge
+C._UIContentSizeCategoryMedium
+C._UIContentSizeCategorySmall
+C._UIFontTextStyleBody
+C._UIFontTextStyleCallout
+C._UIFontTextStyleCaption1
+C._UIFontTextStyleCaption2
+C._UIFontTextStyleFootnote
+C._UIFontTextStyleHeadline
+C._UIFontTextStyleLargeTitle
+C._UIFontTextStyleSubheadline
+C._UIFontTextStyleTitle1
+C._UIFontTextStyleTitle2
+C._UIFontTextStyleTitle3
+C._UIGraphicsPopContext
+C._UIGraphicsPushContext
+C._UIWindowDidBecomeKeyNotification
+C._UIWindowDidBecomeVisibleNotification
+C._UIWindowLevelAlert
+C.__Block_copy
+C.__Block_release
+C.__NSConcreteStackBlock
+C.___isPlatformVersionAtLeast
+C.___sincos_stret
+C.__os_log_impl
+C._kCAGradientLayerRadial
+C._kCALineCapRound
+C._kCALineJoinRound
+C._objc_msgSend$CGColor
+C._objc_msgSend$CGContext
+C._objc_msgSend$CGPath
+C._objc_msgSend$accessibilityElementsHidden
+C._objc_msgSend$activationState
+C._objc_msgSend$addAnnotation:
+C._objc_msgSend$addAnnotations:
+C._objc_msgSend$addChildViewController:
+C._objc_msgSend$addGestureRecognizer:
+C._objc_msgSend$addLineToPoint:
+C._objc_msgSend$addOverlay:level:
+C._objc_msgSend$addOverlays:level:
+C._objc_msgSend$addSublayer:
+C._objc_msgSend$addSubview:
+C._objc_msgSend$addTarget:action:
+C._objc_msgSend$addToRunLoop:forMode:
+C._objc_msgSend$additionalSafeAreaInsets
+C._objc_msgSend$adjustedContentInset
+C._objc_msgSend$alignmentRectInsets
+C._objc_msgSend$allTouches
+C._objc_msgSend$alwaysBounceHorizontal
+C._objc_msgSend$alwaysBounceVertical
+C._objc_msgSend$animateWithDuration:animations:
+C._objc_msgSend$annotation
+C._objc_msgSend$annotations
+C._objc_msgSend$bezierPathWithRoundedRect:cornerRadius:
+C._objc_msgSend$blackColor
+C._objc_msgSend$bounces
+C._objc_msgSend$bounds
+C._objc_msgSend$camera
+C._objc_msgSend$celsius
+C._objc_msgSend$childViewControllers
+C._objc_msgSend$circleWithCenterCoordinate:radius:
+C._objc_msgSend$clearColor
+C._objc_msgSend$colorWithAlphaComponent:
+C._objc_msgSend$configurationWithPointSize:weight:
+C._objc_msgSend$configurationWithPointSize:weight:scale:
+C._objc_msgSend$contentOffset
+C._objc_msgSend$contentSize
+C._objc_msgSend$convertCoordinate:toPointToView:
+C._objc_msgSend$convertPoint:toCoordinateFromView:
+C._objc_msgSend$convertPoint:toView:
+C._objc_msgSend$coordinate
+C._objc_msgSend$dataWithJSONObject:options:error:
+C._objc_msgSend$dequeueReusableAnnotationViewWithIdentifier:forAnnotation:
+C._objc_msgSend$description
+C._objc_msgSend$didMoveToParentViewController:
+C._objc_msgSend$displayLinkWithTarget:selector:
+C._objc_msgSend$distanceFromLocation:
+C._objc_msgSend$drawInRect:
+C._objc_msgSend$endEditing:
+C._objc_msgSend$filterExcludingAllCategories
+C._objc_msgSend$frame
+C._objc_msgSend$getRed:green:blue:alpha:
+C._objc_msgSend$grayColor
+C._objc_msgSend$heading
+C._objc_msgSend$imageWithActions:
+C._objc_msgSend$imageWithTintColor:renderingMode:
+C._objc_msgSend$init
+C._objc_msgSend$initForTextStyle:
+C._objc_msgSend$initIncludingCategories:
+C._objc_msgSend$initWithAnnotation:reuseIdentifier:
+C._objc_msgSend$initWithCircle:
+C._objc_msgSend$initWithCoder:
+C._objc_msgSend$initWithDouble:
+C._objc_msgSend$initWithElevationStyle:emphasisStyle:
+C._objc_msgSend$initWithFrame:
+C._objc_msgSend$initWithLatitude:longitude:
+C._objc_msgSend$initWithOverlay:
+C._objc_msgSend$initWithPolyline:
+C._objc_msgSend$initWithSize:
+C._objc_msgSend$initWithString:
+C._objc_msgSend$initWithTarget:action:
+C._objc_msgSend$initWithURL:
+C._objc_msgSend$initWithWhite:alpha:
+C._objc_msgSend$initWithWindowScene:
+C._objc_msgSend$interactiveContentPopGestureRecognizer
+C._objc_msgSend$interactivePopGestureRecognizer
+C._objc_msgSend$intrinsicContentSize
+C._objc_msgSend$invalidate
+C._objc_msgSend$isDecelerating
+C._objc_msgSend$isDragging
+C._objc_msgSend$isEnabled
+C._objc_msgSend$isHidden
+C._objc_msgSend$isMainThread
+C._objc_msgSend$isModalInPresentation
+C._objc_msgSend$isPitchEnabled
+C._objc_msgSend$isRotateEnabled
+C._objc_msgSend$isScrollEnabled
+C._objc_msgSend$isTracking
+C._objc_msgSend$isUserInteractionEnabled
+C._objc_msgSend$isViewLoaded
+C._objc_msgSend$isZoomEnabled
+C._objc_msgSend$layer
+C._objc_msgSend$layoutIfNeeded
+C._objc_msgSend$locationInView:
+C._objc_msgSend$lock
+C._objc_msgSend$mainQueue
+C._objc_msgSend$modalPresentationStyle
+C._objc_msgSend$moveToPoint:
+C._objc_msgSend$overrideUserInterfaceStyle
+C._objc_msgSend$panGestureRecognizer
+C._objc_msgSend$phase
+C._objc_msgSend$pointCount
+C._objc_msgSend$pointForMapPoint:
+C._objc_msgSend$points
+C._objc_msgSend$polylineWithCoordinates:count:
+C._objc_msgSend$presentedViewController
+C._objc_msgSend$redColor
+C._objc_msgSend$refreshControl
+C._objc_msgSend$region
+C._objc_msgSend$registerClass:forAnnotationViewWithReuseIdentifier:
+C._objc_msgSend$removeAnnotation:
+C._objc_msgSend$removeAnnotations:
+C._objc_msgSend$removeGestureRecognizer:
+C._objc_msgSend$removeObserver:
+C._objc_msgSend$removeOverlay:
+C._objc_msgSend$removeOverlays:
+C._objc_msgSend$rootViewController
+C._objc_msgSend$safeAreaInsets
+C._objc_msgSend$scaledValueForValue:compatibleWithTraitCollection:
+C._objc_msgSend$scanHexLongLong:
+C._objc_msgSend$setAccessibilityElementsHidden:
+C._objc_msgSend$setAccessibilityViewIsModal:
+C._objc_msgSend$setAdditionalSafeAreaInsets:
+C._objc_msgSend$setAffineTransform:
+C._objc_msgSend$setAutoresizingMask:
+C._objc_msgSend$setBackgroundColor:
+C._objc_msgSend$setBorderColor:
+C._objc_msgSend$setBorderWidth:
+C._objc_msgSend$setBounces:
+C._objc_msgSend$setBounds:
+C._objc_msgSend$setCanShowCallout:
+C._objc_msgSend$setCancelsTouchesInView:
+C._objc_msgSend$setCenter:
+C._objc_msgSend$setCenterCoordinate:animated:
+C._objc_msgSend$setCenterOffset:
+C._objc_msgSend$setCollisionMode:
+C._objc_msgSend$setColors:
+C._objc_msgSend$setContentMode:
+C._objc_msgSend$setContentOffset:
+C._objc_msgSend$setContentSize:
+C._objc_msgSend$setCoordinate:
+C._objc_msgSend$setCornerRadius:
+C._objc_msgSend$setDateFormat:
+C._objc_msgSend$setDelaysTouchesBegan:
+C._objc_msgSend$setDelaysTouchesEnded:
+C._objc_msgSend$setDelegate:
+C._objc_msgSend$setDetailCalloutAccessoryView:
+C._objc_msgSend$setDisplayPriority:
+C._objc_msgSend$setEnabled:
+C._objc_msgSend$setEndPoint:
+C._objc_msgSend$setFill
+C._objc_msgSend$setFillColor:
+C._objc_msgSend$setFormatOptions:
+C._objc_msgSend$setFrame:
+C._objc_msgSend$setHidden:
+C._objc_msgSend$setImage:
+C._objc_msgSend$setIsAccessibilityElement:
+C._objc_msgSend$setLineCap:
+C._objc_msgSend$setLineDashPattern:
+C._objc_msgSend$setLineJoin:
+C._objc_msgSend$setLineWidth:
+C._objc_msgSend$setMapType:
+C._objc_msgSend$setMinimumPressDuration:
+C._objc_msgSend$setModalInPresentation:
+C._objc_msgSend$setNeedsDisplay
+C._objc_msgSend$setNeedsDisplayInMapRect:
+C._objc_msgSend$setOpaque:
+C._objc_msgSend$setOverrideUserInterfaceStyle:
+C._objc_msgSend$setPath:
+C._objc_msgSend$setPitchEnabled:
+C._objc_msgSend$setPointOfInterestFilter:
+C._objc_msgSend$setPosition:
+C._objc_msgSend$setPreferredConfiguration:
+C._objc_msgSend$setPreferredFrameRateRange:
+C._objc_msgSend$setRegion:animated:
+C._objc_msgSend$setRootViewController:
+C._objc_msgSend$setRotateEnabled:
+C._objc_msgSend$setScrollEnabled:
+C._objc_msgSend$setShadowColor:
+C._objc_msgSend$setShadowOffset:
+C._objc_msgSend$setShadowOpacity:
+C._objc_msgSend$setShadowRadius:
+C._objc_msgSend$setShowsCompass:
+C._objc_msgSend$setStartPoint:
+C._objc_msgSend$setState:
+C._objc_msgSend$setStroke
+C._objc_msgSend$setStrokeColor:
+C._objc_msgSend$setText:
+C._objc_msgSend$setTransform:
+C._objc_msgSend$setType:
+C._objc_msgSend$setUserInteractionEnabled:
+C._objc_msgSend$setVisibleMapRect:edgePadding:animated:
+C._objc_msgSend$setWindowLevel:
+C._objc_msgSend$setZPriority:
+C._objc_msgSend$setZoomEnabled:
+C._objc_msgSend$size
+C._objc_msgSend$sizeThatFits:
+C._objc_msgSend$state
+C._objc_msgSend$stringFromDate:
+C._objc_msgSend$subviews
+C._objc_msgSend$superview
+C._objc_msgSend$systemBlueColor
+C._objc_msgSend$systemImageNamed:withConfiguration:
+C._objc_msgSend$tabBar
+C._objc_msgSend$traitCollectionWithPreferredContentSizeCategory:
+C._objc_msgSend$translationInView:
+C._objc_msgSend$unlock
+C._objc_msgSend$view
+C._objc_msgSend$viewForAnnotation:
+C._objc_msgSend$whiteColor
+C._objc_msgSend$window
+C._objc_msgSend$windowScene
+C._objc_msgSend$windows
+C._os_log_type_enabled
+C._os_unfair_lock_lock
+C._os_unfair_lock_unlock
+Combine.ObservableObject
+Combine.ObservableObject.Combine.ObservableObject.ObjectWillChangePublisher
+Combine.ObservableObject.ObjectWillChangePublisher
+Combine.ObservableObject.objectWillChange
+Combine.ObservableObjectPublisher
+Combine.Published
+Combine.Published.Publisher
+Combine.Published.init(initialValue: A)
+Combine.Published.projectedValue
+Combine.Published<A>
+Combine.Published<Domain.GlyphColourMode>
+Combine.Published<Presentation.AppearanceChoice>
+Combine.Publisher
+CoreFoundation.CGFloat
+DeveloperToolsSupport.Preview
+DeveloperToolsSupport.Preview.ViewTraits
+DeveloperToolsSupport.PreviewRegistry
+DeveloperToolsSupport.PreviewTrait
+Foundation.AttributeContainer
+Foundation.AttributeContainer.init()
+Foundation.AttributeDynamicLookup
+Foundation.AttributeDynamicLookup.subscript
+Foundation.AttributeScopes.FoundationAttributes
+Foundation.AttributeScopes.FoundationAttributes.InlinePresentationIntentAttribute
+Foundation.AttributeScopes.FoundationAttributes.inlinePresentationIntent
+Foundation.AttributedString
+Foundation.AttributedString.init()
+Foundation.AttributedString.subscript
+Foundation.AttributedStringKey
+Foundation.NSKeyValueObservation
+Foundation.NSKeyValueObservedChange
+Foundation.NSKeyValueObservedChange.newValue
+Foundation.NSKeyValueObservedChange.oldValue
+Foundation.Notification
+Foundation._KeyValueCodingAndObserving
+ObjectiveC.ObjCBool
+ObjectiveC._convertBoolToObjCBool(Swift.Bool)
+ObjectiveC._convertObjCBoolToBool(ObjectiveC.ObjCBool)
+UIKit._UIKitNumericRawRepresentable
+WidgetKit.WidgetFamily
+WidgetKit.WidgetFamily.Type
+WidgetKit.WidgetFamily.accessoryCircular(WidgetKit.WidgetFamily.Type)
+WidgetKit.WidgetFamily.accessoryCorner(WidgetKit.WidgetFamily.Type)
+WidgetKit.WidgetFamily.accessoryInline(WidgetKit.WidgetFamily.Type)
+WidgetKit.WidgetFamily.accessoryRectangular(WidgetKit.WidgetFamily.Type)
+__C.CAFrameRateRange
+__C.CGAffineTransform
+__C.CGColorRef
+__C.CGImageRef
+__C.CGLineCap
+__C.CGLineJoin
+__C.CGPoint
+__C.CGRect
+__C.CGSize
+__C.CLLocationCoordinate2D
+__C.CTFontRef
+__C.MKCoordinateRegion
+__C.MKMapPoint
+__C.MKMapRect
+__C.MKPointOfInterestCategory
+__C.NSArray
+__C.NSBundle
+__C.NSData
+__C.NSDate
+__C.NSDictionary
+__C.NSDimension
+__C.NSError
+__C.NSKeyValueObservingOptions
+__C.NSLocale
+__C.NSNotification
+__C.NSNumber
+__C.NSObject
+__C.NSSet
+__C.NSString
+__C.NSStringCompareOptions
+__C.NSTimeZone
+__C.NSURL
+__C.NSUnitTemperature
+__C.OS_os_log
+__C.UIColor
+__C.UIWindow
+__C.UIWindowLevel
+__C.os_log_type_t
+__C.os_unfair_lock_s
+objc.CADisplayLink
+objc.CAGradientLayer
+objc.CAShapeLayer
+objc.CLLocation
+objc.MKAnnotationView
+objc.MKCircle
+objc.MKCircleRenderer
+objc.MKMapView
+objc.MKOverlayRenderer
+objc.MKPointOfInterestFilter
+objc.MKPolyline
+objc.MKPolylineRenderer
+objc.MKStandardMapConfiguration
+objc.NSBundle
+objc.NSISO8601DateFormatter
+objc.NSJSONSerialization
+objc.NSLock
+objc.NSNumber
+objc.NSObject
+objc.NSOperationQueue
+objc.NSRecursiveLock
+objc.NSScanner
+objc.NSThread
+objc.NSUnitTemperature
+objc.UIAlertController
+objc.UIBezierPath
+objc.UIColor
+objc.UIFontMetrics
+objc.UIGestureRecognizer
+objc.UIGraphicsImageRenderer
+objc.UIImage
+objc.UIImageSymbolConfiguration
+objc.UIImageView
+objc.UILabel
+objc.UILongPressGestureRecognizer
+objc.UINavigationController
+objc.UIPanGestureRecognizer
+objc.UIPinchGestureRecognizer
+objc.UIRefreshControl
+objc.UIRotationGestureRecognizer
+objc.UIScrollView
+objc.UITabBar
+objc.UITabBarController
+objc.UITouch
+objc.UITraitCollection
+objc.UIView
+objc.UIViewController
+objc.UIWindow
+os.OSAllocatedUnfairLock
+os.getNullTerminatedUTF8PointerImpl(_: Swift.String, storingStringOwnersIn: inout Swift.UnsafeMutablePointer<Any>?)
+os.os_log(_: __C.os_log_type_t, dso: Swift.UnsafeRawPointer, log: __C.OS_os_log, _: Swift.StaticString, _: Swift.CVarArg...)
+static (extension in CoreText):Foundation.AttributedString.LineHeight.exact(points: CoreGraphics.CGFloat)
+static (extension in DeveloperToolsSupport):DeveloperToolsSupport.PreviewRegistry.preview
+static (extension in Foundation):CoreGraphics.CGFloat._conditionallyBridgeFromObjectiveC(_: __C.NSNumber, result: inout CoreGraphics.CGFloat?)
+static (extension in Foundation):CoreGraphics.CGFloat._forceBridgeFromObjectiveC(_: __C.NSNumber, result: inout CoreGraphics.CGFloat?)
+static (extension in Foundation):CoreGraphics.CGFloat._unconditionallyBridgeFromObjectiveC(__C.NSNumber?)
+static (extension in ObjectiveC):__C.NSObject.== infix(__C.NSObject, __C.NSObject)
+static (extension in UIKit):UIKit._UIKitNumericRawRepresentable.+ infix(A, A.RawValue)
+static (extension in WidgetKit):SwiftUI.ContainerBackgroundPlacement.widget
+static (extension in os):__C.os_log_type_t.fault
+static Combine.Published.subscript
+static DeveloperToolsSupport.PreviewRegistry.column
+static DeveloperToolsSupport.PreviewRegistry.fileID
+static DeveloperToolsSupport.PreviewRegistry.line
+static DeveloperToolsSupport.PreviewRegistry.makePreview()
+static DeveloperToolsSupport.PreviewRegistry.preview
+C._UITextContentType*
+__C.UIKeyboardType*
+__C.UITextContentType*
+CoreGraphics.CGFloat
+# Written by hand, kept by --regen (patterns): text-field constants of ordinary screens, and the runtime-issue log that
+# SwiftUI's own inlined code writes in a Release build (a custom environment key or a ForEach is enough to bring it in)
+C.__os_log_impl*
+C._os_log_type_enabled*
+__C.OS_os_log*
+__C.os_log_type_t*
+static (extension in os):__C.os_log_type_t.fault*
+(extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>.objectWillChange
+(extension in CoreGraphics):__C.CGMutablePathRef.addLine(to: __C.CGPoint, transform: __C.CGAffineTransform)
+(extension in CoreGraphics):__C.CGMutablePathRef.move(to: __C.CGPoint, transform: __C.CGAffineTransform)
+(extension in SwiftUI):DeveloperToolsSupport.Preview.init(_: Swift.String?, traits: DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>..., body: @Swift.MainActor () -> SwiftUI.View)
+(extension in SwiftUI):__C.UIColor.init(SwiftUI.Color)
+Combine.Published<A>.Publisher
+DeveloperToolsSupport.PreviewTrait<DeveloperToolsSupport.Preview.ViewTraits>...
+Swift.ManagedBuffer
+Swift.ManagedBuffer.create(minimumCapacity:makingHeaderWith:)
+Swift.ManagedBuffer.firstElementAddress
+Swift.ManagedBuffer.headerAddress
+Swift.Unmanaged
+SwiftUI.Font.init(_:) {__C.CTFontRef}
+Foundation.AttributeDynamicLookup.subscript(dynamicMember:)
+Foundation.AttributedString.init(_:attributes:)
+Foundation._KeyValueCodingAndObserving.observe(_:options:changeHandler:)
+SwiftUI.AttributeDynamicLookup.subscript {Foundation.AttributeScopes, Foundation.AttributedStringKey}
+SwiftUI.AttributeDynamicLookup.subscript(dynamicMember:) {Foundation.AttributeScopes}
+SwiftUI.AttributeScopes.SwiftUIAttributes
+SwiftUI.AttributeScopes.SwiftUIAttributes.FontAttribute
+SwiftUI.AttributeScopes.SwiftUIAttributes.FontAttribute {Foundation.AttributedStringKey}
+SwiftUI.AttributeScopes.SwiftUIAttributes.font {Foundation.AttributeScopes}
+static Foundation.AttributedString.+= infix(_:_:)
+static Foundation.Notification._unconditionallyBridgeFromObjectiveC(_:)

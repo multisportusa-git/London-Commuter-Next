@@ -1,0 +1,66 @@
+# Names that are device work: wall clock, current zone/locale/calendar, files, defaults, network, bundle, process,
+# Dispatch, persistent SwiftUI storage. (v2.6 E45 "excluded names refused in any allowlist", carried to the member-level
+# checker; v3.1 review m1.) One Python regex per line, matched against a closed-world name. A line starting "core: " applies
+# to CORE only (P2: UI waits use Task.sleep / ContinuousClock, and UI may write diagnostics (print, os_log: write-only,
+# no device state read: decision D4, J28); Domain and Application never read a clock or write a log; Domain never
+# waits, and Application only paces (three named stores, scoped), deadlines go through DeadlineScheduler).
+#  - a line of core_members_reviewed.txt or ui_members_reviewed.txt that matches is an error (a device name can never be
+#    allowed for a whole class);
+#  - a CORE or UI object may use a matching name only through scoped_exceptions.txt (that object, that name, a reason).
+# Structure file: code-owner review (P2 S5).
+^Foundation\.Date\.init\(\)$
+^Foundation\.Date\.init\(timeIntervalSinceNow
+^(static )?Foundation\.Date\.now\b
+^static Foundation\.Date\.timeIntervalSinceReferenceDate\b
+^Foundation\.Date\.timeIntervalSinceNow\b
+^Foundation\.Calendar\.isDateIn(Today|Yesterday|Tomorrow)\b|^Foundation\.DateComponents\.date$|^Foundation\.DateInterval\.init\(\)$
+^Foundation\.Locale\.calendar\b|^Foundation\.Date\.description\(with:|^Foundation\.(TimeZone|Locale|Calendar) : Swift\.Decodable$
+^C\._objc_msgSend\$date$
+^(static )?Foundation\.(TimeZone|Locale|Calendar)\.(current|autoupdatingCurrent)\b
+^(static )?Foundation\.Locale\.preferredLanguages\b
+^Foundation\.Date\.formatted\b|FormatStyle|\.formatted\b|MeasurementFormatUnitUsage
+^C\._objc_msgSend\$(systemTimeZone|localTimeZone|defaultTimeZone|currentLocale|currentCalendar|autoupdatingCurrentLocale)$
+FileManager|NSFileHandle|^C\._objc_msgSend\$(defaultManager|fileExistsAtPath:)
+UserDefaults|^C\._objc_msgSend\$standardUserDefaults$
+URLSession|^C\._objc_msgSend\$sharedSession$
+Bundle\.main\b|^C\._objc_msgSend\$(mainBundle|bundleForClass:|bundleURL|resourceURL|URLForResource:.*|pathForResource:.*)$
+ProcessInfo|^C\._objc_msgSend\$(processInfo|environment|arguments)$
+\(extension in Dispatch\)|OS_dispatch|^Dispatch\.
+init\(contentsOf|contentsOfFile|write\(to:|write\(toFile:|writeToURL|writeToFile|InputStream|(?<!Text)OutputStream|resourceValues\(forKeys
+^SwiftUI\.(AppStorage|SceneStorage|AsyncImage|Link|ShareLink|PasteButton|OpenURLAction\.|\w*TimelineSchedule|TimelineView|DatePicker|ImageRenderer)\b
+^SwiftUI\.Text\.DateStyle|^SwiftUI\..*\{.*Foundation\.(Date|DateInterval|TimeZone|Locale|Calendar|URL)\b
+^SwiftUI\.EnvironmentValues\.(timeZone|locale|calendar|openURL|openWindow|openDocument|undoManager|managedObjectContext)\b
+^SwiftUI\.View\.(file\w+|onOpenURL|onContinueUserActivity|userActivity|defaultAppStorage|asyncImageURLSession|draggable|onDrag|onDrop|dropDestination|sensoryFeedback)\b
+^C\._(time|gettimeofday|mach_absolute_time|clock_gettime|clock_gettime_nsec_np|fopen|open|read|write|getenv|CFAbsoluteTimeGetCurrent)$
+NSTimer|NSRunLoop|NotificationCenter|^C\._objc_msgSend\$(mainRunLoop|currentRunLoop|defaultCenter)$
+^Swift\.(readLine|CommandLine|dump|SuspendingClock|Mirror|_typeByName|withUnsafeCurrentTask)\b
+# a formatter or calendar made here starts with the phone's zone and locale
+objc\.NSDateFormatter$|^Foundation\.Calendar\.init\(identifier:
+# and goes back to them when it is given nil, which is what a mistyped zone name makes
+^C\._objc_msgSend\$set(TimeZone|Locale|Calendar):$
+# the rider's position
+CLLocationManager|CLGeocoder|CLMonitor|CLBeacon|CLLocationUpdate|[uU]serLocation|UserAnnotation|[uU]serTracking|locationServicesEnabled
+# the network: connections, reachability, web pages
+^Network\.|NWPathMonitor|NWConnection|NSURLConnection|URLRequest|SCNetworkReachability|^C\._(CFSocket\w*|CFNetwork\w*|CFHTTP\w*|socket|connect|getaddrinfo)$
+WKWebView|SFSafariViewController|^Foundation\.URL\.(lines|resourceBytes)\b|AsyncBytes
+# the app, the phone, its screen and pasteboard
+UIApplication|UIDevice|UIPasteboard|UIScreen|WKInterfaceDevice|WKApplication|WKExtension|^C\._objc_msgSend\$(sharedApplication|currentDevice|mainScreen|generalPasteboard|openURL:.*)$
+# a process, a thread that sleeps, a timer
+^C\._(sleep|usleep|nanosleep|pthread_create|fork|system|posix_spawn|CACurrentMediaTime|clock|clock_gettime_nsec_np)$|^C\._objc_msgSend\$(sleepForTimeInterval:|sleepUntilDate:|performSelector:.*)$
+# notifications, to the rider and inside the app
+UNUserNotification|^UserNotifications\.|CFNotificationCenter|^C\._objc_msgSend\$addObserverForName:
+# more of files and databases
+^C\._(openat|close|stat|lstat|access|unlink|rename|mkdir|opendir)$|NSFileCoordinator|NSFileWrapper|NSPipe|^(static )?Foundation\.URL\.\w*([rR]esource(Value|Is)|PromisedItem|[bB]ookmark|Symlinks|SecurityScoped)|NSManagedObject|NSPersistent|^(CoreData|SwiftData|CloudKit)\.|CKContainer|NSUbiquitous
+# secrets and who the rider is
+^C\._k?Sec[A-Z]|^Security\.|LAContext|ASAuthorization|AppTracking|ASIdentifier
+# sound, camera, pictures, people, diary, motion, health, radio, haptics, shop and Apple's services
+^(AVFoundation|AVFAudio|AVKit|Photos|PhotosUI|Contacts|EventKit|CoreMotion|HealthKit|CoreBluetooth|CoreNFC|CoreHaptics|StoreKit|WeatherKit|MetricKit|WatchConnectivity|ActivityKit|BackgroundTasks|Speech)\.
+objc\.(AV[A-Z]|PH[A-Z]|CN[A-Z]|EK[A-Z]|CM[A-Z]|HK[A-Z]|CB[A-Z]|NFC|CH[A-Z]|SK[A-Z]|MX[A-Z]|WCSession|BGTask|SFSpeech|MP[A-Z]|UIImagePicker|UI\w*FeedbackGenerator|MF[A-Z])|^C\._AudioServices
+# a thing reached by its name or a key: nothing it does shows
+NSClassFromString|objc_getClass|objc_lookUpClass|sel_registerName|^C\._(dlopen|dlsym)$|^C\._objc_msgSend\$(valueForKey:|valueForKeyPath:)$
+# entropy
+# an init sent to whatever class a value has (type(of: date as NSDate).init() is the wall clock) names no class: this is all it shows
+core: ^C\._objc_msgSend\$init$
+core: ^Foundation\.UUID\.init\(\)$|^Swift\.(System)?RandomNumberGenerator\b|^Swift\..*\b(random|randomElement|shuffled?)\(
+core: ^Swift\.(print|debugPrint)\b|^os\.(os_log|Logger|OSLog|OSSignpost|getNullTerminatedUTF8PointerImpl)|os_log_type_t|^C\.__?os_log|^C\._os_signpost
+core: ^Swift\.(Clock|InstantProtocol|ContinuousClock|Task\.sleep|Task)\b(?!\.(init|cancel|isCancelled|checkCancellation|value|result|yield|detached|immediate|hash))

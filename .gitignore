@@ -1,9 +1,8 @@
-.DS_Store
 .build/
-.swiftpm/
-DerivedData/
-*.xcodeproj/
-*.xcworkspace/
-xcuserdata/
-App/Info.plist
 Config/Secrets.xcconfig
+*.xcuserstate
+xcuserdata/
+DerivedData/
+.DS_Store
+.claude/
+__pycache__/
