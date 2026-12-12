@@ -304,7 +304,7 @@ struct NearMeStoreTests {
         let r = rig()
         let slow = Gate()
         r.provider.handler = { call in
-            if call.types == "bus" { return .success([]) }
+            if call.types == "bus" { return .success(call.lat == Self.here.lat ? [Self.bus("490A", d: 50)] : []) }
             if call.lat == Self.here.lat {
                 await slow.wait(endsOnCancel: false)
                 return .success([Self.st("OLD", "Old", d: 10)])
@@ -312,7 +312,7 @@ struct NearMeStoreTests {
             return .success([Self.st("NEW", "New", d: 10)])
         }
         r.store.updateLocation(.fix(Self.here))
-        await waitUntil { !r.provider.wideCalls.isEmpty }
+        await waitUntil { !r.store.nearby.isEmpty }   // its bus stops are drawn; only its slow search is out
         let older = r.store.loadTask
         r.store.updateLocation(.fix(Self.far))
         await waitUntil { r.store.nearby.map(\.id) == ["NEW"] }
