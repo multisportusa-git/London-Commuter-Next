@@ -1,0 +1,4146 @@
+[
+ {
+  "path": "/v1/stations/CTN/board",
+  "body": {
+   "board": "departures",
+   "generatedAt": "2026-10-12T08:00:00+01:00",
+   "rows": [
+    {
+     "line": "Southeastern",
+     "mode": "national-rail",
+     "platform": "1",
+     "destination": "London Cannon Street",
+     "expectedAt": "2026-10-12T08:04:00+01:00",
+     "scheduledAt": "2026-10-12T08:04:00+01:00",
+     "secondsToArrive": 238,
+     "operator": "Southeastern",
+     "status": "On time",
+     "serviceId": "202610127100001",
+     "directionEstimate": "Westbound",
+     "destinations": [
+      {
+       "name": "London Cannon Street",
+       "crs": "CST"
+      }
+     ],
+     "operatorCode": "SE",
+     "callingPoints": [
+      {
+       "name": "Westcombe Park",
+       "crs": "WCB",
+       "scheduledAt": "2026-10-12T08:07:00+01:00",
+       "expectedAt": "2026-10-12T08:07:00+01:00"
+      },
+      {
+       "name": "Maze Hill",
+       "crs": "MZH",
+       "scheduledAt": "2026-10-12T08:10:00+01:00",
+       "expectedAt": "2026-10-12T08:10:00+01:00"
+      },
+      {
+       "name": "London Bridge",
+       "crs": "LBG",
+       "scheduledAt": "2026-10-12T08:13:00+01:00",
+       "expectedAt": "2026-10-12T08:13:00+01:00"
+      },
+      {
+       "name": "London Cannon Street",
+       "crs": "CST",
+       "scheduledAt": "2026-10-12T08:18:00+01:00",
+       "expectedAt": "2026-10-12T08:18:00+01:00"
+      }
+     ],
+     "directionLabel": {
+      "sign": null,
+      "heading": "W",
+      "headingBasis": "destination",
+      "bearingDeg": 288
+     }
+    },
+    {
+     "line": "Southeastern",
+     "mode": "national-rail",
+     "platform": "2",
+     "destination": "Dartford",
+     "expectedAt": "2026-10-12T08:09:00+01:00",
+     "scheduledAt": "2026-10-12T08:09:00+01:00",
+     "secondsToArrive": 538,
+     "operator": "Southeastern",
+     "status": "On time",
+     "serviceId": "202610127100002",
+     "directionEstimate": "Eastbound",
+     "destinations": [
+      {
+       "name": "Dartford",
+       "crs": "DFD"
+      }
+     ],
+     "operatorCode": "SE",
+     "callingPoints": [
+      {
+       "name": "Woolwich Dockyard",
+       "crs": "WWD",
+       "scheduledAt": "2026-10-12T08:12:00+01:00",
+       "expectedAt": "2026-10-12T08:12:00+01:00"
+      },
+      {
+       "name": "Woolwich Arsenal",
+       "crs": "WWA",
+       "scheduledAt": "2026-10-12T08:15:00+01:00",
+       "expectedAt": "2026-10-12T08:15:00+01:00"
+      },
+      {
+       "name": "Plumstead",
+       "crs": "PLU",
+       "scheduledAt": "2026-10-12T08:18:00+01:00",
+       "expectedAt": "2026-10-12T08:18:00+01:00"
+      },
+      {
+       "name": "Abbey Wood",
+       "crs": "ABW",
+       "scheduledAt": "2026-10-12T08:23:00+01:00",
+       "expectedAt": "2026-10-12T08:23:00+01:00"
+      },
+      {
+       "name": "Belvedere",
+       "crs": "BVD",
+       "scheduledAt": "2026-10-12T08:26:00+01:00",
+       "expectedAt": "2026-10-12T08:26:00+01:00"
+      },
+      {
+       "name": "Erith",
+       "crs": "ERH",
+       "scheduledAt": "2026-10-12T08:29:00+01:00",
+       "expectedAt": "2026-10-12T08:29:00+01:00"
+      },
+      {
+       "name": "Dartford",
+       "crs": "DFD",
+       "scheduledAt": "2026-10-12T08:32:00+01:00",
+       "expectedAt": "2026-10-12T08:32:00+01:00"
+      }
+     ],
+     "directionLabel": {
+      "sign": null,
+      "heading": "E",
+      "headingBasis": "destination",
+      "bearingDeg": 107
+     }
+    },
+    {
+     "line": "Southeastern",
+     "mode": "national-rail",
+     "platform": "1",
+     "destination": "London Charing Cross",
+     "expectedAt": "2026-10-12T08:16:00+01:00",
+     "scheduledAt": "2026-10-12T08:13:00+01:00",
+     "secondsToArrive": 958,
+     "operator": "Southeastern",
+     "status": "Delayed",
+     "serviceId": "202610127100003",
+     "directionEstimate": "Westbound",
+     "destinations": [
+      {
+       "name": "London Charing Cross",
+       "crs": "CHX"
+      }
+     ],
+     "operatorCode": "SE",
+     "callingPoints": [
+      {
+       "name": "Westcombe Park",
+       "crs": "WCB",
+       "scheduledAt": "2026-10-12T08:16:00+01:00",
+       "expectedAt": "2026-10-12T08:19:00+01:00"
+      },
+      {
+       "name": "Maze Hill",
+       "crs": "MZH",
+       "scheduledAt": "2026-10-12T08:19:00+01:00",
+       "expectedAt": "2026-10-12T08:22:00+01:00"
+      },
+      {
+       "name": "Greenwich",
+       "crs": "GNW",
+       "scheduledAt": "2026-10-12T08:22:00+01:00",
+       "expectedAt": "2026-10-12T08:25:00+01:00"
+      },
+      {
+       "name": "Deptford",
+       "crs": "DEP",
+       "scheduledAt": "2026-10-12T08:27:00+01:00",
+       "expectedAt": "2026-10-12T08:30:00+01:00"
+      },
+      {
+       "name": "London Bridge",
+       "crs": "LBG",
+       "scheduledAt": "2026-10-12T08:30:00+01:00",
+       "expectedAt": "2026-10-12T08:33:00+01:00"
+      },
+      {
+       "name": "London Charing Cross",
+       "crs": "CHX",
+       "scheduledAt": "2026-10-12T08:33:00+01:00",
+       "expectedAt": "2026-10-12T08:36:00+01:00"
+      }
+     ],
+     "directionLabel": {
+      "sign": null,
+      "heading": "W",
+      "headingBasis": "destination",
+      "bearingDeg": 288
+     }
+    },
+    {
+     "line": "Southeastern",
+     "mode": "national-rail",
+     "platform": "2",
+     "destination": "Gillingham (Kent)",
+     "expectedAt": "2026-10-12T08:19:00+01:00",
+     "scheduledAt": "2026-10-12T08:19:00+01:00",
+     "secondsToArrive": 1138,
+     "operator": "Southeastern",
+     "status": "On time",
+     "serviceId": "202610127100004",
+     "directionEstimate": "Eastbound",
+     "destinations": [
+      {
+       "name": "Gillingham (Kent)",
+       "crs": "GLM"
+      }
+     ],
+     "operatorCode": "SE",
+     "callingPoints": [
+      {
+       "name": "Woolwich Dockyard",
+       "crs": "WWD",
+       "scheduledAt": "2026-10-12T08:22:00+01:00",
+       "expectedAt": "2026-10-12T08:22:00+01:00"
+      },
+      {
+       "name": "Woolwich Arsenal",
+       "crs": "WWA",
+       "scheduledAt": "2026-10-12T08:25:00+01:00",
+       "expectedAt": "2026-10-12T08:25:00+01:00"
+      },
+      {
+       "name": "Abbey Wood",
+       "crs": "ABW",
+       "scheduledAt": "2026-10-12T08:28:00+01:00",
+       "expectedAt": "2026-10-12T08:28:00+01:00"
+      },
+      {
+       "name": "Erith",
+       "crs": "ERH",
+       "scheduledAt": "2026-10-12T08:33:00+01:00",
+       "expectedAt": "2026-10-12T08:33:00+01:00"
+      },
+      {
+       "name": "Dartford",
+       "crs": "DFD",
+       "scheduledAt": "2026-10-12T08:36:00+01:00",
+       "expectedAt": "2026-10-12T08:36:00+01:00"
+      },
+      {
+       "name": "Gillingham (Kent)",
+       "crs": "GLM",
+       "scheduledAt": "2026-10-12T08:39:00+01:00",
+       "expectedAt": "2026-10-12T08:39:00+01:00"
+      }
+     ],
+     "directionLabel": {
+      "sign": null,
+      "heading": "E",
+      "headingBasis": "destination",
+      "bearingDeg": 107
+     }
+    },
+    {
+     "line": "Southeastern",
+     "mode": "national-rail",
+     "platform": "1",
+     "destination": "London Cannon Street",
+     "expectedAt": "2026-10-12T08:24:00+01:00",
+     "scheduledAt": "2026-10-12T08:24:00+01:00",
+     "secondsToArrive": 1438,
+     "operator": "Southeastern",
+     "status": "On time",
+     "serviceId": "202610127100005",
+     "directionEstimate": "Westbound",
+     "destinations": [
+      {
+       "name": "London Cannon Street",
+       "crs": "CST"
+      }
+     ],
+     "operatorCode": "SE",
+     "callingPoints": [
+      {
+       "name": "Westcombe Park",
+       "crs": "WCB",
+       "scheduledAt": "2026-10-12T08:27:00+01:00",
+       "expectedAt": "2026-10-12T08:27:00+01:00"
+      },
+      {
+       "name": "Maze Hill",
+       "crs": "MZH",
+       "scheduledAt": "2026-10-12T08:30:00+01:00",
+       "expectedAt": "2026-10-12T08:30:00+01:00"
+      },
+      {
+       "name": "London Bridge",
+       "crs": "LBG",
+       "scheduledAt": "2026-10-12T08:33:00+01:00",
+       "expectedAt": "2026-10-12T08:33:00+01:00"
+      },
+      {
+       "name": "London Cannon Street",
+       "crs": "CST",
+       "scheduledAt": "2026-10-12T08:38:00+01:00",
+       "expectedAt": "2026-10-12T08:38:00+01:00"
+      }
+     ],
+     "directionLabel": {
+      "sign": null,
+      "heading": "W",
+      "headingBasis": "destination",
+      "bearingDeg": 288
+     }
+    },
+    {
+     "line": "Southeastern",
+     "mode": "national-rail",
+     "platform": "2",
+     "destination": "Dartford",
+     "expectedAt": "",
+     "scheduledAt": "2026-10-12T08:29:00+01:00",
+     "secondsToArrive": 1738,
+     "operator": "Southeastern",
+     "status": "Cancelled",
+     "serviceId": "202610127100006",
+     "directionEstimate": "Eastbound",
+     "destinations": [
+      {
+       "name": "Dartford",
+       "crs": "DFD"
+      }
+     ],
+     "operatorCode": "SE",
+     "callingPoints": [
+      {
+       "name": "Woolwich Dockyard",
+       "crs": "WWD",
+       "scheduledAt": "2026-10-12T08:32:00+01:00"
+      },
+      {
+       "name": "Woolwich Arsenal",
+       "crs": "WWA",
+       "scheduledAt": "2026-10-12T08:35:00+01:00"
+      },
+      {
+       "name": "Plumstead",
+       "crs": "PLU",
+       "scheduledAt": "2026-10-12T08:38:00+01:00"
+      },
+      {
+       "name": "Abbey Wood",
+       "crs": "ABW",
+       "scheduledAt": "2026-10-12T08:43:00+01:00"
+      },
+      {
+       "name": "Erith",
+       "crs": "ERH",
+       "scheduledAt": "2026-10-12T08:46:00+01:00"
+      },
+      {
+       "name": "Dartford",
+       "crs": "DFD",
+       "scheduledAt": "2026-10-12T08:49:00+01:00"
+      }
+     ],
+     "directionLabel": {
+      "sign": null,
+      "heading": "E",
+      "headingBasis": "destination",
+      "bearingDeg": 107
+     }
+    },
+    {
+     "line": "Southeastern",
+     "mode": "national-rail",
+     "platform": "1",
+     "destination": "London Charing Cross",
+     "expectedAt": "2026-10-12T08:34:00+01:00",
+     "scheduledAt": "2026-10-12T08:34:00+01:00",
+     "secondsToArrive": 2038,
+     "operator": "Southeastern",
+     "status": "On time",
+     "serviceId": "202610127100007",
+     "directionEstimate": "Westbound",
+     "destinations": [
+      {
+       "name": "London Charing Cross",
+       "crs": "CHX"
+      }
+     ],
+     "operatorCode": "SE",
+     "callingPoints": [
+      {
+       "name": "Westcombe Park",
+       "crs": "WCB",
+       "scheduledAt": "2026-10-12T08:37:00+01:00",
+       "expectedAt": "2026-10-12T08:37:00+01:00"
+      },
+      {
+       "name": "Maze Hill",
+       "crs": "MZH",
+       "scheduledAt": "2026-10-12T08:40:00+01:00",
+       "expectedAt": "2026-10-12T08:40:00+01:00"
+      },
+      {
+       "name": "Greenwich",
+       "crs": "GNW",
+       "scheduledAt": "2026-10-12T08:43:00+01:00",
+       "expectedAt": "2026-10-12T08:43:00+01:00"
+      },
+      {
+       "name": "Deptford",
+       "crs": "DEP",
+       "scheduledAt": "2026-10-12T08:48:00+01:00",
+       "expectedAt": "2026-10-12T08:48:00+01:00"
+      },
+      {
+       "name": "London Bridge",
+       "crs": "LBG",
+       "scheduledAt": "2026-10-12T08:51:00+01:00",
+       "expectedAt": "2026-10-12T08:51:00+01:00"
+      },
+      {
+       "name": "London Charing Cross",
+       "crs": "CHX",
+       "scheduledAt": "2026-10-12T08:54:00+01:00",
+       "expectedAt": "2026-10-12T08:54:00+01:00"
+      }
+     ],
+     "directionLabel": {
+      "sign": null,
+      "heading": "W",
+      "headingBasis": "destination",
+      "bearingDeg": 288
+     }
+    },
+    {
+     "line": "Southeastern",
+     "mode": "national-rail",
+     "platform": "2",
+     "destination": "Dartford",
+     "expectedAt": "2026-10-12T08:39:00+01:00",
+     "scheduledAt": "2026-10-12T08:39:00+01:00",
+     "secondsToArrive": 2338,
+     "operator": "Southeastern",
+     "status": "On time",
+     "serviceId": "202610127100008",
+     "directionEstimate": "Eastbound",
+     "destinations": [
+      {
+       "name": "Dartford",
+       "crs": "DFD"
+      }
+     ],
+     "operatorCode": "SE",
+     "callingPoints": [
+      {
+       "name": "Woolwich Dockyard",
+       "crs": "WWD",
+       "scheduledAt": "2026-10-12T08:42:00+01:00",
+       "expectedAt": "2026-10-12T08:42:00+01:00"
+      },
+      {
+       "name": "Woolwich Arsenal",
+       "crs": "WWA",
+       "scheduledAt": "2026-10-12T08:45:00+01:00",
+       "expectedAt": "2026-10-12T08:45:00+01:00"
+      },
+      {
+       "name": "Plumstead",
+       "crs": "PLU",
+       "scheduledAt": "2026-10-12T08:48:00+01:00",
+       "expectedAt": "2026-10-12T08:48:00+01:00"
+      },
+      {
+       "name": "Abbey Wood",
+       "crs": "ABW",
+       "scheduledAt": "2026-10-12T08:53:00+01:00",
+       "expectedAt": "2026-10-12T08:53:00+01:00"
+      },
+      {
+       "name": "Belvedere",
+       "crs": "BVD",
+       "scheduledAt": "2026-10-12T08:56:00+01:00",
+       "expectedAt": "2026-10-12T08:56:00+01:00"
+      },
+      {
+       "name": "Erith",
+       "crs": "ERH",
+       "scheduledAt": "2026-10-12T08:59:00+01:00",
+       "expectedAt": "2026-10-12T08:59:00+01:00"
+      },
+      {
+       "name": "Dartford",
+       "crs": "DFD",
+       "scheduledAt": "2026-10-12T09:02:00+01:00",
+       "expectedAt": "2026-10-12T09:02:00+01:00"
+      }
+     ],
+     "directionLabel": {
+      "sign": null,
+      "heading": "E",
+      "headingBasis": "destination",
+      "bearingDeg": 107
+     }
+    }
+   ],
+   "messages": []
+  }
+ },
+ {
+  "path": "/v1/rail/services/202610127100001/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "1",
+    "scheduledDeparture": "2026-10-12T08:04:00+01:00",
+    "expectedDeparture": "2026-10-12T08:04:00+01:00"
+   },
+   {
+    "name": "Westcombe Park",
+    "crs": "WCB",
+    "scheduledArrival": "2026-10-12T08:07:00+01:00",
+    "expectedArrival": "2026-10-12T08:07:00+01:00"
+   },
+   {
+    "name": "Maze Hill",
+    "crs": "MZH",
+    "scheduledArrival": "2026-10-12T08:10:00+01:00",
+    "expectedArrival": "2026-10-12T08:10:00+01:00"
+   },
+   {
+    "name": "London Bridge",
+    "crs": "LBG",
+    "scheduledArrival": "2026-10-12T08:13:00+01:00",
+    "expectedArrival": "2026-10-12T08:13:00+01:00"
+   },
+   {
+    "name": "London Cannon Street",
+    "crs": "CST",
+    "scheduledArrival": "2026-10-12T08:18:00+01:00",
+    "expectedArrival": "2026-10-12T08:18:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100002/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "2",
+    "scheduledDeparture": "2026-10-12T08:09:00+01:00",
+    "expectedDeparture": "2026-10-12T08:09:00+01:00"
+   },
+   {
+    "name": "Woolwich Dockyard",
+    "crs": "WWD",
+    "scheduledArrival": "2026-10-12T08:12:00+01:00",
+    "expectedArrival": "2026-10-12T08:12:00+01:00"
+   },
+   {
+    "name": "Woolwich Arsenal",
+    "crs": "WWA",
+    "scheduledArrival": "2026-10-12T08:15:00+01:00",
+    "expectedArrival": "2026-10-12T08:15:00+01:00"
+   },
+   {
+    "name": "Plumstead",
+    "crs": "PLU",
+    "scheduledArrival": "2026-10-12T08:18:00+01:00",
+    "expectedArrival": "2026-10-12T08:18:00+01:00"
+   },
+   {
+    "name": "Abbey Wood",
+    "crs": "ABW",
+    "scheduledArrival": "2026-10-12T08:23:00+01:00",
+    "expectedArrival": "2026-10-12T08:23:00+01:00"
+   },
+   {
+    "name": "Belvedere",
+    "crs": "BVD",
+    "scheduledArrival": "2026-10-12T08:26:00+01:00",
+    "expectedArrival": "2026-10-12T08:26:00+01:00"
+   },
+   {
+    "name": "Erith",
+    "crs": "ERH",
+    "scheduledArrival": "2026-10-12T08:29:00+01:00",
+    "expectedArrival": "2026-10-12T08:29:00+01:00"
+   },
+   {
+    "name": "Dartford",
+    "crs": "DFD",
+    "scheduledArrival": "2026-10-12T08:32:00+01:00",
+    "expectedArrival": "2026-10-12T08:32:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100003/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "1",
+    "scheduledDeparture": "2026-10-12T08:13:00+01:00",
+    "expectedDeparture": "2026-10-12T08:16:00+01:00"
+   },
+   {
+    "name": "Westcombe Park",
+    "crs": "WCB",
+    "scheduledArrival": "2026-10-12T08:16:00+01:00",
+    "expectedArrival": "2026-10-12T08:19:00+01:00"
+   },
+   {
+    "name": "Maze Hill",
+    "crs": "MZH",
+    "scheduledArrival": "2026-10-12T08:19:00+01:00",
+    "expectedArrival": "2026-10-12T08:22:00+01:00"
+   },
+   {
+    "name": "Greenwich",
+    "crs": "GNW",
+    "scheduledArrival": "2026-10-12T08:22:00+01:00",
+    "expectedArrival": "2026-10-12T08:25:00+01:00"
+   },
+   {
+    "name": "Deptford",
+    "crs": "DEP",
+    "scheduledArrival": "2026-10-12T08:27:00+01:00",
+    "expectedArrival": "2026-10-12T08:30:00+01:00"
+   },
+   {
+    "name": "London Bridge",
+    "crs": "LBG",
+    "scheduledArrival": "2026-10-12T08:30:00+01:00",
+    "expectedArrival": "2026-10-12T08:33:00+01:00"
+   },
+   {
+    "name": "London Charing Cross",
+    "crs": "CHX",
+    "scheduledArrival": "2026-10-12T08:33:00+01:00",
+    "expectedArrival": "2026-10-12T08:36:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100004/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "2",
+    "scheduledDeparture": "2026-10-12T08:19:00+01:00",
+    "expectedDeparture": "2026-10-12T08:19:00+01:00"
+   },
+   {
+    "name": "Woolwich Dockyard",
+    "crs": "WWD",
+    "scheduledArrival": "2026-10-12T08:22:00+01:00",
+    "expectedArrival": "2026-10-12T08:22:00+01:00"
+   },
+   {
+    "name": "Woolwich Arsenal",
+    "crs": "WWA",
+    "scheduledArrival": "2026-10-12T08:25:00+01:00",
+    "expectedArrival": "2026-10-12T08:25:00+01:00"
+   },
+   {
+    "name": "Abbey Wood",
+    "crs": "ABW",
+    "scheduledArrival": "2026-10-12T08:28:00+01:00",
+    "expectedArrival": "2026-10-12T08:28:00+01:00"
+   },
+   {
+    "name": "Erith",
+    "crs": "ERH",
+    "scheduledArrival": "2026-10-12T08:33:00+01:00",
+    "expectedArrival": "2026-10-12T08:33:00+01:00"
+   },
+   {
+    "name": "Dartford",
+    "crs": "DFD",
+    "scheduledArrival": "2026-10-12T08:36:00+01:00",
+    "expectedArrival": "2026-10-12T08:36:00+01:00"
+   },
+   {
+    "name": "Gillingham (Kent)",
+    "crs": "GLM",
+    "scheduledArrival": "2026-10-12T08:39:00+01:00",
+    "expectedArrival": "2026-10-12T08:39:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100005/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "1",
+    "scheduledDeparture": "2026-10-12T08:24:00+01:00",
+    "expectedDeparture": "2026-10-12T08:24:00+01:00"
+   },
+   {
+    "name": "Westcombe Park",
+    "crs": "WCB",
+    "scheduledArrival": "2026-10-12T08:27:00+01:00",
+    "expectedArrival": "2026-10-12T08:27:00+01:00"
+   },
+   {
+    "name": "Maze Hill",
+    "crs": "MZH",
+    "scheduledArrival": "2026-10-12T08:30:00+01:00",
+    "expectedArrival": "2026-10-12T08:30:00+01:00"
+   },
+   {
+    "name": "London Bridge",
+    "crs": "LBG",
+    "scheduledArrival": "2026-10-12T08:33:00+01:00",
+    "expectedArrival": "2026-10-12T08:33:00+01:00"
+   },
+   {
+    "name": "London Cannon Street",
+    "crs": "CST",
+    "scheduledArrival": "2026-10-12T08:38:00+01:00",
+    "expectedArrival": "2026-10-12T08:38:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100006/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "2",
+    "scheduledDeparture": "2026-10-12T08:29:00+01:00"
+   },
+   {
+    "name": "Woolwich Dockyard",
+    "crs": "WWD",
+    "scheduledArrival": "2026-10-12T08:32:00+01:00"
+   },
+   {
+    "name": "Woolwich Arsenal",
+    "crs": "WWA",
+    "scheduledArrival": "2026-10-12T08:35:00+01:00"
+   },
+   {
+    "name": "Plumstead",
+    "crs": "PLU",
+    "scheduledArrival": "2026-10-12T08:38:00+01:00"
+   },
+   {
+    "name": "Abbey Wood",
+    "crs": "ABW",
+    "scheduledArrival": "2026-10-12T08:43:00+01:00"
+   },
+   {
+    "name": "Erith",
+    "crs": "ERH",
+    "scheduledArrival": "2026-10-12T08:46:00+01:00"
+   },
+   {
+    "name": "Dartford",
+    "crs": "DFD",
+    "scheduledArrival": "2026-10-12T08:49:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100007/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "1",
+    "scheduledDeparture": "2026-10-12T08:34:00+01:00",
+    "expectedDeparture": "2026-10-12T08:34:00+01:00"
+   },
+   {
+    "name": "Westcombe Park",
+    "crs": "WCB",
+    "scheduledArrival": "2026-10-12T08:37:00+01:00",
+    "expectedArrival": "2026-10-12T08:37:00+01:00"
+   },
+   {
+    "name": "Maze Hill",
+    "crs": "MZH",
+    "scheduledArrival": "2026-10-12T08:40:00+01:00",
+    "expectedArrival": "2026-10-12T08:40:00+01:00"
+   },
+   {
+    "name": "Greenwich",
+    "crs": "GNW",
+    "scheduledArrival": "2026-10-12T08:43:00+01:00",
+    "expectedArrival": "2026-10-12T08:43:00+01:00"
+   },
+   {
+    "name": "Deptford",
+    "crs": "DEP",
+    "scheduledArrival": "2026-10-12T08:48:00+01:00",
+    "expectedArrival": "2026-10-12T08:48:00+01:00"
+   },
+   {
+    "name": "London Bridge",
+    "crs": "LBG",
+    "scheduledArrival": "2026-10-12T08:51:00+01:00",
+    "expectedArrival": "2026-10-12T08:51:00+01:00"
+   },
+   {
+    "name": "London Charing Cross",
+    "crs": "CHX",
+    "scheduledArrival": "2026-10-12T08:54:00+01:00",
+    "expectedArrival": "2026-10-12T08:54:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/rail/services/202610127100008/calls",
+  "body": [
+   {
+    "name": "Charlton",
+    "crs": "CTN",
+    "platform": "2",
+    "scheduledDeparture": "2026-10-12T08:39:00+01:00",
+    "expectedDeparture": "2026-10-12T08:39:00+01:00"
+   },
+   {
+    "name": "Woolwich Dockyard",
+    "crs": "WWD",
+    "scheduledArrival": "2026-10-12T08:42:00+01:00",
+    "expectedArrival": "2026-10-12T08:42:00+01:00"
+   },
+   {
+    "name": "Woolwich Arsenal",
+    "crs": "WWA",
+    "scheduledArrival": "2026-10-12T08:45:00+01:00",
+    "expectedArrival": "2026-10-12T08:45:00+01:00"
+   },
+   {
+    "name": "Plumstead",
+    "crs": "PLU",
+    "scheduledArrival": "2026-10-12T08:48:00+01:00",
+    "expectedArrival": "2026-10-12T08:48:00+01:00"
+   },
+   {
+    "name": "Abbey Wood",
+    "crs": "ABW",
+    "scheduledArrival": "2026-10-12T08:53:00+01:00",
+    "expectedArrival": "2026-10-12T08:53:00+01:00"
+   },
+   {
+    "name": "Belvedere",
+    "crs": "BVD",
+    "scheduledArrival": "2026-10-12T08:56:00+01:00",
+    "expectedArrival": "2026-10-12T08:56:00+01:00"
+   },
+   {
+    "name": "Erith",
+    "crs": "ERH",
+    "scheduledArrival": "2026-10-12T08:59:00+01:00",
+    "expectedArrival": "2026-10-12T08:59:00+01:00"
+   },
+   {
+    "name": "Dartford",
+    "crs": "DFD",
+    "scheduledArrival": "2026-10-12T09:02:00+01:00",
+    "expectedArrival": "2026-10-12T09:02:00+01:00"
+   }
+  ]
+ },
+ {
+  "path": "/v1/lines/status",
+  "body": [
+   {
+    "lineId": "southeastern",
+    "lineName": "Southeastern",
+    "severity": 0,
+    "severityDescription": "Special Service",
+    "reason": "https://www.nationalrail.co.uk/service-disruptions/charlton-20261012/",
+    "isGoodService": false,
+    "notices": [
+     {
+      "severity": 0,
+      "severityDescription": "Special Service",
+      "text": "https://www.nationalrail.co.uk/service-disruptions/charlton-20261012/"
+     }
+    ]
+   },
+   {
+    "lineId": "thameslink",
+    "lineName": "Thameslink",
+    "severity": 0,
+    "severityDescription": "Special Service",
+    "reason": "https://www.nationalrail.co.uk/service-disruptions/charlton-20261012/",
+    "isGoodService": false,
+    "notices": [
+     {
+      "severity": 0,
+      "severityDescription": "Special Service",
+      "text": "https://www.nationalrail.co.uk/service-disruptions/charlton-20261012/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "path": "/v1/stations/nearby",
+  "body": [
+   {
+    "id": "CTN",
+    "name": "Charlton",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.48681,
+    "lon": 0.03126,
+    "kind": "station",
+    "distanceM": 0
+   },
+   {
+    "id": "WCB",
+    "name": "Westcombe Park",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4842,
+    "lon": 0.01839,
+    "kind": "station",
+    "distanceM": 934
+   },
+   {
+    "id": "WWD",
+    "name": "Woolwich Dockyard",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4912,
+    "lon": 0.0541,
+    "kind": "station",
+    "distanceM": 1649
+   },
+   {
+    "id": "MZH",
+    "name": "Maze Hill",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4822,
+    "lon": 0.002,
+    "kind": "station",
+    "distanceM": 2082
+   },
+   {
+    "id": "WWA",
+    "name": "Woolwich Arsenal",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4891,
+    "lon": 0.0693,
+    "kind": "station",
+    "distanceM": 2637
+   },
+   {
+    "id": "GNW",
+    "name": "Greenwich",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4781,
+    "lon": -0.0149,
+    "kind": "station",
+    "distanceM": 3328
+   },
+   {
+    "id": "PLU",
+    "name": "Plumstead",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4896,
+    "lon": 0.0845,
+    "kind": "station",
+    "distanceM": 3686
+   },
+   {
+    "id": "DEP",
+    "name": "Deptford",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4793,
+    "lon": -0.0265,
+    "kind": "station",
+    "distanceM": 4071
+   },
+   {
+    "id": "ABW",
+    "name": "Abbey Wood",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4912,
+    "lon": 0.1203,
+    "kind": "station",
+    "distanceM": 6163
+   },
+   {
+    "id": "BVD",
+    "name": "Belvedere",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.49,
+    "lon": 0.1522,
+    "kind": "station",
+    "distanceM": 8352
+   },
+   {
+    "id": "LBG",
+    "name": "London Bridge",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.5052,
+    "lon": -0.0864,
+    "kind": "station",
+    "distanceM": 8371
+   },
+   {
+    "id": "CST",
+    "name": "London Cannon Street",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.5113,
+    "lon": -0.0904,
+    "kind": "station",
+    "distanceM": 8823
+   },
+   {
+    "id": "ERH",
+    "name": "Erith",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4813,
+    "lon": 0.1763,
+    "kind": "station",
+    "distanceM": 10026
+   },
+   {
+    "id": "SLD",
+    "name": "Slade Green",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.465,
+    "lon": 0.179,
+    "kind": "station",
+    "distanceM": 10477
+   },
+   {
+    "id": "CHX",
+    "name": "London Charing Cross",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.508,
+    "lon": -0.1247,
+    "kind": "station",
+    "distanceM": 11015
+   },
+   {
+    "id": "DFD",
+    "name": "Dartford",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4476,
+    "lon": 0.2195,
+    "kind": "station",
+    "distanceM": 13698
+   },
+   {
+    "id": "GLM",
+    "name": "Gillingham (Kent)",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.386,
+    "lon": 0.551,
+    "kind": "station",
+    "distanceM": 34000
+   }
+  ]
+ },
+ {
+  "path": "/v1/stations/search",
+  "body": [
+   {
+    "id": "CTN",
+    "name": "Charlton",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.48681,
+    "lon": 0.03126,
+    "kind": "station",
+    "distanceM": 0
+   },
+   {
+    "id": "WCB",
+    "name": "Westcombe Park",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4842,
+    "lon": 0.01839,
+    "kind": "station",
+    "distanceM": 934
+   },
+   {
+    "id": "WWD",
+    "name": "Woolwich Dockyard",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4912,
+    "lon": 0.0541,
+    "kind": "station",
+    "distanceM": 1649
+   },
+   {
+    "id": "MZH",
+    "name": "Maze Hill",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4822,
+    "lon": 0.002,
+    "kind": "station",
+    "distanceM": 2082
+   },
+   {
+    "id": "WWA",
+    "name": "Woolwich Arsenal",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4891,
+    "lon": 0.0693,
+    "kind": "station",
+    "distanceM": 2637
+   },
+   {
+    "id": "GNW",
+    "name": "Greenwich",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4781,
+    "lon": -0.0149,
+    "kind": "station",
+    "distanceM": 3328
+   },
+   {
+    "id": "PLU",
+    "name": "Plumstead",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4896,
+    "lon": 0.0845,
+    "kind": "station",
+    "distanceM": 3686
+   },
+   {
+    "id": "DEP",
+    "name": "Deptford",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4793,
+    "lon": -0.0265,
+    "kind": "station",
+    "distanceM": 4071
+   },
+   {
+    "id": "ABW",
+    "name": "Abbey Wood",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4912,
+    "lon": 0.1203,
+    "kind": "station",
+    "distanceM": 6163
+   },
+   {
+    "id": "BVD",
+    "name": "Belvedere",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.49,
+    "lon": 0.1522,
+    "kind": "station",
+    "distanceM": 8352
+   },
+   {
+    "id": "LBG",
+    "name": "London Bridge",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.5052,
+    "lon": -0.0864,
+    "kind": "station",
+    "distanceM": 8371
+   },
+   {
+    "id": "CST",
+    "name": "London Cannon Street",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.5113,
+    "lon": -0.0904,
+    "kind": "station",
+    "distanceM": 8823
+   },
+   {
+    "id": "ERH",
+    "name": "Erith",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4813,
+    "lon": 0.1763,
+    "kind": "station",
+    "distanceM": 10026
+   },
+   {
+    "id": "SLD",
+    "name": "Slade Green",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.465,
+    "lon": 0.179,
+    "kind": "station",
+    "distanceM": 10477
+   },
+   {
+    "id": "CHX",
+    "name": "London Charing Cross",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.508,
+    "lon": -0.1247,
+    "kind": "station",
+    "distanceM": 11015
+   },
+   {
+    "id": "DFD",
+    "name": "Dartford",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.4476,
+    "lon": 0.2195,
+    "kind": "station",
+    "distanceM": 13698
+   },
+   {
+    "id": "GLM",
+    "name": "Gillingham (Kent)",
+    "modes": [
+     "national-rail"
+    ],
+    "lat": 51.386,
+    "lon": 0.551,
+    "kind": "station",
+    "distanceM": 34000
+   }
+  ]
+ },
+ {
+  "path": "/v1/stations/CTN/arrivals",
+  "body": [
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "London Cannon Street",
+    "expectedAt": "2026-10-12T08:04:00+01:00",
+    "scheduledAt": "2026-10-12T08:04:00+01:00",
+    "secondsToArrive": 238,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100001",
+    "directionEstimate": "Westbound",
+    "destinations": [
+     {
+      "name": "London Cannon Street",
+      "crs": "CST"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Westcombe Park",
+      "crs": "WCB",
+      "scheduledAt": "2026-10-12T08:07:00+01:00",
+      "expectedAt": "2026-10-12T08:07:00+01:00"
+     },
+     {
+      "name": "Maze Hill",
+      "crs": "MZH",
+      "scheduledAt": "2026-10-12T08:10:00+01:00",
+      "expectedAt": "2026-10-12T08:10:00+01:00"
+     },
+     {
+      "name": "London Bridge",
+      "crs": "LBG",
+      "scheduledAt": "2026-10-12T08:13:00+01:00",
+      "expectedAt": "2026-10-12T08:13:00+01:00"
+     },
+     {
+      "name": "London Cannon Street",
+      "crs": "CST",
+      "scheduledAt": "2026-10-12T08:18:00+01:00",
+      "expectedAt": "2026-10-12T08:18:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "W",
+     "headingBasis": "destination",
+     "bearingDeg": 288
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "2",
+    "destination": "Dartford",
+    "expectedAt": "2026-10-12T08:09:00+01:00",
+    "scheduledAt": "2026-10-12T08:09:00+01:00",
+    "secondsToArrive": 538,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100002",
+    "directionEstimate": "Eastbound",
+    "destinations": [
+     {
+      "name": "Dartford",
+      "crs": "DFD"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Woolwich Dockyard",
+      "crs": "WWD",
+      "scheduledAt": "2026-10-12T08:12:00+01:00",
+      "expectedAt": "2026-10-12T08:12:00+01:00"
+     },
+     {
+      "name": "Woolwich Arsenal",
+      "crs": "WWA",
+      "scheduledAt": "2026-10-12T08:15:00+01:00",
+      "expectedAt": "2026-10-12T08:15:00+01:00"
+     },
+     {
+      "name": "Plumstead",
+      "crs": "PLU",
+      "scheduledAt": "2026-10-12T08:18:00+01:00",
+      "expectedAt": "2026-10-12T08:18:00+01:00"
+     },
+     {
+      "name": "Abbey Wood",
+      "crs": "ABW",
+      "scheduledAt": "2026-10-12T08:23:00+01:00",
+      "expectedAt": "2026-10-12T08:23:00+01:00"
+     },
+     {
+      "name": "Belvedere",
+      "crs": "BVD",
+      "scheduledAt": "2026-10-12T08:26:00+01:00",
+      "expectedAt": "2026-10-12T08:26:00+01:00"
+     },
+     {
+      "name": "Erith",
+      "crs": "ERH",
+      "scheduledAt": "2026-10-12T08:29:00+01:00",
+      "expectedAt": "2026-10-12T08:29:00+01:00"
+     },
+     {
+      "name": "Dartford",
+      "crs": "DFD",
+      "scheduledAt": "2026-10-12T08:32:00+01:00",
+      "expectedAt": "2026-10-12T08:32:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "E",
+     "headingBasis": "destination",
+     "bearingDeg": 107
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "London Charing Cross",
+    "expectedAt": "2026-10-12T08:16:00+01:00",
+    "scheduledAt": "2026-10-12T08:13:00+01:00",
+    "secondsToArrive": 958,
+    "operator": "Southeastern",
+    "status": "Delayed",
+    "serviceId": "202610127100003",
+    "directionEstimate": "Westbound",
+    "destinations": [
+     {
+      "name": "London Charing Cross",
+      "crs": "CHX"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Westcombe Park",
+      "crs": "WCB",
+      "scheduledAt": "2026-10-12T08:16:00+01:00",
+      "expectedAt": "2026-10-12T08:19:00+01:00"
+     },
+     {
+      "name": "Maze Hill",
+      "crs": "MZH",
+      "scheduledAt": "2026-10-12T08:19:00+01:00",
+      "expectedAt": "2026-10-12T08:22:00+01:00"
+     },
+     {
+      "name": "Greenwich",
+      "crs": "GNW",
+      "scheduledAt": "2026-10-12T08:22:00+01:00",
+      "expectedAt": "2026-10-12T08:25:00+01:00"
+     },
+     {
+      "name": "Deptford",
+      "crs": "DEP",
+      "scheduledAt": "2026-10-12T08:27:00+01:00",
+      "expectedAt": "2026-10-12T08:30:00+01:00"
+     },
+     {
+      "name": "London Bridge",
+      "crs": "LBG",
+      "scheduledAt": "2026-10-12T08:30:00+01:00",
+      "expectedAt": "2026-10-12T08:33:00+01:00"
+     },
+     {
+      "name": "London Charing Cross",
+      "crs": "CHX",
+      "scheduledAt": "2026-10-12T08:33:00+01:00",
+      "expectedAt": "2026-10-12T08:36:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "W",
+     "headingBasis": "destination",
+     "bearingDeg": 288
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "2",
+    "destination": "Gillingham (Kent)",
+    "expectedAt": "2026-10-12T08:19:00+01:00",
+    "scheduledAt": "2026-10-12T08:19:00+01:00",
+    "secondsToArrive": 1138,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100004",
+    "directionEstimate": "Eastbound",
+    "destinations": [
+     {
+      "name": "Gillingham (Kent)",
+      "crs": "GLM"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Woolwich Dockyard",
+      "crs": "WWD",
+      "scheduledAt": "2026-10-12T08:22:00+01:00",
+      "expectedAt": "2026-10-12T08:22:00+01:00"
+     },
+     {
+      "name": "Woolwich Arsenal",
+      "crs": "WWA",
+      "scheduledAt": "2026-10-12T08:25:00+01:00",
+      "expectedAt": "2026-10-12T08:25:00+01:00"
+     },
+     {
+      "name": "Abbey Wood",
+      "crs": "ABW",
+      "scheduledAt": "2026-10-12T08:28:00+01:00",
+      "expectedAt": "2026-10-12T08:28:00+01:00"
+     },
+     {
+      "name": "Erith",
+      "crs": "ERH",
+      "scheduledAt": "2026-10-12T08:33:00+01:00",
+      "expectedAt": "2026-10-12T08:33:00+01:00"
+     },
+     {
+      "name": "Dartford",
+      "crs": "DFD",
+      "scheduledAt": "2026-10-12T08:36:00+01:00",
+      "expectedAt": "2026-10-12T08:36:00+01:00"
+     },
+     {
+      "name": "Gillingham (Kent)",
+      "crs": "GLM",
+      "scheduledAt": "2026-10-12T08:39:00+01:00",
+      "expectedAt": "2026-10-12T08:39:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "E",
+     "headingBasis": "destination",
+     "bearingDeg": 107
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "London Cannon Street",
+    "expectedAt": "2026-10-12T08:24:00+01:00",
+    "scheduledAt": "2026-10-12T08:24:00+01:00",
+    "secondsToArrive": 1438,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100005",
+    "directionEstimate": "Westbound",
+    "destinations": [
+     {
+      "name": "London Cannon Street",
+      "crs": "CST"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Westcombe Park",
+      "crs": "WCB",
+      "scheduledAt": "2026-10-12T08:27:00+01:00",
+      "expectedAt": "2026-10-12T08:27:00+01:00"
+     },
+     {
+      "name": "Maze Hill",
+      "crs": "MZH",
+      "scheduledAt": "2026-10-12T08:30:00+01:00",
+      "expectedAt": "2026-10-12T08:30:00+01:00"
+     },
+     {
+      "name": "London Bridge",
+      "crs": "LBG",
+      "scheduledAt": "2026-10-12T08:33:00+01:00",
+      "expectedAt": "2026-10-12T08:33:00+01:00"
+     },
+     {
+      "name": "London Cannon Street",
+      "crs": "CST",
+      "scheduledAt": "2026-10-12T08:38:00+01:00",
+      "expectedAt": "2026-10-12T08:38:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "W",
+     "headingBasis": "destination",
+     "bearingDeg": 288
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "2",
+    "destination": "Dartford",
+    "expectedAt": "",
+    "scheduledAt": "2026-10-12T08:29:00+01:00",
+    "secondsToArrive": 1738,
+    "operator": "Southeastern",
+    "status": "Cancelled",
+    "serviceId": "202610127100006",
+    "directionEstimate": "Eastbound",
+    "destinations": [
+     {
+      "name": "Dartford",
+      "crs": "DFD"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Woolwich Dockyard",
+      "crs": "WWD",
+      "scheduledAt": "2026-10-12T08:32:00+01:00"
+     },
+     {
+      "name": "Woolwich Arsenal",
+      "crs": "WWA",
+      "scheduledAt": "2026-10-12T08:35:00+01:00"
+     },
+     {
+      "name": "Plumstead",
+      "crs": "PLU",
+      "scheduledAt": "2026-10-12T08:38:00+01:00"
+     },
+     {
+      "name": "Abbey Wood",
+      "crs": "ABW",
+      "scheduledAt": "2026-10-12T08:43:00+01:00"
+     },
+     {
+      "name": "Erith",
+      "crs": "ERH",
+      "scheduledAt": "2026-10-12T08:46:00+01:00"
+     },
+     {
+      "name": "Dartford",
+      "crs": "DFD",
+      "scheduledAt": "2026-10-12T08:49:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "E",
+     "headingBasis": "destination",
+     "bearingDeg": 107
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "London Charing Cross",
+    "expectedAt": "2026-10-12T08:34:00+01:00",
+    "scheduledAt": "2026-10-12T08:34:00+01:00",
+    "secondsToArrive": 2038,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100007",
+    "directionEstimate": "Westbound",
+    "destinations": [
+     {
+      "name": "London Charing Cross",
+      "crs": "CHX"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Westcombe Park",
+      "crs": "WCB",
+      "scheduledAt": "2026-10-12T08:37:00+01:00",
+      "expectedAt": "2026-10-12T08:37:00+01:00"
+     },
+     {
+      "name": "Maze Hill",
+      "crs": "MZH",
+      "scheduledAt": "2026-10-12T08:40:00+01:00",
+      "expectedAt": "2026-10-12T08:40:00+01:00"
+     },
+     {
+      "name": "Greenwich",
+      "crs": "GNW",
+      "scheduledAt": "2026-10-12T08:43:00+01:00",
+      "expectedAt": "2026-10-12T08:43:00+01:00"
+     },
+     {
+      "name": "Deptford",
+      "crs": "DEP",
+      "scheduledAt": "2026-10-12T08:48:00+01:00",
+      "expectedAt": "2026-10-12T08:48:00+01:00"
+     },
+     {
+      "name": "London Bridge",
+      "crs": "LBG",
+      "scheduledAt": "2026-10-12T08:51:00+01:00",
+      "expectedAt": "2026-10-12T08:51:00+01:00"
+     },
+     {
+      "name": "London Charing Cross",
+      "crs": "CHX",
+      "scheduledAt": "2026-10-12T08:54:00+01:00",
+      "expectedAt": "2026-10-12T08:54:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "W",
+     "headingBasis": "destination",
+     "bearingDeg": 288
+    }
+   },
+   {
+    "line": "Southeastern",
+    "mode": "national-rail",
+    "platform": "2",
+    "destination": "Dartford",
+    "expectedAt": "2026-10-12T08:39:00+01:00",
+    "scheduledAt": "2026-10-12T08:39:00+01:00",
+    "secondsToArrive": 2338,
+    "operator": "Southeastern",
+    "status": "On time",
+    "serviceId": "202610127100008",
+    "directionEstimate": "Eastbound",
+    "destinations": [
+     {
+      "name": "Dartford",
+      "crs": "DFD"
+     }
+    ],
+    "operatorCode": "SE",
+    "callingPoints": [
+     {
+      "name": "Woolwich Dockyard",
+      "crs": "WWD",
+      "scheduledAt": "2026-10-12T08:42:00+01:00",
+      "expectedAt": "2026-10-12T08:42:00+01:00"
+     },
+     {
+      "name": "Woolwich Arsenal",
+      "crs": "WWA",
+      "scheduledAt": "2026-10-12T08:45:00+01:00",
+      "expectedAt": "2026-10-12T08:45:00+01:00"
+     },
+     {
+      "name": "Plumstead",
+      "crs": "PLU",
+      "scheduledAt": "2026-10-12T08:48:00+01:00",
+      "expectedAt": "2026-10-12T08:48:00+01:00"
+     },
+     {
+      "name": "Abbey Wood",
+      "crs": "ABW",
+      "scheduledAt": "2026-10-12T08:53:00+01:00",
+      "expectedAt": "2026-10-12T08:53:00+01:00"
+     },
+     {
+      "name": "Belvedere",
+      "crs": "BVD",
+      "scheduledAt": "2026-10-12T08:56:00+01:00",
+      "expectedAt": "2026-10-12T08:56:00+01:00"
+     },
+     {
+      "name": "Erith",
+      "crs": "ERH",
+      "scheduledAt": "2026-10-12T08:59:00+01:00",
+      "expectedAt": "2026-10-12T08:59:00+01:00"
+     },
+     {
+      "name": "Dartford",
+      "crs": "DFD",
+      "scheduledAt": "2026-10-12T09:02:00+01:00",
+      "expectedAt": "2026-10-12T09:02:00+01:00"
+     }
+    ],
+    "directionLabel": {
+     "sign": null,
+     "heading": "E",
+     "headingBasis": "destination",
+     "bearingDeg": 107
+    }
+   }
+  ]
+ },
+ {
+  "path": "/v1/stations/HUBWHM/board",
+  "body": {
+   "board": "departures",
+   "generatedAt": "2026-10-12T07:00:00Z",
+   "rows": [
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "5",
+     "direction": "Westbound",
+     "destination": "Stanmore Underground Station",
+     "expectedAt": "2026-10-12T07:00:29Z",
+     "scheduledAt": "2026-10-12T07:00:29Z",
+     "secondsToArrive": 29,
+     "currentLocation": "Between Stratford and West Ham",
+     "vehicleId": "326",
+     "directionLabel": {
+      "sign": "Westbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTM",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "2",
+     "direction": "Eastbound",
+     "destination": "Dagenham East Underground Station",
+     "expectedAt": "2026-10-12T07:00:59Z",
+     "scheduledAt": "2026-10-12T07:00:59Z",
+     "secondsToArrive": 59,
+     "currentLocation": "At Bromley-by-Bow Platform 2",
+     "vehicleId": "017",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationId": "940GZZLUDGE",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:01:29Z",
+     "scheduledAt": "2026-10-12T07:01:29Z",
+     "secondsToArrive": 89,
+     "currentLocation": "Between Canning Town and West Ham",
+     "vehicleId": "333",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "DLR",
+     "mode": "dlr",
+     "platform": "4",
+     "destination": "Stratford International DLR Station",
+     "expectedAt": "2026-10-12T07:02:55Z",
+     "scheduledAt": "2026-10-12T07:02:55Z",
+     "secondsToArrive": 175,
+     "directionEstimate": "Northbound",
+     "directionLabel": {
+      "sign": null,
+      "heading": "NW",
+      "headingBasis": "destination",
+      "bearingDeg": 333
+     },
+     "stopId": "940GZZDLWHM",
+     "lineId": "dlr",
+     "destinationId": "940GZZDLSIT",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:02:58Z",
+     "scheduledAt": "2026-10-12T07:02:58Z",
+     "secondsToArrive": 178,
+     "currentLocation": "Approaching Canning Town",
+     "vehicleId": "313",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Hammersmith & City",
+     "mode": "tube",
+     "platform": "1",
+     "direction": "Westbound",
+     "destination": "Hammersmith (H&C Line) Underground Station",
+     "expectedAt": "2026-10-12T07:02:59Z",
+     "scheduledAt": "2026-10-12T07:02:59Z",
+     "secondsToArrive": 179,
+     "currentLocation": "At Upton Park Platform 1",
+     "vehicleId": "276",
+     "directionLabel": {
+      "sign": "Westbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "hammersmith-city",
+     "destinationId": "940GZZLUHSC",
+     "timeBasis": "live"
+    },
+    {
+     "line": "DLR",
+     "mode": "dlr",
+     "platform": "3",
+     "destination": "Woolwich Arsenal DLR Station",
+     "expectedAt": "2026-10-12T07:03:55Z",
+     "scheduledAt": "2026-10-12T07:03:55Z",
+     "secondsToArrive": 235,
+     "directionEstimate": "Eastbound",
+     "directionLabel": {
+      "sign": null,
+      "heading": "SE",
+      "headingBasis": "destination",
+      "bearingDeg": 133
+     },
+     "stopId": "940GZZDLWHM",
+     "lineId": "dlr",
+     "destinationId": "940GZZDLWLA",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:03:58Z",
+     "scheduledAt": "2026-10-12T07:03:58Z",
+     "secondsToArrive": 238,
+     "currentLocation": "Left North Greenwich",
+     "vehicleId": "312",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "1",
+     "direction": "Westbound",
+     "destination": "Richmond Underground Station",
+     "expectedAt": "2026-10-12T07:03:59Z",
+     "scheduledAt": "2026-10-12T07:03:59Z",
+     "secondsToArrive": 239,
+     "currentLocation": "At East Ham Platform 1",
+     "vehicleId": "037",
+     "directionLabel": {
+      "sign": "Westbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationId": "940GZZLURMD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "2",
+     "direction": "Eastbound",
+     "destination": "Upminster Underground Station",
+     "expectedAt": "2026-10-12T07:06:58Z",
+     "scheduledAt": "2026-10-12T07:06:58Z",
+     "secondsToArrive": 418,
+     "currentLocation": "At Stepney Green Platform 2",
+     "vehicleId": "021",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationId": "940GZZLUUPM",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:06:58Z",
+     "scheduledAt": "2026-10-12T07:06:58Z",
+     "secondsToArrive": 418,
+     "currentLocation": "Left Canary Wharf",
+     "vehicleId": "325",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "2",
+     "direction": "Eastbound",
+     "destination": "Upminster Underground Station",
+     "expectedAt": "2026-10-12T07:07:58Z",
+     "scheduledAt": "2026-10-12T07:07:58Z",
+     "secondsToArrive": 478,
+     "currentLocation": "At Whitechapel Platform 1",
+     "vehicleId": "057",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationId": "940GZZLUUPM",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:08:58Z",
+     "scheduledAt": "2026-10-12T07:08:58Z",
+     "secondsToArrive": 538,
+     "currentLocation": "Between Canada Water and Canary Wharf",
+     "vehicleId": "134",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Hammersmith & City",
+     "mode": "tube",
+     "platform": "2",
+     "direction": "Eastbound",
+     "destination": "Barking Underground Station",
+     "expectedAt": "2026-10-12T07:08:59Z",
+     "scheduledAt": "2026-10-12T07:08:59Z",
+     "secondsToArrive": 539,
+     "currentLocation": "Between Aldgate East and Whitechapel",
+     "vehicleId": "171",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "hammersmith-city",
+     "destinationId": "940GZZLUBKG",
+     "timeBasis": "live"
+    },
+    {
+     "line": "c2c",
+     "mode": "national-rail",
+     "platform": "1",
+     "destination": "Shoeburyness",
+     "expectedAt": "2026-10-14T08:20:00+01:00",
+     "scheduledAt": "2026-10-14T08:20:00+01:00",
+     "secondsToArrive": 600,
+     "operator": "c2c",
+     "status": "On time",
+     "serviceId": "202610148100001",
+     "directionEstimate": "Eastbound",
+     "destinations": [
+      {
+       "name": "Shoeburyness",
+       "crs": "SRY"
+      }
+     ],
+     "coaches": 12,
+     "operatorCode": "CC",
+     "startsHere": true,
+     "directionLabel": {
+      "sign": null,
+      "heading": "E",
+      "headingBasis": "destination",
+      "bearingDeg": 89
+     },
+     "timeBasis": "live"
+    },
+    {
+     "line": "DLR",
+     "mode": "dlr",
+     "platform": "4",
+     "destination": "Stratford International DLR Station",
+     "expectedAt": "2026-10-12T07:11:55Z",
+     "scheduledAt": "2026-10-12T07:11:55Z",
+     "secondsToArrive": 715,
+     "directionEstimate": "Northbound",
+     "directionLabel": {
+      "sign": null,
+      "heading": "NW",
+      "headingBasis": "destination",
+      "bearingDeg": 333
+     },
+     "stopId": "940GZZDLWHM",
+     "lineId": "dlr",
+     "destinationId": "940GZZDLSIT",
+     "timeBasis": "live"
+    },
+    {
+     "line": "DLR",
+     "mode": "dlr",
+     "platform": "3",
+     "destination": "Woolwich Arsenal DLR Station",
+     "expectedAt": "2026-10-12T07:12:55Z",
+     "scheduledAt": "2026-10-12T07:12:55Z",
+     "secondsToArrive": 775,
+     "directionEstimate": "Eastbound",
+     "directionLabel": {
+      "sign": null,
+      "heading": "SE",
+      "headingBasis": "destination",
+      "bearingDeg": 133
+     },
+     "stopId": "940GZZDLWHM",
+     "lineId": "dlr",
+     "destinationId": "940GZZDLWLA",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "1",
+     "direction": "Westbound",
+     "destination": "Richmond Underground Station",
+     "expectedAt": "2026-10-12T07:13:59Z",
+     "scheduledAt": "2026-10-12T07:13:59Z",
+     "secondsToArrive": 839,
+     "currentLocation": "At Becontree Platform 1",
+     "vehicleId": "062",
+     "directionLabel": {
+      "sign": "Westbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationId": "940GZZLURMD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:14:58Z",
+     "scheduledAt": "2026-10-12T07:14:58Z",
+     "secondsToArrive": 898,
+     "currentLocation": "At London Bridge Platform 4",
+     "vehicleId": "357",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "2",
+     "direction": "Eastbound",
+     "destination": "Barking Underground Station",
+     "expectedAt": "2026-10-12T07:15:58Z",
+     "scheduledAt": "2026-10-12T07:15:58Z",
+     "secondsToArrive": 958,
+     "currentLocation": "At Mansion House Platform 3",
+     "vehicleId": "063",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationId": "940GZZLUBKG",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:15:58Z",
+     "scheduledAt": "2026-10-12T07:15:58Z",
+     "secondsToArrive": 958,
+     "currentLocation": "Approaching London Bridge",
+     "vehicleId": "310",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Hammersmith & City",
+     "mode": "tube",
+     "platform": "1",
+     "direction": "Westbound",
+     "destination": "Hammersmith (H&C Line) Underground Station",
+     "expectedAt": "2026-10-12T07:16:58Z",
+     "scheduledAt": "2026-10-12T07:16:58Z",
+     "secondsToArrive": 1018,
+     "currentLocation": "Barking Sidings",
+     "vehicleId": "263",
+     "directionLabel": {
+      "sign": "Westbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "hammersmith-city",
+     "destinationId": "940GZZLUHSC",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "2",
+     "direction": "Eastbound",
+     "destination": "Upminster Underground Station",
+     "expectedAt": "2026-10-12T07:17:58Z",
+     "scheduledAt": "2026-10-12T07:17:58Z",
+     "secondsToArrive": 1078,
+     "currentLocation": "At Blackfriars Platform 2",
+     "vehicleId": "046",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationId": "940GZZLUUPM",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "2",
+     "direction": "Eastbound",
+     "destination": "Upminster Underground Station",
+     "expectedAt": "2026-10-12T07:18:58Z",
+     "scheduledAt": "2026-10-12T07:18:58Z",
+     "secondsToArrive": 1138,
+     "currentLocation": "Left Temple",
+     "vehicleId": "022",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationId": "940GZZLUUPM",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:18:58Z",
+     "scheduledAt": "2026-10-12T07:18:58Z",
+     "secondsToArrive": 1138,
+     "currentLocation": "At Waterloo Platform 6",
+     "vehicleId": "317",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Hammersmith & City",
+     "mode": "tube",
+     "platform": "1",
+     "direction": "Westbound",
+     "destination": "Hammersmith (H&C Line) Underground Station",
+     "expectedAt": "2026-10-12T07:18:59Z",
+     "scheduledAt": "2026-10-12T07:18:59Z",
+     "secondsToArrive": 1139,
+     "currentLocation": "Barking Sidings",
+     "vehicleId": "261",
+     "directionLabel": {
+      "sign": "Westbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "hammersmith-city",
+     "destinationId": "940GZZLUHSC",
+     "timeBasis": "live"
+    },
+    {
+     "line": "DLR",
+     "mode": "dlr",
+     "platform": "4",
+     "destination": "Stratford International DLR Station",
+     "expectedAt": "2026-10-12T07:20:55Z",
+     "scheduledAt": "2026-10-12T07:20:55Z",
+     "secondsToArrive": 1255,
+     "directionEstimate": "Northbound",
+     "directionLabel": {
+      "sign": null,
+      "heading": "NW",
+      "headingBasis": "destination",
+      "bearingDeg": 333
+     },
+     "stopId": "940GZZDLWHM",
+     "lineId": "dlr",
+     "destinationId": "940GZZDLSIT",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "2",
+     "direction": "Eastbound",
+     "destination": "Dagenham East Underground Station",
+     "expectedAt": "2026-10-12T07:20:58Z",
+     "scheduledAt": "2026-10-12T07:20:58Z",
+     "secondsToArrive": 1258,
+     "currentLocation": "Between Embankment and Temple",
+     "vehicleId": "045",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationId": "940GZZLUDGE",
+     "timeBasis": "live"
+    },
+    {
+     "line": "DLR",
+     "mode": "dlr",
+     "platform": "3",
+     "destination": "Woolwich Arsenal DLR Station",
+     "expectedAt": "2026-10-12T07:21:55Z",
+     "scheduledAt": "2026-10-12T07:21:55Z",
+     "secondsToArrive": 1315,
+     "directionEstimate": "Eastbound",
+     "directionLabel": {
+      "sign": null,
+      "heading": "SE",
+      "headingBasis": "destination",
+      "bearingDeg": 133
+     },
+     "stopId": "940GZZDLWHM",
+     "lineId": "dlr",
+     "destinationId": "940GZZDLWLA",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Hammersmith & City",
+     "mode": "tube",
+     "platform": "2",
+     "direction": "Eastbound",
+     "destination": "Barking Underground Station",
+     "expectedAt": "2026-10-12T07:21:58Z",
+     "scheduledAt": "2026-10-12T07:21:58Z",
+     "secondsToArrive": 1318,
+     "currentLocation": "Left Farringdon",
+     "vehicleId": "265",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "hammersmith-city",
+     "destinationId": "940GZZLUBKG",
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:22:58Z",
+     "scheduledAt": "2026-10-12T07:22:58Z",
+     "secondsToArrive": 1378,
+     "currentLocation": "Between Bond Street and Green Park",
+     "vehicleId": "135",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "2",
+     "direction": "Eastbound",
+     "destination": "Upminster Underground Station",
+     "expectedAt": "2026-10-12T07:23:58Z",
+     "scheduledAt": "2026-10-12T07:23:58Z",
+     "secondsToArrive": 1438,
+     "currentLocation": "Between Westminster and Embankment",
+     "vehicleId": "047",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationId": "940GZZLUUPM",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "1",
+     "direction": "Westbound",
+     "destination": "Check Front of Train",
+     "expectedAt": "2026-10-12T07:24:59Z",
+     "scheduledAt": "2026-10-12T07:24:59Z",
+     "secondsToArrive": 1499,
+     "currentLocation": "At Plaistow Platform 2",
+     "vehicleId": "041",
+     "directionLabel": {
+      "sign": "Westbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationIsPlaceholder": true,
+     "alsoLines": [
+      "Hammersmith & City"
+     ],
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:26:58Z",
+     "scheduledAt": "2026-10-12T07:26:58Z",
+     "secondsToArrive": 1618,
+     "currentLocation": "Between Baker Street and Bond Street",
+     "vehicleId": "354",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    },
+    {
+     "line": "District",
+     "mode": "tube",
+     "platform": "1",
+     "direction": "Westbound",
+     "destination": "Check Front of Train",
+     "expectedAt": "2026-10-12T07:27:59Z",
+     "scheduledAt": "2026-10-12T07:27:59Z",
+     "secondsToArrive": 1679,
+     "currentLocation": "Barking Sidings",
+     "vehicleId": "262",
+     "directionLabel": {
+      "sign": "Westbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "district",
+     "destinationIsPlaceholder": true,
+     "alsoLines": [
+      "Hammersmith & City"
+     ],
+     "timeBasis": "live"
+    },
+    {
+     "line": "Jubilee",
+     "mode": "tube",
+     "platform": "6",
+     "direction": "Eastbound",
+     "destination": "Stratford Underground Station",
+     "expectedAt": "2026-10-12T07:28:58Z",
+     "scheduledAt": "2026-10-12T07:28:58Z",
+     "secondsToArrive": 1738,
+     "currentLocation": "Between St. John Wood and Baker Street",
+     "vehicleId": "336",
+     "directionLabel": {
+      "sign": "Eastbound",
+      "heading": null,
+      "headingBasis": null,
+      "bearingDeg": null
+     },
+     "stopId": "940GZZLUWHM",
+     "lineId": "jubilee",
+     "destinationId": "940GZZLUSTD",
+     "timeBasis": "live"
+    }
+   ],
+   "messages": [],
+   "stopStatus": "live",
+   "lines": [
+    {
+     "id": "district",
+     "name": "District"
+    },
+    {
+     "id": "dlr",
+     "name": "DLR"
+    },
+    {
+     "id": "hammersmith-city",
+     "name": "Hammersmith & City"
+    },
+    {
+     "id": "jubilee",
+     "name": "Jubilee"
+    }
+   ]
+  }
+ },
+ {
+  "path": "/v1/stations/HUBWHM/arrivals",
+  "body": [
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "5",
+    "direction": "Westbound",
+    "destination": "Stanmore Underground Station",
+    "expectedAt": "2026-10-12T07:00:29Z",
+    "scheduledAt": "2026-10-12T07:00:29Z",
+    "secondsToArrive": 29,
+    "currentLocation": "Between Stratford and West Ham",
+    "vehicleId": "326",
+    "directionLabel": {
+     "sign": "Westbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTM",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "2",
+    "direction": "Eastbound",
+    "destination": "Dagenham East Underground Station",
+    "expectedAt": "2026-10-12T07:00:59Z",
+    "scheduledAt": "2026-10-12T07:00:59Z",
+    "secondsToArrive": 59,
+    "currentLocation": "At Bromley-by-Bow Platform 2",
+    "vehicleId": "017",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationId": "940GZZLUDGE",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:01:29Z",
+    "scheduledAt": "2026-10-12T07:01:29Z",
+    "secondsToArrive": 89,
+    "currentLocation": "Between Canning Town and West Ham",
+    "vehicleId": "333",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "DLR",
+    "mode": "dlr",
+    "platform": "4",
+    "destination": "Stratford International DLR Station",
+    "expectedAt": "2026-10-12T07:02:55Z",
+    "scheduledAt": "2026-10-12T07:02:55Z",
+    "secondsToArrive": 175,
+    "directionEstimate": "Northbound",
+    "directionLabel": {
+     "sign": null,
+     "heading": "NW",
+     "headingBasis": "destination",
+     "bearingDeg": 333
+    },
+    "stopId": "940GZZDLWHM",
+    "lineId": "dlr",
+    "destinationId": "940GZZDLSIT",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:02:58Z",
+    "scheduledAt": "2026-10-12T07:02:58Z",
+    "secondsToArrive": 178,
+    "currentLocation": "Approaching Canning Town",
+    "vehicleId": "313",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Hammersmith & City",
+    "mode": "tube",
+    "platform": "1",
+    "direction": "Westbound",
+    "destination": "Hammersmith (H&C Line) Underground Station",
+    "expectedAt": "2026-10-12T07:02:59Z",
+    "scheduledAt": "2026-10-12T07:02:59Z",
+    "secondsToArrive": 179,
+    "currentLocation": "At Upton Park Platform 1",
+    "vehicleId": "276",
+    "directionLabel": {
+     "sign": "Westbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "hammersmith-city",
+    "destinationId": "940GZZLUHSC",
+    "timeBasis": "live"
+   },
+   {
+    "line": "DLR",
+    "mode": "dlr",
+    "platform": "3",
+    "destination": "Woolwich Arsenal DLR Station",
+    "expectedAt": "2026-10-12T07:03:55Z",
+    "scheduledAt": "2026-10-12T07:03:55Z",
+    "secondsToArrive": 235,
+    "directionEstimate": "Eastbound",
+    "directionLabel": {
+     "sign": null,
+     "heading": "SE",
+     "headingBasis": "destination",
+     "bearingDeg": 133
+    },
+    "stopId": "940GZZDLWHM",
+    "lineId": "dlr",
+    "destinationId": "940GZZDLWLA",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:03:58Z",
+    "scheduledAt": "2026-10-12T07:03:58Z",
+    "secondsToArrive": 238,
+    "currentLocation": "Left North Greenwich",
+    "vehicleId": "312",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "1",
+    "direction": "Westbound",
+    "destination": "Richmond Underground Station",
+    "expectedAt": "2026-10-12T07:03:59Z",
+    "scheduledAt": "2026-10-12T07:03:59Z",
+    "secondsToArrive": 239,
+    "currentLocation": "At East Ham Platform 1",
+    "vehicleId": "037",
+    "directionLabel": {
+     "sign": "Westbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationId": "940GZZLURMD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "2",
+    "direction": "Eastbound",
+    "destination": "Upminster Underground Station",
+    "expectedAt": "2026-10-12T07:06:58Z",
+    "scheduledAt": "2026-10-12T07:06:58Z",
+    "secondsToArrive": 418,
+    "currentLocation": "At Stepney Green Platform 2",
+    "vehicleId": "021",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationId": "940GZZLUUPM",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:06:58Z",
+    "scheduledAt": "2026-10-12T07:06:58Z",
+    "secondsToArrive": 418,
+    "currentLocation": "Left Canary Wharf",
+    "vehicleId": "325",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "2",
+    "direction": "Eastbound",
+    "destination": "Upminster Underground Station",
+    "expectedAt": "2026-10-12T07:07:58Z",
+    "scheduledAt": "2026-10-12T07:07:58Z",
+    "secondsToArrive": 478,
+    "currentLocation": "At Whitechapel Platform 1",
+    "vehicleId": "057",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationId": "940GZZLUUPM",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:08:58Z",
+    "scheduledAt": "2026-10-12T07:08:58Z",
+    "secondsToArrive": 538,
+    "currentLocation": "Between Canada Water and Canary Wharf",
+    "vehicleId": "134",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Hammersmith & City",
+    "mode": "tube",
+    "platform": "2",
+    "direction": "Eastbound",
+    "destination": "Barking Underground Station",
+    "expectedAt": "2026-10-12T07:08:59Z",
+    "scheduledAt": "2026-10-12T07:08:59Z",
+    "secondsToArrive": 539,
+    "currentLocation": "Between Aldgate East and Whitechapel",
+    "vehicleId": "171",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "hammersmith-city",
+    "destinationId": "940GZZLUBKG",
+    "timeBasis": "live"
+   },
+   {
+    "line": "c2c",
+    "mode": "national-rail",
+    "platform": "1",
+    "destination": "Shoeburyness",
+    "expectedAt": "2026-10-14T08:20:00+01:00",
+    "scheduledAt": "2026-10-14T08:20:00+01:00",
+    "secondsToArrive": 600,
+    "operator": "c2c",
+    "status": "On time",
+    "serviceId": "202610148100001",
+    "directionEstimate": "Eastbound",
+    "destinations": [
+     {
+      "name": "Shoeburyness",
+      "crs": "SRY"
+     }
+    ],
+    "coaches": 12,
+    "operatorCode": "CC",
+    "startsHere": true,
+    "directionLabel": {
+     "sign": null,
+     "heading": "E",
+     "headingBasis": "destination",
+     "bearingDeg": 89
+    },
+    "timeBasis": "live"
+   },
+   {
+    "line": "DLR",
+    "mode": "dlr",
+    "platform": "4",
+    "destination": "Stratford International DLR Station",
+    "expectedAt": "2026-10-12T07:11:55Z",
+    "scheduledAt": "2026-10-12T07:11:55Z",
+    "secondsToArrive": 715,
+    "directionEstimate": "Northbound",
+    "directionLabel": {
+     "sign": null,
+     "heading": "NW",
+     "headingBasis": "destination",
+     "bearingDeg": 333
+    },
+    "stopId": "940GZZDLWHM",
+    "lineId": "dlr",
+    "destinationId": "940GZZDLSIT",
+    "timeBasis": "live"
+   },
+   {
+    "line": "DLR",
+    "mode": "dlr",
+    "platform": "3",
+    "destination": "Woolwich Arsenal DLR Station",
+    "expectedAt": "2026-10-12T07:12:55Z",
+    "scheduledAt": "2026-10-12T07:12:55Z",
+    "secondsToArrive": 775,
+    "directionEstimate": "Eastbound",
+    "directionLabel": {
+     "sign": null,
+     "heading": "SE",
+     "headingBasis": "destination",
+     "bearingDeg": 133
+    },
+    "stopId": "940GZZDLWHM",
+    "lineId": "dlr",
+    "destinationId": "940GZZDLWLA",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "1",
+    "direction": "Westbound",
+    "destination": "Richmond Underground Station",
+    "expectedAt": "2026-10-12T07:13:59Z",
+    "scheduledAt": "2026-10-12T07:13:59Z",
+    "secondsToArrive": 839,
+    "currentLocation": "At Becontree Platform 1",
+    "vehicleId": "062",
+    "directionLabel": {
+     "sign": "Westbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationId": "940GZZLURMD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:14:58Z",
+    "scheduledAt": "2026-10-12T07:14:58Z",
+    "secondsToArrive": 898,
+    "currentLocation": "At London Bridge Platform 4",
+    "vehicleId": "357",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "2",
+    "direction": "Eastbound",
+    "destination": "Barking Underground Station",
+    "expectedAt": "2026-10-12T07:15:58Z",
+    "scheduledAt": "2026-10-12T07:15:58Z",
+    "secondsToArrive": 958,
+    "currentLocation": "At Mansion House Platform 3",
+    "vehicleId": "063",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationId": "940GZZLUBKG",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:15:58Z",
+    "scheduledAt": "2026-10-12T07:15:58Z",
+    "secondsToArrive": 958,
+    "currentLocation": "Approaching London Bridge",
+    "vehicleId": "310",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Hammersmith & City",
+    "mode": "tube",
+    "platform": "1",
+    "direction": "Westbound",
+    "destination": "Hammersmith (H&C Line) Underground Station",
+    "expectedAt": "2026-10-12T07:16:58Z",
+    "scheduledAt": "2026-10-12T07:16:58Z",
+    "secondsToArrive": 1018,
+    "currentLocation": "Barking Sidings",
+    "vehicleId": "263",
+    "directionLabel": {
+     "sign": "Westbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "hammersmith-city",
+    "destinationId": "940GZZLUHSC",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "2",
+    "direction": "Eastbound",
+    "destination": "Upminster Underground Station",
+    "expectedAt": "2026-10-12T07:17:58Z",
+    "scheduledAt": "2026-10-12T07:17:58Z",
+    "secondsToArrive": 1078,
+    "currentLocation": "At Blackfriars Platform 2",
+    "vehicleId": "046",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationId": "940GZZLUUPM",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "2",
+    "direction": "Eastbound",
+    "destination": "Upminster Underground Station",
+    "expectedAt": "2026-10-12T07:18:58Z",
+    "scheduledAt": "2026-10-12T07:18:58Z",
+    "secondsToArrive": 1138,
+    "currentLocation": "Left Temple",
+    "vehicleId": "022",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationId": "940GZZLUUPM",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:18:58Z",
+    "scheduledAt": "2026-10-12T07:18:58Z",
+    "secondsToArrive": 1138,
+    "currentLocation": "At Waterloo Platform 6",
+    "vehicleId": "317",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Hammersmith & City",
+    "mode": "tube",
+    "platform": "1",
+    "direction": "Westbound",
+    "destination": "Hammersmith (H&C Line) Underground Station",
+    "expectedAt": "2026-10-12T07:18:59Z",
+    "scheduledAt": "2026-10-12T07:18:59Z",
+    "secondsToArrive": 1139,
+    "currentLocation": "Barking Sidings",
+    "vehicleId": "261",
+    "directionLabel": {
+     "sign": "Westbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "hammersmith-city",
+    "destinationId": "940GZZLUHSC",
+    "timeBasis": "live"
+   },
+   {
+    "line": "DLR",
+    "mode": "dlr",
+    "platform": "4",
+    "destination": "Stratford International DLR Station",
+    "expectedAt": "2026-10-12T07:20:55Z",
+    "scheduledAt": "2026-10-12T07:20:55Z",
+    "secondsToArrive": 1255,
+    "directionEstimate": "Northbound",
+    "directionLabel": {
+     "sign": null,
+     "heading": "NW",
+     "headingBasis": "destination",
+     "bearingDeg": 333
+    },
+    "stopId": "940GZZDLWHM",
+    "lineId": "dlr",
+    "destinationId": "940GZZDLSIT",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "2",
+    "direction": "Eastbound",
+    "destination": "Dagenham East Underground Station",
+    "expectedAt": "2026-10-12T07:20:58Z",
+    "scheduledAt": "2026-10-12T07:20:58Z",
+    "secondsToArrive": 1258,
+    "currentLocation": "Between Embankment and Temple",
+    "vehicleId": "045",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationId": "940GZZLUDGE",
+    "timeBasis": "live"
+   },
+   {
+    "line": "DLR",
+    "mode": "dlr",
+    "platform": "3",
+    "destination": "Woolwich Arsenal DLR Station",
+    "expectedAt": "2026-10-12T07:21:55Z",
+    "scheduledAt": "2026-10-12T07:21:55Z",
+    "secondsToArrive": 1315,
+    "directionEstimate": "Eastbound",
+    "directionLabel": {
+     "sign": null,
+     "heading": "SE",
+     "headingBasis": "destination",
+     "bearingDeg": 133
+    },
+    "stopId": "940GZZDLWHM",
+    "lineId": "dlr",
+    "destinationId": "940GZZDLWLA",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Hammersmith & City",
+    "mode": "tube",
+    "platform": "2",
+    "direction": "Eastbound",
+    "destination": "Barking Underground Station",
+    "expectedAt": "2026-10-12T07:21:58Z",
+    "scheduledAt": "2026-10-12T07:21:58Z",
+    "secondsToArrive": 1318,
+    "currentLocation": "Left Farringdon",
+    "vehicleId": "265",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "hammersmith-city",
+    "destinationId": "940GZZLUBKG",
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:22:58Z",
+    "scheduledAt": "2026-10-12T07:22:58Z",
+    "secondsToArrive": 1378,
+    "currentLocation": "Between Bond Street and Green Park",
+    "vehicleId": "135",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "2",
+    "direction": "Eastbound",
+    "destination": "Upminster Underground Station",
+    "expectedAt": "2026-10-12T07:23:58Z",
+    "scheduledAt": "2026-10-12T07:23:58Z",
+    "secondsToArrive": 1438,
+    "currentLocation": "Between Westminster and Embankment",
+    "vehicleId": "047",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationId": "940GZZLUUPM",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "1",
+    "direction": "Westbound",
+    "destination": "Check Front of Train",
+    "expectedAt": "2026-10-12T07:24:59Z",
+    "scheduledAt": "2026-10-12T07:24:59Z",
+    "secondsToArrive": 1499,
+    "currentLocation": "At Plaistow Platform 2",
+    "vehicleId": "041",
+    "directionLabel": {
+     "sign": "Westbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationIsPlaceholder": true,
+    "alsoLines": [
+     "Hammersmith & City"
+    ],
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:26:58Z",
+    "scheduledAt": "2026-10-12T07:26:58Z",
+    "secondsToArrive": 1618,
+    "currentLocation": "Between Baker Street and Bond Street",
+    "vehicleId": "354",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   },
+   {
+    "line": "District",
+    "mode": "tube",
+    "platform": "1",
+    "direction": "Westbound",
+    "destination": "Check Front of Train",
+    "expectedAt": "2026-10-12T07:27:59Z",
+    "scheduledAt": "2026-10-12T07:27:59Z",
+    "secondsToArrive": 1679,
+    "currentLocation": "Barking Sidings",
+    "vehicleId": "262",
+    "directionLabel": {
+     "sign": "Westbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "district",
+    "destinationIsPlaceholder": true,
+    "alsoLines": [
+     "Hammersmith & City"
+    ],
+    "timeBasis": "live"
+   },
+   {
+    "line": "Jubilee",
+    "mode": "tube",
+    "platform": "6",
+    "direction": "Eastbound",
+    "destination": "Stratford Underground Station",
+    "expectedAt": "2026-10-12T07:28:58Z",
+    "scheduledAt": "2026-10-12T07:28:58Z",
+    "secondsToArrive": 1738,
+    "currentLocation": "Between St. John Wood and Baker Street",
+    "vehicleId": "336",
+    "directionLabel": {
+     "sign": "Eastbound",
+     "heading": null,
+     "headingBasis": null,
+     "bearingDeg": null
+    },
+    "stopId": "940GZZLUWHM",
+    "lineId": "jubilee",
+    "destinationId": "940GZZLUSTD",
+    "timeBasis": "live"
+   }
+  ]
+ },
+ {
+  "path": "/v1/stations/490000159B/board",
+  "body": {
+   "board": "departures",
+   "generatedAt": "2026-10-12T07:00:00Z",
+   "rows": [
+    {
+     "line": "422",
+     "mode": "bus",
+     "platform": "B",
+     "destination": "North Greenwich",
+     "expectedAt": "2026-10-12T07:05:00Z",
+     "scheduledAt": "2026-10-12T07:05:00Z",
+     "secondsToArrive": 300,
+     "vehicleId": "LJ15JWK",
+     "directionEstimate": "Westbound",
+     "stopLetter": "B",
+     "towards": "North Greenwich",
+     "stopId": "490000159B",
+     "destinationId": "490000173RF"
+    }
+   ],
+   "messages": [
+    {
+     "category": "RealTime",
+     "text": "North Greenwich: the lift to the Jubilee line is out of service."
+    }
+   ]
+  }
+ },
+ {
+  "path": "/v1/stations/490000159B/arrivals",
+  "body": [
+   {
+    "line": "422",
+    "mode": "bus",
+    "platform": "B",
+    "destination": "North Greenwich",
+    "expectedAt": "2026-10-12T07:05:00Z",
+    "scheduledAt": "2026-10-12T07:05:00Z",
+    "secondsToArrive": 300,
+    "vehicleId": "LJ15JWK",
+    "directionEstimate": "Westbound",
+    "stopLetter": "B",
+    "towards": "North Greenwich",
+    "stopId": "490000159B",
+    "destinationId": "490000173RF"
+   }
+  ]
+ },
+ {
+  "path": "/v1/stations/CTN/disruptions",
+  "body": [
+   {
+    "category": "Delay",
+    "description": "Thameslink services delayed (reason code 104)"
+   },
+   {
+    "category": "Alert",
+    "description": "Trains between Charlton and Dartford may be cancelled."
+   },
+   {
+    "category": "Cancellation",
+    "description": "Southeastern service cancelled (reason code 819)"
+   }
+  ]
+ },
+ {
+  "path": "/v1/stations/HUBWHM/disruptions",
+  "body": [
+   {
+    "category": "RealTime",
+    "description": "North Greenwich: the lift to the Jubilee line is out of service."
+   }
+  ]
+ },
+ {
+  "path": "/v1/stations/490000159B/disruptions",
+  "body": []
+ },
+ {
+  "path": "/v1/journey",
+  "body": [
+   {
+    "durationMinutes": 17,
+    "departureTime": "2026-10-12T08:00:00",
+    "arrivalTime": "2026-10-12T08:17:00",
+    "legs": [
+     {
+      "label": "Walk",
+      "color": "#5B6670",
+      "mode": "walking",
+      "from": "Charlton Road",
+      "to": "Charlton Rail Station",
+      "path": [
+       [
+        51.4868,
+        0.0313
+       ],
+       [
+        51.4886,
+        0.0333
+       ]
+      ],
+      "durationMinutes": 4,
+      "departureTime": "2026-10-12T08:00:00",
+      "arrivalTime": "2026-10-12T08:04:00",
+      "toId": "910GCHRLTN",
+      "directionLabel": {
+       "sign": null,
+       "heading": "NE",
+       "headingBasis": "alighting",
+       "bearingDeg": 35
+      },
+      "fromLat": 51.4868,
+      "fromLon": 0.0313,
+      "toLat": 51.4886,
+      "toLon": 0.0333
+     },
+     {
+      "label": "Southeastern",
+      "color": "#2C3E57",
+      "mode": "national-rail",
+      "from": "Charlton Rail Station",
+      "to": "London Bridge Rail Station",
+      "path": [
+       [
+        51.4886,
+        0.0333
+       ],
+       [
+        51.481,
+        0.0136
+       ],
+       [
+        51.5055,
+        -0.0865
+       ]
+      ],
+      "durationMinutes": 13,
+      "departureTime": "2026-10-12T08:04:00",
+      "arrivalTime": "2026-10-12T08:17:00",
+      "lineId": "southeastern",
+      "lineName": "Southeastern",
+      "directions": [
+       "London Cannon Street Rail Station"
+      ],
+      "stops": [
+       "Westcombe Park Rail Station",
+       "London Bridge Rail Station"
+      ],
+      "stopCoords": [
+       [
+        51.4842,
+        0.01839
+       ],
+       [
+        51.50502,
+        -0.08609
+       ]
+      ],
+      "stopIds": [
+       "",
+       ""
+      ],
+      "fromId": "910GCHRLTN",
+      "toId": "910GLNDNBDE",
+      "directionLabel": {
+       "sign": null,
+       "heading": "W",
+       "headingBasis": "alighting",
+       "bearingDeg": 283
+      },
+      "fromLat": 51.4886,
+      "fromLon": 0.0333,
+      "toLat": 51.5055,
+      "toLon": -0.0865
+     }
+    ],
+    "transferNote": "no changes",
+    "fare": {
+     "totalPence": 460,
+     "display": "\u00a34.60",
+     "chargeLevel": "Peak",
+     "peakPence": 460,
+     "offPeakPence": 370,
+     "zones": "1-3",
+     "payment": "Contactless or Oyster, pay as you go",
+     "source": "TfL fares"
+    }
+   }
+  ]
+ },
+ {
+  "path": "/v1/fare",
+  "body": {
+   "totalPence": 460,
+   "display": "\u00a34.60",
+   "chargeLevel": "Peak",
+   "peakPence": 460,
+   "offPeakPence": 370,
+   "zones": "1-3",
+   "payment": "Contactless or Oyster, pay as you go",
+   "source": "TfL fares",
+   "match": "exact"
+  }
+ },
+ {
+  "path": "/v1/lines/422/sequence",
+  "body": {
+   "lineId": "422",
+   "lineName": "422",
+   "direction": "North Greenwich - Bexleyheath",
+   "stations": [
+    {
+     "id": "490000159B",
+     "name": "Charlton Station / Woolwich Road",
+     "lat": 51.4867,
+     "lon": 0.0315,
+     "chainage": 0
+    },
+    {
+     "id": "490005184W",
+     "name": "Charlton House",
+     "lat": 51.481,
+     "lon": 0.04,
+     "chainage": 867
+    },
+    {
+     "id": "490010956E",
+     "name": "Shooters Hill Police Station",
+     "lat": 51.47,
+     "lon": 0.056,
+     "chainage": 2519
+    }
+   ],
+   "stationIndex": 1,
+   "path": [
+    [
+     51.4867,
+     0.0315
+    ],
+    [
+     51.484,
+     0.035
+    ],
+    [
+     51.481,
+     0.04
+    ],
+    [
+     51.476,
+     0.048
+    ],
+    [
+     51.47,
+     0.056
+    ]
+   ],
+   "directionLabel": {
+    "sign": null,
+    "heading": "SE",
+    "headingBasis": "destination",
+    "bearingDeg": 138
+   }
+  }
+ },
+ {
+  "path": "/v1/vehicles/LJ15JWK/calls",
+  "body": [
+   {
+    "stopId": "490005184W",
+    "stopName": "Charlton House",
+    "expectedAt": "2026-10-12T07:08:00Z"
+   },
+   {
+    "stopId": "490010956E",
+    "stopName": "Shooters Hill Police Station",
+    "expectedAt": "2026-10-12T07:12:00Z"
+   }
+  ]
+ },
+ {
+  "path": "/v1/lines/jubilee/sequence",
+  "body": {
+   "lineId": "jubilee",
+   "lineName": "Jubilee",
+   "direction": "Stanmore Underground Station - Stratford Underground Station",
+   "stations": [
+    {
+     "id": "940GZZLUSTM",
+     "name": "Stanmore Underground Station",
+     "lat": 51.619839,
+     "lon": -0.303266,
+     "chainage": 0
+    },
+    {
+     "id": "940GZZLUCPK",
+     "name": "Canons Park Underground Station",
+     "lat": 51.607701,
+     "lon": -0.294693,
+     "chainage": 1000
+    },
+    {
+     "id": "940GZZLUQBY",
+     "name": "Queensbury Underground Station",
+     "lat": 51.594188,
+     "lon": -0.286219,
+     "chainage": 2000
+    },
+    {
+     "id": "940GZZLUKBY",
+     "name": "Kingsbury Underground Station",
+     "lat": 51.584845,
+     "lon": -0.27879,
+     "chainage": 3000
+    },
+    {
+     "id": "940GZZLUWYP",
+     "name": "Wembley Park Underground Station",
+     "lat": 51.563198,
+     "lon": -0.279262,
+     "chainage": 4000
+    },
+    {
+     "id": "940GZZLUNDN",
+     "name": "Neasden Underground Station",
+     "lat": 51.553986,
+     "lon": -0.249837,
+     "chainage": 5000
+    },
+    {
+     "id": "940GZZLUDOH",
+     "name": "Dollis Hill Underground Station",
+     "lat": 51.551955,
+     "lon": -0.239068,
+     "chainage": 6000
+    },
+    {
+     "id": "940GZZLUWIG",
+     "name": "Willesden Green Underground Station",
+     "lat": 51.549146,
+     "lon": -0.221537,
+     "chainage": 7000
+    },
+    {
+     "id": "940GZZLUKBN",
+     "name": "Kilburn Underground Station",
+     "lat": 51.547183,
+     "lon": -0.204248,
+     "chainage": 8000
+    },
+    {
+     "id": "940GZZLUWHP",
+     "name": "West Hampstead Underground Station",
+     "lat": 51.546638,
+     "lon": -0.191059,
+     "chainage": 9000
+    },
+    {
+     "id": "940GZZLUFYR",
+     "name": "Finchley Road Underground Station",
+     "lat": 51.546825,
+     "lon": -0.179845,
+     "chainage": 10000
+    },
+    {
+     "id": "940GZZLUSWC",
+     "name": "Swiss Cottage Underground Station",
+     "lat": 51.543681,
+     "lon": -0.174894,
+     "chainage": 11000
+    },
+    {
+     "id": "940GZZLUSJW",
+     "name": "St. John's Wood Underground Station",
+     "lat": 51.534521,
+     "lon": -0.173948,
+     "chainage": 12000
+    },
+    {
+     "id": "940GZZLUBST",
+     "name": "Baker Street Underground Station",
+     "lat": 51.522883,
+     "lon": -0.15713,
+     "chainage": 13000
+    },
+    {
+     "id": "940GZZLUBND",
+     "name": "Bond Street Underground Station",
+     "lat": 51.514304,
+     "lon": -0.149723,
+     "chainage": 14000
+    },
+    {
+     "id": "940GZZLUGPK",
+     "name": "Green Park Underground Station",
+     "lat": 51.506947,
+     "lon": -0.142787,
+     "chainage": 15000
+    },
+    {
+     "id": "940GZZLUWSM",
+     "name": "Westminster Underground Station",
+     "lat": 51.50132,
+     "lon": -0.124861,
+     "chainage": 16000
+    },
+    {
+     "id": "940GZZLUWLO",
+     "name": "Waterloo Underground Station",
+     "lat": 51.503299,
+     "lon": -0.11478,
+     "chainage": 17000
+    },
+    {
+     "id": "940GZZLUSWK",
+     "name": "Southwark Underground Station",
+     "lat": 51.50427,
+     "lon": -0.105331,
+     "chainage": 18000
+    },
+    {
+     "id": "940GZZLULNB",
+     "name": "London Bridge Underground Station",
+     "lat": 51.505721,
+     "lon": -0.088873,
+     "chainage": 19000
+    },
+    {
+     "id": "940GZZLUBMY",
+     "name": "Bermondsey Underground Station",
+     "lat": 51.49775,
+     "lon": -0.063993,
+     "chainage": 20000
+    },
+    {
+     "id": "940GZZLUCWR",
+     "name": "Canada Water Underground Station",
+     "lat": 51.497931,
+     "lon": -0.049405,
+     "chainage": 21000
+    },
+    {
+     "id": "940GZZLUCYF",
+     "name": "Canary Wharf Underground Station",
+     "lat": 51.503488,
+     "lon": -0.018246,
+     "chainage": 22000
+    },
+    {
+     "id": "940GZZLUNGW",
+     "name": "North Greenwich Underground Station",
+     "lat": 51.50047,
+     "lon": 0.004287,
+     "chainage": 23000
+    },
+    {
+     "id": "940GZZLUCGT",
+     "name": "Canning Town Underground Station",
+     "lat": 51.513584,
+     "lon": 0.008322,
+     "chainage": 24000
+    },
+    {
+     "id": "940GZZLUWHM",
+     "name": "West Ham Underground Station",
+     "lat": 51.528136,
+     "lon": 0.005055,
+     "chainage": 25000
+    },
+    {
+     "id": "940GZZLUSTD",
+     "name": "Stratford Underground Station",
+     "lat": 51.541806,
+     "lon": -0.003458,
+     "chainage": 26000
+    }
+   ],
+   "stationIndex": 25,
+   "path": [
+    [
+     51.619839,
+     -0.303266
+    ],
+    [
+     51.607701,
+     -0.294693
+    ],
+    [
+     51.594188,
+     -0.286219
+    ],
+    [
+     51.584845,
+     -0.27879
+    ],
+    [
+     51.563198,
+     -0.279262
+    ],
+    [
+     51.553986,
+     -0.249837
+    ],
+    [
+     51.551955,
+     -0.239068
+    ],
+    [
+     51.549146,
+     -0.221537
+    ],
+    [
+     51.547183,
+     -0.204248
+    ],
+    [
+     51.546638,
+     -0.191059
+    ],
+    [
+     51.546825,
+     -0.179845
+    ],
+    [
+     51.543681,
+     -0.174894
+    ],
+    [
+     51.534521,
+     -0.173948
+    ],
+    [
+     51.522883,
+     -0.15713
+    ],
+    [
+     51.514304,
+     -0.149723
+    ],
+    [
+     51.506947,
+     -0.142787
+    ],
+    [
+     51.50132,
+     -0.124861
+    ],
+    [
+     51.503299,
+     -0.11478
+    ],
+    [
+     51.50427,
+     -0.105331
+    ],
+    [
+     51.505721,
+     -0.088873
+    ],
+    [
+     51.49775,
+     -0.063993
+    ],
+    [
+     51.497931,
+     -0.049405
+    ],
+    [
+     51.503488,
+     -0.018246
+    ],
+    [
+     51.50047,
+     0.004287
+    ],
+    [
+     51.513584,
+     0.008322
+    ],
+    [
+     51.528136,
+     0.005055
+    ],
+    [
+     51.541806,
+     -0.003458
+    ]
+   ]
+  }
+ },
+ {
+  "path": "/v1/lines/dlr/sequence",
+  "body": {
+   "lineId": "dlr",
+   "lineName": "DLR",
+   "direction": "Stratford International DLR Station - Woolwich Arsenal DLR Station",
+   "stations": [
+    {
+     "id": "940GZZDLSIT",
+     "name": "Stratford International DLR Station",
+     "lat": 51.545265,
+     "lon": -0.009638,
+     "chainage": 0
+    },
+    {
+     "id": "940GZZDLSTD",
+     "name": "Stratford DLR Station",
+     "lat": 51.541758,
+     "lon": -0.003287,
+     "chainage": 1000
+    },
+    {
+     "id": "940GZZDLSHS",
+     "name": "Stratford High Street DLR Station",
+     "lat": 51.538196,
+     "lon": -0.001078,
+     "chainage": 2000
+    },
+    {
+     "id": "940GZZDLABR",
+     "name": "Abbey Road DLR Station",
+     "lat": 51.531926,
+     "lon": 0.003737,
+     "chainage": 3000
+    },
+    {
+     "id": "940GZZDLWHM",
+     "name": "West Ham DLR Station",
+     "lat": 51.527894,
+     "lon": 0.004482,
+     "chainage": 4000
+    },
+    {
+     "id": "940GZZDLSTL",
+     "name": "Star Lane DLR Station",
+     "lat": 51.520786,
+     "lon": 0.004156,
+     "chainage": 5000
+    },
+    {
+     "id": "940GZZDLCGT",
+     "name": "Canning Town DLR Station",
+     "lat": 51.514127,
+     "lon": 0.008101,
+     "chainage": 6000
+    },
+    {
+     "id": "940GZZDLWSV",
+     "name": "West Silvertown DLR Station",
+     "lat": 51.502838,
+     "lon": 0.02246,
+     "chainage": 7000
+    },
+    {
+     "id": "940GZZDLPDK",
+     "name": "Pontoon Dock DLR Station",
+     "lat": 51.502212,
+     "lon": 0.032115,
+     "chainage": 8000
+    },
+    {
+     "id": "940GZZDLLCA",
+     "name": "London City Airport DLR Station",
+     "lat": 51.503416,
+     "lon": 0.048739,
+     "chainage": 9000
+    },
+    {
+     "id": "940GZZDLKGV",
+     "name": "King George V DLR Station",
+     "lat": 51.502003,
+     "lon": 0.062624,
+     "chainage": 10000
+    },
+    {
+     "id": "940GZZDLWLA",
+     "name": "Woolwich Arsenal DLR Station",
+     "lat": 51.490009,
+     "lon": 0.069127,
+     "chainage": 11000
+    }
+   ],
+   "stationIndex": 4,
+   "path": [
+    [
+     51.545265,
+     -0.009638
+    ],
+    [
+     51.541758,
+     -0.003287
+    ],
+    [
+     51.538196,
+     -0.001078
+    ],
+    [
+     51.531926,
+     0.003737
+    ],
+    [
+     51.527894,
+     0.004482
+    ],
+    [
+     51.520786,
+     0.004156
+    ],
+    [
+     51.514127,
+     0.008101
+    ],
+    [
+     51.502838,
+     0.02246
+    ],
+    [
+     51.502212,
+     0.032115
+    ],
+    [
+     51.503416,
+     0.048739
+    ],
+    [
+     51.502003,
+     0.062624
+    ],
+    [
+     51.490009,
+     0.069127
+    ]
+   ]
+  }
+ }
+]
