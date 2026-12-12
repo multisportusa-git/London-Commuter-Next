@@ -29,9 +29,9 @@ extension WCSession: WatchSession {}
 public final class PhoneConnectivityManager: NSObject, WCSessionDelegate {
     public let relay: WatchRelay
 
-    /// Built once by the composition root (v4: `shared`), with the app's broker client and standard store.
     private let session: @Sendable () -> (any WatchSession)?
 
+    /// Built once by the composition root (v4: `shared`), with the app's broker client and standard store.
     public convenience init(broker: any BrokerAPI, defaults: any KeyValueStore) {
         self.init(broker: broker, defaults: defaults, session: { WCSession.isSupported() ? WCSession.default : nil })
     }

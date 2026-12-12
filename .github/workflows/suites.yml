@@ -16,4 +16,11 @@ jobs:
       - run: sudo xcode-select -s /Applications/Xcode_27.2.app
       - run: bash Tools/ci.sh suites "$RUNNER_TEMP/out"
       - if: failure()
-        run: tail -n 60 "$RUNNER_TEMP"/out/*.log "$RUNNER_TEMP"/out/summary.txt 2>/dev/null || true
+        run: cat "$RUNNER_TEMP/out/summary.txt"; tail -n 30 "$RUNNER_TEMP"/out/*build.log 2>/dev/null || true
+      - if: failure()     # the logs, and the pictures that differ
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: suites
+          path: |
+            ${{ runner.temp }}/out/*.log
+            ${{ runner.temp }}/out/golden-failures

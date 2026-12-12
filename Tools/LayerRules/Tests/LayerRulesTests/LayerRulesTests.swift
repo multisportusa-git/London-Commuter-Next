@@ -316,7 +316,7 @@ final class LayerRulesTests: XCTestCase {
     /// Every Swift file sits in a folder that has a rule (v2.6 M1b): a new source folder fails until it is given one.
     func testEverySwiftFileHasALayer() throws {
         let known = ["Packages/LCCore/Sources/", "Packages/LCApple/Sources/", "Packages/LCApp/Sources/", "Packages/LCTestSupport/Sources/",
-                     "Packages/LCCore/Tests/", "Packages/LCApple/Tests/", "App/", "Watch/", "Complications/", "Tools/LayerRules/", "StoreTests/"]
+                     "Packages/LCCore/Tests/", "Packages/LCApple/Tests/", "Packages/LCApp/Tests/", "App/", "Watch/", "Complications/", "Tools/LayerRules/", "StoreTests/"]
         let stray = Self.swiftFiles(under: Self.root).map { String($0.path.dropFirst(Self.root.path.count + 1)) }
             .filter { rel in !known.contains { rel.hasPrefix($0) } && !(rel.hasPrefix("Packages/") && rel.hasSuffix("/Package.swift")) }
         XCTAssertEqual(stray, [], "Swift files outside every layer folder")
