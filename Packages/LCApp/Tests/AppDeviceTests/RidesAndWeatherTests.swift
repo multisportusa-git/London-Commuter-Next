@@ -51,7 +51,7 @@ private func emptyFolder() throws -> URL {
             try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -days * 86_400)], ofItemAtPath: url.path)
         }
         RidesFolderSink(directory: folder).prune(protecting: "open.jsonl")
-        RidesFolderSink.pruneQueue.sync {}   // the pruning was queued before this
+        RidesFolderSink.waitForPrunes()
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted() == ["new.jsonl", "open.jsonl"])
     }
 }

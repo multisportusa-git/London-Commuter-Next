@@ -12,7 +12,9 @@ public final class RidesFolderSink: RideFileSink {
     private var handle: FileHandle?
     private let queue = DispatchQueue(label: "LondonCommuter.RideRecorder")
     /// R280: one serial queue, so a launch prune and a ride-close prune never overlap.
-    static let pruneQueue = DispatchQueue(label: "LondonCommuter.RidesPrune", qos: .utility)
+    private static let pruneQueue = DispatchQueue(label: "LondonCommuter.RidesPrune", qos: .utility)
+    /// Returns once every prune asked for so far has run (for `AppDeviceTests`).
+    static func waitForPrunes() { pruneQueue.sync {} }
 
     private let directory: URL
 
