@@ -21,7 +21,6 @@ import Testing
 @MainActor
 enum SkinProof {
     static let now = GoldenRender.now
-    static let manifestName = "wayfinder-commuter-proof.json"
 
     struct Entry {
         let name: String
@@ -80,42 +79,64 @@ enum SkinProof {
         return d
     }
 
-    static var stored: [String: String]? {
+    static func manifest(_ theme: String) -> String { "\(theme)-commuter-proof.json" }
+    static func stored(_ theme: String = "wayfinder") -> [String: String]? {
         GoldenRender.bundledFolder
-            .flatMap { try? Data(contentsOf: $0.appendingPathComponent(manifestName)) }
+            .flatMap { try? Data(contentsOf: $0.appendingPathComponent(manifest(theme))) }
             .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) }
+    }
+
+    /// The states that draw a favourite's star, the one mark another Mac rounds differently (`GoldenRender.sameDrawing`): a digest cannot
+    /// say how far apart two renders are, so these also have their picture, in `Goldens/proofs`.
+    static let pictured = ["board-F06", "board-F06-F16", "board-F06-F17", "find-idle", "find-idle-F16", "find-idle-dark"]
+
+    /// Every state of `theme` draws what its manifest records. A state with a picture may differ from its digest by edge rounding only.
+    static func expectEveryStateAsRecorded(_ theme: String, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        let entries = entries(theme: theme), now = digests(entries), name = manifest(theme)
+        #expect(now.count == entries.count, "every state rendered (\(now.count) of \(entries.count))", sourceLocation: sourceLocation)
+        func record(_ data: Data, _ file: String) throws {
+            let target = GoldenRender.sourceFolder.appendingPathComponent(file)
+            try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: target)
+            GoldenRender.keepRecorded(data, as: target.lastPathComponent)
+            Issue.record("no record yet; wrote \(target.path). Review, then run swift test again.", sourceLocation: sourceLocation)
+        }
+        guard let stored = stored(theme) else {
+            let enc = JSONEncoder()
+            enc.outputFormatting = [.prettyPrinted, .sortedKeys]
+            return try record(enc.encode(now), name)
+        }
+        func digest(_ d: Data) -> String { SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }
+        var changed: [String] = []
+        for e in entries where stored[e.name] != nil {
+            let picture = "proofs/\(theme)-\(e.name).png"
+            let kept = GoldenRender.bundledFolder.flatMap { try? Data(contentsOf: $0.appendingPathComponent(picture)) }
+            if pictured.contains(e.name) {
+                guard let kept else { if let png = GoldenRender.png(e.view, variant: e.variant, scheme: e.scheme) { try record(png, picture) }; continue }
+                #expect(digest(kept) == stored[e.name], "\(picture) is not the picture the manifest records", sourceLocation: sourceLocation)
+            }
+            guard now[e.name] != stored[e.name] else { continue }
+            let png = GoldenRender.png(e.view, variant: e.variant, scheme: e.scheme)
+            if let a = png.flatMap(GoldenRender.pixels), let b = kept.flatMap(GoldenRender.pixels), GoldenRender.sameDrawing(a, b) { continue }
+            changed.append(e.name)
+            if let png { GoldenRender.keepRecorded(png, as: "\(theme)-\(e.name).png") }
+        }
+        let missing = Set(stored.keys).subtracting(now.keys).sorted(), added = Set(now.keys).subtracting(stored.keys).sorted()
+        #expect(changed.isEmpty, "\(theme)'s skins-only render moved in: \(changed)", sourceLocation: sourceLocation)
+        #expect(missing.isEmpty && added.isEmpty, "states not rendered now: \(missing); new states with no record: \(added)", sourceLocation: sourceLocation)
+        #expect(Set(stored.values).count > stored.count / 2, "the recorded states are not all the same", sourceLocation: sourceLocation)
     }
 }
 
 @Suite("skins-only proof: Wayfinder's skins-only screens, every state, byte for byte (Change 218)")
 @MainActor
 struct SkinProofTests {
-    @Test func everyWayfinderSkinsOnlyStateMatchesTheRecordedRender() throws {
-        let entries = SkinProof.entries()
-        let now = SkinProof.digests(entries)
-        #expect(now.count == entries.count, "every state rendered (\(now.count) of \(entries.count))")
-        guard let stored = SkinProof.stored else {
-            let target = GoldenRender.sourceFolder.appendingPathComponent(SkinProof.manifestName)
-            try FileManager.default.createDirectory(at: GoldenRender.sourceFolder, withIntermediateDirectories: true)
-            let enc = JSONEncoder()
-            enc.outputFormatting = [.prettyPrinted, .sortedKeys]
-            let data = try enc.encode(now)
-            try data.write(to: target)
-            GoldenRender.keepRecorded(data, as: SkinProof.manifestName)
-            Issue.record("no proof manifest yet; recorded \(now.count) states in \(target.path). Review, then run swift test again.")
-            return
-        }
-        let missing = Set(stored.keys).subtracting(now.keys).sorted()
-        let added = Set(now.keys).subtracting(stored.keys).sorted()
-        let changed = now.filter { stored[$0.key] != nil && stored[$0.key] != $0.value }.keys.sorted()
-        #expect(changed.isEmpty, "Wayfinder's skins-only render moved in: \(changed)")
-        #expect(missing.isEmpty && added.isEmpty, "states not rendered now: \(missing); new states with no record: \(added)")
-    }
+    @Test func everyWayfinderSkinsOnlyStateMatchesTheRecordedRender() throws { try SkinProof.expectEveryStateAsRecorded("wayfinder") }
 
     /// The proof is only worth anything if its states actually differ: a manifest of identical digests would pass on a
     /// blank render.
     @Test func theRecordedStatesAreNotAllTheSame() throws {
-        let stored = try #require(SkinProof.stored)
+        let stored = try #require(SkinProof.stored())
         #expect(Set(stored.values).count > stored.count / 2, "\(Set(stored.values).count) distinct renders in \(stored.count) states")
     }
 }

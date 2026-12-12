@@ -1,4 +1,4 @@
-# Required: the suites of every PR (core in three zones, data, device, app layer, replay); no snapshot.
+# Required: the suites of every PR (core in three zones, data, device, app layer, replay, and the app package on a simulator); no snapshot.
 # The work is Tools/ci.sh suites; the same command runs on this Mac. Code-owned (.github/).
 name: suites
 on:

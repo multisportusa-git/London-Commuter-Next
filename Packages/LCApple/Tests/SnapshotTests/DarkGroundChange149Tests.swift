@@ -51,8 +51,10 @@ enum C149 {
 
     /// `view` in an NSHostingView in a borderless window of `appearance` (the system appearance; SwiftUI's colour
     /// scheme follows it), at 390 x 844 pt, drawn by AppKit (scroll views included). Written to `out/name.png`.
+    /// The Mac's own Accessibility settings do not reach it (12 Dec: GitHub's machine has Reduce Transparency on, so the live screens drew
+    /// their solid black and white form there and 8 tests failed); `reduceTransparency` draws as a phone with that setting.
     static func hosted(_ view: some View, appearance: NSAppearance.Name, typeSize: DynamicTypeSize = .large,
-                       name: String) throws -> Image {
+                       reduceTransparency: Bool = false, name: String) throws -> Image {
         _ = NSApplication.shared
         let root = view
             .environment(\.chassisClock, .fixed(now))
@@ -60,6 +62,9 @@ enum C149 {
             .environment(\.locale, Locale(identifier: "en_GB"))
             .environment(\.timeZone, Clock.london)
             .environment(\.displayScale, FixedScaleWindow.scale)
+            .environment(\._accessibilityReduceTransparency, reduceTransparency)
+            .environment(\._colorSchemeContrast, .standard)
+            .environment(\._accessibilityReduceMotion, false)
         let rect = NSRect(origin: .zero, size: size)
         let host = NSHostingView(rootView: root)
         let window = FixedScaleWindow(contentRect: rect, styleMask: [.borderless], backing: .buffered, defer: false)

@@ -272,32 +272,6 @@ struct GridSkinsOnlyFitTests {
 @Suite("Change 220: skins-only × Grid goldens and proof manifest")
 @MainActor
 struct GridSkinProofTests {
-    static let manifestName = "grid-commuter-proof.json"
-
-    @Test func everyGridSkinsOnlyStateMatchesTheRecordedRender() throws {
-        let entries = SkinProof.entries(theme: "grid")
-        let now = SkinProof.digests(entries)
-        #expect(now.count == entries.count, "every state rendered (\(now.count) of \(entries.count))")
-        let stored = GoldenRender.bundledFolder
-            .flatMap { try? Data(contentsOf: $0.appendingPathComponent(Self.manifestName)) }
-            .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) }
-        guard let stored else {
-            let target = GoldenRender.sourceFolder.appendingPathComponent(Self.manifestName)
-            try FileManager.default.createDirectory(at: GoldenRender.sourceFolder, withIntermediateDirectories: true)
-            let enc = JSONEncoder()
-            enc.outputFormatting = [.prettyPrinted, .sortedKeys]
-            let data = try enc.encode(now)
-            try data.write(to: target)
-            GoldenRender.keepRecorded(data, as: Self.manifestName)
-            Issue.record("no Grid proof manifest yet; recorded \(now.count) states in \(target.path). Review, then run swift test again.")
-            return
-        }
-        let missing = Set(stored.keys).subtracting(now.keys).sorted()
-        let added = Set(now.keys).subtracting(stored.keys).sorted()
-        let changed = now.filter { stored[$0.key] != nil && stored[$0.key] != $0.value }.keys.sorted()
-        #expect(changed.isEmpty, "Grid's skins-only render moved in: \(changed)")
-        #expect(missing.isEmpty && added.isEmpty, "states not rendered now: \(missing); new states with no record: \(added)")
-        #expect(Set(stored.values).count > stored.count / 2, "the recorded states are not all the same")
-    }
+    @Test func everyGridSkinsOnlyStateMatchesTheRecordedRender() throws { try SkinProof.expectEveryStateAsRecorded("grid") }
 }
 

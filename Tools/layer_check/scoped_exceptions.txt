@@ -3,11 +3,9 @@
 # The Release build inlines small functions into their callers: a line may name an object whose source only holds or calls the
 # thing (marked "inlined").
 # Format: <Target>/<object> <name>[ ; <name>...] # reason        `X*` admits every name of that object that starts with X
-AppFeature/CommuteRoutes SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 AppFeature/ContentView Foundation.FloatingPointFormatStyle* ; Foundation.FormatStyle* ; Foundation.MeasurementFormatUnitUsage* ; Foundation.NumberFormatStyleConfiguration* ; static Foundation.NumberFormatStyleConfiguration* ; Foundation.Measurement.FormatStyle* ; Foundation.Measurement.formatted(_:) ; static Foundation.FormatStyle.measurement(width:usage:hidesScaleName:numberFormatStyle:) ; static Foundation.Measurement.FormatStyle.UnitWidth* ; static Foundation.MeasurementFormatUnitUsage.weather # D3 (J28): a temperature in the rider's unit and locale, as v4
 AppFeature/ContentView static Foundation.Locale.autoupdatingCurrent # D3 (J28): rider's locale/calendar for display formatting, as v4
 AppFeature/JourneyView SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.PeriodicTimelineSchedule* ; SwiftUI.AnimationTimelineSchedule* # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
-AppFeature/LandingPage SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 AppFeature/SplashScreenView SwiftUI.TimelineView* ; SwiftUI.TimelineSchedule ; SwiftUI.EveryMinuteTimelineSchedule ; SwiftUI.AnimationTimelineSchedule* # D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 AppFeature/StationSearchView SwiftUI.EnvironmentValues.openURL ; SwiftUI.OpenURLAction.callAsFunction(_:) {Foundation.URL} # opens a web page or Settings on the rider's tap, as v4; new screens go through ambient.openURL
 AppFeature/WeatherView Foundation.FloatingPointFormatStyle* ; Foundation.FormatStyle* ; Foundation.MeasurementFormatUnitUsage* ; Foundation.NumberFormatStyleConfiguration* ; static Foundation.NumberFormatStyleConfiguration* ; Foundation.Measurement.FormatStyle* ; Foundation.Measurement.formatted(_:) ; static Foundation.FormatStyle.measurement(width:usage:hidesScaleName:numberFormatStyle:) ; static Foundation.Measurement.FormatStyle.UnitWidth* ; static Foundation.MeasurementFormatUnitUsage.weather # D3 (J28): a temperature in the rider's unit and locale, as v4
@@ -57,9 +55,7 @@ TemplateLine/LineTripScreen Foundation.Date.init() # D3 (J28): wall clock read i
 ThemeConvoy/resource_bundle_accessor C._objc_msgSend$bundleForClass: ; C._objc_msgSend$bundleURL ; C._objc_msgSend$environment ; C._objc_msgSend$mainBundle ; C._objc_msgSend$processInfo ; C._objc_msgSend$resourceURL ; objc.NSProcessInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
 ThemeGrid/resource_bundle_accessor C._objc_msgSend$bundleForClass: ; C._objc_msgSend$bundleURL ; C._objc_msgSend$environment ; C._objc_msgSend$mainBundle ; C._objc_msgSend$processInfo ; C._objc_msgSend$resourceURL ; objc.NSProcessInfo # SwiftPM-generated Bundle.module accessor of this theme's fonts
 AppFeature/JourneyTrackerMap C._NSRunLoopCommonModes ; C._objc_msgSend$mainRunLoop ; objc.NSRunLoop # map display link scheduled on the main run loop (UI drawing), as v4
-AppFeature/CommuteTab SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 AppFeature/ContentView SwiftUI.EnvironmentValues.openURL # Release only: the key path of StationSearchView and WeatherView, which the optimiser puts in the module's first object
-AppFeature/PlacesScreen SwiftUI.EnvironmentValues.openURL # holds a view with the openURL field (its initialiser, inlined); the call itself is refused here
 TokenSkins/SkinBoard Foundation.Date.init() # ChassisClock.now(), inlined; D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 TokenSkins/SkinTrip Foundation.Date.init() # ChassisClock.now(), inlined; D3 (J28): wall clock read in a view for display, as v4; Core refuses it
 AppFeature/WeatherView C._objc_msgSend$setLocale: # its own NSDateFormatter (above), given a fixed locale
